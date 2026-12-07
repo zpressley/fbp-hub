@@ -156,6 +156,21 @@ export default {
         return await proxyToBotAsManager(pathAndQuery, env, request);
       }
 
+      // --- 2027 league: calendar, rules, roster legality, season rollover ---
+      // Reads anyone may make (the home-page banner, the public calendar, the rules list).
+      if (
+        request.method === 'GET' &&
+        ['/api/league/calendar', '/api/league/rules', '/api/league/rules/changes/recent'].includes(path)
+      ) {
+        return await proxyToBot(`${path}${url.search}`, env);
+      }
+
+      // Everything else is done as a team, so it needs a real Discord login. The bot decides
+      // whether that team is an admin; dev tokens are not accepted here.
+      if (path.startsWith('/api/league/')) {
+        return await proxyToBotAsVerifiedTeam(`${path}${url.search}`, env, request);
+      }
+
       // --- Admin APIs ---
       if (path === '/api/admin/wizbucks-balances' && request.method === 'GET') {
         return await proxyToBot('/api/admin/wizbucks-balances', env);
@@ -420,6 +435,48 @@ async function proxyToBotAsManager(pathAndQuery, env, originalRequest) {
   });
 }
 
+// 2027 league routes: the caller's team comes only from a Discord token that Discord
+// itself vouches for, and is sent to the bot as X-FBP-Team (Spec 02, "API").
+async function proxyToBotAsVerifiedTeam(pathAndQuery, env, originalRequest) {
+  const botBase = env.BOT_API_URL;
+  const apiKey = env.BOT_API_KEY;
+
+  if (!botBase || !apiKey) {
+    return jsonResponse({ error: 'BOT_API_URL or BOT_API_KEY not configured' }, 500);
+  }
+
+  const authHeader = originalRequest.headers.get('Authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return jsonResponse({ error: 'Log in to do that' }, 401);
+  }
+
+  const teamAbbr = await getVerifiedTeamForToken(authHeader.substring(7));
+  if (!teamAbbr) {
+    return jsonResponse({ error: 'Not an FBP manager' }, 403);
+  }
+
+  const method = originalRequest.method;
+  const body = method === 'POST' || method === 'PUT' ? await originalRequest.text() : null;
+
+  const resp = await fetch(new URL(pathAndQuery, botBase).toString(), {
+    method,
+    headers: {
+      'X-API-Key': apiKey,
+      'X-FBP-Team': teamAbbr,
+      'Content-Type': 'application/json',
+    },
+    body,
+  });
+
+  return new Response(await resp.text(), {
+    status: resp.status,
+    headers: {
+      'Content-Type': resp.headers.get('Content-Type') || 'application/json',
+      ...corsHeaders,
+    },
+  });
+}
+
 async function getManagerTeamForToken(token) {
   // Dev mode support: tokens created by DevAuth on localhost
   // Format: dev_token_<TEAM>_<timestamp>
@@ -431,6 +488,10 @@ async function getManagerTeamForToken(token) {
     }
   }
 
+  return await getVerifiedTeamForToken(token);
+}
+
+async function getVerifiedTeamForToken(token) {
   const cached = TRADE_AUTH_CACHE.get(token);
   if (cached && cached.expiresAt > Date.now()) {
     return cached.team;
