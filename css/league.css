@@ -125,22 +125,10 @@
 
 .roster-legal-card.locked {
     border-color: var(--primary-red);
-    max-width: 560px;
-    width: 100%;
-    max-height: 90vh;
-    overflow-y: auto;
-    margin: 0;
 }
 
-.roster-legal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 3000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-md);
-    background-color: rgba(0, 0, 0, 0.8);
+#rosterLegality {
+    scroll-margin-top: 180px;   /* clear the sticky site header when an error scrolls it into view */
 }
 
 .roster-legal-title,
