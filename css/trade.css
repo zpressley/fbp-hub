@@ -45,7 +45,7 @@
 
 /* Trade Inbox Alert */
 .trade-inbox-alert {
-    background: linear-gradient(135deg, rgba(239, 62, 66, 0.1), rgba(255, 182, 18, 0.1));
+    background: linear-gradient(135deg, var(--hover), var(--highlight-bg));
     border: var(--border-width) solid var(--primary-red);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
@@ -99,7 +99,7 @@
     align-items: center;
     margin-bottom: var(--space-xl);
     padding-bottom: var(--space-lg);
-    border-bottom: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-bottom: var(--border-width) solid var(--rule);
 }
 
 .trade-builder-header h3 {
@@ -130,7 +130,7 @@
 }
 
 .team-count-btn:hover {
-    background-color: rgba(239, 62, 66, 0.1);
+    background-color: var(--hover);
 }
 
 .team-count-btn.active {
@@ -159,8 +159,8 @@
 }
 
 .trade-column {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
     display: flex;
@@ -177,7 +177,7 @@
 }
 
 .trade-column-header.your-team {
-    background: linear-gradient(135deg, rgba(239, 62, 66, 0.1), transparent);
+    background: linear-gradient(135deg, var(--hover), transparent);
     margin: calc(var(--space-lg) * -1) calc(var(--space-lg) * -1) 0;
     padding: var(--space-lg);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -195,13 +195,13 @@
     font-size: var(--text-xl);
     font-weight: 700;
     color: var(--accent-yellow);
-    background-color: rgba(255, 182, 18, 0.1);
+    background-color: var(--highlight-bg);
     padding: var(--space-xs) var(--space-md);
     border-radius: var(--radius-md);
 }
 
 .team-select {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--hover);
     border: var(--border-width) solid var(--primary-red);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-md);
@@ -240,7 +240,7 @@
 }
 
 .trade-section-title.give {
-    background: linear-gradient(135deg, rgba(239, 62, 66, 0.2), transparent);
+    background: linear-gradient(135deg, var(--hover), transparent);
     color: var(--primary-red);
     border-left: 4px solid var(--primary-red);
 }
@@ -269,8 +269,8 @@
 }
 
 .trade-asset-card {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     display: flex;
@@ -282,7 +282,7 @@
 
 .trade-asset-card:hover {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
 }
 
 .trade-asset-info {
@@ -307,7 +307,7 @@
 
 .trade-asset-meta span {
     padding: 2px 8px;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
 }
 
@@ -348,7 +348,7 @@
 .btn-add-asset {
     flex: 1;
     background: transparent;
-    border: var(--border-width) dashed rgba(255, 255, 255, 0.2);
+    border: var(--border-width) dashed var(--rule);
     color: var(--text-gray);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -366,7 +366,7 @@
 .btn-add-asset:hover:not(:disabled) {
     border-color: var(--primary-red);
     border-style: solid;
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
     color: var(--text-white);
 }
 
@@ -410,7 +410,7 @@
     align-items: center;
     margin-bottom: var(--space-lg);
     padding-bottom: var(--space-md);
-    border-bottom: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-bottom: var(--border-width) solid var(--rule);
 }
 
 .section-header h3 {
@@ -435,8 +435,8 @@
 
 /* Trade Card (Inbox/Queue/History) */
 .trade-card {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
     margin-bottom: var(--space-md);
@@ -445,7 +445,7 @@
 
 .trade-card:hover {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
 }
 
 .trade-card-header {
@@ -454,7 +454,7 @@
     align-items: center;
     margin-bottom: var(--space-md);
     padding-bottom: var(--space-md);
-    border-bottom: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-bottom: var(--border-width) solid var(--rule);
 }
 
 .trade-card-title {
@@ -485,7 +485,7 @@
 }
 
 .trade-card-status.pending {
-    background-color: rgba(255, 182, 18, 0.2);
+    background-color: var(--highlight-bg);
     color: var(--accent-yellow);
     border: 1px solid var(--accent-yellow);
 }
@@ -516,7 +516,7 @@
 }
 
 .trade-card-team {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
 }
@@ -573,8 +573,8 @@
     margin: var(--space-md) 0 var(--space-lg);
     padding: var(--space-md);
     border-radius: var(--radius-md);
-    border: var(--border-width) solid rgba(255, 182, 18, 0.35);
-    background: linear-gradient(135deg, rgba(255, 182, 18, 0.10), transparent);
+    border: var(--border-width) solid var(--accent-yellow);
+    background: linear-gradient(135deg, var(--highlight-bg), transparent);
     display: flex;
     gap: var(--space-md);
     align-items: flex-start;
@@ -602,8 +602,8 @@
 }
 
 .pick-result-card {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     cursor: pointer;
@@ -615,7 +615,7 @@
 
 .pick-result-card:hover {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
     transform: translateX(4px);
 }
 
@@ -656,18 +656,18 @@
 
 .pick-result-meta span {
     padding: 2px 8px;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
 }
 
 .pick-tag {
     font-family: var(--font-mono);
     font-weight: 700;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--rule);
 }
 
 .pick-tag.buyin-needed {
-    border-color: rgba(255, 182, 18, 0.65);
+    border-color: var(--accent-yellow);
     color: var(--accent-yellow);
 }
 
@@ -677,12 +677,12 @@
 }
 
 .pick-tag.no-buyin {
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: var(--rule);
     color: var(--text-gray);
 }
 
 .pick-tag.traded {
-    border-color: rgba(239, 62, 66, 0.55);
+    border-color: var(--primary-red);
     color: var(--primary-red);
 }
 
@@ -706,8 +706,8 @@
 
 .filter-select {
     flex: 1;
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-md);
@@ -725,8 +725,8 @@
 }
 
 .player-result-card {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     cursor: pointer;
@@ -738,7 +738,7 @@
 
 .player-result-card:hover {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
     transform: translateX(4px);
 }
 
@@ -761,7 +761,7 @@
 
 .player-result-meta span {
     padding: 2px 8px;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
 }
 
@@ -802,7 +802,7 @@
 
 /* WizBucks Picker Modal */
 .wb-picker-info {
-    background: linear-gradient(135deg, rgba(255, 182, 18, 0.1), transparent);
+    background: linear-gradient(135deg, var(--highlight-bg), transparent);
     border: var(--border-width) solid var(--accent-yellow);
     border-radius: var(--radius-md);
     padding: var(--space-md);
@@ -828,8 +828,8 @@
 }
 
 .trade-preview-column {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
 }
@@ -874,11 +874,11 @@
     font-size: var(--text-sm);
     color: var(--text-white);
     padding: var(--space-xs) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
 }
 
 .trade-preview-note {
-    background-color: rgba(255, 182, 18, 0.1);
+    background-color: var(--highlight-bg);
     border: var(--border-width) solid var(--accent-yellow);
     border-radius: var(--radius-md);
     padding: var(--space-md);
@@ -902,7 +902,7 @@
 .inbox-trade-meta {
     display: flex;
     justify-content: space-around;
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     margin-bottom: var(--space-lg);
@@ -994,7 +994,7 @@
 .spinner {
     width: 40px;
     height: 40px;
-    border: 4px solid rgba(255, 255, 255, 0.1);
+    border: 4px solid var(--rule);
     border-top-color: var(--primary-red);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;

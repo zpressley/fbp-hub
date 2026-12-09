@@ -158,8 +158,8 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.1);
-    border: 3px solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: 3px solid var(--rule);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -197,7 +197,7 @@
 .progress-line {
     width: 80px;
     height: 3px;
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
     margin: 0 var(--space-md);
 }
 
@@ -235,8 +235,8 @@
     flex: 0 0 auto;
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background-color: #111111;
+    border: 1px solid var(--rule);
+    background-color: var(--surface);
     color: var(--text-white);
     font-family: var(--font-mono);
 }
@@ -288,7 +288,7 @@
 /* Prospect Cards */
 .prospect-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-md);
     margin-bottom: var(--space-sm);
@@ -348,15 +348,15 @@
 }
 
 .contract-badge.dc {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
     color: #FFFFFF;
     border: 1px solid #FFFFFF;
 }
 
 .contract-badge.pc {
-    background-color: rgba(255, 182, 18, 0.2);
-    color: #FFB612;
-    border: 1px solid #FFB612;
+    background-color: var(--highlight-bg);
+    color: var(--accent-yellow);
+    border: 1px solid var(--accent-yellow);
 }
 
 .contract-badge.bc {
@@ -397,11 +397,11 @@
 
 .btn-contract.dc {
     background-color: #FFFFFF;
-    color: #EF3E42;
+    color: var(--primary-red);
 }
 
 .btn-contract.pc {
-    background-color: #FFB612;
+    background-color: var(--accent-yellow);
     color: #2B2B2B;
 }
 
@@ -416,7 +416,7 @@
 
 .btn-contract:disabled {
     background-color: rgba(158, 158, 158, 0.3);
-    color: rgba(255, 255, 255, 0.3);
+    color: var(--muted);
     cursor: not-allowed;
     transform: none;
 }
@@ -445,7 +445,7 @@
 /* Slot Sections */
 .slot-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     margin-bottom: var(--space-xl);
@@ -668,7 +668,7 @@
 /* Summary Sections */
 .summary-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-xl);
@@ -698,7 +698,7 @@
 
 .summary-item {
     padding: var(--space-md);
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     border-left: 3px solid var(--primary-red);
     font-family: var(--font-body);
@@ -734,7 +734,7 @@
 
 .summary-table td {
     padding: var(--space-md);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
     font-size: var(--text-base);
 }
 
@@ -771,7 +771,7 @@
     gap: var(--space-md);
     margin-top: var(--space-2xl);
     padding-top: var(--space-xl);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-top: var(--border-width) solid var(--rule);
 }
 
 .nav-buttons-top {
@@ -880,7 +880,7 @@
 }
 
 .confirmation-section {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     padding: var(--space-lg);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-lg);
@@ -908,7 +908,7 @@
 }
 
 .confirmation-totals {
-    background-color: rgba(239, 62, 66, 0.1);
+    background-color: var(--hover);
     padding: var(--space-lg);
     border-radius: var(--radius-md);
     border: 1px solid var(--primary-red);
@@ -929,7 +929,7 @@
 }
 
 .confirmation-totals-row.total {
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid var(--rule);
     padding-top: var(--space-md);
     margin-top: var(--space-sm);
 }
@@ -1095,7 +1095,7 @@
 
 .empty-message i {
     font-size: var(--text-4xl);
-    color: rgba(255, 255, 255, 0.1);
+    color: var(--muted);
     margin-bottom: var(--space-md);
     display: block;
 }

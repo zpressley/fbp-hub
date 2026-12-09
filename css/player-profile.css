@@ -15,7 +15,7 @@
 .spinner {
     width: 48px;
     height: 48px;
-    border: 4px solid rgba(255, 255, 255, 0.1);
+    border: 4px solid var(--rule);
     border-top-color: var(--primary-red);
     border-radius: 50%;
     animation: spin 1s linear infinite;
@@ -50,7 +50,7 @@
 
 /* Player Header */
 .player-header {
-    background: linear-gradient(135deg, var(--bg-charcoal) 0%, rgba(239, 62, 66, 0.08) 100%);
+    background: linear-gradient(135deg, var(--bg-charcoal) 0%, var(--hover) 100%);
     border: var(--border-width-thick) solid var(--team-primary, var(--primary-red));
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
@@ -72,8 +72,8 @@
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-lg);
-    background-color: rgba(255, 255, 255, 0.1);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     color: var(--text-white);
     text-decoration: none;
@@ -112,8 +112,8 @@
     width: 120px;
     height: 120px;
     border-radius: var(--radius-lg);
-    border: 3px solid rgba(255, 255, 255, 0.2);
-    background-color: rgba(0, 0, 0, 0.3);
+    border: 3px solid var(--rule);
+    background-color: var(--hover);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -169,7 +169,7 @@
 }
 
 .age-info {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     color: var(--text-gray);
 }
 
@@ -178,7 +178,7 @@
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-lg);
-    background-color: rgba(255, 182, 18, 0.15);
+    background-color: var(--highlight-bg);
     border: 2px solid var(--team-secondary, var(--accent-yellow));
     border-radius: var(--radius-md);
     font-family: var(--font-body);
@@ -259,7 +259,7 @@
     display: flex;
     gap: var(--space-sm);
     margin-bottom: var(--space-xl);
-    border-bottom: var(--border-width-thick) solid rgba(239, 62, 66, 0.2);
+    border-bottom: var(--border-width-thick) solid var(--rule);
     overflow-x: auto;
 }
 
@@ -282,7 +282,7 @@
 }
 
 .profile-tab:hover {
-    background-color: rgba(239, 62, 66, 0.08);
+    background-color: var(--hover);
     color: var(--text-white);
 }
 
@@ -312,7 +312,7 @@
 
 .overview-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -348,7 +348,7 @@
 .stats-table td {
     padding: var(--space-md);
     text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
     font-size: var(--text-sm);
 }
 
@@ -358,7 +358,7 @@
     color: var(--text-gray);
     text-transform: uppercase;
     font-weight: 700;
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
 }
 
 .stats-table td {
@@ -374,7 +374,7 @@
 }
 
 .stats-table tr:hover {
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
 }
 
 /* Timeline */
@@ -419,7 +419,7 @@
 
 .timeline-content {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
 }
@@ -451,7 +451,7 @@
     gap: var(--space-xs);
     margin-top: var(--space-sm);
     padding-top: var(--space-sm);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--rule);
 }
 
 .timeline-change {
@@ -467,7 +467,7 @@
 }
 
 .change-from {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--muted);
     text-decoration: line-through;
 }
 
@@ -483,7 +483,7 @@
 /* Transaction Log */
 .transaction-item {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-left: 4px solid var(--primary-red);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
@@ -502,7 +502,7 @@
     font-size: var(--text-xs);
     padding: 3px 8px;
     border-radius: var(--radius-sm);
-    background-color: rgba(239, 62, 66, 0.2);
+    background-color: var(--hover);
     color: var(--team-primary, var(--primary-red));
     font-weight: 700;
 }
@@ -529,7 +529,7 @@
 
 /* Info Cards */
 .info-card {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     margin-bottom: var(--space-sm);
@@ -539,7 +539,7 @@
     display: flex;
     justify-content: space-between;
     padding: var(--space-sm) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
 }
 
 .info-row:last-child {
@@ -568,7 +568,7 @@
 
 .empty-state i {
     font-size: var(--text-3xl);
-    color: rgba(255, 255, 255, 0.1);
+    color: var(--muted);
     margin-bottom: var(--space-md);
     display: block;
 }
@@ -576,7 +576,7 @@
 /* Stats Section */
 .stats-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-xl);
@@ -601,7 +601,7 @@
 /* History Section */
 .history-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -625,7 +625,7 @@
 /* Transactions Section */
 .transactions-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -664,7 +664,7 @@
 }
 
 .wb-badge.debit {
-    background-color: rgba(239, 62, 66, 0.2);
+    background-color: var(--hover);
     color: var(--primary-red);
 }
 
@@ -676,7 +676,7 @@
 }
 
 .ownership-period {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-left: 4px solid var(--team-secondary, var(--accent-yellow));
     border-radius: var(--radius-md);
     padding: var(--space-lg);
@@ -759,20 +759,20 @@
 }
 
 .profile-status-badge.status-debuted {
-    background-color: rgba(255, 182, 18, 0.2);
+    background-color: var(--highlight-bg);
     color: var(--accent-yellow);
     border: 1px solid var(--accent-yellow);
 }
 
 .profile-status-badge.status-dropped {
-    background-color: rgba(239, 62, 66, 0.2);
+    background-color: var(--hover);
     color: var(--primary-red);
     border: 1px solid var(--primary-red);
 }
 
 /* FV Grades section */
 .profile-fv-section {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     margin-bottom: var(--space-lg);
@@ -795,7 +795,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     padding: var(--space-xs) var(--space-md);
     border-radius: var(--radius-sm);
 }
@@ -821,7 +821,7 @@
 }
 
 .profile-badge-category {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
 }
@@ -845,7 +845,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background-color: rgba(239, 62, 66, 0.15);
+    background-color: var(--hover);
     border: 1px solid var(--primary-red);
     border-radius: var(--radius-sm);
     padding: 3px 8px;
@@ -944,7 +944,7 @@
     padding: var(--space-sm) var(--space-lg);
     border-radius: var(--radius-md);
     border: var(--border-width) solid var(--team-primary, var(--primary-red));
-    background-color: rgba(239, 62, 66, 0.08);
+    background-color: var(--hover);
     color: var(--text-white);
     font-family: var(--font-body);
     font-weight: 700;

@@ -155,8 +155,8 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.1);
-    border: 3px solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: 3px solid var(--rule);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -194,13 +194,13 @@
 .progress-line {
     width: 60px;
     height: 3px;
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
     margin: 0 var(--space-sm);
 }
 
 /* Draft Picks Summary */
 .draft-picks-summary {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
 }
@@ -217,7 +217,7 @@
     align-items: center;
     padding: var(--space-sm) var(--space-md);
     background-color: var(--bg-charcoal);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
     font-family: var(--font-mono);
     font-size: var(--text-sm);
@@ -235,8 +235,8 @@
 
 .pick-summary-row.removed {
     opacity: 0.4;
-    background-color: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
+    border-color: var(--rule);
 }
 
 .pick-summary-row.taxed {
@@ -263,7 +263,7 @@
 .picks-summary-footer {
     margin-top: var(--space-md);
     padding-top: var(--space-md);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--rule);
     text-align: center;
     color: var(--text-white);
     font-family: var(--font-body);
@@ -379,7 +379,7 @@
 /* Keeper Cards */
 .keeper-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
     margin-bottom: var(--space-md);
@@ -422,7 +422,7 @@
     width: 28px;
     height: 28px;
     border-radius: var(--radius-sm);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid var(--rule);
     background-color: transparent;
     cursor: pointer;
     display: flex;
@@ -451,7 +451,7 @@
     justify-content: space-between;
     align-items: center;
     padding: var(--space-md);
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-sm);
 }
@@ -470,8 +470,8 @@
     font-size: var(--text-sm);
 }
 
-.contract-tier.tc { background-color: rgba(255, 255, 255, 0.2); color: #FFFFFF; border: 1px solid #FFFFFF; }
-.contract-tier.vc { background-color: rgba(255, 182, 18, 0.2); color: #FFB612; border: 1px solid #FFB612; }
+.contract-tier.tc { background-color: var(--hover); color: #FFFFFF; border: 1px solid #FFFFFF; }
+.contract-tier.vc { background-color: var(--highlight-bg); color: var(--accent-yellow); border: 1px solid var(--accent-yellow); }
 .contract-tier.fc { background-color: rgba(30, 136, 199, 0.2); color: #1E88C7; border: 1px solid #1E88C7; }
 
 .contract-advancement {
@@ -506,7 +506,7 @@
 
 .tool-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -549,8 +549,8 @@
 }
 
 .il-tag-slot {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     text-align: center;
@@ -623,8 +623,8 @@
 }
 
 .rat-eligible-player {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     display: flex;
@@ -699,7 +699,7 @@
 
 .buyin-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid rgba(255, 255, 255, 0.2);
+    border: var(--border-width-thick) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     text-align: center;
@@ -807,7 +807,7 @@
 /* Summary Section */
 .summary-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-xl);
@@ -836,7 +836,7 @@
 
 .summary-table td {
     padding: var(--space-md);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
 }
 
 .summary-table td:last-child {
@@ -877,7 +877,7 @@
 
 .summary-item {
     padding: var(--space-md);
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     border-left: 3px solid var(--primary-red);
 }
@@ -931,7 +931,7 @@
     gap: var(--space-md);
     margin-top: var(--space-2xl);
     padding-top: var(--space-xl);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-top: var(--border-width) solid var(--rule);
 }
 
 .nav-buttons-top {
@@ -1038,7 +1038,7 @@
 }
 
 .confirmation-section {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     padding: var(--space-lg);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-lg);
@@ -1064,7 +1064,7 @@
 }
 
 .confirmation-totals {
-    background-color: rgba(239, 62, 66, 0.1);
+    background-color: var(--hover);
     padding: var(--space-lg);
     border-radius: var(--radius-md);
     border: 1px solid var(--primary-red);
@@ -1084,7 +1084,7 @@
 }
 
 .confirmation-totals-row.total {
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid var(--rule);
     padding-top: var(--space-md);
     margin-top: var(--space-sm);
 }
@@ -1112,14 +1112,14 @@
     align-items: center;
     padding: var(--space-md) var(--space-lg);
     background-color: var(--bg-charcoal);
-    border: 2px solid rgba(255, 255, 255, 0.1);
+    border: 2px solid var(--rule);
     border-radius: var(--radius-md);
     transition: all var(--transition-normal);
 }
 
 .pick-selection-item:not(.purchased):hover {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
 }
 
 .pick-selection-item.purchased {

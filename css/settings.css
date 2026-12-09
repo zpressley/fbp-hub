@@ -77,7 +77,7 @@
 /* Settings Section */
 .settings-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     margin-bottom: var(--space-2xl);
@@ -138,7 +138,7 @@
     font-size: var(--text-xs);
     color: var(--primary-red);
     padding: 2px 8px;
-    background-color: rgba(239, 62, 66, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
     font-weight: 700;
 }
@@ -148,7 +148,7 @@
     font-size: var(--text-xs);
     color: var(--text-gray);
     padding: 2px 8px;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
 }
 
@@ -175,8 +175,8 @@
 
 .color-hex-input {
     flex: 1;
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -193,8 +193,8 @@
 
 .btn-reset-color,
 .btn-clear-color {
-    background-color: rgba(255, 255, 255, 0.1);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-gray);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -222,7 +222,7 @@
 
 /* Preset Colors */
 .preset-colors {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-2xl);
@@ -243,8 +243,8 @@
 }
 
 .btn-preset {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -260,14 +260,14 @@
 
 .btn-preset:hover {
     border-color: var(--accent-yellow);
-    background-color: rgba(255, 182, 18, 0.1);
+    background-color: var(--highlight-bg);
 }
 
 .preset-swatch {
     width: 40px;
     height: 30px;
     border-radius: var(--radius-sm);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid var(--rule);
 }
 
 /* Website Theme picker */
@@ -279,8 +279,8 @@
 }
 
 .theme-swatch-btn {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -294,7 +294,7 @@
 
 .theme-swatch-btn:hover {
     border-color: var(--accent-yellow);
-    background-color: rgba(255, 182, 18, 0.1);
+    background-color: var(--highlight-bg);
 }
 
 .theme-swatch-btn.selected {
@@ -307,7 +307,7 @@
     height: 36px;
     border-radius: var(--radius-sm);
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid var(--rule);
 }
 
 .theme-swatch-preview span {
@@ -332,7 +332,7 @@
     justify-content: flex-end;
     gap: var(--space-md);
     padding-top: var(--space-xl);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-top: var(--border-width) solid var(--rule);
 }
 
 /* Future Settings */
@@ -343,8 +343,8 @@
 }
 
 .future-setting-item {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     display: flex;
@@ -370,7 +370,7 @@
     font-size: var(--text-xs);
     color: var(--text-gray);
     padding: 3px 8px;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
 }
 

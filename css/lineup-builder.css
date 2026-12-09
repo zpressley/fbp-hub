@@ -17,8 +17,8 @@
   align-items: center;
   gap: 5px;
   padding: 8px 10px;
-  background: rgba(0,0,0,.15);
-  border-bottom: 1px solid rgba(255,255,255,.05);
+  background: var(--hover);
+  border-bottom: 1px solid var(--rule);
 }
 
 .lb-season-label {
@@ -34,7 +34,7 @@
 .lb-season-btn {
   padding: 4px 11px;
   background: transparent;
-  border: 1px solid rgba(255,255,255,.08);
+  border: 1px solid var(--rule);
   border-radius: 3px;
   color: rgba(200,200,200,.6);
   font-family: var(--font-mono);
@@ -45,8 +45,8 @@
 }
 
 .lb-season-btn.active {
-  background: rgba(239,62,66,.11);
-  border-color: rgba(239,62,66,.35);
+  background: var(--hover);
+  border-color: var(--rule);
   color: var(--text-white);
 }
 
@@ -57,17 +57,17 @@
   font-size: .7rem;
   letter-spacing: .9px;
   text-transform: uppercase;
-  color: #FFB612;
+  color: var(--accent-yellow);
   padding: 9px 10px 4px;
   display: flex;
   align-items: center;
   gap: 6px;
-  border-bottom: 1px solid rgba(255,255,255,.04);
-  background: rgba(0,0,0,.12);
+  border-bottom: 1px solid var(--rule);
+  background: var(--hover);
 }
 
 .lb-section-hdr i {
-  color: #FFB612;
+  color: var(--accent-yellow);
   font-size: .6rem;
 }
 
@@ -79,14 +79,14 @@
 
 /* ── Scroll container ─────────────────────────────────────────── */
 .lb-scroll-container {
-  background: rgba(0,0,0,.08);
+  background: var(--hover);
 }
 
 /* ── Header row ───────────────────────────────────────────────── */
 .lb-header-row {
   display: flex;
-  background: rgba(0,0,0,.25);
-  border-bottom: 1px solid rgba(239,62,66,.18);
+  background: var(--hover);
+  border-bottom: 1px solid var(--rule);
 }
 
 .lb-hdr-pos {
@@ -132,19 +132,19 @@
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: .68rem;
-  color: #FFB612;
+  color: var(--accent-yellow);
   white-space: nowrap;
 }
 
 /* ── Player row ───────────────────────────────────────────────── */
 .lb-player-row {
   display: flex;
-  border-bottom: 1px solid rgba(255,255,255,.025);
+  border-bottom: 1px solid var(--rule);
   min-height: 38px;
 }
 
 .lb-row-bench {
-  background: rgba(0,0,0,.15);
+  background: var(--hover);
 }
 
 .lb-row-pos {
@@ -175,7 +175,7 @@
 
 .lb-player-select {
   width: 100%;
-  background: rgba(0,0,0,.2);
+  background: var(--hover);
   border: none;
   border-radius: 3px;
   color: var(--text-white);
@@ -196,17 +196,17 @@
 }
 
 .lb-player-select:hover {
-  background: rgba(0,0,0,.35);
+  background: var(--hover);
 }
 
 .lb-player-select:focus {
   outline: none;
-  background: rgba(239,62,66,.08);
+  background: var(--hover);
   box-shadow: 0 0 0 1px rgba(239,62,66,.3);
 }
 
 .lb-player-select option {
-  background: #1a1a1a;
+  background: var(--surface);
   color: var(--text-white);
 }
 
@@ -237,13 +237,13 @@
   letter-spacing: .2px;
 }
 
-.lb-inline-contract.tc  { color: #bbb; border-color: #555; }
-.lb-inline-contract.vc  { color: #FFB612; border-color: rgba(255,182,18,.35); }
-.lb-inline-contract.fc  { color: #EF3E42; border-color: rgba(239,62,66,.35); }
+.lb-inline-contract.tc  { color: var(--muted); border-color: var(--rule); }
+.lb-inline-contract.vc  { color: var(--accent-yellow); border-color: var(--accent-yellow); }
+.lb-inline-contract.fc  { color: var(--primary-red); border-color: var(--rule); }
 .lb-inline-contract.rookie { color: #22c55e; border-color: rgba(34,197,94,.3); }
-.lb-inline-contract.bc  { color: #FFB612; border-color: rgba(255,182,18,.35); }
+.lb-inline-contract.bc  { color: var(--accent-yellow); border-color: var(--accent-yellow); }
 .lb-inline-contract.pc  { color: #5bb8f5; border-color: rgba(91,184,245,.35); }
-.lb-inline-contract.dc  { color: #EF3E42; border-color: rgba(239,62,66,.35); }
+.lb-inline-contract.dc  { color: var(--primary-red); border-color: var(--rule); }
 
 .lb-inline-team {
   font-family: var(--font-mono);
@@ -274,7 +274,7 @@
   padding: 0 2px;
   font-family: var(--font-mono);
   font-size: .7rem;
-  color: rgba(255,255,255,.85);
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -284,13 +284,13 @@
 }
 
 .lb-sv.dim {
-  color: rgba(170,170,170,.18);
+  color: var(--muted);
 }
 
 /* ── Farm system ──────────────────────────────────────────────── */
 .lb-farm-groups {
   padding: 0 10px 10px;
-  background: rgba(0,0,0,.12);
+  background: var(--hover);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -298,7 +298,7 @@
 
 .lb-farm-group {
   border-radius: 4px;
-  border: 1px solid rgba(255,255,255,.04);
+  border: 1px solid var(--rule);
   overflow: hidden;
 }
 
@@ -313,9 +313,9 @@
 }
 
 .lb-farm-hdr.bc {
-  color: #FFB612;
-  background: rgba(255,182,18,.08);
-  border-bottom: 1px solid rgba(255,182,18,.15);
+  color: var(--accent-yellow);
+  background: var(--highlight-bg);
+  border-bottom: 1px solid var(--accent-yellow);
 }
 
 .lb-farm-hdr.pc {
@@ -325,9 +325,9 @@
 }
 
 .lb-farm-hdr.dc {
-  color: #EF3E42;
-  background: rgba(239,62,66,.04);
-  border-bottom: 1px solid rgba(239,62,66,.12);
+  color: var(--primary-red);
+  background: var(--hover);
+  border-bottom: 1px solid var(--rule);
 }
 
 .lb-farm-count {
@@ -338,7 +338,7 @@
 }
 
 .lb-farm-players {
-  background: rgba(0,0,0,.08);
+  background: var(--hover);
 }
 
 .lb-farm-row {
@@ -346,7 +346,7 @@
   align-items: center;
   gap: 7px;
   padding: 5px 9px;
-  border-bottom: 1px solid rgba(255,255,255,.02);
+  border-bottom: 1px solid var(--rule);
 }
 
 .lb-farm-row:last-child {
@@ -357,7 +357,7 @@
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: .58rem;
-  color: rgba(170,170,170,.35);
+  color: var(--muted);
   min-width: 22px;
 }
 
@@ -372,17 +372,17 @@
 .lb-farm-org {
   font-family: var(--font-mono);
   font-size: .52rem;
-  color: rgba(170,170,170,.3);
+  color: var(--muted);
 }
 
 .lb-farm-rank {
   font-family: var(--font-mono);
   font-size: .54rem;
-  color: #FFB612;
-  background: rgba(255,182,18,.06);
+  color: var(--accent-yellow);
+  background: var(--highlight-bg);
   padding: 1px 5px;
   border-radius: 2px;
-  border: 1px solid rgba(255,182,18,.15);
+  border: 1px solid var(--accent-yellow);
 }
 
 /* ── Empty states ─────────────────────────────────────────────── */
@@ -392,10 +392,10 @@
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  color: rgba(170,170,170,.3);
+  color: var(--muted);
   font-family: var(--font-title);
   font-size: .78rem;
-  background: rgba(0,0,0,.08);
+  background: var(--hover);
 }
 
 /* ── Mobile (< 768px) ─────────────────────────────────────────── */

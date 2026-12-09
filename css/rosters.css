@@ -45,7 +45,7 @@
 }
 
 .roster-type-btn:hover {
-    background-color: rgba(239, 62, 66, 0.15);
+    background-color: var(--hover);
 }
 
 .roster-type-btn.active {
@@ -139,8 +139,8 @@
 }
 
 .position-group {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     overflow: hidden;
 }
@@ -167,12 +167,12 @@
 .roster-depth-table th,
 .roster-depth-table td {
     padding: var(--space-sm) var(--space-xs);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
     text-align: left;
 }
 
 .roster-depth-table th {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--hover);
     color: var(--text-gray);
     font-weight: 700;
     font-size: var(--text-2xs);
@@ -185,7 +185,7 @@
 }
 
 .roster-depth-table tr:hover {
-    background-color: rgba(239, 62, 66, 0.08);
+    background-color: var(--hover);
 }
 
 .roster-status {
@@ -202,7 +202,7 @@
  * - Rookie TC (R / R-*, TC-R): legacy blue
  */
 .roster-status.tc { color: #FFFFFF; }
-.roster-status.vc { color: #FFB612; }
+.roster-status.vc { color: var(--accent-yellow); }
 .roster-status.fc { color: var(--primary-red); }
 .roster-status.rookie { color: var(--legacy-blue); }
 
@@ -258,7 +258,7 @@
 }
 
 .roster-player:hover {
-    background-color: rgba(239, 62, 66, 0.08);
+    background-color: var(--hover);
     border-left-color: var(--primary-red);
 }
 
@@ -306,7 +306,7 @@
 /* Roster Summary */
 .roster-summary {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     padding: var(--space-md);
     border-radius: var(--radius-md);
     margin-top: var(--space-md);
@@ -442,11 +442,11 @@
 
 /* Highlight rows with Top 100 prospects */
 .roster-depth-table tr.has-top100 {
-    background-color: rgba(255, 182, 18, 0.08);
+    background-color: var(--highlight-bg);
 }
 
 .roster-depth-table tr.has-top100:hover {
-    background-color: rgba(255, 182, 18, 0.15);
+    background-color: var(--highlight-bg);
 }
 
 /* Prospect contract table adjustments */

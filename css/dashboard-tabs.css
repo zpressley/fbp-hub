@@ -9,7 +9,7 @@
   align-items: center;
   gap: 10px;
   padding: 28px 0;
-  color: rgba(170,170,170,.45);
+  color: var(--muted);
   font-family: var(--font-title);
   font-size: .88rem;
 }
@@ -20,7 +20,7 @@
   align-items: center;
   gap: 10px;
   padding: 36px 20px;
-  color: rgba(170,170,170,.35);
+  color: var(--muted);
   font-family: var(--font-title);
   font-size: .85rem;
   text-align: center;
@@ -55,7 +55,7 @@
 .dash-team-meta {
   font-family: var(--font-title);
   font-size: .8rem;
-  color: rgba(170,170,170,.5);
+  color: var(--muted);
   letter-spacing: .5px;
   margin-top: 2px;
 }
@@ -78,14 +78,14 @@
 .dash-matchup-vs {
   font-family: var(--font-title);
   font-size: .78rem;
-  color: rgba(170,170,170,.5);
+  color: var(--muted);
 }
 
 /* ── Tab bar ──────────────────────────────────────────────────── */
 .dash-tabs {
   display: flex;
-  background: #1a1a1a;
-  border: 1px solid rgba(255,255,255,.06);
+  background: var(--surface);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-md);
   overflow: hidden;
   margin-bottom: 0;
@@ -101,7 +101,7 @@
   padding: 11px 6px;
   background: transparent;
   border: none;
-  color: rgba(170,170,170,.5);
+  color: var(--muted);
   font-family: var(--font-title);
   font-weight: 700;
   font-size: .75rem;
@@ -118,19 +118,19 @@
 .dash-tab.active {
   color: var(--text-white);
   border-bottom-color: var(--team-primary, var(--primary-red));
-  background: rgba(255,255,255,.03);
+  background: var(--hover);
 }
 
 .dash-tab:hover:not(.active) {
   color: var(--text-white);
-  background: rgba(255,255,255,.04);
+  background: var(--hover);
 }
 
 /* ── Panel container ───────────────────────────────────────────── */
 .dash-panels-outer {
   overflow: hidden;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
-  border: 1px solid rgba(255,255,255,.06);
+  border: 1px solid var(--rule);
   border-top: none;
   background: var(--bg-charcoal);
   margin-bottom: var(--space-xl);
@@ -171,7 +171,7 @@
   font-size: .72rem;
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: rgba(170,170,170,.45);
+  color: var(--muted);
   padding: var(--space-md) 0 var(--space-sm);
   display: flex;
   align-items: center;
@@ -185,9 +185,9 @@
   gap: 6px;
   margin-top: var(--space-md);
   padding: 8px 14px;
-  border: 1px solid rgba(255,255,255,.1);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  color: rgba(170,170,170,.55);
+  color: var(--muted);
   font-family: var(--font-title);
   font-weight: 700;
   font-size: .75rem;
@@ -199,15 +199,15 @@
 
 .dash-link-btn:hover {
   color: var(--text-white);
-  border-color: rgba(255,255,255,.25);
-  background: rgba(255,255,255,.04);
+  border-color: var(--rule);
+  background: var(--hover);
 }
 
 /* ── WizBucks bar ──────────────────────────────────────────────── */
 .dash-wb-row {
   display: flex;
-  background: #141414;
-  border: 1px solid rgba(255,255,255,.06);
+  background: var(--surface);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   margin-bottom: var(--space-md);
   overflow: hidden;
@@ -219,7 +219,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 9px 12px;
-  border-right: 1px solid rgba(255,255,255,.05);
+  border-right: 1px solid var(--rule);
 }
 
 .dash-wb-cell:last-child { border-right: none; }
@@ -230,7 +230,7 @@
   font-size: .6rem;
   letter-spacing: .7px;
   text-transform: uppercase;
-  color: rgba(170,170,170,.4);
+  color: var(--muted);
 }
 
 .dash-wb-val {
@@ -256,7 +256,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255,255,255,.04);
+  border-bottom: 1px solid var(--rule);
   font-family: var(--font-title);
   font-size: .88rem;
 }
@@ -290,7 +290,7 @@
 }
 
 .dash-bid-win  { color: #22c55e; }
-.dash-bid-lose { color: rgba(170,170,170,.4); }
+.dash-bid-lose { color: var(--muted); }
 
 /* ── Transaction filter chips ──────────────────────────────────── */
 .dash-txn-filter-bar {
@@ -303,9 +303,9 @@
 .dash-txn-chip {
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.12);
+  border: 1px solid var(--rule);
   background: transparent;
-  color: rgba(170,170,170,.55);
+  color: var(--muted);
   font-family: var(--font-title);
   font-weight: 700;
   font-size: .72rem;
@@ -316,7 +316,7 @@
 }
 
 .dash-txn-chip:hover {
-  border-color: rgba(255,255,255,.28);
+  border-color: var(--rule);
   color: var(--text-white);
 }
 
@@ -337,9 +337,9 @@
   flex: 1;
   padding: 7px;
   background: transparent;
-  border: 1px solid rgba(255,255,255,.1);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  color: rgba(170,170,170,.5);
+  color: var(--muted);
   font-family: var(--font-title);
   font-weight: 700;
   font-size: .78rem;
@@ -350,8 +350,8 @@
 }
 
 .dash-board-type-btn.active {
-  background: rgba(239,62,66,.12);
-  border-color: rgba(239,62,66,.4);
+  background: var(--hover);
+  border-color: var(--rule);
   color: var(--text-white);
 }
 
@@ -363,8 +363,8 @@
 
 .dash-board-search {
   flex: 1;
-  background: #141414;
-  border: 1px solid rgba(255,255,255,.1);
+  background: var(--surface);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   color: var(--text-white);
   font-family: var(--font-title);
@@ -380,7 +380,7 @@
 .dash-board-save-btn {
   padding: 7px 14px;
   background: transparent;
-  border: 1px solid rgba(239,62,66,.35);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   color: var(--primary-red);
   font-family: var(--font-title);
@@ -393,7 +393,7 @@
 }
 
 .dash-board-save-btn:hover {
-  background: rgba(239,62,66,.1);
+  background: var(--hover);
   border-color: var(--primary-red);
 }
 
@@ -413,10 +413,10 @@
   font-size: .72rem;
   letter-spacing: .7px;
   text-transform: uppercase;
-  color: rgba(170,170,170,.45);
+  color: var(--muted);
   padding-bottom: 6px;
   margin-bottom: 6px;
-  border-bottom: 1px solid rgba(255,255,255,.06);
+  border-bottom: 1px solid var(--rule);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -424,11 +424,11 @@
 
 .dash-board-count {
   font-family: var(--font-mono);
-  background: rgba(255,255,255,.06);
+  background: var(--hover);
   border-radius: 99px;
   padding: 0 6px;
   font-size: .68rem;
-  color: rgba(170,170,170,.5);
+  color: var(--muted);
 }
 
 .dash-targets-list,
@@ -442,7 +442,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 0;
-  border-bottom: 1px solid rgba(255,255,255,.04);
+  border-bottom: 1px solid var(--rule);
   cursor: grab;
 }
 
@@ -468,12 +468,12 @@
 .dash-board-pos {
   font-family: var(--font-mono);
   font-size: .68rem;
-  color: rgba(170,170,170,.4);
+  color: var(--muted);
 }
 
 .dash-board-item.drafted .dash-board-name {
   text-decoration: line-through;
-  color: rgba(170,170,170,.35);
+  color: var(--muted);
 }
 
 .dash-avail-item {
@@ -481,19 +481,19 @@
   align-items: center;
   gap: 8px;
   padding: 6px 0;
-  border-bottom: 1px solid rgba(255,255,255,.04);
+  border-bottom: 1px solid var(--rule);
   cursor: pointer;
   transition: background .12s;
 }
 
-.dash-avail-item:hover { background: rgba(255,255,255,.03); }
+.dash-avail-item:hover { background: var(--hover); }
 .dash-avail-item:last-child { border-bottom: none; }
 
 .dash-avail-add {
   background: transparent;
-  border: 1px solid rgba(255,255,255,.1);
+  border: 1px solid var(--rule);
   border-radius: 3px;
-  color: rgba(170,170,170,.4);
+  color: var(--muted);
   width: 22px;
   height: 22px;
   display: flex;
@@ -512,8 +512,8 @@
 
 /* ── Quick Actions (FLEX WRAP BUTTONS) ──────────────────── */
 .dash-qa-section {
-  background: #1a1a1a;
-  border: 1px solid rgba(255,255,255,.06);
+  background: var(--surface);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-md);
   padding: var(--space-md) var(--space-md) var(--space-lg);
   margin-bottom: var(--space-xl);
@@ -552,10 +552,10 @@
   font-size: .72rem;
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: rgba(170,170,170,.45);
+  color: var(--muted);
   padding-bottom: var(--space-sm);
   margin-bottom: var(--space-md);
-  border-bottom: 1px solid rgba(255,255,255,.06);
+  border-bottom: 1px solid var(--rule);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -582,7 +582,7 @@
 
 .dash-qa-tile {
   background: transparent;
-  border: 1px solid rgba(255,255,255,.12);
+  border: 1px solid var(--rule);
   border-radius: 4px;
   padding: 8px 16px;
   font-family: var(--font-title);
@@ -599,7 +599,7 @@
 }
 
 .dash-qa-tile:hover {
-  background: rgba(239,62,66,.08);
+  background: var(--hover);
   border-color: var(--primary-red);
 }
 
@@ -610,7 +610,7 @@
 
 /* ── Manager Notes ─────────────────────────────────────────────── */
 .dash-notes-section {
-  border-top: 1px solid rgba(255,255,255,.06);
+  border-top: 1px solid var(--rule);
   padding-top: var(--space-md);
 }
 
@@ -627,7 +627,7 @@
   font-size: .72rem;
   letter-spacing: .5px;
   text-transform: uppercase;
-  color: rgba(170,170,170,.45);
+  color: var(--muted);
   display: flex;
   align-items: center;
   gap: 5px;
@@ -636,7 +636,7 @@
 .dash-notes-private {
   font-family: var(--font-title);
   font-size: .62rem;
-  color: rgba(170,170,170,.3);
+  color: var(--muted);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -644,8 +644,8 @@
 
 .dash-notes-textarea {
   width: 100%;
-  background: #141414;
-  border: 1px solid rgba(255,255,255,.08);
+  background: var(--surface);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   color: var(--text-white);
   font-family: var(--font-title);
@@ -660,7 +660,7 @@
 
 .dash-notes-textarea:focus {
   outline: none;
-  border-color: rgba(255,255,255,.2);
+  border-color: var(--rule);
 }
 
 .dash-notes-footer {
@@ -673,15 +673,15 @@
 .dash-notes-count {
   font-family: var(--font-mono);
   font-size: .65rem;
-  color: rgba(170,170,170,.3);
+  color: var(--muted);
 }
 
 .dash-notes-save {
   padding: 5px 12px;
   background: transparent;
-  border: 1px solid rgba(255,255,255,.1);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  color: rgba(170,170,170,.5);
+  color: var(--muted);
   font-family: var(--font-title);
   font-weight: 700;
   font-size: .72rem;
@@ -694,7 +694,7 @@
 }
 
 .dash-notes-save:hover {
-  border-color: rgba(255,255,255,.25);
+  border-color: var(--rule);
   color: var(--text-white);
 }
 

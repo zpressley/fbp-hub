@@ -19,7 +19,7 @@
 
 /* Roster Math */
 .roster-math {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-bottom: var(--space-xl);
@@ -43,7 +43,7 @@
 }
 
 .math-row.buyin-penalty {
-    background: rgba(255, 182, 18, 0.1);
+    background: var(--highlight-bg);
     padding: var(--space-sm) var(--space-md);
     margin: var(--space-xs) calc(-1 * var(--space-lg));
     padding-left: calc(var(--space-lg) + var(--space-sm));
@@ -69,7 +69,7 @@
 }
 
 .picks-section.removed {
-    border-left-color: #666;
+    border-left-color: var(--rule);
 }
 
 .picks-section.taxed {
@@ -102,7 +102,7 @@
     justify-content: space-between;
     align-items: center;
     padding: var(--space-md);
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--hover);
     border-radius: var(--radius-sm);
     min-height: 50px;
 }
@@ -113,7 +113,7 @@
 }
 
 .pick-row.taxed {
-    background: rgba(239, 62, 66, 0.1);
+    background: var(--hover);
     border: 1px solid var(--primary-red);
 }
 
@@ -161,7 +161,7 @@
 
 /* KAP Summary */
 .kap-summary {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-bottom: var(--space-xl);
@@ -182,13 +182,13 @@
 }
 
 .spend-row.tax {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--rule);
     margin-top: var(--space-sm);
     padding-top: var(--space-md);
 }
 
 .confirmation-warning {
-    background: rgba(239, 62, 66, 0.1);
+    background: var(--hover);
     border: 2px solid var(--primary-red);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
@@ -211,7 +211,7 @@
 
 /* Tax Error Modal */
 .error-message {
-    background: rgba(239, 62, 66, 0.1);
+    background: var(--hover);
     border: 2px solid var(--primary-red);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
@@ -251,12 +251,12 @@
 }
 
 .picks-checklist li.missing-pick {
-    background: rgba(239, 62, 66, 0.1);
+    background: var(--hover);
     color: var(--primary-red);
 }
 
 .solution-options {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
 }
@@ -292,7 +292,7 @@
 }
 
 .modal-header.error {
-    background: rgba(239, 62, 66, 0.2);
+    background: var(--hover);
     border-bottom-color: var(--primary-red);
 }
 
@@ -339,7 +339,7 @@
 
 /* Buy-In Effects Display */
 .buyin-effects {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin: var(--space-lg) 0;
@@ -370,7 +370,7 @@
 }
 
 .modal-error {
-    background: rgba(239, 62, 66, 0.2);
+    background: var(--hover);
     border: 2px solid var(--primary-red);
     border-radius: var(--radius-md);
     padding: var(--space-lg);

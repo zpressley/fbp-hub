@@ -59,7 +59,7 @@
 
 .balance-card.selected {
     border-color: var(--accent-yellow);
-    background-color: rgba(255, 182, 18, 0.08);
+    background-color: var(--highlight-bg);
 }
 
 .balance-team {
@@ -88,7 +88,7 @@
 /* Ledger Filters */
 .ledger-filters {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    border: var(--border-width) solid var(--rule);
     padding: var(--space-lg);
     border-radius: var(--radius-lg);
     margin-bottom: var(--space-lg);
@@ -122,7 +122,7 @@
 
 .filter-select {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);

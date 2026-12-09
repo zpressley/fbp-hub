@@ -16,8 +16,8 @@
 
 /* ---- Input Area ---- */
 .query-input-area {
-    background-color: rgba(0, 0, 0, 0.25);
-    border: 2px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--hover);
+    border: 2px solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-xl);
     margin-bottom: var(--space-xl);
@@ -44,8 +44,8 @@
 .query-textarea {
     width: 100%;
     min-height: 180px;
-    background-color: rgba(0, 0, 0, 0.4);
-    border: 2px solid rgba(255, 255, 255, 0.12);
+    background-color: var(--hover);
+    border: 2px solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     color: var(--text-white);
@@ -63,7 +63,7 @@
 }
 
 .query-textarea::placeholder {
-    color: rgba(255, 255, 255, 0.25);
+    color: var(--muted);
     font-style: italic;
 }
 
@@ -185,7 +185,7 @@
 /* Results Table */
 .query-table-container {
     overflow-x: auto;
-    border: 2px solid rgba(255, 255, 255, 0.08);
+    border: 2px solid var(--rule);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-lg);
 }
@@ -197,7 +197,7 @@
 }
 
 .query-results-table thead {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--hover);
     position: sticky;
     top: 0;
     z-index: 1;
@@ -217,7 +217,7 @@
 
 .query-results-table td {
     padding: var(--space-sm) var(--space-sm);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
     vertical-align: middle;
     color: var(--text-white);
 }
@@ -227,7 +227,7 @@
 }
 
 .query-results-table tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.04);
+    background-color: var(--hover);
 }
 
 .query-results-table tbody tr.row-exact {
@@ -312,12 +312,12 @@
     border-radius: 4px;
     font-size: 11px;
     font-weight: 700;
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
     color: var(--text-white);
 }
 
 .owner-badge.unowned {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     color: var(--text-gray);
     font-style: italic;
 }

@@ -78,7 +78,7 @@
 }
 
 .add-player-section {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-xl);
     margin-bottom: var(--space-lg);
@@ -114,7 +114,7 @@
     gap: var(--space-md);
     margin-top: var(--space-lg);
     padding-top: var(--space-lg);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--rule);
 }
 
 .enrich-hint {
@@ -175,7 +175,7 @@
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-sm);
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
     font-size: var(--text-sm);
 }
@@ -253,7 +253,7 @@
 }
 
 .duplicate-entry {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);
     margin: var(--space-xs) 0;
@@ -271,7 +271,7 @@
 .bulk-preview-list {
     max-height: 300px;
     overflow-y: auto;
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     margin-bottom: var(--space-lg);
@@ -279,7 +279,7 @@
 
 .bulk-preview-item {
     padding: var(--space-sm) var(--space-md);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -302,7 +302,7 @@
 
 .bulk-graduation-options,
 .bulk-contract-options {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     padding: var(--space-lg);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-lg);
@@ -339,9 +339,9 @@
 .alt-names-section {
     margin-top: var(--space-lg);
     padding: var(--space-lg);
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--rule);
 }
 
 .alt-names-section h4 {
@@ -383,7 +383,7 @@
 .alt-name-remove {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--muted);
     cursor: pointer;
     padding: 0 2px;
     font-size: 10px;
@@ -422,15 +422,15 @@
 
 /* UPID Card */
 .upid-card {
-    background-color: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--hover);
+    border: 1px solid var(--rule);
     border-radius: var(--radius-md);
     overflow: hidden;
     transition: border-color 0.15s;
 }
 
 .upid-card:hover {
-    border-color: rgba(255, 255, 255, 0.15);
+    border-color: var(--rule);
 }
 
 .upid-card-header {
@@ -443,7 +443,7 @@
 }
 
 .upid-card-header:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: var(--hover);
 }
 
 .upid-card-main {
@@ -459,7 +459,7 @@
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-gray);
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--hover);
     padding: 2px 8px;
     border-radius: var(--radius-sm);
     white-space: nowrap;
@@ -511,9 +511,9 @@
 
 /* UPID Card Detail (expanded) */
 .upid-card-detail {
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--rule);
     padding: var(--space-lg);
-    background-color: rgba(0, 0, 0, 0.15);
+    background-color: var(--hover);
 }
 
 .upid-detail-section {
@@ -561,7 +561,7 @@
     display: flex;
     gap: var(--space-sm);
     padding-top: var(--space-md);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--rule);
     margin-top: var(--space-md);
 }
 
@@ -569,9 +569,9 @@
 .upid-merge-search {
     margin-top: var(--space-md);
     padding: var(--space-lg);
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--rule);
 }
 
 .upid-edit-form h5,
@@ -616,7 +616,7 @@
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-md);
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background-color 0.15s;
@@ -633,7 +633,7 @@
 
 /* Add UPID Form */
 .upid-add-form {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border: 1px solid rgba(66, 165, 245, 0.3);
     border-radius: var(--radius-md);
     padding: var(--space-lg);

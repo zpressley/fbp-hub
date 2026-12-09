@@ -42,15 +42,15 @@
             z-index: 2;
         }
         .standings-table th {
-            background: #1a1a1a;
-            color: rgba(170,170,170,.6);
+            background: var(--surface);
+            color: var(--muted);
             font-size: .68rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: .6px;
             padding: 10px 8px;
             text-align: center;
-            border-bottom: 2px solid rgba(255,255,255,.08);
+            border-bottom: 2px solid var(--rule);
             cursor: pointer;
             user-select: none;
             white-space: nowrap;
@@ -70,14 +70,14 @@
         .standings-table td {
             padding: 9px 8px;
             text-align: center;
-            border-bottom: 1px solid rgba(255,255,255,.04);
+            border-bottom: 1px solid var(--rule);
             color: var(--text-white);
             vertical-align: middle;
         }
         .standings-table tbody tr { transition: background .12s; }
-        .standings-table tbody tr:hover { background: rgba(255,255,255,.03); }
-        .standings-table tbody tr.my-team { background: rgba(255,182,18,.06); }
-        .standings-table tbody tr.my-team:hover { background: rgba(255,182,18,.1); }
+        .standings-table tbody tr:hover { background: var(--hover); }
+        .standings-table tbody tr.my-team { background: var(--highlight-bg); }
+        .standings-table tbody tr.my-team:hover { background: var(--highlight-bg); }
 
         .td-rank {
             font-family: var(--font-mono);
@@ -114,18 +114,18 @@
         .td-cat {
             font-family: var(--font-mono);
             font-size: .8rem;
-            color: rgba(170,170,170,.7);
+            color: var(--muted);
         }
 
         /* Category group dividers */
-        .th-bat-start { border-left: 2px solid rgba(255,255,255,.08); }
-        .th-pitch-start { border-left: 2px solid rgba(255,255,255,.08); }
-        .td-bat-start { border-left: 2px solid rgba(255,255,255,.04); }
-        .td-pitch-start { border-left: 2px solid rgba(255,255,255,.04); }
+        .th-bat-start { border-left: 2px solid var(--rule); }
+        .th-pitch-start { border-left: 2px solid var(--rule); }
+        .td-bat-start { border-left: 2px solid var(--rule); }
+        .td-pitch-start { border-left: 2px solid var(--rule); }
 
         /* Display-only categories (H/AB, IP) — slightly muted */
-        .th-display { color: rgba(170,170,170,.35); font-style: italic; }
-        .td-display { color: rgba(170,170,170,.45); }
+        .th-display { color: var(--muted); font-style: italic; }
+        .td-display { color: var(--muted); }
 
         /* IP Min risk coloring — placed after .td-display so it wins the tie */
         .ip-risk-red { color: #ef4444; font-weight: 700; }
@@ -142,7 +142,7 @@
             font-family: var(--font-title);
             font-size: .68rem;
             letter-spacing: .3px;
-            color: rgba(170,170,170,.8);
+            color: var(--muted);
         }
         .leaders-legend.visible { display: flex; gap: 14px; margin-top: 2px; }
         .leaders-legend .legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -163,14 +163,14 @@
         }
         .standings-view-toggle {
             display: inline-flex;
-            border: 1px solid rgba(255,255,255,.15);
+            border: 1px solid var(--rule);
             border-radius: 6px;
             overflow: hidden;
         }
         .view-toggle-btn {
             background: transparent;
             border: none;
-            color: rgba(170,170,170,.8);
+            color: var(--muted);
             font-family: var(--font-title);
             font-size: .72rem;
             font-weight: 700;
@@ -181,18 +181,18 @@
             transition: background .12s, color .12s;
         }
         .standings-view-toggle .view-toggle-btn + .view-toggle-btn {
-            border-left: 1px solid rgba(255,255,255,.15);
+            border-left: 1px solid var(--rule);
         }
         .view-toggle-btn.active { background: var(--primary-red); color: #fff; }
-        .view-toggle-btn:not(.active):hover { background: rgba(255,255,255,.06); }
+        .view-toggle-btn:not(.active):hover { background: var(--hover); }
         #leadersToggle {
-            border: 1px solid rgba(255,255,255,.15);
+            border: 1px solid var(--rule);
             border-radius: 6px;
         }
         #leadersToggle.active { background: var(--accent-yellow); color: #1a1a1a; border-color: var(--accent-yellow); }
 
         .division-header-row td {
-            background: #1a1a1a;
+            background: var(--surface);
             color: var(--accent-yellow);
             font-family: var(--font-title);
             font-weight: 800;
@@ -201,13 +201,13 @@
             text-transform: uppercase;
             text-align: left;
             padding: 8px;
-            border-top: 2px solid rgba(255,255,255,.1);
-            border-bottom: 1px solid rgba(255,255,255,.1);
+            border-top: 2px solid var(--rule);
+            border-bottom: 1px solid var(--rule);
         }
 
         .scroll-hint {
             text-align: center;
-            color: rgba(170,170,170,.3);
+            color: var(--muted);
             font-family: var(--font-title);
             font-size: .7rem;
             padding: 6px 0;
@@ -237,7 +237,7 @@
             font-family: var(--font-title);
             font-size: .68rem;
             letter-spacing: .3px;
-            color: rgba(170,170,170,.8);
+            color: var(--muted);
         }
 
         .mu-group { margin-bottom: 14px; }
@@ -248,13 +248,13 @@
             letter-spacing: .6px;
             text-transform: uppercase;
             color: var(--accent-yellow);
-            background: #1a1a1a;
+            background: var(--surface);
             padding: 8px;
-            border-top: 2px solid rgba(255,255,255,.1);
-            border-bottom: 1px solid rgba(255,255,255,.1);
+            border-top: 2px solid var(--rule);
+            border-bottom: 1px solid var(--rule);
         }
 
-        .mu-card { border: 1px solid rgba(255,255,255,.08); border-top: none; }
+        .mu-card { border: 1px solid var(--rule); border-top: none; }
         .mu-card.mine { border-left: 3px solid var(--accent-yellow); }
         .mu-head {
             display: flex;
@@ -274,14 +274,14 @@
         .mu-rec { font-family: var(--font-mono); font-size: .7rem; color: var(--text-gray); }
         .mu-score { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; }
         .mu-score .lead { color: var(--accent-yellow); }
-        .mu-dash { color: rgba(170,170,170,.5); }
-        .mu-caret { color: rgba(170,170,170,.5); font-size: .75rem; transition: transform .15s ease; }
+        .mu-dash { color: var(--muted); }
+        .mu-caret { color: var(--muted); font-size: .75rem; transition: transform .15s ease; }
         .mu-card.open .mu-caret { transform: rotate(180deg); }
 
         .mu-body { display: none; padding: 0 12px 10px; }
         .mu-card.open .mu-body { display: block; }
         .mu-cats { width: 100%; border-collapse: collapse; }
-        .mu-cats td { padding: 4px 6px; font-family: var(--font-mono); font-size: .8rem; border-top: 1px solid rgba(255,255,255,.05); }
+        .mu-cats td { padding: 4px 6px; font-family: var(--font-mono); font-size: .8rem; border-top: 1px solid var(--rule); }
         .mu-cats tr td:first-child { text-align: right; width: 38%; }
         .mu-cats tr td:last-child { text-align: left; width: 38%; }
         .mu-cat {
@@ -289,13 +289,13 @@
             font-family: var(--font-title);
             font-size: .68rem;
             letter-spacing: .4px;
-            color: rgba(170,170,170,.8);
+            color: var(--muted);
             text-transform: uppercase;
         }
         /* Same accent the standings Leaders toggle uses, so "winning this
            category" reads identically in both places. */
         .mu-val.leader { color: var(--accent-yellow); font-weight: 800; }
-        .mu-display { color: rgba(170,170,170,.45); font-style: italic; }
+        .mu-display { color: var(--muted); font-style: italic; }
 
         @media (max-width: 768px) {
             .mu-abbr { font-size: .78rem; }

@@ -82,8 +82,8 @@
 
 .toc-search input {
     width: 100%;
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-sm) var(--space-sm) 36px;
     border-radius: var(--radius-md);
@@ -114,7 +114,7 @@
 
 .search-nav-btns button {
     flex: 1;
-    background: rgba(255, 182, 18, 0.2);
+    background: var(--highlight-bg);
     border: 1px solid var(--accent-yellow);
     color: var(--accent-yellow);
     padding: var(--space-xs) var(--space-sm);
@@ -133,7 +133,7 @@
 .mobile-search-container {
     padding: var(--space-md) var(--space-lg);
     background: var(--bg-charcoal);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--rule);
 }
 
 .mobile-search-box {
@@ -151,8 +151,8 @@
 
 .mobile-search-box input {
     width: 100%;
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-sm) var(--space-sm) 36px;
     border-radius: var(--radius-md);
@@ -183,7 +183,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--space-sm) var(--space-md);
-    background-color: rgba(239, 62, 66, 0.1);
+    background-color: var(--hover);
     border: var(--border-width) solid var(--primary-red);
     border-radius: var(--radius-md);
     color: var(--text-white);
@@ -196,7 +196,7 @@
 }
 
 .toc-article-link:hover {
-    background-color: rgba(239, 62, 66, 0.2);
+    background-color: var(--hover);
     transform: translateX(4px);
 }
 
@@ -230,7 +230,7 @@
     color: var(--text-gray);
     text-decoration: none;
     font-size: var(--text-xs);
-    border-left: 2px solid rgba(255, 255, 255, 0.1);
+    border-left: 2px solid var(--rule);
     transition: all var(--transition-fast);
     display: block;
 }
@@ -246,7 +246,7 @@
 }
 
 .toc-navigate-btn {
-    background: rgba(255, 182, 18, 0.2);
+    background: var(--highlight-bg);
     border: 1px solid var(--accent-yellow);
     color: var(--accent-yellow);
     padding: 2px 8px;
@@ -280,12 +280,12 @@
     flex-direction: column;
     gap: var(--space-sm);
     padding-top: var(--space-lg);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-top: var(--border-width) solid var(--rule);
 }
 
 .btn-toc-action {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-md);
@@ -349,7 +349,7 @@
 .version-badge,
 .date-badge {
     padding: var(--space-xs) var(--space-md);
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
     font-family: var(--font-mono);
     font-size: var(--text-sm);
@@ -358,7 +358,7 @@
 
 /* Preamble */
 .preamble {
-    background-color: rgba(255, 182, 18, 0.1);
+    background-color: var(--highlight-bg);
     border: var(--border-width-thick) solid var(--accent-yellow);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
@@ -411,7 +411,7 @@
     position: absolute;
     right: 0;
     top: 0;
-    background: rgba(239, 62, 66, 0.2);
+    background: var(--hover);
     border: var(--border-width) solid var(--primary-red);
     color: var(--primary-red);
     padding: var(--space-xs) var(--space-sm);
@@ -452,7 +452,7 @@
     align-items: center;
     gap: var(--space-sm);
     letter-spacing: 1px;
-    border-bottom: 2px solid rgba(255, 182, 18, 0.3);
+    border-bottom: 2px solid var(--accent-yellow);
     padding-bottom: var(--space-sm);
     position: relative;
 }
@@ -460,7 +460,7 @@
 .section-link-btn {
     position: absolute;
     right: 0;
-    background: rgba(255, 182, 18, 0.2);
+    background: var(--highlight-bg);
     border: var(--border-width) solid var(--accent-yellow);
     color: var(--accent-yellow);
     padding: var(--space-xs) var(--space-sm);
@@ -569,7 +569,7 @@
 
 /* Highlight Search Results */
 .highlight {
-    background-color: rgba(255, 182, 18, 0.3);
+    background-color: var(--highlight-bg);
     color: var(--accent-yellow);
     padding: 2px 4px;
     border-radius: 3px;
@@ -712,7 +712,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-sm);
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border: 2px solid var(--primary-red);
     border-radius: var(--radius-lg);
     padding: var(--space-sm) var(--space-md);
@@ -804,7 +804,7 @@
 .constitution-footer {
     margin-top: var(--space-2xl);
     padding-top: var(--space-xl);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-top: var(--border-width) solid var(--rule);
     text-align: center;
     color: var(--text-gray);
     font-size: var(--text-sm);

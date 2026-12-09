@@ -96,7 +96,7 @@ body.draft-preview-page .pick-number {
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-lg);
-    background-color: rgba(255, 182, 18, 0.15);
+    background-color: var(--highlight-bg);
     border: 2px solid var(--accent-yellow);
     border-radius: 999px;
     font-family: var(--font-mono);
@@ -112,7 +112,7 @@ body.draft-preview-page .pick-number {
 }
 
 .view-picks-btn:hover {
-    background-color: rgba(255, 182, 18, 0.3);
+    background-color: var(--highlight-bg);
     transform: translateY(-1px);
 }
 
@@ -224,10 +224,10 @@ body.draft-preview-page .pick-number {
 .timer-bar-container {
     width: 200px;
     height: 12px;
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: 999px;
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid var(--rule);
 }
 
 .timer-bar {
@@ -261,8 +261,8 @@ body.draft-preview-page .pick-number {
 
 .quick-pick-input {
     flex: 1;
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-md) var(--space-lg);
     border-radius: var(--radius-md);
@@ -318,7 +318,7 @@ body.draft-preview-page .pick-number {
 }
 
 .view-btn:hover {
-    background-color: rgba(239, 62, 66, 0.08);
+    background-color: var(--hover);
 }
 
 .view-btn.active {
@@ -354,10 +354,10 @@ body.draft-preview-page .pick-number {
 
 .picks-tabs {
     display: inline-flex;
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: var(--hover);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    border: var(--border-width) solid rgba(255, 255, 255, 0.15);
+    border: var(--border-width) solid var(--rule);
 }
 
 .picks-tab-btn {
@@ -407,7 +407,7 @@ body.draft-preview-page .pick-number {
     gap: var(--space-sm);
     padding: var(--space-xs) 0;
     margin-top: var(--space-md);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--rule);
     font-weight: 700;
     color: #fff;
     font-size: var(--text-sm);
@@ -418,12 +418,12 @@ body.draft-preview-page .pick-number {
     align-items: center;
     gap: var(--space-md);
     padding: var(--space-sm) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid var(--rule);
     font-size: var(--text-sm);
 }
 
 .pick-result-card.my-pick {
-    background: rgba(239, 62, 66, 0.08);
+    background: var(--hover);
     border-left: 3px solid var(--primary-red);
     padding-left: var(--space-md);
 }
@@ -431,7 +431,7 @@ body.draft-preview-page .pick-number {
 .pick-result-number {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: #888;
+    color: var(--muted);
     min-width: 48px;
     font-size: var(--text-xs);
 }
@@ -457,7 +457,7 @@ body.draft-preview-page .pick-number {
 
 .pick-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-left: 4px solid var(--primary-red);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
@@ -469,7 +469,7 @@ body.draft-preview-page .pick-number {
 
 .pick-card:hover {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
 }
 
 .pick-number-display {
@@ -602,8 +602,8 @@ body.draft-preview-page .pick-number {
 }
 
 .grid-pick {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-sm);
     padding: var(--space-md);
     min-height: 80px;
@@ -614,7 +614,7 @@ body.draft-preview-page .pick-number {
 
 .grid-pick.current {
     border-color: var(--accent-yellow);
-    background-color: rgba(255, 182, 18, 0.1);
+    background-color: var(--highlight-bg);
 }
 
 .grid-pick-team {
@@ -645,7 +645,7 @@ body.draft-preview-page .pick-number {
     background-color: var(--bg-charcoal);
     border-radius: var(--radius-md);
     padding: 0 var(--space-sm);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    border: var(--border-width) solid var(--rule);
 }
 
 .search-bar-inline i {
@@ -677,7 +677,7 @@ body.draft-preview-page .pick-number {
     flex-direction: column;
     gap: 4px;
     padding: var(--space-sm) var(--space-md);
-    border-bottom: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-bottom: var(--border-width) solid var(--rule);
     font-size: var(--text-sm);
 }
 
@@ -770,8 +770,8 @@ body.draft-preview-page .pick-number {
 }
 
 .order-team-card {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-bottom: var(--space-md);
@@ -834,7 +834,7 @@ body.draft-preview-page .pick-number {
 }
 
 .upcoming-pick {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-left: 3px solid var(--text-gray);
     padding: var(--space-sm);
     border-radius: var(--radius-sm);
@@ -843,7 +843,7 @@ body.draft-preview-page .pick-number {
 
 .upcoming-pick.on-clock {
     border-left-color: var(--accent-yellow);
-    background-color: rgba(255, 182, 18, 0.1);
+    background-color: var(--highlight-bg);
 }
 
 /* Top row: mode toggle + header inline */
@@ -882,7 +882,7 @@ body.draft-preview-page .pick-number {
 }
 
 .mode-btn:hover {
-    background-color: rgba(239, 62, 66, 0.08);
+    background-color: var(--hover);
 }
 
 .mode-btn.active {
@@ -934,7 +934,7 @@ body.draft-preview-page .pick-number {
 }
 
 .draft-type-btn + .draft-type-btn {
-    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 1px solid var(--rule);
 }
 
 .draft-type-btn.active {
@@ -948,7 +948,7 @@ body.draft-preview-page .pick-number {
     letter-spacing: 1px;
     padding: var(--space-xs) var(--space-md);
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--rule);
     color: var(--text-gray);
 }
 
@@ -994,7 +994,7 @@ body.draft-preview-page .pick-number {
 }
 
 .board-section-header {
-    background-color: rgba(239, 62, 66, 0.2);
+    background-color: var(--hover);
     padding: var(--space-lg);
     display: flex;
     justify-content: space-between;
@@ -1034,8 +1034,8 @@ body.draft-preview-page .pick-number {
 }
 
 .search-bar-small input {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-xs) var(--space-md);
     border-radius: var(--radius-sm);
@@ -1070,8 +1070,8 @@ body.draft-preview-page .pick-number {
 
 /* Board Player Card */
 .board-player-card {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     margin-bottom: var(--space-sm);
@@ -1081,7 +1081,7 @@ body.draft-preview-page .pick-number {
 
 .board-player-card:hover {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
 }
 
 .board-player-card.dragging {
@@ -1155,11 +1155,11 @@ body.draft-preview-page .pick-number {
     font-style: italic;
     margin-top: var(--space-xs);
     padding-top: var(--space-xs);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--rule);
 }
 
 .picked-badge {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
     padding: 2px 8px;
     border-radius: var(--radius-sm);
     font-family: var(--font-mono);
@@ -1170,7 +1170,7 @@ body.draft-preview-page .pick-number {
 /* Watch List */
 .watch-list-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -1265,7 +1265,7 @@ body.draft-preview-page .pick-number {
 
 .modal-search-input {
     width: 100%;
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border: var(--border-width) solid var(--primary-red);
     color: var(--text-white);
     padding: var(--space-md) var(--space-lg);
@@ -1284,7 +1284,7 @@ body.draft-preview-page .pick-number {
 
 .modal-actions {
     padding: var(--space-xl);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-top: var(--border-width) solid var(--rule);
     display: flex;
     justify-content: flex-end;
     gap: var(--space-md);
@@ -1333,8 +1333,8 @@ body.draft-preview-page .pick-number {
 }
 
 .prospect-filter-select {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-md);
@@ -1376,7 +1376,7 @@ body.draft-preview-page .pick-number {
 }
 
 .prospect-table thead th {
-    background-color: #000000;
+    background-color: var(--surface);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -1429,7 +1429,7 @@ body.draft-preview-page .pick-number {
 
 .prospect-table th.sortable.sorted {
     color: #000000;
-    background-color: #EF3E42;
+    background-color: var(--primary-red);
 }
 
 .prospect-table th i {
@@ -1445,12 +1445,12 @@ body.draft-preview-page .pick-number {
 }
 
 .prospect-table tbody tr {
-    border-bottom: var(--border-width) solid rgba(255, 255, 255, 0.05);
+    border-bottom: var(--border-width) solid var(--rule);
     transition: background-color 0.2s ease;
 }
 
 .prospect-table tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: var(--hover);
 }
 
 .prospect-table td {
@@ -1509,7 +1509,7 @@ body.draft-preview-page .pick-number {
 
 .prospect-row.prospect-dropped {
     opacity: 0.6;
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
 }
 
 /* Keeper Stats Table - Horizontal Scroll Support */
@@ -1562,17 +1562,17 @@ body.draft-preview-page .pick-number {
 }
 
 .keeper-stats-table thead th.sticky-col-rk {
-    background-color: #000000;
+    background-color: var(--surface);
 }
 
 .keeper-stats-table tbody tr td.sticky-col-rk {
-    background-color: #000000;
+    background-color: var(--surface);
     color: var(--primary-red);
     font-weight: 700;
 }
 
 .keeper-stats-table tbody tr:hover td.sticky-col-rk {
-    background-color: #1a1a1a;
+    background-color: var(--surface);
 }
 
 /* Sticky PLAYER column */
@@ -1585,11 +1585,11 @@ body.draft-preview-page .pick-number {
 }
 
 .keeper-stats-table thead th.sticky-col-name {
-    background-color: #000000;
+    background-color: var(--surface);
 }
 
 .keeper-stats-table tbody tr td.sticky-col-name {
-    background-color: #000000;
+    background-color: var(--surface);
     color: var(--primary-red);
 }
 
@@ -1599,7 +1599,7 @@ body.draft-preview-page .pick-number {
 }
 
 .keeper-stats-table tbody tr:hover td.sticky-col-name {
-    background-color: #1a1a1a;
+    background-color: var(--surface);
 }
 
 /* Shadow on the last sticky column to show scroll boundary */
@@ -1622,7 +1622,7 @@ body.draft-preview-page .pick-number {
 /* Stat group row sticky cols: no gap, match body black bg */
 .keeper-stats-table .stat-group-row th.sticky-col-rk,
 .keeper-stats-table .stat-group-row th.sticky-col-name {
-    background-color: #000000;
+    background-color: var(--surface);
     border: none;
 }
 
@@ -1675,8 +1675,8 @@ body.draft-preview-page .pick-number {
 }
 
 .status-standard {
-    background-color: rgba(255, 255, 255, 0.15);
-    color: #B0B0B0;
+    background-color: var(--hover);
+    color: var(--muted);
 }
 
 .status-fypd {
@@ -2178,7 +2178,7 @@ body.draft-preview-page .pick-number {
 }
 
 .btn-draft-player-header:disabled {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
     color: var(--text-gray);
     cursor: not-allowed;
     box-shadow: none;
@@ -2201,7 +2201,7 @@ body.draft-preview-page .pick-number {
 }
 
 .btn-add-to-board-header:hover {
-    background-color: rgba(255, 182, 18, 0.15);
+    background-color: var(--highlight-bg);
 }
 
 /* Draft Board inline tab */
@@ -2255,13 +2255,13 @@ body.draft-preview-page .pick-number {
     align-items: center;
     gap: var(--space-md);
     padding: var(--space-sm) var(--space-md);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid var(--rule);
     transition: background-color var(--transition-fast);
     cursor: pointer;
 }
 
 .board-inline-item:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: var(--hover);
 }
 
 .board-inline-item.board-item-drafted {
@@ -2351,11 +2351,11 @@ body.draft-preview-page .pick-number {
 }
 
 .preview-player-row:hover {
-    background-color: rgba(239, 62, 66, 0.06);
+    background-color: var(--hover);
 }
 
 .preview-player-row:active {
-    background-color: rgba(239, 62, 66, 0.12);
+    background-color: var(--hover);
 }
 
 /* ============================================
@@ -2464,7 +2464,7 @@ body.draft-preview-page .pick-number {
 }
 
 .confirm-position {
-    background: rgba(239, 62, 66, 0.2);
+    background: var(--hover);
     color: var(--primary-red);
     padding: 2px 8px;
     border-radius: 4px;
@@ -2484,7 +2484,7 @@ body.draft-preview-page .pick-number {
     justify-content: center;
     gap: var(--space-lg);
     padding: var(--space-lg);
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--hover);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-lg);
 }
@@ -2550,13 +2550,13 @@ body.draft-preview-page .pick-number {
 }
 
 .btn-confirm-cancel {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--hover);
     color: var(--text-gray);
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: var(--rule);
 }
 
 .btn-confirm-cancel:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: var(--hover);
     color: var(--text-white);
 }
 
@@ -2643,7 +2643,7 @@ body.draft-preview-page .pick-number {
     width: 100%;
     text-align: left;
     padding: var(--space-sm) var(--space-md);
-    background: rgba(255, 182, 18, 0.1);
+    background: var(--highlight-bg);
     border: 2px solid var(--accent-yellow);
     border-radius: var(--radius-sm);
     color: var(--accent-yellow);
@@ -2655,7 +2655,7 @@ body.draft-preview-page .pick-number {
 }
 
 .pick-suggestion-btn:hover {
-    background: rgba(255, 182, 18, 0.25);
+    background: var(--highlight-bg);
     transform: translateX(4px);
 }
 
@@ -2666,7 +2666,7 @@ body.draft-preview-page .pick-number {
     gap: var(--space-xs);
     padding: var(--space-xs) var(--space-md);
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
     color: var(--text-gray);
     font-family: var(--font-body);
@@ -2676,7 +2676,7 @@ body.draft-preview-page .pick-number {
 }
 
 .pick-suggestions-dismiss:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--hover);
     color: var(--text-white);
 }
 
@@ -2687,7 +2687,7 @@ body.draft-preview-page .pick-number {
 .prospect-badges-section {
     margin-top: var(--space-lg);
     padding-top: var(--space-lg);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--rule);
 }
 
 .prospect-badges-section h3 {
@@ -2701,7 +2701,7 @@ body.draft-preview-page .pick-number {
 
 /* FV Grades in slide-out */
 .fv-grades {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     margin-bottom: var(--space-md);
@@ -2724,7 +2724,7 @@ body.draft-preview-page .pick-number {
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     padding: var(--space-xs) var(--space-md);
     border-radius: var(--radius-sm);
 }
@@ -2750,7 +2750,7 @@ body.draft-preview-page .pick-number {
 }
 
 .badge-category {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
     padding: var(--space-sm);
 }
@@ -2774,7 +2774,7 @@ body.draft-preview-page .pick-number {
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    background-color: rgba(239, 62, 66, 0.15);
+    background-color: var(--hover);
     border: 1px solid var(--primary-red);
     border-radius: 3px;
     padding: 2px 6px;

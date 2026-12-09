@@ -85,7 +85,7 @@
     display: flex;
     gap: var(--space-sm);
     margin-bottom: var(--space-xl);
-    border-bottom: var(--border-width-thick) solid rgba(239, 62, 66, 0.2);
+    border-bottom: var(--border-width-thick) solid var(--rule);
     overflow-x: auto;
 }
 
@@ -108,7 +108,7 @@
 }
 
 .admin-tab:hover {
-    background-color: rgba(239, 62, 66, 0.08);
+    background-color: var(--hover);
     color: var(--text-white);
 }
 
@@ -128,7 +128,7 @@
 /* Search Section */
 .search-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -150,7 +150,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border: var(--border-width-thick) solid var(--primary-red);
     border-radius: var(--radius-md);
     padding: var(--space-md) var(--space-lg);
@@ -184,8 +184,8 @@
 }
 
 .filter-select {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);
@@ -221,8 +221,8 @@
     align-items: center;
     gap: 4px;
     padding: 4px var(--space-sm);
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-sm);
     color: var(--text-white);
     font-size: var(--text-xs);
@@ -236,7 +236,7 @@
 
 .position-chip:has(input:checked) {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.15);
+    background-color: var(--hover);
 }
 
 .position-chip input[type="checkbox"] {
@@ -249,7 +249,7 @@
     justify-content: space-between;
     align-items: center;
     padding: var(--space-md);
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-lg);
 }
@@ -275,8 +275,8 @@
 }
 
 .player-result-card {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     display: flex;
@@ -288,7 +288,7 @@
 
 .player-result-card:hover {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.05);
+    background-color: var(--hover);
 }
 
 .player-result-info {
@@ -339,7 +339,7 @@
 /* Edit Section */
 .edit-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -356,7 +356,7 @@
 
 .no-player-selected i {
     font-size: var(--text-4xl);
-    color: rgba(255, 255, 255, 0.1);
+    color: var(--muted);
     margin-bottom: var(--space-lg);
 }
 
@@ -395,7 +395,7 @@
 }
 
 .current-player-info {
-    background-color: rgba(255, 182, 18, 0.1);
+    background-color: var(--highlight-bg);
     border: var(--border-width) solid var(--accent-yellow);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
@@ -419,7 +419,7 @@
     flex-direction: column;
     gap: 2px;
     padding: var(--space-xs);
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
 }
 
@@ -486,8 +486,8 @@
     gap: var(--space-sm);
     cursor: pointer;
     padding: var(--space-sm) var(--space-md);
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-sm);
     transition: all var(--transition-fast);
 }
@@ -511,8 +511,8 @@
 
 .form-input,
 .form-textarea {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);
@@ -608,7 +608,7 @@
 }
 
 .change-from {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--muted);
     text-decoration: line-through;
 }
 
@@ -627,7 +627,7 @@
     justify-content: flex-end;
     gap: var(--space-md);
     padding-top: var(--space-lg);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-top: var(--border-width) solid var(--rule);
 }
 
 /* Bulk Operations */
@@ -646,7 +646,7 @@
 
 .bulk-operation-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -703,7 +703,7 @@
 /* WizBucks Admin */
 .wizbucks-admin-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -725,7 +725,7 @@
 
 .wb-balance-section,
 .wb-adjustment-section {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -740,8 +740,8 @@
 }
 
 .team-balance-card {
-    background-color: rgba(255, 255, 255, 0.03);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     margin-bottom: var(--space-sm);
@@ -765,7 +765,7 @@
 /* Logs Section */
 .logs-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -776,7 +776,7 @@
     align-items: center;
     margin-bottom: var(--space-xl);
     padding-bottom: var(--space-lg);
-    border-bottom: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-bottom: var(--border-width) solid var(--rule);
 }
 
 .logs-header h3 {
@@ -799,7 +799,7 @@
 }
 
 .log-entry {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-left: 4px solid var(--primary-red);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
@@ -846,7 +846,7 @@
 }
 
 .log-entry-meta .type-badge {
-    background-color: rgba(239, 62, 66, 0.2);
+    background-color: var(--hover);
     color: var(--primary-red);
     padding: 2px 8px;
     border-radius: var(--radius-sm);
@@ -857,7 +857,7 @@
 .log-entry-changes {
     margin-top: var(--space-md);
     padding-top: var(--space-md);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--rule);
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
@@ -908,7 +908,7 @@
 }
 
 .confirmation-section {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     padding: var(--space-lg);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-lg);
@@ -1000,7 +1000,7 @@
 
 .empty-state i {
     font-size: var(--text-3xl);
-    color: rgba(255, 255, 255, 0.1);
+    color: var(--muted);
     margin-bottom: var(--space-md);
     display: block;
 }
@@ -1058,12 +1058,12 @@
 .merge-search-result {
     padding: var(--space-md);
     cursor: pointer;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
     transition: background-color 0.2s;
 }
 
 .merge-search-result:hover {
-    background-color: rgba(239, 62, 66, 0.1);
+    background-color: var(--hover);
 }
 
 .merge-search-result:last-child {
@@ -1082,7 +1082,7 @@
 }
 
 .merge-preview-section {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-bottom: var(--space-lg);
@@ -1113,7 +1113,7 @@
 .merge-field-label {
     color: var(--text-gray);
     padding: var(--space-sm);
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: var(--hover);
 }
 
 .merge-field-source {
@@ -1143,7 +1143,7 @@
 /* Auction Admin */
 .auction-admin-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
 }
@@ -1166,8 +1166,8 @@
 }
 
 .auction-admin-card {
-    background-color: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--hover);
+    border: 1px solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
 }
@@ -1188,7 +1188,7 @@
 
 .auction-admin-table-wrap {
     overflow-x: auto;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--rule);
     border-radius: var(--radius-md);
 }
 
@@ -1201,7 +1201,7 @@
 .auction-admin-table th,
 .auction-admin-table td {
     padding: var(--space-sm) var(--space-md);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--rule);
     text-align: left;
     font-size: var(--text-sm);
 }
@@ -1211,7 +1211,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.4px;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--hover);
 }
 
 .auction-admin-table td {

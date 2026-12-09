@@ -35,7 +35,7 @@
     text-align: center;
     margin-bottom: var(--space-xl);
     padding-bottom: var(--space-lg);
-    border-bottom: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-bottom: var(--border-width) solid var(--rule);
 }
 
 .contract-purchase-header h2 {
@@ -62,7 +62,7 @@
 }
 
 .balance-display {
-    background-color: rgba(255, 182, 18, 0.1);
+    background-color: var(--highlight-bg);
     border: var(--border-width) solid var(--accent-yellow);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
@@ -99,7 +99,7 @@
     justify-content: space-between;
     align-items: center;
     padding: var(--space-sm) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
 }
 
 .info-row:last-of-type {
@@ -123,7 +123,7 @@
 .info-note {
     margin-top: var(--space-md);
     padding-top: var(--space-md);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--rule);
     font-size: var(--text-xs);
     color: var(--text-gray);
     text-align: center;
@@ -146,8 +146,8 @@
 }
 
 .upgrade-option {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     display: flex;
@@ -160,18 +160,18 @@
 
 .upgrade-option:hover {
     border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.08);
+    background-color: var(--hover);
 }
 
 .upgrade-option.insufficient-funds {
     opacity: 0.5;
     cursor: not-allowed;
-    border-color: rgba(255, 255, 255, 0.1);
+    border-color: var(--rule);
 }
 
 .upgrade-option.insufficient-funds:hover {
-    border-color: rgba(255, 255, 255, 0.1);
-    background-color: rgba(0, 0, 0, 0.3);
+    border-color: var(--rule);
+    background-color: var(--hover);
 }
 
 .upgrade-player-info {
@@ -222,7 +222,7 @@
 .insufficient-badge {
     font-size: var(--text-xs);
     color: var(--danger);
-    background-color: rgba(239, 62, 66, 0.2);
+    background-color: var(--hover);
     padding: 2px 8px;
     border-radius: var(--radius-sm);
 }
@@ -231,7 +231,7 @@
     display: flex;
     justify-content: center;
     padding-top: var(--space-lg);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-top: var(--border-width) solid var(--rule);
 }
 
 /* Contract Confirmation Modal */
@@ -254,7 +254,7 @@
 }
 
 .upgrade-summary {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
 }
@@ -263,7 +263,7 @@
     display: flex;
     justify-content: space-between;
     padding: var(--space-sm) 0;
-    border-bottom: var(--border-width-thin) solid rgba(255, 255, 255, 0.05);
+    border-bottom: var(--border-width-thin) solid var(--rule);
 }
 
 .upgrade-summary-row:last-child {

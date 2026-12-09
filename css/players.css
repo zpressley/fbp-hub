@@ -59,7 +59,7 @@
 }
 
 .filter-chip:hover {
-    background-color: rgba(239, 62, 66, 0.15);
+    background-color: var(--hover);
     border-color: var(--accent-yellow);
     transform: scale(1.05);
 }
@@ -75,7 +75,7 @@
 }
 
 .filter-chip.filter-action:hover {
-    background-color: rgba(255, 182, 18, 0.15);
+    background-color: var(--highlight-bg);
     border-color: var(--accent-yellow);
 }
 
@@ -83,7 +83,7 @@
 .filter-toggle-btn {
     width: 100%;
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -148,7 +148,7 @@
 
 .filter-select {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);
@@ -198,7 +198,7 @@
     transition: all var(--transition-fast);
     cursor: pointer;
     border-left: 4px solid transparent;
-    border-bottom: var(--border-width-thin) solid rgba(239, 62, 66, 0.1);
+    border-bottom: var(--border-width-thin) solid var(--rule);
 }
 
 .player-list-item:last-child {
@@ -206,12 +206,12 @@
 }
 
 .player-list-item:hover {
-    background-color: rgba(239, 62, 66, 0.08);
+    background-color: var(--hover);
     border-left-color: var(--primary-red);
 }
 
 .player-list-item.selected {
-    background-color: rgba(239, 62, 66, 0.12);
+    background-color: var(--hover);
     border-left-color: var(--accent-yellow);
 }
 
