@@ -1154,3 +1154,191 @@ html.ss-open { overflow: hidden; }
   .ss-panel { width: 100%; max-height: none; height: 100%; border: 0; }
   .ss-input { font-size: 16px; }
 }
+
+/* ------------------------------------------------------------------
+   League menu, and the XV mark as a link to the history
+   ------------------------------------------------------------------ */
+.nav-menu > #leagueDropdown { order: 2; }
+.nav-menu .nav-dropdown-menu a { order: 0; }
+html.has-xv-link .nav-brand::after { content: none !important; }
+.nav-xv { display: none; }
+html[data-theme^="pennant"] .nav-xv,
+html:not([data-theme]) .nav-xv {
+  display: inline-block;
+  font: 400 1.05rem/1 var(--font-title);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 3px 6px 2px;
+  margin-left: 4px;
+  text-decoration: none;
+}
+.nav-xv:hover, .nav-xv:focus-visible { background: var(--ink); color: var(--page); }
+
+/* ------------------------------------------------------------------
+   League Office feed (js/league-office.js)
+   ------------------------------------------------------------------ */
+.lo-feed { max-width: 720px; }
+.lo-item { padding: 22px 0 26px; border-top: 2px solid var(--ink); }
+.lo-item:last-child { border-bottom: 2px solid var(--ink); }
+.lo-meta {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  font-family: var(--font-label);
+  font-size: .7rem;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.lo-type { color: var(--on-band); background: var(--band); padding: 3px 8px 2px; }
+.lo-ruling .lo-type { background: var(--ink); color: var(--page); }
+.lo-item.is-held .lo-type { background: var(--fill-accent); color: var(--on-fill-accent); }
+.lo-title {
+  font-family: var(--font-title) !important;
+  font-weight: 400 !important;
+  font-size: clamp(1.25rem, 4.4vw, 1.7rem) !important;
+  line-height: 1.15 !important;
+  color: var(--ink) !important;
+  margin: 0 0 12px !important;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lo-body p { font-family: var(--font-body); font-size: 1rem; line-height: 1.6; color: var(--ink); margin: 0 0 12px; }
+.lo-body p:last-child { margin-bottom: 0; }
+.lo-held { color: var(--muted) !important; font-style: italic; }
+.lo-from {
+  margin-top: 14px;
+  font-family: var(--font-vintage, var(--font-body));
+  font-size: 1.15rem;
+  color: var(--text-accent2);
+}
+.lo-more {
+  display: inline-block;
+  margin-top: 10px;
+  font-family: var(--font-label);
+  font-size: .72rem;
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  color: var(--text-accent);
+  text-decoration: none;
+}
+.lo-more:hover { text-decoration: underline; }
+.lo-empty { color: var(--muted); font-family: var(--font-body); }
+.lo-latest .lo-item { border-top: 0; border-bottom: 1px solid var(--rule); padding: 6px 0 18px; max-width: 720px; }
+
+/* ------------------------------------------------------------------
+   League history (js/history.js)
+   ------------------------------------------------------------------ */
+.hx-hero {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 0 24px;
+  border-bottom: 3px solid var(--ink);
+  margin-bottom: 26px;
+}
+.hx-xv {
+  flex: 0 0 auto;
+  font: 400 clamp(3.2rem, 14vw, 6rem)/.9 var(--font-title);
+  color: var(--on-band);
+  background: var(--band);
+  padding: 14px 18px 10px;
+}
+.hx-kicker {
+  font-family: var(--font-vintage, var(--font-body));
+  font-size: 1.2rem;
+  color: var(--text-accent2);
+  margin: 0 0 2px;
+}
+.hx-hero h2 {
+  font-family: var(--font-title) !important;
+  font-weight: 400 !important;
+  font-size: clamp(1.5rem, 5.4vw, 2.6rem) !important;
+  line-height: 1.05 !important;
+  color: var(--ink) !important;
+  margin: 0 0 8px !important;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.hx-lede { font-family: var(--font-body); font-size: 1rem; line-height: 1.5; color: var(--muted); margin: 0; max-width: 46ch; }
+.hx-section { margin-bottom: 36px; }
+.hx-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+}
+.hx-section-head h2 {
+  font-family: var(--font-title) !important;
+  font-weight: 400 !important;
+  font-size: 1.35rem !important;
+  color: var(--ink) !important;
+  margin: 0 !important;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.hx-count { font-family: var(--font-label); font-size: .68rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.hx-empty { font-family: var(--font-body); color: var(--muted); margin: 12px 0; max-width: 60ch; }
+.hx-seasons { list-style: none; margin: 0; padding: 0; }
+.hx-season {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.hx-year { font: 400 2rem/1 var(--font-title); color: var(--ink); }
+.hx-champ-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.hx-label { font-family: var(--font-label); font-size: .66rem; letter-spacing: 1.1px; text-transform: uppercase; color: var(--kicker); }
+.hx-champ { font-family: var(--font-body); font-weight: 700; font-size: 1.08rem; color: var(--ink); }
+.hx-champ.is-blank { font-weight: 400; color: var(--muted); font-style: italic; }
+.hx-runner { font-family: var(--font-body); font-size: .88rem; color: var(--muted); }
+.hx-note { font-family: var(--font-body); font-size: .9rem; color: var(--muted); margin: 4px 0 0; }
+.hx-looks { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; }
+.hx-look { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.hx-chips { display: inline-flex; border: 1px solid var(--ink); }
+.hx-chip { width: 16px; height: 16px; display: block; }
+.hx-look-name { font-family: var(--font-body); font-size: .86rem; font-weight: 600; color: var(--ink); }
+.hx-look-type { font-family: var(--font-label); font-size: .62rem; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
+.hx-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+.hx-links a {
+  font-family: var(--font-label);
+  font-size: .7rem;
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  color: var(--text-accent);
+  text-decoration: none;
+}
+.hx-links a:hover { text-decoration: underline; }
+.hx-archive { margin-top: 14px; }
+.hx-records { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.hx-records th { background: var(--band); color: var(--on-band); font-family: var(--font-label); font-weight: 400; font-size: .7rem; letter-spacing: 1px; text-transform: uppercase; text-align: left; padding: 8px 10px; }
+.hx-records td { font-family: var(--font-body); padding: 9px 10px; border-bottom: 1px solid var(--rule); color: var(--ink); }
+
+/* Home page pointer to the history */
+.hx-home-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 4px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+}
+.hx-home-link:hover { background: var(--hover); }
+.hx-home-xv { font: 400 1.5rem/1 var(--font-title); background: var(--band); color: var(--on-band); padding: 8px 10px 6px; }
+.hx-home-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; font-family: var(--font-body); }
+.hx-home-text strong { font-family: var(--font-title); font-weight: 400; font-size: 1.1rem; }
+.hx-home-text span { color: var(--muted); font-size: .88rem; }
+
+@media (max-width: 640px) {
+  .hx-hero { gap: 14px; padding-bottom: 18px; }
+  .hx-season { grid-template-columns: 1fr; gap: 6px; padding: 14px 0; }
+  .hx-year { font-size: 1.6rem; }
+  .nav-xv { font-size: .95rem; padding: 3px 5px 2px; }
+}

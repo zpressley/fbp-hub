@@ -409,6 +409,8 @@ function setupNavigation() {
     // Setup dropdown menus
     setupDraftDropdown();
     setupFrontOfficeDropdown();
+    setupLeagueDropdown();
+    setupAnniversaryLink();
     
     // Highlight active page
     highlightActivePage();
@@ -575,13 +577,56 @@ function setupFrontOfficeDropdown() {
 }
 
 /**
+ * Setup League dropdown navigation (standings, league office,
+ * constitution, calendar, history)
+ */
+function setupLeagueDropdown() {
+    const dropdownToggle = document.getElementById('leagueDropdownToggle');
+    const dropdownMenu = document.getElementById('leagueDropdownMenu');
+    const navMenu = document.getElementById('navMenu');
+
+    if (!dropdownToggle || !dropdownMenu) return;
+
+    dropdownToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdownToggle.classList.toggle('open');
+        dropdownMenu.classList.toggle('active');
+    });
+
+    dropdownMenu.querySelectorAll('.nav-dropdown-item').forEach(item => {
+        item.addEventListener('click', () => {
+            if (window.innerWidth < 768 && navMenu) {
+                navMenu.classList.remove('active');
+            }
+        });
+    });
+}
+
+/**
+ * The XV anniversary mark beside the logo is a link to the league history.
+ * (Without JavaScript the mark is still drawn by CSS, just not clickable.)
+ */
+function setupAnniversaryLink() {
+    const brand = document.querySelector('.nav-brand');
+    if (!brand || brand.querySelector('.nav-xv')) return;
+    const link = document.createElement('a');
+    link.className = 'nav-xv';
+    link.href = 'history.html';
+    link.textContent = 'XV';
+    link.setAttribute('aria-label', 'Fifteen years of FBP: league history');
+    brand.appendChild(link);
+    document.documentElement.classList.add('has-xv-link');
+}
+
+/**
  * Highlight the active navigation link
  */
 function highlightActivePage() {
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
     const navLinks = document.querySelectorAll('.nav-link');
     const draftPages = ['draft.html', 'draft-preview.html', 'draft-picks.html', 'draft-board.html'];
-    const frontOfficePages = ['trade.html', 'auction.html', 'team-planner.html', 'wizbucks.html', 'pad.html', 'kap.html'];
+    const frontOfficePages = ['dashboard.html', 'trade.html', 'auction.html', 'team-planner.html', 'wizbucks.html', 'pad.html', 'kap.html'];
+    const leaguePages = ['standings.html', 'league-office.html', 'constitution.html', 'season-dates.html', 'history.html'];
     
     // Handle regular nav links
     navLinks.forEach(link => {
@@ -615,6 +660,11 @@ function highlightActivePage() {
     const foToggle = document.getElementById('frontOfficeDropdownToggle');
     if (foToggle && frontOfficePages.includes(currentPage)) {
         foToggle.classList.add('active');
+    }
+
+    const leagueToggle = document.getElementById('leagueDropdownToggle');
+    if (leagueToggle && leaguePages.includes(currentPage)) {
+        leagueToggle.classList.add('active');
     }
 }
 
