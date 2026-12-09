@@ -471,7 +471,7 @@ function updateUserMenuForAuth() {
     userMenuDropdown.innerHTML = `
         <a href="dashboard.html">
             <i class="fas fa-tachometer-alt"></i>
-            Dashboard
+            Front Office
         </a>
         <a href="rosters.html?team=${team.abbreviation}">
             <i class="fas fa-baseball-ball"></i>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard – FBP Hub</title>
+  <title>Front Office – FBP Hub</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -81,6 +81,10 @@
                 <i class="fas fa-chevron-down"></i>
             </button>
             <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                <a href="dashboard.html" class="nav-dropdown-item">
+                    <i class="fas fa-briefcase"></i>
+                    <span>My Front Office</span>
+                </a>
                 <a href="trade.html" class="nav-dropdown-item">
                     <i class="fas fa-handshake"></i>
                     <span>Trade Portal</span>
@@ -139,8 +143,9 @@
   <!-- Team header (rendered by dashboard-tabs.js) -->
   <div class="dash-header" id="dashHeader">
     <div class="dash-team-info">
+      <div class="dash-kicker">Front Office</div>
       <div class="dash-team-name" id="dashTeamName">Loading…</div>
-      <div class="dash-team-meta" id="dashTeamMeta">FBP Hub 3.0</div>
+      <div class="dash-team-meta" id="dashTeamMeta">FBP Hub 3.1</div>
     </div>
     <div class="dash-matchup-badge">
       <div class="dash-matchup-rec" id="dashMatchupRec">—</div>
@@ -148,16 +153,9 @@
     </div>
   </div>
 
-  <!-- Quick Actions (buttons only at top) -->
-  <div id="dashQASection" style="display:none">
-    <div class="dash-qa-section">
-      <div class="dash-qa-label">
-        Quick Actions
-        <span class="dash-preseason-badge" id="dashPreseasonBadge" style="display:none">PRE-SEASON</span>
-      </div>
-      <div class="dash-qa-grid" id="dashQAGrid"></div>
-    </div>
-  </div>
+  <!-- Front Office desk: every tool, ordered by the season calendar
+       (rendered by js/front-office.js) -->
+  <section class="fo-desk" id="frontOfficeDesk" aria-label="Front Office tools"></section>
 
   <!-- Tab bar -->
   <div class="dash-tabs" id="dashTabBar">
@@ -248,8 +246,6 @@
   <!-- Quick Actions + Notes (bottom) -->
   <div id="dashQABottomSection" style="display:none">
     <div class="dash-qa-section">
-      <div class="dash-qa-label">Quick Actions</div>
-      <div class="dash-qa-grid" id="dashQAGridBottom"></div>
       <div class="dash-notes-section">
         <div class="dash-notes-header">
           <span class="dash-notes-label"><i class="fas fa-sticky-note"></i> Manager Notes</span>
@@ -284,7 +280,7 @@
     </a>
     <a href="dashboard.html" class="bottom-nav-item is-active">
         <i class="fas fa-tachometer-alt"></i>
-        <span>Dashboard</span>
+        <span>Office</span>
     </a>
     <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
         <i class="fas fa-bars"></i>
@@ -305,6 +301,8 @@
 <!-- Advanced lineup builder -->
 <script src="js/lineup-builder.js?v=20260829161541"></script>
 <!-- Tab system -->
+<script src="js/home-manager.js?v=20261209"></script>
+<script src="js/front-office.js?v=20261209"></script>
 <script src="js/dashboard-tabs.js?v=20260829161541"></script>
 <!-- Module bridge for transactions -->
 <script type="module">

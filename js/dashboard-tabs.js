@@ -574,10 +574,17 @@
     const gridBottom = document.getElementById('dashQAGridBottom');
     const section = document.getElementById('dashQASection');
     const sectionBottom = document.getElementById('dashQABottomSection');
+    if (sectionBottom) sectionBottom.style.display = 'block';
+
+    // Hub 3.1: the Front Office desk replaces the quick-action buttons.
+    const desk = document.getElementById('frontOfficeDesk');
+    if (desk && window.FBPFrontOffice && _team) {
+      await window.FBPFrontOffice.init(desk, _team);
+      return;
+    }
     if (!grid) return;
 
     if (section) section.style.display = 'block';
-    if (sectionBottom) sectionBottom.style.display = 'block';
 
     let showPad = false;
     let showKap = false;
