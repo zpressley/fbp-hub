@@ -1019,3 +1019,138 @@ a.th-team-abbr:hover {
   .fo-name { font-size: .96rem; }
   .fo-status { font-size: .82rem; }
 }
+
+/* ------------------------------------------------------------------
+   Search from anywhere (js/site-search.js)
+   ------------------------------------------------------------------ */
+.ss-open-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: .78rem;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ss-open-btn:hover { border-color: var(--ink); color: var(--ink); }
+.ss-open-btn kbd {
+  font-family: var(--font-body);
+  font-size: .7rem;
+  padding: 0 5px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+@media (min-width: 768px) { .ss-open-btn { display: inline-flex; } }
+@media (min-width: 1180px) {
+  /* One-row header: search sits last in the links, as an icon until
+     the window is wide enough for the label. */
+  .ss-open-btn { order: 99; padding: 8px 10px; }
+  .ss-open-btn span, .ss-open-btn kbd { display: none; }
+}
+@media (min-width: 1180px) and (max-width: 1599px) {
+  .mobile-nav { gap: 12px; }
+  .nav-menu .nav-link, .nav-menu .nav-dropdown-toggle { padding-left: 7px; padding-right: 7px; }
+}
+@media (min-width: 1180px) and (max-width: 1399px) {
+  /* Narrow one-row header: drop the link icons so every link still fits. */
+  .nav-menu .nav-link > i, .nav-menu .nav-dropdown-toggle > span > i { display: none; }
+  .mobile-nav { gap: 10px; padding-left: 16px; padding-right: 16px; }
+}
+@media (min-width: 1720px) { .ss-open-btn span, .ss-open-btn kbd { display: inline; } }
+
+html.ss-open { overflow: hidden; }
+.ss-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 9vh 16px 16px;
+}
+.ss-overlay[hidden] { display: none; }
+.ss-panel {
+  width: min(640px, 100%);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+.ss-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--ink);
+  color: var(--muted);
+}
+.ss-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  padding: 6px 0 !important;
+}
+.ss-input::-webkit-search-cancel-button { display: none; }
+.ss-close {
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: .68rem;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.ss-close:hover { border-color: var(--ink); color: var(--ink); }
+.ss-results { overflow-y: auto; padding: 4px 0 8px; }
+.ss-label {
+  font-family: var(--font-label);
+  font-size: .66rem;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--kicker);
+  padding: 12px 14px 4px;
+}
+.ss-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+}
+.ss-item.is-long { flex-direction: column; gap: 2px; }
+.ss-item:hover, .ss-item.is-active { background: var(--band); color: var(--on-band); }
+.ss-item:hover .ss-meta, .ss-item.is-active .ss-meta { color: var(--on-band); opacity: .85; }
+.ss-title { font-family: var(--font-body); font-weight: 700; font-size: .98rem; }
+.ss-meta { font-family: var(--font-body); font-size: .8rem; color: var(--muted); text-align: right; }
+.ss-item.is-long .ss-meta { text-align: left; }
+.ss-empty { padding: 22px 14px; color: var(--muted); font-family: var(--font-body); margin: 0; }
+.ss-foot { border-top: 1px solid var(--rule); padding: 9px 14px; font-family: var(--font-label); font-size: .7rem; letter-spacing: .8px; text-transform: uppercase; }
+.ss-foot a { color: var(--text-accent); text-decoration: none; }
+.ss-foot a:hover { text-decoration: underline; }
+@media (max-width: 767px) {
+  .ss-overlay { padding: 0; }
+  .ss-panel { width: 100%; max-height: none; height: 100%; border: 0; }
+  .ss-input { font-size: 16px; }
+}
