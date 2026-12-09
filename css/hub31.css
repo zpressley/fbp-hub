@@ -544,3 +544,109 @@ main button:not([class]):hover { background-color: var(--ink); color: var(--page
 
 /* Sideways scroll fixes */
 @media (max-width: 767px) { .constitution-layout, .constitution-container, .constitution-content { max-width: 100%; min-width: 0; overflow-wrap: anywhere; } }
+
+/* ============================================
+   Draft, KAP, PAD, Team Planner (third pass)
+   Only the parts that stay the same when the phone tables and the
+   Front Office grouping change: titles, tabs, buttons, steppers, bands.
+   ============================================ */
+
+/* Team planner / builder use their own short token names; point them at the theme. */
+.tp-root, .tb-root, body {
+    --T: var(--font-label);
+    --M: var(--font-body);
+    --border: var(--rule);
+    --dimmer: var(--muted);
+}
+
+/* Draft */
+.draft-header-main, .draft-title-card, .draft-header { background: transparent; border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; box-shadow: none; }
+#draftTitle, .draft-header h2 { font-family: var(--font-title); font-weight: 400; color: var(--ink); letter-spacing: 0; font-size: clamp(1.5rem, 5vw, 2.2rem); }
+.mode-btn, .view-btn, .picks-tab-btn {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--muted);
+    font-family: var(--font-label);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    box-shadow: none;
+}
+.mode-btn:hover, .view-btn:hover { background-color: var(--hover); color: var(--ink); }
+.mode-btn.active, .view-btn.active, .picks-tab-btn.active { background-color: var(--ink); color: var(--page); border-color: transparent; }
+.view-toggle { display: flex; }
+.on-clock-section { background-color: var(--band); color: var(--on-band); border: 0; border-radius: 0; }
+.on-clock-section * { color: var(--on-band); }
+.timer-bar-container { background-color: var(--rule); border-radius: 0; }
+.timer-bar { background-color: var(--fill-accent); border-radius: 0; }
+.prospect-filters-section, .quick-pick-section, .player-detail-panel { background: transparent; border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0; }
+.filters-title { font-family: var(--font-label); font-weight: 400; color: var(--kicker); letter-spacing: 0.06em; }
+.search-bar-inline { background-color: var(--surface); border: 2px solid var(--ink); border-radius: 0; }
+.search-bar-inline input { border: 0; background: transparent; }
+.draft-pool-table-container { border: 0; border-radius: 0; }
+.prospect-table thead th, .draft-pool-table thead th, .prospect-table th { background-color: var(--band); color: var(--on-band); font-family: var(--font-label); font-weight: 400; font-size: 0.72rem; }
+.draft-pool-table-container td a, .draft-pool-table-container .player-link { color: var(--ink); font-weight: 600; }
+.picks-count { font-family: var(--font-label); color: var(--muted); }
+
+/* KAP and PAD: steppers, summary bars, action buttons */
+.kap-bar, .wizbucks-sticky-bar, .prospect-status-bar, .summary-section, .tool-card, .buyin-card, .slot-section, .info-banner {
+    background: var(--surface);
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    box-shadow: none;
+}
+.kap-bar-label, .wb-bar-label, .prospect-status-label, .summary-label, .step-label { font-family: var(--font-label); font-weight: 400; color: var(--kicker); letter-spacing: 0.05em; }
+.wb-bar-value, .prospect-status-value, .summary-value, .kap-bar-value { font-family: var(--font-title); font-weight: 400; color: var(--ink); }
+.wb-bar-value.remaining, .wb-bar-value.total { color: var(--text-accent2); }
+.wb-bar-value.spent { color: var(--text-accent); }
+.step-circle { border-radius: 0; border: 2px solid var(--ink); background: transparent; color: var(--ink); font-family: var(--font-title); font-weight: 400; box-shadow: none; }
+.progress-step.active .step-circle { background-color: var(--fill-accent); border-color: var(--fill-accent); color: var(--on-fill-accent); }
+.progress-step.completed .step-circle { background-color: var(--ink); color: var(--page); }
+.progress-line { background-color: var(--ink); height: 2px; }
+.step-header h3, .slot-header h3, .tool-header h3 { font-family: var(--font-title); font-weight: 400; color: var(--ink); font-size: clamp(1.3rem, 4.5vw, 1.8rem); }
+main .btn-primary, main .btn-submit, .btn-buyin {
+    background-color: var(--band);
+    color: var(--on-band);
+    border: 2px solid var(--band);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    box-shadow: none;
+    opacity: 1;
+}
+main .btn-primary:hover, main .btn-submit:hover, .btn-buyin:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); transform: none; }
+main .btn-primary:disabled, main .btn-submit:disabled { background: transparent; color: var(--muted); border-color: var(--rule); }
+main .btn-secondary { background: transparent; color: var(--ink); border: 2px solid var(--ink); border-radius: 0; font-family: var(--font-label); font-weight: 400; }
+main .btn-secondary:hover { background-color: var(--ink); color: var(--page); transform: none; }
+.counter-btn { border-radius: 0; border: 2px solid var(--ink); background: transparent; color: var(--ink); }
+.summary-table th { background-color: var(--band); color: var(--on-band); }
+.total-row td { font-family: var(--font-title); font-weight: 400; border-top: 3px solid var(--ink); }
+
+/* Team planner */
+main h1 { font-family: var(--font-title); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink); font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.05; }
+main h1 > i { display: none; }
+main h1 + p, main h1 + .sub, main .hint { font-family: var(--font-body); text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 0.95rem; }
+.stat-card { background: transparent; border: 0; border-right: 1px solid var(--rule); border-radius: 0; }
+.stat-card .val { font-family: var(--font-title); font-weight: 400; color: var(--ink); }
+.stat-card .lbl { color: var(--kicker); }
+
+/* Draft picks page: stop sideways scroll on phones */
+@media (max-width: 767px) {
+    .round-section, .round-header, .pick-row, .picks-container { max-width: 100%; min-width: 0; }
+    .round-header { flex-wrap: wrap; }
+    .pick-row { flex-wrap: wrap; row-gap: 6px; }
+}
+.keeper-stats-table thead th.sticky-col-rk, .keeper-stats-table thead th.sticky-col-name { background-color: var(--band); color: var(--on-band); }
+.keeper-stats-table tbody td.sticky-col-rk, .keeper-stats-table tbody td.sticky-col-name { background-color: var(--surface); }
+.keeper-stats-table tbody td.sticky-col-name .prospect-name-link { color: var(--ink); font-weight: 600; }
+.keeper-stats-table tbody td.sticky-col-rk { color: var(--muted); }
+
+/* Team planner / builder page header (sits outside <main>) */
+.page-hdr h1 { font-family: var(--font-title); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink); font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.05; }
+.page-hdr h1 > i { display: none; }
+.page-hdr p, .hint { font-family: var(--font-body); text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 0.95rem; }
+.page-hdr-top { border-bottom: 3px solid var(--ink); padding-bottom: 12px; margin-bottom: 16px; }
+.btn-save { background-color: var(--band); color: var(--on-band); border: 2px solid var(--band); border-radius: 0; font-family: var(--font-label); font-weight: 400; }
