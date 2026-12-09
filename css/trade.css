@@ -7,11 +7,11 @@
     /* Not sticky: keep it in normal flow so it doesn't jump around on mobile */
     position: static;
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
     margin-bottom: var(--space-xl);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-off, 0 4px 12px rgba(0, 0, 0, 0.3));
 }
 
 .trade-info-grid {
@@ -46,7 +46,7 @@
 /* Trade Inbox Alert */
 .trade-inbox-alert {
     background: linear-gradient(135deg, var(--hover), var(--highlight-bg));
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
     margin-bottom: var(--space-xl);
@@ -87,7 +87,7 @@
 /* Trade Builder Section */
 .trade-builder-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-xl);
@@ -118,11 +118,11 @@
 
 .team-count-btn {
     background: transparent;
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     color: var(--text-white);
     padding: var(--space-md) var(--space-xl);
     border-radius: var(--radius-md);
-    font-family: var(--font-title);
+    font-family: var(--font-label);
     font-weight: 700;
     font-size: var(--text-base);
     cursor: pointer;
@@ -173,7 +173,7 @@
     justify-content: space-between;
     align-items: center;
     padding-bottom: var(--space-md);
-    border-bottom: var(--border-width-thick) solid var(--primary-red);
+    border-bottom: var(--border-width-thick) solid var(--box);
 }
 
 .trade-column-header.your-team {
@@ -202,7 +202,7 @@
 
 .team-select {
     background-color: var(--hover);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     color: var(--text-white);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-md);
@@ -216,7 +216,7 @@
 
 .team-select:focus {
     outline: none;
-    border-color: var(--accent-yellow);
+    border-color: var(--box-hover);
 }
 
 /* Trade Sections (Give/Get) */
@@ -227,7 +227,7 @@
 }
 
 .trade-section-title {
-    font-family: var(--font-title);
+    font-family: var(--font-label);
     font-size: var(--text-sm);
     font-weight: 700;
     text-transform: uppercase;
@@ -242,7 +242,7 @@
 .trade-section-title.give {
     background: linear-gradient(135deg, var(--hover), transparent);
     color: var(--primary-red);
-    border-left: 4px solid var(--primary-red);
+    border-left: 4px solid var(--box);
 }
 
 .trade-section-title.get {
@@ -281,7 +281,7 @@
 }
 
 .trade-asset-card:hover {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     background-color: var(--hover);
 }
 
@@ -364,7 +364,7 @@
 }
 
 .btn-add-asset:hover:not(:disabled) {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     border-style: solid;
     background-color: var(--hover);
     color: var(--text-white);
@@ -398,7 +398,7 @@
 .trade-queue-section,
 .trade-history-section {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-xl);
@@ -444,7 +444,7 @@
 }
 
 .trade-card:hover {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     background-color: var(--hover);
 }
 
@@ -487,7 +487,7 @@
 .trade-card-status.pending {
     background-color: var(--highlight-bg);
     color: var(--accent-yellow);
-    border: 1px solid var(--accent-yellow);
+    border: 1px solid var(--box-hover);
 }
 
 .trade-card-status.accepted {
@@ -522,7 +522,7 @@
 }
 
 .trade-card-team h4 {
-    font-family: var(--font-title);
+    font-family: var(--font-label);
     color: var(--primary-red);
     font-size: var(--text-sm);
     margin-bottom: var(--space-sm);
@@ -573,7 +573,7 @@
     margin: var(--space-md) 0 var(--space-lg);
     padding: var(--space-md);
     border-radius: var(--radius-md);
-    border: var(--border-width) solid var(--accent-yellow);
+    border: var(--border-width) solid var(--box-hover);
     background: linear-gradient(135deg, var(--highlight-bg), transparent);
     display: flex;
     gap: var(--space-md);
@@ -614,7 +614,7 @@
 }
 
 .pick-result-card:hover {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     background-color: var(--hover);
     transform: translateX(4px);
 }
@@ -667,7 +667,7 @@
 }
 
 .pick-tag.buyin-needed {
-    border-color: var(--accent-yellow);
+    border-color: var(--box-hover);
     color: var(--accent-yellow);
 }
 
@@ -682,7 +682,7 @@
 }
 
 .pick-tag.traded {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     color: var(--primary-red);
 }
 
@@ -737,7 +737,7 @@
 }
 
 .player-result-card:hover {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     background-color: var(--hover);
     transform: translateX(4px);
 }
@@ -803,7 +803,7 @@
 /* WizBucks Picker Modal */
 .wb-picker-info {
     background: linear-gradient(135deg, var(--highlight-bg), transparent);
-    border: var(--border-width) solid var(--accent-yellow);
+    border: var(--border-width) solid var(--box-hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     margin-bottom: var(--space-lg);
@@ -840,7 +840,7 @@
     font-size: var(--text-lg);
     margin-bottom: var(--space-md);
     padding-bottom: var(--space-sm);
-    border-bottom: var(--border-width) solid var(--primary-red);
+    border-bottom: var(--border-width) solid var(--box);
 }
 
 .trade-preview-section {
@@ -848,7 +848,7 @@
 }
 
 .trade-preview-section h5 {
-    font-family: var(--font-title);
+    font-family: var(--font-label);
     font-size: var(--text-sm);
     text-transform: uppercase;
     color: var(--text-gray);
@@ -879,7 +879,7 @@
 
 .trade-preview-note {
     background-color: var(--highlight-bg);
-    border: var(--border-width) solid var(--accent-yellow);
+    border: var(--border-width) solid var(--box-hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     display: flex;
@@ -928,8 +928,8 @@
     width: 500px;
     height: 100vh;
     background-color: var(--bg-dark);
-    border-left: var(--border-width-thick) solid var(--primary-red);
-    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+    border-left: var(--border-width-thick) solid var(--box);
+    box-shadow: var(--shadow-off, -4px 0 20px rgba(0, 0, 0, 0.5));
     z-index: 300;
     overflow-y: auto;
     transition: right var(--transition-normal);
@@ -945,7 +945,7 @@
     top: var(--space-lg);
     right: var(--space-lg);
     background: transparent;
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     color: var(--primary-red);
     width: 40px;
     height: 40px;
@@ -995,7 +995,7 @@
     width: 40px;
     height: 40px;
     border: 4px solid var(--rule);
-    border-top-color: var(--primary-red);
+    border-top-color: var(--box);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
     margin-bottom: var(--space-lg);
@@ -1049,7 +1049,7 @@
 
 .modal-content {
     background-color: var(--bg-charcoal);
-    border: 3px solid var(--primary-red);
+    border: 3px solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     max-width: 600px;
@@ -1106,7 +1106,7 @@
 
 .confirmation-content {
     background-color: var(--bg-charcoal);
-    border: 3px solid var(--primary-red);
+    border: 3px solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     max-width: 700px;

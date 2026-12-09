@@ -15,10 +15,10 @@
 
 .auth-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-off, var(--shadow-lg));
 }
 
 .auth-header {
@@ -91,7 +91,7 @@
 
 .btn-discord:hover {
     background: #4752C4;
-    box-shadow: 0 6px 16px rgba(88, 101, 242, 0.5);
+    box-shadow: var(--shadow-off, 0 6px 16px rgba(88, 101, 242, 0.5));
 }
 
 .btn-discord i {

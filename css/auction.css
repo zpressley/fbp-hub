@@ -9,8 +9,8 @@
   align-items: flex-start;
   gap: 14px;
   background: var(--surface);
-  border-left: 3px solid var(--primary-red);
-  border-radius: 6px;
+  border-left: 3px solid var(--box);
+  border-radius: var(--radius-sm);
   padding: 14px 16px;
   margin-bottom: 10px;
 }
@@ -50,7 +50,7 @@
   font-size: 0.82rem;
   color: var(--muted);
   margin-top: 3px;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
 }
 
 .auc-phase-schedule {
@@ -65,7 +65,7 @@
   gap: 1px;
 }
 .auc-sched-label {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.62rem;
   letter-spacing: 0.8px;
@@ -88,7 +88,7 @@
   align-items: center;
   gap: 0;
   background: var(--surface);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   margin-bottom: 10px;
   overflow: hidden;
   border: 1px solid var(--rule);
@@ -103,7 +103,7 @@
 }
 .auc-wb-item:last-child { border-right: none; }
 .auc-wb-label {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.62rem;
   letter-spacing: 0.8px;
@@ -128,16 +128,16 @@
   padding: 7px 14px;
   background: transparent;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--primary-red);
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.78rem;
   text-decoration: none;
   text-transform: uppercase;
   transition: background .15s, border-color .15s;
 }
-.auc-login-btn:hover { background: var(--hover); border-color: var(--primary-red); }
+.auc-login-btn:hover { background: var(--hover); border-color: var(--box); }
 
 @media (max-width: 540px) {
   .auc-wb-bar { flex-wrap: wrap; }
@@ -148,13 +148,13 @@
 .auc-rules-details {
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   margin-bottom: 12px;
   overflow: hidden;
 }
 .auc-rules-summary {
   padding: 10px 14px;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.5px;
@@ -194,7 +194,7 @@
   gap: 12px;
   padding: 60px;
   color: var(--muted);
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.9rem;
 }
 
@@ -211,7 +211,7 @@
   text-align: center;
   padding: 60px 20px;
   background: var(--surface);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px dashed var(--rule);
 }
 .auc-off-week i { font-size: 2.4rem; color: var(--muted); margin-bottom: 14px; display: block; }
@@ -223,7 +223,7 @@
   border-collapse: collapse;
   font-family: var(--font-title);
   background: var(--surface);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   /* min-width prevents collapse on small screens */
   min-width: 800px;
@@ -232,7 +232,7 @@
 /* Header row */
 .auc-table thead tr {
   background: var(--surface);
-  border-bottom: 2px solid var(--primary-red);
+  border-bottom: 2px solid var(--box);
 }
 .auc-table th {
   padding: 10px 10px;
@@ -263,7 +263,7 @@
   font-size: 0.68rem;
   font-weight: 700;
   padding: 2px 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--hover);
   border: 1px solid var(--rule);
   color: var(--primary-red);
@@ -382,7 +382,7 @@
   font-size: 0.68rem;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   color: var(--muted);
   display: block;
@@ -450,9 +450,9 @@
   padding: 5px 12px;
   background: transparent;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--muted);
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -460,7 +460,7 @@
   transition: border-color .15s, color .15s, background .15s;
 }
 .auc-add-ob-btn:hover {
-  border-color: var(--primary-red);
+  border-color: var(--box);
   color: var(--text-white);
   background: var(--hover);
 }
@@ -476,8 +476,8 @@
   border: 1px solid var(--rule);
   color: var(--text-white);
   padding: 6px 10px;
-  border-radius: 4px;
-  font-family: var(--font-title);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-label);
   font-size: 0.82rem;
   font-weight: 600;
   box-sizing: border-box;
@@ -488,7 +488,7 @@
 }
 .auc-prospect-search:focus {
   outline: none;
-  border-color: var(--primary-red);
+  border-color: var(--box);
 }
 .auc-prospect-results {
   display: none;
@@ -501,9 +501,9 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-top: none;
-  border-radius: 0 0 4px 4px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   z-index: 100;
-  box-shadow: 0 6px 16px rgba(0,0,0,.5);
+  box-shadow: var(--shadow-off, 0 6px 16px rgba(0,0,0,.5));
 }
 .auc-sr-item {
   display: flex;
@@ -517,7 +517,7 @@
   background: var(--hover);
 }
 .auc-sr-name {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-white);
@@ -531,7 +531,7 @@
   padding: 10px;
   text-align: center;
   color: var(--muted);
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.78rem;
 }
 
@@ -549,8 +549,8 @@
 .auc-modal {
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-top: 3px solid var(--primary-red);
-  border-radius: 8px;
+  border-top: 3px solid var(--box);
+  border-radius: var(--radius-sm);
   width: 100%;
   max-width: 420px;
   position: relative;
@@ -593,7 +593,7 @@
   color: var(--text-white);
 }
 .auc-modal-prospect {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.82rem;
   color: var(--accent-yellow);
   font-weight: 700;
@@ -604,7 +604,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.72rem;
   letter-spacing: 0.8px;
@@ -634,13 +634,13 @@
   padding: 10px;
   background: var(--hover);
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background .15s, border-color .15s;
 }
 .auc-type-btn.active {
   background: var(--hover);
-  border-color: var(--primary-red);
+  border-color: var(--box);
 }
 .auc-type-btn:hover:not(.active) {
   background: var(--hover);
@@ -653,7 +653,7 @@
   color: var(--text-white);
 }
 .auc-type-desc {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.7rem;
   color: var(--muted);
   text-transform: uppercase;
@@ -669,7 +669,7 @@
 .auc-amt-btn {
   width: 38px;
   height: 38px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--hover);
   border: 1px solid var(--rule);
   color: var(--text-white);
@@ -685,7 +685,7 @@
   flex: 1;
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--text-white);
   font-family: var(--font-mono);
   font-weight: 700;
@@ -695,27 +695,27 @@
 }
 .auc-amount-input:focus {
   outline: none;
-  border-color: var(--primary-red);
+  border-color: var(--box);
 }
 
 /* Modal info / error */
 .auc-modal-info {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.8rem;
   color: var(--muted);
   background: var(--hover);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   margin-bottom: 14px;
   min-height: 36px;
 }
 .auc-modal-error {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.82rem;
   color: var(--primary-red);
   background: var(--hover);
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   margin-bottom: 12px;
 }
@@ -724,9 +724,9 @@
   padding: 12px;
   background: var(--primary-red);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: #fff;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.95rem;
   letter-spacing: 0.5px;
@@ -744,7 +744,7 @@
 /* ─── MOBILE SCROLLBAR HINT ──────────────────────────────────────────────── */
 .auc-scroll-hint {
   display: none;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.72rem;
   color: var(--muted);
   text-align: center;
@@ -768,7 +768,7 @@ body.auc-detail-open {
   height: 100dvh;
   background: var(--surface);
   border-left: 1px solid var(--rule);
-  box-shadow: -12px 0 30px rgba(0,0,0,.45);
+  box-shadow: var(--shadow-off, -12px 0 30px rgba(0,0,0,.45));
   z-index: 1300;
   overflow-y: auto;
   transition: right .25s ease;
@@ -799,7 +799,7 @@ body.auc-detail-open {
   position: sticky;
   top: 0;
   background: var(--surface);
-  border-bottom: 2px solid var(--primary-red);
+  border-bottom: 2px solid var(--box);
   padding: 14px 16px;
   z-index: 2;
 }
@@ -808,7 +808,7 @@ body.auc-detail-open {
   background: none;
   border: none;
   color: var(--muted);
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.72rem;
   letter-spacing: 0.8px;
@@ -834,7 +834,7 @@ body.auc-detail-open {
 
 .auc-player-detail-title {
   margin-top: 4px;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.9rem;
   color: var(--muted);
 }
@@ -849,18 +849,18 @@ body.auc-detail-open {
   gap: 7px;
   text-decoration: none;
   padding: 8px 12px;
-  border-radius: 5px;
-  border: 1px solid var(--accent-yellow);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--box-hover);
   background: var(--highlight-bg);
   color: var(--accent-yellow);
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.78rem;
   text-transform: uppercase;
 }
 
 .auc-player-profile-link:hover {
-  border-color: var(--accent-yellow);
+  border-color: var(--box-hover);
   background: var(--highlight-bg);
 }
 
@@ -871,13 +871,13 @@ body.auc-detail-open {
 .auc-player-detail-section {
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   padding: 14px;
 }
 
 .auc-player-detail-section h3 {
   margin: 0 0 12px;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.8px;
@@ -892,7 +892,7 @@ body.auc-detail-open {
 }
 
 .auc-player-info-label {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   letter-spacing: 0.7px;
   text-transform: uppercase;

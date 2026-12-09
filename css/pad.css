@@ -11,7 +11,7 @@
     padding: var(--space-2xl);
     text-align: center;
     min-height: 400px;
-    border: var(--border-width) dashed var(--primary-red);
+    border: var(--border-width) dashed var(--box);
     border-radius: var(--radius-lg);
 }
 
@@ -30,16 +30,16 @@
     top: 80px;
     z-index: 120;
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-lg) var(--space-xl);
     margin-bottom: var(--space-2xl);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-off, 0 4px 12px rgba(0, 0, 0, 0.3));
     transition: all var(--transition-fast);
 }
 
 .wizbucks-sticky-bar.is-stuck {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-off, 0 8px 24px rgba(0, 0, 0, 0.5));
 }
 
 .wb-bar-grid {
@@ -172,7 +172,7 @@
 
 .progress-step.active .step-circle {
     background-color: var(--primary-red);
-    border-color: var(--primary-red);
+    border-color: var(--box);
     color: var(--text-white);
     transform: scale(1.1);
 }
@@ -296,8 +296,8 @@
 }
 
 .prospect-card:hover {
-    border-color: var(--primary-red);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    border-color: var(--box);
+    box-shadow: var(--shadow-off, 0 4px 12px rgba(0, 0, 0, 0.4));
 }
 
 .prospect-card.has-contract {
@@ -356,7 +356,7 @@
 .contract-badge.pc {
     background-color: var(--highlight-bg);
     color: var(--accent-yellow);
-    border: 1px solid var(--accent-yellow);
+    border: 1px solid var(--box-hover);
 }
 
 .contract-badge.bc {
@@ -700,7 +700,7 @@
     padding: var(--space-md);
     background-color: var(--hover);
     border-radius: var(--radius-md);
-    border-left: 3px solid var(--primary-red);
+    border-left: 3px solid var(--box);
     font-family: var(--font-body);
     font-size: var(--text-base);
 }
@@ -746,7 +746,7 @@
 }
 
 .summary-table .total-row {
-    border-top: var(--border-width-thick) solid var(--primary-red);
+    border-top: var(--border-width-thick) solid var(--box);
 }
 
 .summary-table .total-row td {
@@ -790,7 +790,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 }
 
 .nav-buttons .btn-primary,
@@ -813,7 +813,7 @@
 .nav-buttons-top .btn-primary:hover {
     background-color: #D63034;
     transform: scale(1.06);
-    box-shadow: 0 6px 16px rgba(239, 62, 66, 0.4);
+    box-shadow: var(--shadow-off, 0 6px 16px rgba(239, 62, 66, 0.4));
 }
 
 .btn-submit {
@@ -850,7 +850,7 @@
 
 .confirmation-content {
     background-color: var(--bg-charcoal);
-    border: 3px solid var(--primary-red);
+    border: 3px solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     max-width: 600px;
@@ -911,7 +911,7 @@
     background-color: var(--hover);
     padding: var(--space-lg);
     border-radius: var(--radius-md);
-    border: 1px solid var(--primary-red);
+    border: 1px solid var(--box);
     margin-bottom: var(--space-lg);
 }
 
@@ -1040,7 +1040,7 @@
     border: var(--border-width-thick) solid;
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-off, 0 8px 32px rgba(0, 0, 0, 0.5));
     /* Ensure PAD toasts appear above the confirmation modal (z-index 3000). */
     z-index: 4000;
     display: flex;

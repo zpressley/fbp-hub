@@ -22,7 +22,7 @@
 
 .contract-purchase-content {
     background-color: var(--bg-charcoal);
-    border: 3px solid var(--primary-red);
+    border: 3px solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     max-width: 700px;
@@ -63,7 +63,7 @@
 
 .balance-display {
     background-color: var(--highlight-bg);
-    border: var(--border-width) solid var(--accent-yellow);
+    border: var(--border-width) solid var(--box-hover);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     display: flex;
@@ -159,7 +159,7 @@
 }
 
 .upgrade-option:hover {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     background-color: var(--hover);
 }
 
@@ -298,7 +298,7 @@
     border: var(--border-width-thick) solid;
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-off, 0 8px 32px rgba(0, 0, 0, 0.5));
     z-index: 2000;
     display: flex;
     align-items: center;
@@ -358,7 +358,7 @@
     padding: var(--space-md) var(--space-lg);
     background-color: var(--primary-red);
     color: var(--text-white);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     border-radius: var(--radius-md);
     font-family: var(--font-body);
     font-weight: 700;
@@ -372,7 +372,7 @@
 .btn-contract-purchase:hover {
     background-color: transparent;
     color: var(--primary-red);
-    box-shadow: 0 4px 12px rgba(239, 62, 66, 0.3);
+    box-shadow: var(--shadow-off, 0 4px 12px rgba(239, 62, 66, 0.3));
 }
 
 .btn-contract-purchase i {

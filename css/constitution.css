@@ -20,7 +20,7 @@
     position: sticky;
     top: 20px;
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     max-height: calc(100vh - 40px);
@@ -33,7 +33,7 @@
     align-items: center;
     margin-bottom: var(--space-lg);
     padding-bottom: var(--space-md);
-    border-bottom: var(--border-width) solid var(--primary-red);
+    border-bottom: var(--border-width) solid var(--box);
 }
 
 .toc-header h3 {
@@ -92,7 +92,7 @@
 }
 
 .toc-search input:focus {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     outline: none;
 }
 
@@ -115,7 +115,7 @@
 .search-nav-btns button {
     flex: 1;
     background: var(--highlight-bg);
-    border: 1px solid var(--accent-yellow);
+    border: 1px solid var(--box-hover);
     color: var(--accent-yellow);
     padding: var(--space-xs) var(--space-sm);
     border-radius: var(--radius-sm);
@@ -161,7 +161,7 @@
 }
 
 .mobile-search-box input:focus {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     outline: none;
 }
 
@@ -184,7 +184,7 @@
     justify-content: space-between;
     padding: var(--space-sm) var(--space-md);
     background-color: var(--hover);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     border-radius: var(--radius-md);
     color: var(--text-white);
     text-decoration: none;
@@ -247,7 +247,7 @@
 
 .toc-navigate-btn {
     background: var(--highlight-bg);
-    border: 1px solid var(--accent-yellow);
+    border: 1px solid var(--box-hover);
     color: var(--accent-yellow);
     padding: 2px 8px;
     border-radius: var(--radius-sm);
@@ -264,13 +264,13 @@
 
 .toc-section-link:hover {
     color: var(--accent-yellow);
-    border-left-color: var(--accent-yellow);
+    border-left-color: var(--box-hover);
     transform: translateX(4px);
 }
 
 .toc-section-link.active {
     color: var(--accent-yellow);
-    border-left-color: var(--accent-yellow);
+    border-left-color: var(--box-hover);
     font-weight: 700;
 }
 
@@ -302,7 +302,7 @@
 
 .btn-toc-action:hover {
     background-color: var(--primary-red);
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 /* Constitution Content */
@@ -318,7 +318,7 @@
     text-align: center;
     padding-bottom: var(--space-2xl);
     margin-bottom: var(--space-2xl);
-    border-bottom: 3px solid var(--primary-red);
+    border-bottom: 3px solid var(--box);
 }
 
 .constitution-header h1 {
@@ -359,7 +359,7 @@
 /* Preamble */
 .preamble {
     background-color: var(--highlight-bg);
-    border: var(--border-width-thick) solid var(--accent-yellow);
+    border: var(--border-width-thick) solid var(--box-hover);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     margin-bottom: var(--space-2xl);
@@ -393,7 +393,7 @@
     border-radius: 0;
     margin-bottom: var(--space-lg);
     position: relative;
-    border-bottom: 3px solid var(--primary-red);
+    border-bottom: 3px solid var(--box);
     padding-bottom: var(--space-md);
 }
 
@@ -412,7 +412,7 @@
     right: 0;
     top: 0;
     background: var(--hover);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     color: var(--primary-red);
     padding: var(--space-xs) var(--space-sm);
     border-radius: var(--radius-sm);
@@ -452,7 +452,7 @@
     align-items: center;
     gap: var(--space-sm);
     letter-spacing: 1px;
-    border-bottom: 2px solid var(--accent-yellow);
+    border-bottom: 2px solid var(--box-hover);
     padding-bottom: var(--space-sm);
     position: relative;
 }
@@ -461,7 +461,7 @@
     position: absolute;
     right: 0;
     background: var(--highlight-bg);
-    border: var(--border-width) solid var(--accent-yellow);
+    border: var(--border-width) solid var(--box-hover);
     color: var(--accent-yellow);
     padding: var(--space-xs) var(--space-sm);
     border-radius: var(--radius-sm);
@@ -572,7 +572,7 @@
     background-color: var(--highlight-bg);
     color: var(--accent-yellow);
     padding: 2px 4px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
 }
 
 .highlight.current {
@@ -600,7 +600,7 @@
 
 .mobile-toc-header {
     background-color: var(--bg-charcoal);
-    border-bottom: var(--border-width-thick) solid var(--primary-red);
+    border-bottom: var(--border-width-thick) solid var(--box);
     padding: var(--space-lg);
     display: flex;
     justify-content: space-between;
@@ -654,7 +654,7 @@
     border-radius: 50%;
     cursor: pointer;
     font-size: var(--text-lg);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-off, 0 4px 12px rgba(0, 0, 0, 0.5));
     transition: all var(--transition-fast);
     display: flex;
     align-items: center;
@@ -671,12 +671,12 @@
     color: white;
     border: none;
     padding: var(--space-md) var(--space-lg);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     cursor: pointer;
     font-family: var(--font-body);
     font-weight: 700;
     font-size: var(--text-sm);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-off, 0 4px 12px rgba(0, 0, 0, 0.5));
     display: flex;
     align-items: center;
     gap: var(--space-sm);
@@ -696,12 +696,12 @@
     left: 0;
     right: 0;
     background-color: var(--bg-charcoal);
-    border-bottom: 3px solid var(--primary-red);
+    border-bottom: 3px solid var(--box);
     padding: var(--space-lg);
     z-index: 4500;
     transform: translateY(-100%);
     transition: transform 0.3s ease;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-off, 0 4px 20px rgba(0, 0, 0, 0.5));
 }
 
 .mobile-search-dropdown.active {
@@ -713,7 +713,7 @@
     align-items: center;
     gap: var(--space-sm);
     background-color: var(--hover);
-    border: 2px solid var(--primary-red);
+    border: 2px solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-sm) var(--space-md);
 }
@@ -780,7 +780,7 @@
     color: white;
     padding: var(--space-md) var(--space-lg);
     border-radius: var(--radius-lg);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-off, 0 8px 32px rgba(0, 0, 0, 0.5));
     z-index: 5000;
     display: flex;
     align-items: center;

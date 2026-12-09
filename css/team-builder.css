@@ -55,7 +55,7 @@
 .ctrl-label { font-family: var(--T); font-weight: 700; font-size: 0.6rem; letter-spacing: 0.8px; text-transform: uppercase; color: var(--dimmer); }
 .ctrl-select {
   background: var(--bg3); border: 1px solid var(--border); color: var(--white);
-  padding: 6px 10px; border-radius: 4px; font-family: var(--T); font-size: 0.88rem; font-weight: 600;
+  padding: 6px 10px; border-radius: var(--radius-sm); font-family: var(--T); font-size: 0.88rem; font-weight: 600;
   min-width: 160px; cursor: pointer;
 }
 .ctrl-select:focus { outline: none; border-color: var(--red); }
@@ -63,7 +63,7 @@
 .season-tabs { display: flex; gap: 5px; }
 .s-tab {
   font-family: var(--T); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.5px;
-  padding: 6px 14px; border-radius: 4px; border: 1px solid var(--border);
+  padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
   background: transparent; color: var(--dim); transition: all .12s;
 }
 .s-tab.active { background: var(--hover); border-color: var(--rule); color: var(--white); }
@@ -71,14 +71,14 @@
 
 .btn-reset {
   padding: 6px 12px; font-size: 0.75rem; letter-spacing: 0.3px;
-  background: transparent; border: 1px solid var(--rule); border-radius: 4px;
+  background: transparent; border: 1px solid var(--rule); border-radius: var(--radius-sm);
   color: var(--dim); transition: all .12s; align-self: flex-end;
 }
 .btn-reset:hover { color: var(--red); border-color: var(--rule); }
 
 /* ── Budget Bar ────────────────────────────────────────────────────────── */
 .budget-bar {
-  background: var(--bg2); border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg2); border-radius: var(--radius-sm); border: 1px solid var(--border);
   margin-bottom: 14px; overflow: hidden;
 }
 .budget-top {
@@ -106,7 +106,7 @@
 .tax-label { color: var(--dim); font-weight: 700; letter-spacing: 0.3px; flex-shrink: 0; }
 .tax-brackets { display: flex; gap: 4px; flex-wrap: wrap; }
 .tax-badge {
-  padding: 2px 8px; border-radius: 3px; font-size: 0.68rem; font-weight: 700;
+  padding: 2px 8px; border-radius: var(--radius-sm); font-size: 0.68rem; font-weight: 700;
   border: 1px solid;
 }
 .tax-badge.hit { background: var(--hover); border-color: var(--rule); color: var(--red); }
@@ -115,8 +115,8 @@
 .spend-meters { display: flex; gap: 14px; align-items: center; padding: 0 14px 10px; }
 .meter-wrap { flex: 1; }
 .meter-title { font-family: var(--T); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--dimmer); margin-bottom: 4px; display: flex; justify-content: space-between; }
-.meter-bar { height: 4px; background: var(--hover); border-radius: 2px; overflow: hidden; }
-.meter-fill { height: 100%; border-radius: 2px; transition: width .3s; }
+.meter-bar { height: 4px; background: var(--hover); border-radius: var(--radius-sm); overflow: hidden; }
+.meter-fill { height: 100%; border-radius: var(--radius-sm); transition: width .3s; }
 .meter-fill.kap  { background: var(--purple); }
 .meter-fill.pad  { background: var(--cyan); }
 .meter-fill.over { background: var(--red); }
@@ -139,7 +139,7 @@
 .bs-label { font-family: var(--T); font-weight: 700; font-size: 0.62rem; letter-spacing: 0.7px; text-transform: uppercase; color: var(--dimmer); }
 .bs-input {
   background: var(--bg3); border: 1px solid var(--border); color: var(--white);
-  padding: 5px 8px; border-radius: 4px; font-family: var(--M); font-size: 0.85rem; font-weight: 700; width: 100%;
+  padding: 5px 8px; border-radius: var(--radius-sm); font-family: var(--M); font-size: 0.85rem; font-weight: 700; width: 100%;
 }
 .bs-input:focus { outline: none; border-color: var(--red); }
 
@@ -149,7 +149,7 @@
   margin-bottom: 14px;
 }
 .ov-card {
-  background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
   display: flex; flex-direction: column; gap: 2px; cursor: pointer; transition: border-color .12s;
 }
 .ov-card.active { border-color: var(--rule); background: var(--hover); }
@@ -176,12 +176,12 @@
 .section-hdr h3 i { color: var(--red); font-size: 0.85rem; }
 .section-hdr .count-badge {
   font-family: var(--M); font-size: 0.65rem; color: var(--dim);
-  background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm);
   padding: 1px 7px; font-weight: 700;
 }
 .btn-add {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 5px 12px; border-radius: 4px;
+  padding: 5px 12px; border-radius: var(--radius-sm);
   border: 1px solid var(--rule); background: transparent;
   color: var(--dim); font-size: 0.75rem; letter-spacing: 0.3px; text-transform: uppercase;
   transition: all .12s;
@@ -189,7 +189,7 @@
 .btn-add:hover { border-color: var(--red); color: var(--white); background: var(--hover); }
 
 /* ── Tables ────────────────────────────────────────────────────────────── */
-.tb-wrap { overflow-x: auto; border-radius: 6px; border: 1px solid var(--border); }
+.tb-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
 .tb-table { width: 100%; border-collapse: collapse; min-width: 700px; background: var(--bg2); }
 .tb-table thead tr { background: var(--bg1); border-bottom: 2px solid var(--red); }
 .tb-table th {
@@ -214,21 +214,21 @@
 .td-pos {
   font-family: var(--M); font-size: 0.68rem; font-weight: 700;
   color: var(--muted); background: var(--hover);
-  padding: 2px 5px; border-radius: 3px; text-align: center; white-space: nowrap;
+  padding: 2px 5px; border-radius: var(--radius-sm); text-align: center; white-space: nowrap;
 }
 .td-name { font-weight: 600; font-size: 0.9rem; }
 .td-name small { font-family: var(--T); font-size: 0.68rem; color: var(--dimmer); margin-left: 5px; font-weight: 400; }
 .td-contract {
   font-family: var(--M); font-size: 0.78rem; font-weight: 700;
-  padding: 2px 7px; border-radius: 3px;
+  padding: 2px 7px; border-radius: var(--radius-sm);
   border: 1px solid;
 }
 /* Contract badges — match transactions page exactly */
 .ct-tc  { background: transparent;           border-color: var(--rule);                  color: var(--ink); }
-.ct-vc  { background: var(--highlight-bg); border-color: var(--accent-yellow);   color: var(--accent-yellow); }
-.ct-fc  { background: var(--hover);  border-color: var(--primary-red);    color: var(--primary-red); }
+.ct-vc  { background: var(--highlight-bg); border-color: var(--box-hover);   color: var(--accent-yellow); }
+.ct-fc  { background: var(--hover);  border-color: var(--box);    color: var(--primary-red); }
 .ct-pc  { background: #1E88C7;              border-color: #1E88C7;               color: #fff;    }
-.ct-bc  { background: var(--highlight-bg); border-color: var(--accent-yellow);   color: var(--accent-yellow); }
+.ct-bc  { background: var(--highlight-bg); border-color: var(--box-hover);   color: var(--accent-yellow); }
 .ct-dc  { background: var(--hover);  border-color: var(--rule);    color: var(--primary-red); }
 
 .td-cost { font-family: var(--M); font-weight: 700; font-size: 0.9rem; text-align: right; }
@@ -247,7 +247,7 @@
 /* Toggle controls */
 .tog-wrap { display: flex; gap: 6px; align-items: center; }
 .tog-btn {
-  padding: 3px 8px; border-radius: 3px; font-family: var(--T); font-weight: 700; font-size: 0.7rem;
+  padding: 3px 8px; border-radius: var(--radius-sm); font-family: var(--T); font-weight: 700; font-size: 0.7rem;
   letter-spacing: 0.3px; border: 1px solid; transition: all .1s; white-space: nowrap;
 }
 .tog-il { border-color: rgba(99,179,237,.3); color: rgba(99,179,237,.5); background: transparent; }
@@ -262,11 +262,11 @@
 /* Prospect toggles */
 .pad-sel {
   background: var(--bg3); border: 1px solid var(--border); color: var(--white);
-  padding: 3px 7px; border-radius: 3px; font-family: var(--T); font-size: 0.78rem; font-weight: 700;
+  padding: 3px 7px; border-radius: var(--radius-sm); font-family: var(--T); font-size: 0.78rem; font-weight: 700;
 }
 .grad-sel {
   background: var(--bg3); border: 1px solid var(--border); color: var(--white);
-  padding: 3px 7px; border-radius: 3px; font-family: var(--T); font-size: 0.78rem; font-weight: 700;
+  padding: 3px 7px; border-radius: var(--radius-sm); font-family: var(--T); font-size: 0.78rem; font-weight: 700;
 }
 .bc-top100 { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-family: var(--T); color: var(--dimmer); }
 .bc-top100 input { accent-color: var(--gold); }
@@ -276,7 +276,7 @@
 /* Status badges */
 .status-badge {
   display: inline-flex; align-items: center; gap: 3px;
-  padding: 1px 6px; border-radius: 3px; font-family: var(--T); font-size: 0.62rem; font-weight: 700;
+  padding: 1px 6px; border-radius: var(--radius-sm); font-family: var(--T); font-size: 0.62rem; font-weight: 700;
   letter-spacing: 0.3px; text-transform: uppercase;
 }
 .sb-sim { background: rgba(167,139,250,.1); border: 1px solid rgba(167,139,250,.3); color: #a78bfa; }
@@ -291,7 +291,7 @@
 .modal-overlay.open { display: flex; }
 .modal {
   background: var(--bg3); border: 1px solid var(--rule);
-  border-top: 3px solid var(--red); border-radius: 8px;
+  border-top: 3px solid var(--red); border-radius: var(--radius-sm);
   width: 100%; max-width: 460px; padding: 22px;
   position: relative; animation: fadeUp .15s ease;
 }
@@ -304,17 +304,17 @@
 .modal-label { font-family: var(--T); font-weight: 700; font-size: 0.65rem; letter-spacing: 0.7px; text-transform: uppercase; color: var(--dimmer); display: block; margin-bottom: 5px; }
 .modal-input {
   width: 100%; background: var(--bg1); border: 1px solid var(--border); color: var(--white);
-  padding: 7px 10px; border-radius: 4px; font-family: var(--B); font-size: 0.9rem;
+  padding: 7px 10px; border-radius: var(--radius-sm); font-family: var(--B); font-size: 0.9rem;
 }
 .modal-input:focus { outline: none; border-color: var(--red); }
 .modal-select {
   width: 100%; background: var(--bg1); border: 1px solid var(--border); color: var(--white);
-  padding: 7px 10px; border-radius: 4px; font-family: var(--T); font-size: 0.9rem; font-weight: 700;
+  padding: 7px 10px; border-radius: var(--radius-sm); font-family: var(--T); font-size: 0.9rem; font-weight: 700;
 }
 .modal-select:focus { outline: none; border-color: var(--red); }
 .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .modal-submit {
-  width: 100%; padding: 11px; background: var(--red); border: none; border-radius: 6px;
+  width: 100%; padding: 11px; background: var(--red); border: none; border-radius: var(--radius-sm);
   color: #fff; font-family: var(--T); font-weight: 700; font-size: 0.95rem;
   letter-spacing: 0.5px; text-transform: uppercase; margin-top: 6px;
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -322,7 +322,7 @@
 }
 .modal-submit:hover { background: #d63334; }
 .modal-tabs { display: flex; gap: 5px; margin-bottom: 14px; }
-.modal-tab { flex: 1; padding: 7px; font-family: var(--T); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--dim); transition: all .1s; cursor: pointer; }
+.modal-tab { flex: 1; padding: 7px; font-family: var(--T); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--dim); transition: all .1s; cursor: pointer; }
 .modal-tab.active { background: var(--hover); border-color: var(--rule); color: var(--white); }
 
 /* ── Empty state ───────────────────────────────────────────────────────── */
@@ -345,7 +345,7 @@
 .contract-original .orig-label { text-decoration: line-through; color: var(--dimmer); }
 .contract-inline-sel {
   background: var(--bg1); border: 1px solid var(--rule); color: var(--white);
-  padding: 3px 7px; border-radius: 3px; font-family: var(--T); font-size: 0.78rem; font-weight: 700;
+  padding: 3px 7px; border-radius: var(--radius-sm); font-family: var(--T); font-size: 0.78rem; font-weight: 700;
   cursor: pointer;
 }
 .contract-inline-sel:focus { outline: none; border-color: var(--purple); }

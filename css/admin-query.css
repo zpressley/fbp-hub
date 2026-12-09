@@ -58,8 +58,8 @@
 
 .query-textarea:focus {
     outline: none;
-    border-color: var(--primary-red);
-    box-shadow: 0 0 0 3px rgba(227, 25, 55, 0.15);
+    border-color: var(--box);
+    box-shadow: var(--shadow-off, 0 0 0 3px rgba(227, 25, 55, 0.15));
 }
 
 .query-textarea::placeholder {
@@ -212,7 +212,7 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     white-space: nowrap;
-    border-bottom: 2px solid var(--primary-red);
+    border-bottom: 2px solid var(--box);
 }
 
 .query-results-table td {
@@ -272,7 +272,7 @@
     align-items: center;
     gap: 4px;
     padding: 2px 8px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
@@ -309,7 +309,7 @@
 .owner-badge {
     display: inline-block;
     padding: 1px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
     font-weight: 700;
     background-color: var(--hover);
@@ -326,7 +326,7 @@
 .type-badge-sm {
     display: inline-block;
     padding: 1px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;

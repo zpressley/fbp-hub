@@ -20,23 +20,23 @@
   background: transparent;
   border: 1px solid var(--rule);
   color: var(--text-gray);
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 600;
   font-size: 0.85rem;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: border-color .15s, color .15s, background .15s;
   white-space: nowrap;
 }
 .txn-filter-tab:hover  { border-color: var(--text-gray); color: var(--text-white); }
-.txn-filter-tab.active { background: var(--primary-red); border-color: var(--primary-red); color: var(--text-white); }
+.txn-filter-tab.active { background: var(--primary-red); border-color: var(--box); color: var(--text-white); }
 .txn-filter-count {
   display: inline-block;
   background: var(--hover);
   padding: 1px 7px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   font-size: 0.75rem;
   margin-left: 5px;
 }
@@ -49,7 +49,7 @@
   margin: 22px 0 10px;
 }
 .txn-date-label span {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.82rem;
   color: var(--muted);
@@ -67,7 +67,7 @@
 /* ─── CARD BASE ───────────────────────────────────────────────────────────── */
 .txn-card {
   background: var(--surface);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border-left: 3px solid transparent;
   margin-bottom: 8px;
   overflow: hidden;
@@ -110,7 +110,7 @@
 
 .txn-type-label {
   display: block;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.78rem;
   letter-spacing: 1px;
@@ -131,7 +131,7 @@
   flex-wrap: wrap;
 }
 .txn-time {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.78rem;
   color: var(--muted);
   white-space: nowrap;
@@ -140,11 +140,11 @@
 }
 
 /* Left-border accent per type */
-.txn-trade          { border-left-color: var(--primary-red); }
+.txn-trade          { border-left-color: var(--box); }
 .txn-wizbucks       { border-left-color: #a78bfa; }
-.txn-buyin          { border-left-color: var(--accent-yellow); }
+.txn-buyin          { border-left-color: var(--box-hover); }
 .txn-graduation     { border-left-color: #22c55e; }
-.txn-contract-event { border-left-color: var(--accent-yellow); }
+.txn-contract-event { border-left-color: var(--box-hover); }
 .txn-drop           { border-left-color: var(--rule); }
 .txn-draft-event    { border-left-color: #63b3ed; }
 
@@ -156,7 +156,7 @@
   padding: 3px 9px;
   background: var(--hover);
   border: 1px solid var(--rule);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
@@ -183,7 +183,7 @@
   margin-bottom: 8px;
 }
 .txn-receives-text {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.72rem;
   letter-spacing: 1px;
@@ -200,7 +200,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 0;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 600;
   font-size: 1rem;        /* ↑ was 0.87rem */
   color: var(--text-white);
@@ -237,18 +237,18 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.3px;
 }
 .contract-tc { color: var(--text-white);      border: 1px solid var(--rule); }
-.contract-vc { color: var(--accent-yellow);   border: 1px solid var(--accent-yellow); }
-.contract-fc { color: var(--primary-red);     border: 1px solid var(--primary-red); }
+.contract-vc { color: var(--accent-yellow);   border: 1px solid var(--box-hover); }
+.contract-fc { color: var(--primary-red);     border: 1px solid var(--box); }
 .contract-pc { color: #fff; background: var(--legacy-blue, #1E88C7); }
 .contract-dc { color: var(--primary-red);     border: 1px solid var(--rule); }
-.contract-bc { color: var(--accent-yellow);   background: var(--highlight-bg); border: 1px solid var(--accent-yellow); }
+.contract-bc { color: var(--accent-yellow);   background: var(--highlight-bg); border: 1px solid var(--box-hover); }
 
 /* ─── META ROW (trade footer — ID only, no thread link) ─────────────────── */
 .txn-meta-row {
@@ -278,7 +278,7 @@
   flex-direction: column;
   gap: 4px;
   background: var(--hover);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 7px 10px;
 }
 .txn-wb-balance {
@@ -348,7 +348,7 @@
   gap: 12px;
   padding: 60px;
   color: var(--muted);
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 1rem;       /* ↑ was 0.88rem */
 }
 
@@ -368,17 +368,17 @@
 }
 .txn-pad-section { display: flex; flex-direction: column; gap: 5px; }
 .txn-pad-section-label {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.72rem;
   letter-spacing: 1px;
   text-transform: uppercase;
   padding: 2px 8px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   display: inline-block;
   width: fit-content;
 }
-.txn-pad-section-label.bc         { color: var(--accent-yellow); background: var(--highlight-bg); border: 1px solid var(--accent-yellow); }
+.txn-pad-section-label.bc         { color: var(--accent-yellow); background: var(--highlight-bg); border: 1px solid var(--box-hover); }
 .txn-pad-section-label.pc         { color: #fff; background: var(--legacy-blue, #1E88C7); }
 .txn-pad-section-label.dc         { color: var(--primary-red); border: 1px solid var(--rule); }
 .txn-pad-section-label.dropped    { color: var(--muted); border: 1px solid var(--rule); }
@@ -394,7 +394,7 @@
   align-items: center;
   gap: 6px;
   padding: 2px 0;
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.92rem;
   color: var(--text-white);
 }
@@ -435,11 +435,11 @@
   flex-direction: column;
   gap: 3px;
   background: var(--hover);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
 }
 .txn-kap-label {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.68rem;
   letter-spacing: 0.8px;
@@ -456,7 +456,7 @@
 .txn-kap-taxed  { color: var(--primary-red); font-size: 0.88rem; }
 .txn-kap-safe   { color: var(--muted); }
 .txn-kap-tag {
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-size: 0.65rem;
   font-weight: 600;
   color: rgba(34,197,94,.7);
@@ -488,9 +488,9 @@
   margin-top: 14px;
   background: transparent;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--text-gray);
-  font-family: var(--font-title);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 0.88rem;    /* ↑ was 0.8rem */
   letter-spacing: 0.5px;
@@ -499,6 +499,6 @@
   transition: border-color .15s, color .15s;
 }
 .txn-view-all-link:hover {
-  border-color: var(--primary-red);
+  border-color: var(--box);
   color: var(--text-white);
 }

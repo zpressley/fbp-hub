@@ -35,7 +35,7 @@
 }
 
 .math-row.total {
-    border-top: 2px solid var(--primary-red);
+    border-top: 2px solid var(--box);
     margin-top: var(--space-sm);
     padding-top: var(--space-md);
     font-weight: 700;
@@ -64,7 +64,7 @@
 /* Picks Sections */
 .picks-section {
     margin: var(--space-xl) 0;
-    border-left: 3px solid var(--primary-red);
+    border-left: 3px solid var(--box);
     padding-left: var(--space-lg);
 }
 
@@ -73,7 +73,7 @@
 }
 
 .picks-section.taxed {
-    border-left-color: var(--primary-red);
+    border-left-color: var(--box);
 }
 
 .picks-section.final {
@@ -114,7 +114,7 @@
 
 .pick-row.taxed {
     background: var(--hover);
-    border: 1px solid var(--primary-red);
+    border: 1px solid var(--box);
 }
 
 .pick-row.final {
@@ -189,7 +189,7 @@
 
 .confirmation-warning {
     background: var(--hover);
-    border: 2px solid var(--primary-red);
+    border: 2px solid var(--box);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     display: flex;
@@ -212,7 +212,7 @@
 /* Tax Error Modal */
 .error-message {
     background: var(--hover);
-    border: 2px solid var(--primary-red);
+    border: 2px solid var(--box);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-bottom: var(--space-xl);
@@ -293,7 +293,7 @@
 
 .modal-header.error {
     background: var(--hover);
-    border-bottom-color: var(--primary-red);
+    border-bottom-color: var(--box);
 }
 
 .modal-header.error h2 {
@@ -306,13 +306,13 @@
     bottom: var(--space-xl);
     right: var(--space-xl);
     background: var(--bg-charcoal);
-    border: 2px solid var(--primary-red);
+    border: 2px solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
     display: flex;
     align-items: center;
     gap: var(--space-md);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-off, var(--shadow-lg));
     transform: translateX(400px);
     transition: transform var(--transition-normal);
     z-index: 10000;
@@ -371,7 +371,7 @@
 
 .modal-error {
     background: var(--hover);
-    border: 2px solid var(--primary-red);
+    border: 2px solid var(--box);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-top: var(--space-lg);

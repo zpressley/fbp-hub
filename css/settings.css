@@ -5,7 +5,7 @@
 /* Preview Card */
 .preview-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-2xl);
@@ -161,7 +161,7 @@
 .color-picker {
     width: 80px;
     height: 50px;
-    border: 3px solid var(--primary-red);
+    border: 3px solid var(--box);
     border-radius: var(--radius-md);
     cursor: pointer;
     background-color: transparent;
@@ -169,7 +169,7 @@
 }
 
 .color-picker:hover {
-    border-color: var(--accent-yellow);
+    border-color: var(--box-hover);
     transform: scale(1.05);
 }
 
@@ -187,7 +187,7 @@
 }
 
 .color-hex-input:focus {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     outline: none;
 }
 
@@ -211,7 +211,7 @@
 .btn-clear-color:hover {
     background-color: var(--primary-red);
     color: white;
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 .color-hint {
@@ -259,7 +259,7 @@
 }
 
 .btn-preset:hover {
-    border-color: var(--accent-yellow);
+    border-color: var(--box-hover);
     background-color: var(--highlight-bg);
 }
 
@@ -293,13 +293,13 @@
 }
 
 .theme-swatch-btn:hover {
-    border-color: var(--accent-yellow);
+    border-color: var(--box-hover);
     background-color: var(--highlight-bg);
 }
 
 .theme-swatch-btn.selected {
-    border-color: var(--accent-yellow);
-    box-shadow: 0 0 0 2px rgba(255, 182, 18, 0.3);
+    border-color: var(--box-hover);
+    box-shadow: var(--shadow-off, 0 0 0 2px rgba(255, 182, 18, 0.3));
 }
 
 .theme-swatch-preview {

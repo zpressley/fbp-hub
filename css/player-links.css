@@ -7,7 +7,7 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 10px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   font-family: var(--font-title, 'Barlow Condensed', sans-serif);
   font-size: 0.72rem;
   font-weight: 700;

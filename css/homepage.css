@@ -47,7 +47,7 @@
 
 .tile-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-lg) var(--space-md);
     text-align: center;
@@ -62,8 +62,8 @@
 }
 
 .tile-card:hover {
-    border-color: var(--accent-yellow);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    border-color: var(--box-hover);
+    box-shadow: var(--shadow-off, 0 8px 24px rgba(0, 0, 0, 0.5));
 }
 
 .tile-icon {
@@ -117,7 +117,7 @@
 /* Deadline Banner - Reduced top padding */
 .deadline-banner {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
     margin-bottom: var(--space-md);
@@ -175,7 +175,7 @@
     /* Reduce vertical padding to make each row more compact */
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-md);
-    border-left: 3px solid var(--primary-red);
+    border-left: 3px solid var(--box);
     transition: all var(--transition-fast);
 }
 
@@ -279,7 +279,7 @@
     align-items: center;
     justify-content: center;
     padding: var(--space-sm) var(--space-md);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: var(--border-width) solid var(--rule);
     background-color: var(--hover);
     color: var(--text-white);
@@ -297,7 +297,7 @@
 }
 
 .historical-link:hover {
-    border-color: var(--accent-yellow);
+    border-color: var(--box-hover);
     background-color: var(--hover);
     transform: translateY(-1px);
 }

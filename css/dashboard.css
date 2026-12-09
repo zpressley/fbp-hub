@@ -5,7 +5,7 @@
 /* Dashboard Header */
 .dashboard-header {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--team-primary, var(--primary-red));
+    border: var(--border-width-thick) solid var(--team-primary, var(--box));
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     margin-bottom: var(--space-2xl);
@@ -39,7 +39,7 @@
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    border: 3px solid var(--primary-red);
+    border: 3px solid var(--box);
 }
 
 .user-info-dashboard {
@@ -72,7 +72,7 @@
 
 .stat-card-large {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--team-primary, var(--primary-red));
+    border: var(--border-width-thick) solid var(--team-primary, var(--box));
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     display: flex;
@@ -82,8 +82,8 @@
 }
 
 .stat-card-large:hover {
-    border-color: var(--accent-yellow);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    border-color: var(--box-hover);
+    box-shadow: var(--shadow-off, 0 8px 24px rgba(0, 0, 0, 0.5));
 }
 
 .stat-card-large .stat-icon {
@@ -161,7 +161,7 @@
 
 .action-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     display: flex;
@@ -176,8 +176,8 @@
 }
 
 .action-card:hover {
-    border-color: var(--accent-yellow);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    border-color: var(--box-hover);
+    box-shadow: var(--shadow-off, 0 8px 24px rgba(0, 0, 0, 0.5));
 }
 
 .action-card i {
@@ -238,7 +238,7 @@
 
 .roster-filter-chip {
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: var(--border-width-thin) solid var(--rule);
     background-color: transparent;
     color: var(--text-white);
@@ -249,12 +249,12 @@
 }
 
 .roster-filter-chip:hover {
-    border-color: var(--accent-yellow);
+    border-color: var(--box-hover);
 }
 
 .roster-filter-chip.active {
     background-color: var(--primary-red);
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 .roster-preview {
@@ -300,7 +300,7 @@
 .dash-roster-group-header {
     background-color: var(--primary-red);
     padding: 8px 12px;
-    font-family: var(--font-title);
+    font-family: var(--font-label);
     font-size: var(--text-sm);
     letter-spacing: 1px;
     color: white;
@@ -412,7 +412,7 @@
 
 .preview-player:hover {
     background-color: var(--hover);
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 .preview-player .player-name {
@@ -553,7 +553,7 @@
 .dash-contract-header {
     background-color: var(--primary-red);
     padding: 8px 12px;
-    font-family: var(--font-title);
+    font-family: var(--font-label);
     font-size: var(--text-sm);
     letter-spacing: 1px;
     color: white;

@@ -15,12 +15,12 @@
     <style>
         .standings-header {
             padding: var(--space-lg) 0 var(--space-md);
-            border-bottom: 2px solid var(--primary-red);
+            border-bottom: 2px solid var(--box);
             margin-bottom: var(--space-lg);
         }
         .standings-header h2 { margin-bottom: 4px; }
         .standings-meta {
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-size: .85rem;
             color: var(--text-gray);
             letter-spacing: .5px;
@@ -33,7 +33,7 @@
             width: 100%;
             min-width: 700px;
             border-collapse: collapse;
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-size: .88rem;
         }
         .standings-table thead {
@@ -139,14 +139,14 @@
         .leaders-legend {
             display: none;
             flex-basis: 100%;
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-size: .68rem;
             letter-spacing: .3px;
             color: var(--muted);
         }
         .leaders-legend.visible { display: flex; gap: 14px; margin-top: 2px; }
         .leaders-legend .legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-        .leaders-legend .legend-swatch { width: 8px; height: 8px; border-radius: 2px; }
+        .leaders-legend .legend-swatch { width: 8px; height: 8px; border-radius: var(--radius-sm); }
         .leaders-legend .legend-swatch.league { background: var(--accent-yellow); }
         .leaders-legend .legend-swatch.division { background: #38bdf8; }
 
@@ -164,14 +164,14 @@
         .standings-view-toggle {
             display: inline-flex;
             border: 1px solid var(--rule);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             overflow: hidden;
         }
         .view-toggle-btn {
             background: transparent;
             border: none;
             color: var(--muted);
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-size: .72rem;
             font-weight: 700;
             letter-spacing: .5px;
@@ -187,14 +187,14 @@
         .view-toggle-btn:not(.active):hover { background: var(--hover); }
         #leadersToggle {
             border: 1px solid var(--rule);
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
         }
-        #leadersToggle.active { background: var(--accent-yellow); color: #1a1a1a; border-color: var(--accent-yellow); }
+        #leadersToggle.active { background: var(--accent-yellow); color: #1a1a1a; border-color: var(--box-hover); }
 
         .division-header-row td {
             background: var(--surface);
             color: var(--accent-yellow);
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-weight: 800;
             font-size: .72rem;
             letter-spacing: .6px;
@@ -208,7 +208,7 @@
         .scroll-hint {
             text-align: center;
             color: var(--muted);
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-size: .7rem;
             padding: 6px 0;
             letter-spacing: .5px;
@@ -227,14 +227,14 @@
         .matchups-section { margin-bottom: var(--space-lg); }
         .matchups-header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
         .matchups-header h3 {
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-size: .95rem;
             letter-spacing: .6px;
             text-transform: uppercase;
             margin: 0;
         }
         .matchups-meta {
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-size: .68rem;
             letter-spacing: .3px;
             color: var(--muted);
@@ -242,7 +242,7 @@
 
         .mu-group { margin-bottom: 14px; }
         .mu-group-title {
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-weight: 800;
             font-size: .72rem;
             letter-spacing: .6px;
@@ -255,7 +255,7 @@
         }
 
         .mu-card { border: 1px solid var(--rule); border-top: none; }
-        .mu-card.mine { border-left: 3px solid var(--accent-yellow); }
+        .mu-card.mine { border-left: 3px solid var(--box-hover); }
         .mu-head {
             display: flex;
             align-items: center;
@@ -270,7 +270,7 @@
         }
         .mu-team { display: flex; flex-direction: column; flex: 1; min-width: 0; }
         .mu-team.right { align-items: flex-end; text-align: right; }
-        .mu-abbr { font-family: var(--font-title); font-weight: 800; font-size: .85rem; letter-spacing: .5px; }
+        .mu-abbr { font-family: var(--font-label); font-weight: 800; font-size: .85rem; letter-spacing: .5px; }
         .mu-rec { font-family: var(--font-mono); font-size: .7rem; color: var(--text-gray); }
         .mu-score { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; }
         .mu-score .lead { color: var(--accent-yellow); }
@@ -286,7 +286,7 @@
         .mu-cats tr td:last-child { text-align: left; width: 38%; }
         .mu-cat {
             text-align: center;
-            font-family: var(--font-title);
+            font-family: var(--font-label);
             font-size: .68rem;
             letter-spacing: .4px;
             color: var(--muted);
@@ -355,7 +355,7 @@
 
     <main class="container">
         <div class="standings-header">
-            <h2><i class="fas fa-chart-line"></i> LIVE STANDINGS</h2>
+            <h2><i class="fas fa-chart-line"></i> Standings</h2>
             <div class="standings-meta" id="standingsMeta">Loading…</div>
             <div class="standings-controls">
                 <div class="standings-view-toggle" id="viewToggle">

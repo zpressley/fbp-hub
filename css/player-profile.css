@@ -16,7 +16,7 @@
     width: 48px;
     height: 48px;
     border: 4px solid var(--rule);
-    border-top-color: var(--primary-red);
+    border-top-color: var(--box);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-bottom: var(--space-lg);
@@ -51,7 +51,7 @@
 /* Player Header */
 .player-header {
     background: linear-gradient(135deg, var(--bg-charcoal) 0%, var(--hover) 100%);
-    border: var(--border-width-thick) solid var(--team-primary, var(--primary-red));
+    border: var(--border-width-thick) solid var(--team-primary, var(--box));
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     margin-bottom: var(--space-2xl);
@@ -85,7 +85,7 @@
 
 .btn-back:hover {
     background-color: var(--primary-red);
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 .player-title-section {
@@ -103,7 +103,7 @@
     width: 120px;
     height: 120px;
     border-radius: var(--radius-lg);
-    border: 3px solid var(--team-primary, var(--primary-red));
+    border: 3px solid var(--team-primary, var(--box));
     object-fit: cover;
     display: block;
 }
@@ -179,7 +179,7 @@
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-lg);
     background-color: var(--highlight-bg);
-    border: 2px solid var(--team-secondary, var(--accent-yellow));
+    border: 2px solid var(--team-secondary, var(--box-hover));
     border-radius: var(--radius-md);
     font-family: var(--font-body);
     font-weight: 700;
@@ -201,7 +201,7 @@
 
 .stat-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--team-primary, var(--primary-red));
+    border: var(--border-width-thick) solid var(--team-primary, var(--box));
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
     display: flex;
@@ -288,7 +288,7 @@
 
 .profile-tab.active {
     color: var(--primary-red);
-    border-bottom-color: var(--primary-red);
+    border-bottom-color: var(--box);
 }
 
 .profile-tab i {
@@ -484,7 +484,7 @@
 .transaction-item {
     background-color: var(--bg-charcoal);
     border: var(--border-width) solid var(--rule);
-    border-left: 4px solid var(--primary-red);
+    border-left: 4px solid var(--box);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-bottom: var(--space-md);
@@ -677,7 +677,7 @@
 
 .ownership-period {
     background-color: var(--hover);
-    border-left: 4px solid var(--team-secondary, var(--accent-yellow));
+    border-left: 4px solid var(--team-secondary, var(--box-hover));
     border-radius: var(--radius-md);
     padding: var(--space-lg);
 }
@@ -761,13 +761,13 @@
 .profile-status-badge.status-debuted {
     background-color: var(--highlight-bg);
     color: var(--accent-yellow);
-    border: 1px solid var(--accent-yellow);
+    border: 1px solid var(--box-hover);
 }
 
 .profile-status-badge.status-dropped {
     background-color: var(--hover);
     color: var(--primary-red);
-    border: 1px solid var(--primary-red);
+    border: 1px solid var(--box);
 }
 
 /* FV Grades section */
@@ -846,7 +846,7 @@
     align-items: center;
     gap: 4px;
     background-color: var(--hover);
-    border: 1px solid var(--primary-red);
+    border: 1px solid var(--box);
     border-radius: var(--radius-sm);
     padding: 3px 8px;
 }
@@ -943,7 +943,7 @@
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-lg);
     border-radius: var(--radius-md);
-    border: var(--border-width) solid var(--team-primary, var(--primary-red));
+    border: var(--border-width) solid var(--team-primary, var(--box));
     background-color: var(--hover);
     color: var(--text-white);
     font-family: var(--font-body);
@@ -955,5 +955,5 @@
 
 .btn-add-to-trade:hover {
     background-color: var(--team-primary, var(--primary-red));
-    border-color: var(--team-primary, var(--primary-red));
+    border-color: var(--team-primary, var(--box));
 }

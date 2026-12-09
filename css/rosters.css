@@ -7,7 +7,7 @@
     background-color: var(--bg-charcoal);
     text-align: center;
     padding: var(--space-2xl) var(--space-lg);
-    border-bottom: var(--border-width-thick) solid var(--primary-red);
+    border-bottom: var(--border-width-thick) solid var(--box);
 }
 
 .site-banner h1 {
@@ -26,7 +26,7 @@
     margin-bottom: var(--space-lg);
     background-color: var(--bg-charcoal);
     padding: var(--space-xs);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     border-radius: var(--radius-md);
 }
 
@@ -72,7 +72,7 @@
 .team-select {
     width: 100%;
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     color: var(--text-white);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -84,8 +84,8 @@
 
 .team-select:focus {
     outline: none;
-    border-color: var(--accent-yellow);
-    box-shadow: 0 0 0 3px rgba(255, 182, 18, 0.1);
+    border-color: var(--box-hover);
+    box-shadow: var(--shadow-off, 0 0 0 3px rgba(255, 182, 18, 0.1));
 }
 
 /* Team Roster Card */
@@ -93,7 +93,7 @@
     background-color: var(--bg-charcoal);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     margin-bottom: var(--space-xl);
 }
 
@@ -103,7 +103,7 @@
     align-items: center;
     margin-bottom: var(--space-lg);
     padding-bottom: var(--space-md);
-    border-bottom: var(--border-width) solid var(--primary-red);
+    border-bottom: var(--border-width) solid var(--box);
 }
 
 .team-name {
@@ -118,9 +118,9 @@
     font-family: var(--font-mono);
     font-weight: 700;
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     padding: var(--space-xs) var(--space-md);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     font-size: var(--text-sm);
     color: var(--text-gray);
 }
@@ -148,7 +148,7 @@
 .position-group-header {
     background-color: var(--primary-red);
     padding: 8px 12px;
-    font-family: var(--font-title);
+    font-family: var(--font-label);
     font-size: var(--text-sm);
     letter-spacing: 1px;
     color: white;
@@ -259,7 +259,7 @@
 
 .roster-player:hover {
     background-color: var(--hover);
-    border-left-color: var(--primary-red);
+    border-left-color: var(--box);
 }
 
 .roster-player-info {

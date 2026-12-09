@@ -11,7 +11,7 @@
     padding: var(--space-2xl);
     text-align: center;
     min-height: 400px;
-    border: var(--border-width) dashed var(--primary-red);
+    border: var(--border-width) dashed var(--box);
     border-radius: var(--radius-lg);
 }
 
@@ -31,7 +31,7 @@
 
 .admin-stat-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     border-radius: var(--radius-md);
     padding: var(--space-sm) var(--space-md);
     display: flex;
@@ -114,7 +114,7 @@
 
 .admin-tab.active {
     color: var(--primary-red);
-    border-bottom-color: var(--primary-red);
+    border-bottom-color: var(--box);
 }
 
 .admin-tab-content {
@@ -151,7 +151,7 @@
     display: flex;
     align-items: center;
     background-color: var(--hover);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-md);
     padding: var(--space-md) var(--space-lg);
     margin-bottom: var(--space-lg);
@@ -195,7 +195,7 @@
 }
 
 .filter-select:focus {
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 /* Position multi-pick (base positions) */
@@ -231,11 +231,11 @@
 }
 
 .position-chip:hover {
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 .position-chip:has(input:checked) {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     background-color: var(--hover);
 }
 
@@ -287,7 +287,7 @@
 }
 
 .player-result-card:hover {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     background-color: var(--hover);
 }
 
@@ -376,7 +376,7 @@
     justify-content: space-between;
     align-items: center;
     padding-bottom: var(--space-lg);
-    border-bottom: var(--border-width-thick) solid var(--primary-red);
+    border-bottom: var(--border-width-thick) solid var(--box);
 }
 
 .edit-header h3 {
@@ -396,7 +396,7 @@
 
 .current-player-info {
     background-color: var(--highlight-bg);
-    border: var(--border-width) solid var(--accent-yellow);
+    border: var(--border-width) solid var(--box-hover);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
 }
@@ -493,7 +493,7 @@
 }
 
 .checkbox-label:hover {
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 .checkbox-label input[type="checkbox"] {
@@ -523,7 +523,7 @@
 
 .form-input:focus,
 .form-textarea:focus {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     outline: none;
 }
 
@@ -800,7 +800,7 @@
 
 .log-entry {
     background-color: var(--hover);
-    border-left: 4px solid var(--primary-red);
+    border-left: 4px solid var(--box);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
 }
@@ -884,7 +884,7 @@
 
 .confirmation-content {
     background-color: var(--bg-charcoal);
-    border: 3px solid var(--primary-red);
+    border: 3px solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     max-width: 600px;
@@ -965,7 +965,7 @@
     border: var(--border-width-thick) solid;
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-off, 0 8px 32px rgba(0, 0, 0, 0.5));
     z-index: 2000;
     display: flex;
     align-items: center;
@@ -1042,7 +1042,7 @@
     left: 0;
     right: 0;
     background-color: var(--bg-charcoal);
-    border: 2px solid var(--primary-red);
+    border: 2px solid var(--box);
     border-top: none;
     border-radius: 0 0 var(--radius-md) var(--radius-md);
     max-height: 200px;

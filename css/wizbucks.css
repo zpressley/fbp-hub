@@ -5,7 +5,7 @@
 /* Balances Summary - Generous spacing */
 .balances-summary {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-2xl);
@@ -17,7 +17,7 @@
     align-items: center;
     margin-bottom: var(--space-xl);
     padding-bottom: var(--space-lg);
-    border-bottom: var(--border-width) solid var(--primary-red);
+    border-bottom: var(--border-width) solid var(--box);
 }
 
 .summary-header h3 {
@@ -44,7 +44,7 @@
 
 .balance-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     padding: var(--space-md);
     border-radius: var(--radius-md);
     text-align: center;
@@ -53,12 +53,12 @@
 }
 
 .balance-card:hover {
-    border-color: var(--accent-yellow);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    border-color: var(--box-hover);
+    box-shadow: var(--shadow-off, 0 6px 16px rgba(0, 0, 0, 0.4));
 }
 
 .balance-card.selected {
-    border-color: var(--accent-yellow);
+    border-color: var(--box-hover);
     background-color: var(--highlight-bg);
 }
 
@@ -132,7 +132,7 @@
 }
 
 .filter-select:focus {
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 .search-bar-ledger {
@@ -140,7 +140,7 @@
     display: flex;
     align-items: center;
     background-color: var(--bg-charcoal);
-    border: var(--border-width) solid var(--primary-red);
+    border: var(--border-width) solid var(--box);
     border-radius: var(--radius-md);
     padding: var(--space-md);
 }

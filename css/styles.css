@@ -75,19 +75,22 @@
     --space-xl: 2rem;        /* 32px */
     --space-2xl: 3rem;       /* 48px */
     
-    /* BORDERS & RADIUS */
-    --radius-sm: 4px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
+    /* SHAPES -- Pennant is square, ruled and flat. The Hub 3.0 throwback
+       themes restore their rounded, outlined, shadowed look below. */
+    --radius-sm: 0;
+    --radius-md: 0;
+    --radius-lg: 0;
+    --radius-pill: 0;
     --border-width-thin: 1px;
-    --border-width: 2px;
-    --border-width-thick: 3px;
-    
-    /* SHADOWS */
-    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 6px 12px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.6);
-    
+    --border-width: 1px;
+    --border-width-thick: 1px;
+    --box: var(--rule);                /* Panel outlines */
+    --box-hover: var(--ink);           /* Panel outline on hover/focus */
+    --shadow-off: none;                /* Page styles wrap shadows in var(--shadow-off, ...) */
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+
     /* TRANSITIONS */
     --transition-fast: 150ms ease;
     --transition-normal: 250ms ease;
@@ -106,6 +109,17 @@
         --text-white: #F5EEDC; --text-gray: #B5A99A;
         --success: #2F6B3A; --warning: #5C5C1F; --danger: #7A2B2B; --info: #2B4A6B;
     }
+}
+
+/* Hub 3.0 throwback themes keep their original shapes. */
+html[data-theme]:not([data-theme^="pennant"]) {
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+    --border-width: 2px; --border-width-thick: 3px;
+    --box: var(--primary-red); --box-hover: var(--accent-yellow);
+    --shadow-off: initial;
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 6px 12px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.6);
 }
 
 /* ============================================

@@ -34,6 +34,9 @@ a:hover { color: var(--ink); }
     margin-right: auto;
 }
 
+/* Keyboard focus is an ink outline, since Pennant has no shadows. */
+:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
+
 /* ---------- Top navigation ---------- */
 .mobile-nav {
     background-color: var(--page);
@@ -420,3 +423,124 @@ section.container { padding-top: 22px; padding-bottom: 6px; }
 .lb-inline-team, .lb-player-meta { color: var(--muted); }
 .lb-farm-hdr { border-radius: 0; font-family: var(--font-label); }
 .lb-farm-row { border-bottom: 1px solid var(--rule); }
+
+/* ============================================
+   Site-wide patterns (second pass)
+   Every page shares these, whatever its own stylesheet says.
+   ============================================ */
+
+/* One page-title pattern: slab title, muted line under it, ink rule. */
+main > .page-header, main .page-header, .standings-header, .auction-header, .draft-header-main {
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
+main h2 {
+    font-family: var(--font-title);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+}
+main h2 > i { display: none; }
+main > h2:first-child, .standings-header h2, .page-header h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.05; margin: 0 0 4px; }
+main h3 { font-family: var(--font-title); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink); }
+main h3 i { color: var(--text-accent); }
+main h4 { font-family: var(--font-label); font-weight: 400; letter-spacing: 0.05em; color: var(--kicker); }
+.standings-meta { font-family: var(--font-body); color: var(--muted); letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
+
+/* One tab pattern: ink underline, filled ink for the active tab. */
+.view-toggle, .admin-tabs, .profile-tabs, .picks-tabs, .mode-tabs, .modal-tabs, .season-tabs, .s-tabs, .m-tabs,
+.standings-view-toggle {
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid var(--ink);
+    border-radius: 0;
+    padding: 0;
+    gap: 2px;
+    display: inline-flex;
+    flex-wrap: wrap;
+}
+.admin-tabs, .profile-tabs, .picks-tabs { display: flex; }
+.view-toggle-btn, .admin-tab, .profile-tab, .picks-tab-btn, .modal-tab, .s-tab, .m-tab {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--muted);
+    font-family: var(--font-label);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 9px 14px;
+    box-shadow: none;
+}
+.view-toggle-btn:not(.active):hover, .admin-tab:hover, .profile-tab:hover, .picks-tab-btn:hover, .modal-tab:hover, .s-tab:hover, .m-tab:hover {
+    background-color: var(--hover);
+    color: var(--ink);
+}
+.view-toggle-btn.active, .admin-tab.active, .profile-tab.active, .picks-tab-btn.active, .modal-tab.active, .s-tab.active, .m-tab.active {
+    background-color: var(--ink);
+    color: var(--page);
+    border-color: transparent;
+}
+
+/* One chip pattern for filters: square outline, accent fill when on. */
+.filter-chip, .dash-txn-chip, .roster-filter-chip, #leadersToggle {
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    color: var(--ink);
+    font-family: var(--font-label);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    box-shadow: none;
+}
+.filter-chip:hover, .dash-txn-chip:hover, .roster-filter-chip:hover { background-color: var(--hover); }
+.filter-chip.active, .dash-txn-chip.active, .roster-filter-chip.active, #leadersToggle.active {
+    background-color: var(--fill-accent);
+    border-color: var(--fill-accent);
+    color: var(--on-fill-accent);
+}
+
+/* One data-table header: cardinal band with cream labels. */
+.standings-table thead, .standings-table th,
+main table thead th {
+    background-color: var(--band);
+    color: var(--on-band);
+    font-family: var(--font-label);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+}
+.standings-table th:hover, .standings-table th.sort-active { color: var(--fill-accent); }
+.standings-table tbody tr.my-team { background-color: var(--highlight-bg); }
+.standings-table td, main table td { border-color: var(--rule); }
+.th-bat-start, .th-pitch-start { border-left-color: rgba(255, 255, 255, 0.25); }
+
+/* Panels are ruled sections, not boxes inside boxes. */
+main section, main .panel { box-shadow: none; }
+
+/* Buttons everywhere: label face, square. */
+main button, main .btn, main input[type="submit"] { font-family: var(--font-label); letter-spacing: 0.04em; }
+main button i { font-family: "Font Awesome 6 Free"; }
+
+/* Win/loss and risk colours that read on cream as well as on dark. */
+html[data-mode="light"] .td-score .win, html[data-mode="light"] .ip-risk-green { color: #1F7A3D; }
+html[data-mode="light"] .ip-risk-red { color: #B3261E; }
+html[data-mode="light"] .ip-risk-yellow { color: #8A6410; }
+html[data-mode="light"] .cat-leader-division { color: #1E5AA8; }
+
+/* Standings matchups */
+.mu-abbr { font-family: var(--font-title); font-weight: 400; letter-spacing: 0; }
+.mu-score { font-family: var(--font-title); font-weight: 400; }
+.mu-bracket-hdr, .matchups-hdr { font-family: var(--font-label); }
+
+/* WizBucks balances: a ruled grid instead of twelve boxes */
+.balance-grid, .balances-grid { gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+.balance-card, .balance-item { border: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: transparent; }
+
+/* Small utility buttons that were unstyled browser defaults */
+main button:not([class]) { background: transparent; border: 2px solid var(--ink); color: var(--ink); padding: 5px 10px; cursor: pointer; }
+main button:not([class]):hover { background-color: var(--ink); color: var(--page); }
+
+/* Sideways scroll fixes */
+@media (max-width: 767px) { .constitution-layout, .constitution-container, .constitution-content { max-width: 100%; min-width: 0; overflow-wrap: anywhere; } }

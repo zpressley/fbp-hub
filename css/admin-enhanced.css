@@ -373,7 +373,7 @@
     gap: var(--space-xs);
     background-color: rgba(66, 165, 245, 0.15);
     border: 1px solid rgba(66, 165, 245, 0.3);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: 4px 10px;
     font-size: var(--text-sm);
     color: #90CAF9;
@@ -493,7 +493,7 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     white-space: nowrap;
 }
 
