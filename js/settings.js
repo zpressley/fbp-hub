@@ -245,7 +245,8 @@ function renderTeamColours() {
         const locked = tcLocked(hex);
         const picked = current === hex;
         return `<button type="button" role="option" class="tc-chip${picked ? ' is-picked' : ''}" aria-selected="${picked}"
-                    data-hex="${hex}" ${locked ? 'disabled' : ''}>
+                    data-hex="${hex}" title="${tcEsc(item.colour)}, ${tcEsc(item.club)}"
+                    aria-label="${tcEsc(item.colour)}, ${tcEsc(item.club)}${locked ? ' (too close to your main colour)' : ''}" ${locked ? 'disabled' : ''}>
                 <span class="tc-swatch" style="background:${hex}"></span>
                 <span class="tc-chip-text"><span class="tc-chip-name">${tcEsc(item.colour)}</span>
                 <span class="tc-chip-club">${locked ? 'Too close to your main colour' : tcEsc(item.club)}</span></span>
@@ -256,8 +257,9 @@ function renderTeamColours() {
         renderTeamColours();
     }));
 
-    document.getElementById('tcHint').textContent = 'Choosing: ' + active.label.toLowerCase()
-        + (active.required ? '.' : ' (optional).');
+    const chosen = current ? tcShelfItem(current) : null;
+    document.getElementById('tcHint').textContent = active.label + ': '
+        + (chosen ? chosen.colour + ', ' + chosen.club : (active.required ? 'tap a colour to choose' : 'none (optional)'));
 
     // Save is allowed once the second colour is chosen and nothing clashes
     const problem = tcProblem();

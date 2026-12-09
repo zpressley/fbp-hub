@@ -175,19 +175,6 @@
                 <div class="tc-preview" id="tcPreview" aria-label="Preview"></div>
 
                 <form id="teamColorsForm" onsubmit="return false;">
-                    <div class="tc-main">
-                        <label class="tc-label" for="primaryColorHex">Main colour</label>
-                        <div class="tc-main-inputs">
-                            <input type="color" id="primaryColor" class="tc-picker" value="#862633" aria-label="Main colour picker">
-                            <input type="text" id="primaryColorHex" class="tc-hex" value="#862633" maxlength="7" autocomplete="off" spellcheck="false" inputmode="text">
-                        </div>
-                    </div>
-
-                    <div class="tc-label" id="tcSlotsLabel">From the shelf</div>
-                    <div class="tc-slots" id="tcSlots" role="tablist" aria-labelledby="tcSlotsLabel"></div>
-                    <p class="tc-hint" id="tcHint"></p>
-                    <div class="tc-shelf" id="tcShelf" role="listbox" aria-label="Colour shelf"></div>
-
                     <div class="tc-logo">
                         <div class="tc-label">Logo</div>
                         <div class="tc-logo-row">
@@ -202,6 +189,19 @@
                         </div>
                         <p class="tc-hint" id="tcLogoHint">A square PNG or JPG works best. It is shown in a circle. No logo, and your team gets a plain circle in its main colour.</p>
                     </div>
+
+                    <div class="tc-main">
+                        <label class="tc-label" for="primaryColorHex">Main colour</label>
+                        <div class="tc-main-inputs">
+                            <input type="color" id="primaryColor" class="tc-picker" value="#862633" aria-label="Main colour picker">
+                            <input type="text" id="primaryColorHex" class="tc-hex" value="#862633" maxlength="7" autocomplete="off" spellcheck="false" inputmode="text">
+                        </div>
+                    </div>
+
+                    <div class="tc-label" id="tcSlotsLabel">From the shelf</div>
+                    <div class="tc-slots" id="tcSlots" role="tablist" aria-labelledby="tcSlotsLabel"></div>
+                    <p class="tc-hint" id="tcHint"></p>
+                    <div class="tc-shelf" id="tcShelf" role="listbox" aria-label="Colour shelf"></div>
 
                     <div class="form-actions">
                         <button type="submit" class="btn-primary" id="tcSave" onclick="saveTeamColors()">Save team colours</button>
@@ -275,6 +275,6 @@
     <script src="js/main.js?v=20260829161541"></script>
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
-    <script src="js/settings.js?v=20261209b"></script>
+    <script src="js/settings.js?v=20261209c"></script>
 </body>
 </html>
