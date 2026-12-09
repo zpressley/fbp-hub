@@ -1,49 +1,62 @@
 /* ============================================
-   FBP Hub - Refined Classic Design System
-   Season 13 - Dark Athletic Aesthetic
+   FBP Hub 3.1 - Design tokens and base styles
+   2027 season theme: Pennant (see brand/index.html)
+   Shared component styles live in css/hub31.css
    ============================================ */
 
 /* Google Fonts Import */
-@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Montserrat:wght@900&family=Barlow+Condensed:wght@400;600;700;800&family=Roboto+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Graduate&family=Bitter:wght@400;600;700&family=Pacifico&family=Montserrat:wght@900&family=Barlow+Condensed:wght@400;600;700;800&family=Roboto+Mono:wght@400;700&display=swap');
 
 /* ============================================
    CSS Variables - EASY THEME CUSTOMIZATION
    Change these values to update entire site
    ============================================ */
 :root {
-    /* BACKGROUND -- Website Theme swaps everything in this block via
-       FBPHub.applyTheme() (js/main.js). Values below are the "Red & Gold"
-       (default) palette; see THEME_PALETTES for the other 4. */
-    --bg-page: #1C1C1C;                /* Outer page background */
-    --bg-charcoal: #2B2B2B;            /* Panel/card background */
-    --row-bg: #262626;                 /* Table row background */
-    --row-alt-bg: #212121;             /* Alternating table row background */
-    --highlight-bg: #2F3A2B;           /* Highlighted row/element background */
+    /* Website Theme swaps everything in this block via FBPHub.applyTheme()
+       (js/main.js). The values here are Pennant light, the 2027 default, so
+       the first paint is right before any script runs; the dark variant is
+       in the prefers-color-scheme block below. */
 
-    /* ACCENT COLORS */
-    --primary-red: #EF3E42;           /* Primary accent - borders, highlights */
-    --accent-yellow: #FFB612;         /* Secondary accent - hovers, buttons */
+    /* SEMANTIC TOKENS -- what the shared components in css/hub31.css use */
+    --page: #F5EEDC;                   /* Page background */
+    --surface: #FCF8EC;                /* Panels, table rows */
+    --ink: #231F1C;                    /* Primary text */
+    --muted: #6B625A;                  /* Secondary text */
+    --rule: rgba(35, 31, 28, 0.18);    /* Hairline rules and borders */
+    --hover: rgba(35, 31, 28, 0.06);   /* Hover wash */
+    --band: #862633;                   /* Table header bands, primary buttons */
+    --on-band: #F5EEDC;                /* Text on a band */
+    --fill-accent: #FEB200;            /* Active tag / tab fill */
+    --on-fill-accent: #231F1C;         /* Text on the accent fill */
+    --text-accent: #862633;            /* Accent that is safe as text */
+    --text-accent2: #154734;           /* Second accent that is safe as text */
+    --kicker: #8A6410;                 /* Small uppercase labels */
+
+    /* LEGACY TOKENS -- still read by page stylesheets not yet migrated */
+    --bg-page: #F5EEDC;
+    --bg-charcoal: #FCF8EC;
+    --row-bg: #FCF8EC;
+    --row-alt-bg: #F7F1E1;
+    --highlight-bg: #F3E3B5;
+    --primary-red: #862633;
+    --accent-yellow: #154734;
     --legacy-blue: #1E88C7;           /* ONLY for PC badges (homage) -- fixed, not themed */
+    --text-white: #231F1C;
+    --text-gray: #6B625A;
+    --success: #4A6A3A;
+    --warning: #8A6C1A;
+    --danger: #A3352B;
+    --info: #1C3D5A;
 
-    /* TEXT COLORS */
-    --text-white: #EEEEEE;            /* Primary text */
-    --text-gray: #999999;             /* Secondary text, muted info */
+    /* TYPOGRAPHY - Font Assignment (Pennant family) */
+    --font-hero: 'Alfa Slab One', serif;      /* Team names, big titles */
+    --font-title: 'Alfa Slab One', serif;     /* Page titles */
+    --font-subhead: 'Graduate', serif;        /* Section headings */
+    --font-label: 'Graduate', serif;          /* Abbreviations, tags, table headers */
+    --font-body: 'Bitter', serif;             /* Text */
+    --font-mono: 'Bitter', serif;             /* Stats/numbers (tabular figures) */
+    --font-vintage: 'Pacifico', cursive;      /* One script line per page at most */
 
-    /* STATUS COLORS -- buy/sell/hold/watch, map to whatever categorical
-       state applies (active/inactive, win/loss, etc.) */
-    --success: #2F6B3A;
-    --warning: #5C5C1F;
-    --danger: #7A2B2B;
-    --info: #2B4A6B;
-    
-    /* TYPOGRAPHY - Font Assignment */
-    --font-hero: 'Montserrat', sans-serif;           /* Hero headlines (900 weight) */
-    --font-title: 'Barlow Condensed', sans-serif;    /* Page titles (700 weight) */
-    --font-subhead: 'Barlow Condensed', sans-serif;  /* Subheadings (600 weight) */
-    --font-body: 'Barlow Condensed', sans-serif;     /* Body text (400 weight) */
-    --font-mono: 'Roboto Mono', monospace;           /* Stats/numbers (700 weight) */
-    --font-vintage: 'Pacifico', cursive;             /* Est. dates only */
-    
     /* FONT SIZES - Responsive Scale */
     --text-xs: 0.75rem;      /* 12px */
     --text-sm: 0.875rem;     /* 14px */
@@ -81,6 +94,20 @@
     --transition-slow: 400ms ease;
 }
 
+/* Pennant dark, for first paint on devices that prefer dark. A saved theme
+   (set inline on <html> by applyTheme) always wins over this. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #211A18; --surface: #2C2320; --ink: #F5EEDC; --muted: #B5A99A;
+        --rule: rgba(245, 238, 220, 0.16); --hover: rgba(245, 238, 220, 0.07);
+        --text-accent: #FEB200; --text-accent2: #6ECEB2; --kicker: #FEB200;
+        --bg-page: #211A18; --bg-charcoal: #2C2320; --row-bg: #2C2320; --row-alt-bg: #261E1B;
+        --highlight-bg: #3D3220; --primary-red: #D4606F; --accent-yellow: #FEB200;
+        --text-white: #F5EEDC; --text-gray: #B5A99A;
+        --success: #2F6B3A; --warning: #5C5C1F; --danger: #7A2B2B; --info: #2B4A6B;
+    }
+}
+
 /* ============================================
    RESET & BASE STYLES
    ============================================ */
@@ -94,6 +121,8 @@ html {
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Display faces here ship one weight; never fake a bold or italic. */
+    font-synthesis: none;
     scroll-behavior: smooth;
 }
 

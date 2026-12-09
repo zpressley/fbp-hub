@@ -55,7 +55,9 @@ let currentTeam = null;
 // THEME_PALETTES (js/main.js) -- this is just names/descriptions for the UI,
 // kept separate so main.js doesn't need to know anything about settings.html.
 const THEME_META = [
-    { id: 'red-gold', name: 'Red & Gold', desc: 'Bold red/gold on near-black — today\'s look' },
+    { id: 'pennant', name: 'Pennant', desc: '2027 season — cream, cardinal and gold' },
+    { id: 'pennant-dark', name: 'Pennant Dark', desc: '2027 season — warm black, cardinal and gold' },
+    { id: 'red-gold', name: 'Red & Gold', desc: 'Hub 3.0 throwback — bold red/gold on near-black' },
     { id: 'diamond-dusk', name: 'Diamond Dusk', desc: 'Navy base, copper + sky-blue accents' },
     { id: 'turf-green', name: 'Turf Green', desc: 'Near-black green with a bright lime pop' },
     { id: 'ballpark-cream', name: 'Ballpark Cream', desc: 'Warm parchment, navy + brick-red — the light theme' },

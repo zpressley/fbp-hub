@@ -135,6 +135,13 @@ function teamBadgeHTML(abbr) {
     _badgeColorCache[abbr] = color;
   }
   const color = _badgeColorCache[abbr];
+  // Hub 3.1: a solid tag in the team's main colour, with ink or cream text
+  // chosen by contrast (themeTextOn, js/main.js), so it reads on any theme.
+  const primary = _teamColorData[abbr]?.primary;
+  if (primary && /^#[0-9a-f]{6}$/i.test(primary) && typeof themeTextOn === 'function') {
+    const text = themeTextOn(primary);
+    return `<span class="txn-team-badge" style="color:${text};background:${primary};border-color:${text}55">${abbr}</span>`;
+  }
   return `<span class="txn-team-badge" style="color:${color};background:${color}24;border-color:${color}4D">${abbr}</span>`;
 }
 

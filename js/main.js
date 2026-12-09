@@ -149,7 +149,8 @@ FBPHub.emit = function(eventName, payload) {
 // ---------------------------------------------------------------------
 // Website Theme
 // ---------------------------------------------------------------------
-// 5 predefined palettes, covering both CSS variable systems on the site:
+// Predefined palettes (Pennant light/dark for Hub 3.1, plus the five from
+// Hub 3.0), covering both CSS variable systems on the site:
 // the legacy styles.css tokens (--bg-charcoal, --primary-red, etc. -- every
 // page except Team Planner/Team Builder) and the team-planner.css /
 // team-builder.css tokens (--bg0-4, --red, --gold, etc). Applied by setting
@@ -158,7 +159,36 @@ FBPHub.emit = function(eventName, payload) {
 // applyTeamColorsGlobally). Saving a theme requires login (see
 // js/settings.js saveSiteTheme + fbp-trade-bot/api_settings.py
 // set_site_theme) -- this just handles *applying* whatever's already saved.
+// Font stacks per theme family. `label` is the face for abbreviations, tags
+// and table headers (new in Hub 3.1); older themes reuse their body face.
+const LEGACY_FONTS = {
+    hero: "'Montserrat', sans-serif", title: "'Barlow Condensed', sans-serif",
+    subhead: "'Barlow Condensed', sans-serif", body: "'Barlow Condensed', sans-serif",
+    mono: "'Roboto Mono', monospace", label: "'Barlow Condensed', sans-serif"
+};
+const PENNANT_FONTS = {
+    hero: "'Alfa Slab One', serif", title: "'Alfa Slab One', serif",
+    subhead: "'Graduate', serif", body: "'Bitter', serif",
+    mono: "'Bitter', serif", label: "'Graduate', serif"
+};
+
 const THEME_PALETTES = {
+    // Hub 3.1 (2027 season) -- "Pennant", chosen by league vote. `tokens`
+    // are the semantic colours the shared components use (see the token
+    // block at the top of css/styles.css); `legacy`/`planner` keep older
+    // page stylesheets readable until they are migrated.
+    'pennant': {
+        fonts: PENNANT_FONTS,
+        tokens: { page: '#F5EEDC', surface: '#FCF8EC', ink: '#231F1C', muted: '#6B625A', rule: 'rgba(35,31,28,0.18)', hover: 'rgba(35,31,28,0.06)', band: '#862633', onBand: '#F5EEDC', fillAccent: '#FEB200', onFillAccent: '#231F1C', textAccent: '#862633', textAccent2: '#154734', kicker: '#8A6410' },
+        legacy: { bgPage: '#F5EEDC', panel: '#FCF8EC', accent: '#862633', accent2: '#154734', text: '#231F1C', muted: '#6B625A', row: '#FCF8EC', rowAlt: '#F7F1E1', highlight: '#F3E3B5', buy: '#4A6A3A', sell: '#A3352B', hold: '#8A6C1A', watch: '#1C3D5A' },
+        planner: { bg0: '#F5EEDC', bg1: '#FCF8EC', bg2: '#FFFDF6', bg3: '#F7F1E1', bg4: '#FFFDF6', red: '#862633', gold: '#154734', white: '#231F1C', dim: '#6B625A', highlight: '#F3E3B5', buy: '#4A6A3A', sell: '#A3352B', hold: '#8A6C1A', watch: '#1C3D5A' }
+    },
+    'pennant-dark': {
+        fonts: PENNANT_FONTS,
+        tokens: { page: '#211A18', surface: '#2C2320', ink: '#F5EEDC', muted: '#B5A99A', rule: 'rgba(245,238,220,0.16)', hover: 'rgba(245,238,220,0.07)', band: '#862633', onBand: '#F5EEDC', fillAccent: '#FEB200', onFillAccent: '#231F1C', textAccent: '#FEB200', textAccent2: '#6ECEB2', kicker: '#FEB200' },
+        legacy: { bgPage: '#211A18', panel: '#2C2320', accent: '#D4606F', accent2: '#FEB200', text: '#F5EEDC', muted: '#B5A99A', row: '#2C2320', rowAlt: '#261E1B', highlight: '#3D3220', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' },
+        planner: { bg0: '#211A18', bg1: '#2C2320', bg2: '#332A26', bg3: '#261E1B', bg4: '#332A26', red: '#D4606F', gold: '#FEB200', white: '#F5EEDC', dim: '#B5A99A', highlight: '#3D3220', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' }
+    },
     'red-gold': {
         legacy: { bgPage: '#1C1C1C', panel: '#2B2B2B', accent: '#EF3E42', accent2: '#FFB612', text: '#EEEEEE', muted: '#999999', row: '#262626', rowAlt: '#212121', highlight: '#2F3A2B', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' },
         planner: { bg0: '#1C1C1C', bg1: '#262626', bg2: '#2B2B2B', bg3: '#212121', bg4: '#2B2B2B', red: '#EF3E42', gold: '#FFB612', white: '#EEEEEE', dim: '#999999', highlight: '#2F3A2B', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' }
@@ -180,7 +210,20 @@ const THEME_PALETTES = {
         planner: { bg0: '#0B0F14', bg1: '#101720', bg2: '#131A22', bg3: '#0C1219', bg4: '#131A22', red: '#00B8D9', gold: '#FF6B35', white: '#D6E4EE', dim: '#5C7285', highlight: '#163024', buy: '#1F6B4A', sell: '#8A2B2B', hold: '#6B5A1F', watch: '#1F4A6B' }
     }
 };
-const DEFAULT_THEME = 'red-gold';
+// Default follows the device's light/dark preference until a manager picks.
+const DEFAULT_THEME = (typeof window !== 'undefined' && window.matchMedia
+    && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'pennant-dark' : 'pennant';
+
+// Pick ink or cream for text on a fill, by WCAG contrast.
+function themeTextOn(hex) {
+    const lum = (h) => {
+        const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255)
+            .map(v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    return ratio(hex, '#16130F') >= ratio(hex, '#F7F3E8') ? '#16130F' : '#F7F3E8';
+}
 const THEME_STORAGE_KEY = 'fbp_site_theme';
 
 function applyTheme(themeId) {
@@ -220,7 +263,39 @@ function applyTheme(themeId) {
     root.style.setProperty('--status-hold', P.hold);
     root.style.setProperty('--status-watch', P.watch);
 
+    // Semantic tokens for the shared components. Themes that predate Hub 3.1
+    // have none of their own, so derive them from the legacy palette.
+    const T = theme.tokens || {
+        page: L.bgPage, surface: L.panel, ink: L.text, muted: L.muted,
+        rule: 'rgba(128,128,128,0.28)', hover: 'rgba(128,128,128,0.12)',
+        band: L.accent, onBand: themeTextOn(L.accent),
+        fillAccent: L.accent2, onFillAccent: themeTextOn(L.accent2),
+        textAccent: L.accent, textAccent2: L.accent2, kicker: L.accent2
+    };
+    root.style.setProperty('--page', T.page);
+    root.style.setProperty('--surface', T.surface);
+    root.style.setProperty('--ink', T.ink);
+    root.style.setProperty('--muted', T.muted);
+    root.style.setProperty('--rule', T.rule);
+    root.style.setProperty('--hover', T.hover);
+    root.style.setProperty('--band', T.band);
+    root.style.setProperty('--on-band', T.onBand);
+    root.style.setProperty('--fill-accent', T.fillAccent);
+    root.style.setProperty('--on-fill-accent', T.onFillAccent);
+    root.style.setProperty('--text-accent', T.textAccent);
+    root.style.setProperty('--text-accent2', T.textAccent2);
+    root.style.setProperty('--kicker', T.kicker);
+
+    const F = theme.fonts || LEGACY_FONTS;
+    root.style.setProperty('--font-hero', F.hero);
+    root.style.setProperty('--font-title', F.title);
+    root.style.setProperty('--font-subhead', F.subhead);
+    root.style.setProperty('--font-body', F.body);
+    root.style.setProperty('--font-mono', F.mono);
+    root.style.setProperty('--font-label', F.label);
+
     root.setAttribute('data-theme', resolvedId);
+    root.setAttribute('data-mode', themeTextOn(T.page) === '#16130F' ? 'light' : 'dark');
     FBPHub._currentTheme = resolvedId;
 }
 

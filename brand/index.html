@@ -12,12 +12,12 @@
 :root{
   --f-title:'Alfa Slab One',serif; --f-script:'Pacifico',cursive; --f-label:'Graduate',serif; --f-text:'Bitter',serif;
   --page:#F5EEDC; --surface:#FCF8EC; --ink:#231F1C; --muted:#6B625A; --rule:rgba(35,31,28,.18);
-  --band:#7A1F1F; --on-band:#F5EEDC; --accent:#E0A526; --on-accent:#231F1C; --highlight:#7A1F1F; --kicker:#8A6410; --script:#1F4D3A;
+  --band:#862633; --on-band:#F5EEDC; --accent:#FEB200; --on-accent:#231F1C; --highlight:#862633; --kicker:#8A6410; --script:#154734;
   --logo:url(fbp-logo-black.png);
 }
 [data-mode="dark"]{
   --page:#211A18; --surface:#2C2320; --ink:#F5EEDC; --muted:#B5A99A; --rule:rgba(245,238,220,.16);
-  --highlight:#E0A526; --kicker:#E0A526; --script:#7FBF9E; --logo:url(fbp-logo-white.png);
+  --highlight:#FEB200; --kicker:#FEB200; --script:#6ECEB2; --logo:url(fbp-logo-white.png);
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.55 var(--f-text)}
@@ -105,7 +105,7 @@ footer{margin-top:60px;border-top:3px solid var(--ink);padding-top:14px;font-siz
 </ul>
 
 <h2>The 2027 look: Pennant</h2>
-<p class="lede">Chosen by league vote. Maroon, gold and cream with a pine script, in light and dark. Use the button at the bottom right to switch.</p>
+<p class="lede">Chosen by league vote. The voted cream and warm-black pages, with accents in named minor league colours. Use the button at the bottom right to switch.</p>
 <div class="grid g4" id="tokens"></div>
 
 <h3>In use</h3>
@@ -119,8 +119,7 @@ footer{margin-top:60px;border-top:3px solid var(--ink);padding-top:14px;font-siz
   </tbody>
 </table>
 
-<h3>Proposal: tie the palette to named clubs</h3>
-<p class="note">Not adopted. Swapping each Pennant colour for the nearest sourced minor league colour would give the season an identity it can name.</p>
+<h3>The club colours in it</h3>
 <div class="grid g4" id="snap"></div>
 
 <h2>Type</h2>
@@ -172,8 +171,8 @@ footer{margin-top:60px;border-top:3px solid var(--ink);padding-top:14px;font-siz
   }
   function render(){
     tokens();
-    document.getElementById('snap').innerHTML=['band','accent','script','page'].map(k=>{
-      const s=data.clubSnap[k]; return '<div class="sw" style="background:'+s.hex+';color:'+on(s.hex)+'">'+(s.check?'<em>CHECK</em>':'')+'<b>'+esc(s.club.split(' ').slice(-2).join(' '))+'</b><span>'+esc(s.colour)+' for '+k+'</span><i>'+s.hex+'</i></div>';}).join('');
+    document.getElementById('snap').innerHTML=data.clubColours.map(s=>
+      '<div class="sw" style="background:'+s.hex+';color:'+on(s.hex)+'">'+(s.check?'<em>CHECK</em>':'')+'<b>'+esc(s.club)+'</b><span>'+esc(s.colour)+' · '+esc(s.role)+'</span><i>'+s.hex+'</i></div>').join('');
     document.getElementById('shelf').innerHTML=data.shelf.map(s=>
       '<div class="sw" style="background:'+s.hex+';color:'+on(s.hex)+'">'+(s.check?'<em>CHECK</em>':'')+'<b>'+esc(s.club)+'</b><span>'+esc(s.colour)+'</span><i>'+s.hex+'</i></div>').join('');
     const lock=data.teamColours.lockBelowContrast;
