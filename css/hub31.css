@@ -760,3 +760,125 @@ a.th-team-abbr:hover {
 @media (max-width: 640px) {
   .team-roster-card.is-team-page > .team-roster-header[style] { padding: 14px 16px; }
 }
+
+/* ------------------------------------------------------------------
+   Phone tables (js/table-expand.js): key columns, one stat of the
+   reader's choosing, and every other column under a tapped row.
+   ------------------------------------------------------------------ */
+.tx-bar { display: none; }
+
+@media (max-width: 768px) {
+  .tx-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  .tx-pick { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+  .tx-pick-label {
+    font-family: var(--font-label);
+    font-size: .68rem;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: var(--kicker);
+  }
+  .tx-pick-select {
+    font-family: var(--font-body);
+    font-size: .85rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-sm);
+    padding: 6px 28px 6px 10px;
+    min-height: 36px;
+    max-width: 190px;
+  }
+  .tx-hint {
+    font-family: var(--font-label);
+    font-size: .64rem;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* The table now fits the screen, so the sideways-scroll note goes. */
+  .scroll-hint { display: none; }
+
+  table.tx-expandable > tbody > tr:not(.tx-detail) { cursor: pointer; }
+  table.tx-expandable > tbody > tr.tx-open > td { border-bottom-color: transparent; }
+
+  tr.tx-detail > td {
+    padding: 4px 10px 14px !important;
+    background: var(--surface);
+    border-bottom: 2px solid var(--ink);
+    text-align: left;
+    white-space: normal;
+    position: static !important;
+  }
+  .tx-detail-block {
+    padding: 6px 10px 14px;
+    background: var(--surface);
+    border-bottom: 2px solid var(--ink);
+  }
+  .tx-group-label {
+    font-family: var(--font-label);
+    font-size: .64rem;
+    letter-spacing: .9px;
+    text-transform: uppercase;
+    color: var(--kicker);
+    margin: 10px 0 4px;
+  }
+  .tx-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+  }
+  .tx-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    text-align: center;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .tx-l {
+    font-family: var(--font-label);
+    font-size: .58rem;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tx-v {
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    font-size: .86rem;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .tx-item.dim .tx-v { color: var(--muted); font-weight: 400; }
+  .tx-item.hot .tx-v { color: var(--text-accent, var(--band)); }
+  .tx-item.cat-leader-league { background: color-mix(in srgb, var(--fill-accent) 34%, transparent); }
+  .tx-item.cat-leader-division { background: color-mix(in srgb, var(--text-accent2, var(--band)) 16%, transparent); }
+
+  .lb-player-row.tx-row-expandable { cursor: pointer; }
+
+  /* Keeper draft pool: the group band above the stat headers has
+     nothing left to label once the stat columns fold away. */
+  table[data-tx-keep] > thead > tr.stat-group-row { display: none; }
+  table[data-tx-keep] { width: 100%; min-width: 0 !important; }
+}
+
+@media (max-width: 768px) {
+  /* Standings on a phone: room for one picked stat beside the key columns. */
+  .standings-table th.th-team { min-width: 52px; }
+  .standings-table td.td-record { white-space: nowrap; }
+  .standings-table th, .standings-table td { padding-left: 4px; padding-right: 4px; }
+  .draft-pool-table-wrapper ~ .tx-bar,
+  #draftPoolList .tx-bar { padding-left: 8px; padding-right: 8px; }
+}
