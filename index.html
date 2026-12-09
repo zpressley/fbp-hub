@@ -125,6 +125,10 @@
 
     <!-- Main Content -->
     <main>
+        <!-- Logged-in manager view: team banner, needs-you list, roster.
+             Filled by js/home-manager.js; stays hidden for visitors. -->
+        <section class="container-generous home-manager" id="homeManager" hidden></section>
+
         <!-- Quick Navigation Tiles (Stats Integrated) -->
         <section class="tiles-section">
             <div class="tiles-container">
@@ -204,7 +208,7 @@
         <!-- Recent Transactions Feed (PRIORITY #1) -->
         <section class="container-generous">
             <div class="section-header">
-                <h3><i class="fas fa-exchange-alt"></i> RECENT LEAGUE ACTIVITY</h3>
+                <h3><i class="fas fa-exchange-alt"></i> Around the league</h3>
                 <a href="transactions.html" class="view-all-link" id="activityViewAll">
                     VIEW ALL TRANSACTIONS <i class="fas fa-arrow-right"></i>
                 </a>
@@ -221,7 +225,7 @@
         <!-- Historical Links -->
         <section class="container-generous">
             <div class="section-header">
-                <h3><i class="fas fa-history"></i> HISTORICAL LINKS</h3>
+                <h3><i class="fas fa-history"></i> League archive</h3>
             </div>
             <div class="historical-links-grid">
                 <a class="historical-link" href="https://docs.google.com/spreadsheets/d/172eaArOcLoViepVh14sW3JLjyDGB3yfFVxVjIG9kEak/edit?gid=104372768#gid=104372768" target="_blank" rel="noopener noreferrer">
@@ -308,6 +312,7 @@
     <!-- Scripts -->
     <script src="js/main.js?v=20260829161541"></script>
     <script src="js/auth.js?v=20260829161541"></script>
+    <script src="js/home-manager.js?v=20261209"></script>
     <script type="module" src="js/homepage.js?v=20260829161541"></script>
 </body>
 </html>

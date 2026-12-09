@@ -650,3 +650,63 @@ main h1 + p, main h1 + .sub, main .hint { font-family: var(--font-body); text-tr
 .page-hdr p, .hint { font-family: var(--font-body); text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 0.95rem; }
 .page-hdr-top { border-bottom: 3px solid var(--ink); padding-bottom: 12px; margin-bottom: 16px; }
 .btn-save { background-color: var(--band); color: var(--on-band); border: 2px solid var(--band); border-radius: 0; font-family: var(--font-label); font-weight: 400; }
+
+/* ============================================
+   Home, logged-in manager view (js/home-manager.js)
+   ============================================ */
+.home-manager { padding-top: 18px; padding-bottom: 0; }
+.hm-banner {
+    background-color: var(--ink);
+    color: var(--page);
+    padding: 18px 20px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 28px;
+}
+.hm-kicker { font-family: var(--font-label); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+main h2.hm-team { font-family: var(--font-title); font-weight: 400; font-size: clamp(1.7rem, 7vw, 2.8rem); line-height: 1.02; color: inherit; margin: 2px 0 0; }
+.hm-facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
+.hm-facts div { min-width: 0; }
+.hm-facts dt { font-family: var(--font-label); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+.hm-facts dd { font-family: var(--font-title); font-size: 1.35rem; line-height: 1.1; margin: 0; }
+main h3.hm-h { font-family: var(--font-title); font-weight: 400; font-size: 1.35rem; margin: 0; color: var(--ink); }
+.hm-count { font-family: var(--font-label); font-size: 0.8rem; background: var(--fill-accent); color: var(--on-fill-accent); padding: 2px 8px; vertical-align: middle; }
+.hm-needs { padding: 18px 0 6px; }
+.hm-needs-list { list-style: none; margin: 10px 0 0; padding: 0; border-top: 3px solid var(--ink); }
+.hm-need a { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.hm-need a:hover { background-color: var(--hover); }
+.hm-need-text { display: flex; flex-direction: column; min-width: 0; }
+.hm-need-text strong { font-weight: 700; }
+.hm-need-text span { color: var(--muted); font-size: 0.9rem; }
+.hm-need.is-urgent .hm-need-text span { color: var(--text-accent); font-weight: 600; }
+.hm-need-cta { font-family: var(--font-label); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; background: var(--band); color: var(--on-band); padding: 8px 12px; white-space: nowrap; flex: none; }
+.hm-clear { color: var(--muted); margin: 8px 0 0; padding: 10px 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); max-width: none; }
+.hm-roster { padding: 18px 0 4px; }
+.hm-roster-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.hm-link { font-family: var(--font-label); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-accent); white-space: nowrap; }
+.hm-roster-cols { display: grid; grid-template-columns: 1fr; gap: 18px; }
+@media (min-width: 860px) { .hm-roster-cols { grid-template-columns: 1fr 1fr; gap: 28px; } }
+.hm-roster-col { min-width: 0; }
+.hm-roster-table { width: 100%; border-collapse: collapse; }
+.hm-roster-table th { text-align: left; padding: 7px 8px; font-size: 0.72rem; }
+.hm-roster-table th span { opacity: 0.8; margin-left: 4px; }
+.hm-roster-table td { padding: 7px 8px; background: var(--surface); }
+.hm-roster-table th:last-child, .hm-roster-table td:last-child { text-align: right; white-space: nowrap; }
+.hm-pos, .hm-mlb { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+.hm-name a { color: var(--ink); font-weight: 600; }
+.hm-name a:hover { color: var(--text-accent); }
+.hm-con { font-family: var(--font-label); font-size: 0.82rem; }
+.hm-con.is-vc { color: var(--text-accent); }
+.hm-prospects { margin: 12px 0 0; }
+/* With the manager view on, the league strip reads as the second section. */
+.home-manager-on .tiles-section { padding-top: 26px; }
+.home-manager-on .tiles-container::before { content: 'The league'; display: block; font: 400 1.35rem/1.2 var(--font-title); color: var(--ink); margin-bottom: 8px; }
+@media (max-width: 600px) {
+    .hm-banner { padding: 14px 14px 12px; }
+    .hm-facts { gap: 6px 16px; }
+    .hm-facts dd { font-size: 1.1rem; }
+    .hm-roster-table td, .hm-roster-table th { padding-left: 6px; padding-right: 6px; }
+    .hm-name a { font-size: 0.92rem; }
+}

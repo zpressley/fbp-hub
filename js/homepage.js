@@ -18,6 +18,8 @@ function initHomepage() {
     displayQuickStats();
     displayUpcomingDeadline();
     initActivityFeed();           // ← replaces displayRecentLeagueActivity()
+    // Hub 3.1: logged-in managers get their team view first (js/home-manager.js)
+    if (typeof window.initHomeManager === 'function') window.initHomeManager();
 }
 
 // ─── Transactions feed widget ─────────────────────────────────────────────────
