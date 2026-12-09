@@ -438,7 +438,7 @@
         setHTML(targetsEl, _board.map(p => `
           <div class="dash-board-item" data-upid="${esc(p.upid)}">
             <span class="dash-board-rank">${p.rank}</span>
-            <span class="dash-board-name">${esc(p.name)}</span>
+            <span class="dash-board-name">${playerLinkHTML(p)}</span>
             <span class="dash-board-pos">${esc(p.pos)}</span>
             <button class="dash-avail-add dash-board-remove" title="Remove" data-upid="${esc(p.upid)}">
               <i class="fas fa-times"></i>
@@ -468,7 +468,7 @@
             <button class="dash-avail-add" title="Add to board" data-upid="${esc(String(p.upid || ''))}">
               <i class="fas fa-plus"></i>
             </button>
-            <span class="dash-board-name">${esc(p.name || '')}</span>
+            <span class="dash-board-name">${playerLinkHTML(p)}</span>
             <span class="dash-board-pos">${esc(p.position || '')}</span>
           </div>
         `).join(''));

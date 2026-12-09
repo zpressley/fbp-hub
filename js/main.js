@@ -1008,20 +1008,98 @@ function getTeamColor(teamAbbr) {
  * Font styling is provided by the global .team-badge class so badges
  * match the FBP HUB 3.0 title treatment.
  */
-function createTeamBadge(teamAbbr) {
+function fbpEscape(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/** Link to a team's page (its roster, in its colours). */
+function teamHref(teamAbbr) {
+    return `rosters.html?team=${encodeURIComponent(teamAbbr || '')}`;
+}
+
+/** True when the abbreviation is one of the league's teams. */
+function isLeagueTeam(teamAbbr) {
+    if (!teamAbbr) return false;
+    if (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[teamAbbr]) return true;
+    return !!FBPHub.data.teamColors?.[teamAbbr];
+}
+
+/** Team abbreviation as a plain text link (no badge). */
+function teamLinkHTML(teamAbbr, label) {
+    const text = fbpEscape(label || teamAbbr || '');
+    if (!isLeagueTeam(teamAbbr)) return text;
+    return `<a class="team-link" href="${teamHref(teamAbbr)}">${text}</a>`;
+}
+
+let _fbpNameIndex = null;
+let _fbpNameIndexCount = 0;
+function fbpPlayerByName(name) {
+    const players = FBPHub.data.players;
+    if (!Array.isArray(players) || !players.length) return null;
+    if (!_fbpNameIndex || _fbpNameIndexCount !== players.length) {
+        const idx = new Map();
+        players.forEach(p => {
+            const key = String(p.name || '').trim().toLowerCase();
+            if (!key) return;
+            // Names shared by two players are ambiguous: link by name instead.
+            idx.set(key, idx.has(key) ? null : p);
+        });
+        _fbpNameIndexCount = players.length;
+        _fbpNameIndex = idx;
+    }
+    return _fbpNameIndex.get(String(name || '').trim().toLowerCase()) || null;
+}
+
+/** Link to a player's page. Accepts a player record or just a name. */
+function playerHref(playerOrName) {
+    let upid = '', name = '';
+    if (playerOrName && typeof playerOrName === 'object') {
+        upid = playerOrName.upid || '';
+        name = playerOrName.name || playerOrName.player_name || '';
+    } else {
+        name = String(playerOrName || '');
+    }
+    if (!upid && name) upid = fbpPlayerByName(name)?.upid || '';
+    if (upid) return `player-profile.html?upid=${encodeURIComponent(upid)}`;
+    if (name) return `player-profile.html?name=${encodeURIComponent(name)}`;
+    return '';
+}
+
+/** Player name as a link to the player page. */
+function playerLinkHTML(playerOrName, className) {
+    const name = (playerOrName && typeof playerOrName === 'object')
+        ? (playerOrName.name || playerOrName.player_name || '')
+        : String(playerOrName || '');
+    const href = playerHref(playerOrName);
+    if (!href) return fbpEscape(name);
+    const cls = 'player-link' + (className ? ' ' + className : '');
+    return `<a class="${cls}" href="${href}">${fbpEscape(name)}</a>`;
+}
+
+window.teamHref = teamHref;
+window.teamLinkHTML = teamLinkHTML;
+window.playerHref = playerHref;
+window.playerLinkHTML = playerLinkHTML;
+
+function createTeamBadge(teamAbbr, options) {
     if (!teamAbbr) return '';
+    const linked = !(options && options.link === false) && isLeagueTeam(teamAbbr);
+    const open = linked ? `a href="${teamHref(teamAbbr)}"` : 'span';
+    const close = linked ? 'a' : 'span';
 
     const colors = FBPHub.data.teamColors?.[teamAbbr];
     if (colors && colors.primary) {
         const textColor = colors.secondary || '#FFFFFF';
         const style = `background-color: ${colors.primary}; color: ${textColor};`;
-        return `<span class="team-badge" style="${style}">${teamAbbr}</span>`;
+        return `<${open} class="team-badge" style="${style}">${teamAbbr}</${close}>`;
     }
 
     // Fallback to static color map and base CSS styling
     const fallback = getTeamColor(teamAbbr);
     const style = `background-color: ${fallback}; color: #FFFFFF;`;
-    return `<span class="team-badge" style="${style}">${teamAbbr}</span>`;
+    return `<${open} class="team-badge" style="${style}">${teamAbbr}</${close}>`;
 }
 
 /**

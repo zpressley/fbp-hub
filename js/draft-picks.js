@@ -253,7 +253,7 @@ function createPickRow(pick, allPicks) {
     
     // New format: R# - P# (Overall) Manager [Tag]
     const pickLabel = `R${round} - P${pick.pick} (${overallPick}) ${managerName}`;
-    const teamTag = `<span class="team-tag" style="background-color: ${teamColor};">${team}</span>`;
+    const teamTag = `<a class="team-tag" href="${teamHref(team)}" style="background-color: ${teamColor};">${team}</a>`;
     
     // Build traded info with crossed out original owner
     let tradedHTML = '';

@@ -138,11 +138,21 @@ function teamBadgeHTML(abbr) {
   // Hub 3.1: a solid tag in the team's main colour, with ink or cream text
   // chosen by contrast (themeTextOn, js/main.js), so it reads on any theme.
   const primary = _teamColorData[abbr]?.primary;
+  // Every team tag links to that team's page.
+  const linked = !!_teamColorData[abbr] && typeof window.teamHref === 'function';
+  const tag = linked ? `a href="${window.teamHref(abbr)}"` : 'span';
+  const end = linked ? 'a' : 'span';
   if (primary && /^#[0-9a-f]{6}$/i.test(primary) && typeof themeTextOn === 'function') {
     const text = themeTextOn(primary);
-    return `<span class="txn-team-badge" style="color:${text};background:${primary};border-color:${text}55">${abbr}</span>`;
+    return `<${tag} class="txn-team-badge" style="color:${text};background:${primary};border-color:${text}55">${abbr}</${end}>`;
   }
-  return `<span class="txn-team-badge" style="color:${color};background:${color}24;border-color:${color}4D">${abbr}</span>`;
+  return `<${tag} class="txn-team-badge" style="color:${color};background:${color}24;border-color:${color}4D">${abbr}</${end}>`;
+}
+
+/** Player name as a link to the player page (helper lives in js/main.js). */
+function playerNameHTML(name) {
+  if (typeof window.playerLinkHTML === 'function') return window.playerLinkHTML(name);
+  return name || '';
 }
 
 // ─── Fetch helpers ────────────────────────────────────────────────────────────
@@ -594,7 +604,7 @@ function renderTrade(ev, c) {
       if (p.isWB) return `<li class="txn-asset-wb"><i class="fas fa-coins"></i> $${p.amount} WB</li>`;
       return `<li>
         ${p.pos  ? `<span class="txn-pos">${p.pos}</span>` : ''}
-        <span class="txn-player-name">${p.name}</span>
+        <span class="txn-player-name">${playerNameHTML(p.name)}</span>
         ${p.mlb  ? `<span class="txn-mlb">[${p.mlb}]</span>` : ''}
         ${contractBadgeHTML(p.contract, p.contract)}
       </li>`;
@@ -712,7 +722,7 @@ function renderGraduation(ev, c) {
         <span class="txn-icon-wrap grad"><i class="fas fa-graduation-cap"></i></span>
         <div>
           <span class="txn-type-label">Prospect Graduated</span>
-          <span class="txn-headline">${ev.playerName}</span>
+          <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
@@ -736,7 +746,7 @@ function renderContract(ev, c) {
         <span class="txn-icon-wrap contract"><i class="fas fa-file-contract"></i></span>
         <div>
           <span class="txn-type-label">${ev.event || 'Contract'}</span>
-          <span class="txn-headline">${ev.playerName}</span>
+          <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
@@ -758,7 +768,7 @@ function renderDrop(ev, c) {
         <span class="txn-icon-wrap drop"><i class="fas fa-minus-circle"></i></span>
         <div>
           <span class="txn-type-label">Player Dropped</span>
-          <span class="txn-headline">${ev.playerName}</span>
+          <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
@@ -781,7 +791,7 @@ function renderDraft(ev, c) {
         <span class="txn-icon-wrap draft-pick"><i class="fas fa-list-ol"></i></span>
         <div>
           <span class="txn-type-label">${ev.draftLabel} · ${ev.roundType}</span>
-          <span class="txn-headline">${ev.playerName}</span>
+          <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
@@ -805,7 +815,7 @@ function renderPAD(ev, c) {
     rows.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label bc">Blue Chip</span>
       <ul class="txn-pad-player-list">${ev.bc.map(p =>
-        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
+        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -814,7 +824,7 @@ function renderPAD(ev, c) {
     rows.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label pc">Purchased (PC)</span>
       <ul class="txn-pad-player-list">${ev.pc.map(p =>
-        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
+        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -823,7 +833,7 @@ function renderPAD(ev, c) {
     rows.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label dc">Development (DC)</span>
       <ul class="txn-pad-player-list">${ev.dc.map(p =>
-        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
+        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -832,7 +842,7 @@ function renderPAD(ev, c) {
     rows.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label dropped">Dropped</span>
       <ul class="txn-pad-player-list dropped-list">${ev.dropped.map(p =>
-        `<li><span class="txn-player-name">${p.name}</span></li>`
+        `<li><span class="txn-player-name">${playerNameHTML(p.name)}</span></li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -915,7 +925,7 @@ function renderKAP(ev, c) {
     playerSections.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label kap-keeper">Keepers</span>
       <ul class="txn-pad-player-list">${ev.keepers.map(p =>
-        `<li>${p.pos ? `<span class="txn-pos">${p.pos}</span>` : ''} <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''} ${contractBadgeHTML(p.contract, p.years || p.contract)}</li>`
+        `<li>${p.pos ? `<span class="txn-pos">${p.pos}</span>` : ''} <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''} ${contractBadgeHTML(p.contract, p.years || p.contract)}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -924,7 +934,7 @@ function renderKAP(ev, c) {
     playerSections.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label dropped">Released</span>
       <ul class="txn-pad-player-list dropped-list">${ev.released.map(p =>
-        `<li>${p.pos ? `<span class="txn-pos">${p.pos}</span>` : ''} <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
+        `<li>${p.pos ? `<span class="txn-pos">${p.pos}</span>` : ''} <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -956,7 +966,7 @@ function renderAuction(ev, c) {
   const rows = (ev.winners || []).map(w =>
     `<div class="txn-auction-row">
       ${teamBadgeHTML(w.team)}
-      <span class="txn-player-name">${w.name}</span>
+      <span class="txn-player-name">${playerNameHTML(w.name)}</span>
       <span class="txn-wb-delta neg">-$${w.amount} WB</span>
     </div>`
   ).join('');

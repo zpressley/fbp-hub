@@ -677,8 +677,8 @@ function renderAllPicks() {
                 html += `
                     <div class="pick-result-card ${isMyPick ? 'my-pick' : ''}">
                         <div class="pick-result-number">${rd}.${pick.pick_number}</div>
-                        <div class="pick-result-team">${pick.team}</div>
-                        <div class="pick-result-player">${pick.player_name}</div>
+                        <div class="pick-result-team">${teamLinkHTML(pick.team)}</div>
+                        <div class="pick-result-player">${playerLinkHTML(pick.player_name)}</div>
                         <div class="pick-result-type">${roundType}</div>
                     </div>
                 `;
@@ -924,7 +924,7 @@ function displayDraftGrid() {
             return `
                 <div class="grid-pick ${isCurrent ? 'current' : ''} ${isPicked ? 'picked' : ''}">
                     <div class="grid-pick-team">${team || ''}</div>
-                    <div class="grid-pick-player">${playerName}</div>
+                    <div class="grid-pick-player">${isPicked && pick?.player_name ? playerLinkHTML(pick.player_name) : playerName}</div>
                     <div class="grid-pick-meta">${meta}</div>
                 </div>
             `;

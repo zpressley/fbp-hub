@@ -296,10 +296,19 @@ function createTeamRosterCard(teamAbbr, detailed = false) {
         summaryHTML = createRosterSummary(rosterPlayers);
     }
     
+    // A single team's page wears that team's colours.
+    let bannerStyle = '';
+    if (detailed) {
+        const primary = FBPHub.data.teamColors?.[teamAbbr]?.primary;
+        if (primary && /^#[0-9a-f]{6}$/i.test(primary) && typeof themeTextOn === 'function') {
+            bannerStyle = ` style="background:${primary};color:${themeTextOn(primary)}"`;
+        }
+    }
+
     return `
-        <div class="team-roster-card">
-            <div class="team-roster-header">
-                <div class="team-name">${teamAbbr} - ${teamName}</div>
+        <div class="team-roster-card${detailed ? ' is-team-page' : ''}">
+            <div class="team-roster-header"${bannerStyle}>
+                <div class="team-name">${detailed ? `${teamAbbr} - ${teamName}` : `<a class="team-link" href="${teamHref(teamAbbr)}">${teamAbbr} - ${teamName}</a>`}</div>
                 <div class="team-count">${rosterPlayers.length} players</div>
             </div>
             <div class="position-groups">

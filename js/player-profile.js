@@ -209,7 +209,14 @@ function displayPlayerHeader() {
     document.getElementById('playerPosition').textContent = player.position || 'N/A';
     document.getElementById('playerTeam').textContent = player.team || 'FA';
     document.getElementById('playerAge').textContent = player.age ? `Age ${player.age}` : 'Age N/A';
-    document.getElementById('playerOwner').textContent = player.manager || 'Unowned';
+    const ownerEl = document.getElementById('playerOwner');
+    const ownerAbbrForLink = String(player.FBP_Team || '').toUpperCase();
+    if (ownerAbbrForLink && typeof teamLinkHTML === 'function') {
+        // The owner is a link to that team's page.
+        ownerEl.innerHTML = teamLinkHTML(ownerAbbrForLink, player.manager || ownerAbbrForLink);
+    } else {
+        ownerEl.textContent = player.manager || 'Unowned';
+    }
 
     // Apply owner-based theming for this profile
     applyOwnerThemeForPlayer(player);

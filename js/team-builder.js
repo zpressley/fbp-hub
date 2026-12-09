@@ -366,7 +366,7 @@ function renderKeepers() {
 
     return `<tr class="${dropped ? 'dropped' : ''} ${k.simulated ? 'simulated' : ''}" data-id="${k.id}">
       <td><span class="td-pos">${k.pos}</span></td>
-      <td class="td-name">${k.name} ${simTag}
+      <td class="td-name">${playerLinkHTML(k)} ${simTag}
         ${k.il ? `<small style="color:var(--blue)">IL (5wk inactive)</small>` : ''}
         ${k.ratCount > 0 ? `<small style="color:var(--amber)">RaT→${ratContract}</small>` : ''}
       </td>
@@ -462,7 +462,7 @@ function renderProspects() {
 
     return `<tr class="${dropped ? 'dropped' : ''} ${p.simulated ? 'simulated' : ''}" data-id="${p.id}">
       <td><span class="td-pos">${p.pos}</span></td>
-      <td class="td-name">${p.name} ${simTag}
+      <td class="td-name">${playerLinkHTML(p)} ${simTag}
         ${p.isDebut && p.padChoice === 'DC' ? `<small style="color:var(--amber)">debuts→PC +$10</small>` : ''}
         ${p.padChoice === 'BC' && p.isTop100 ? `<small style="color:var(--gold)">⭐ Top 100 free</small>` : ''}
       </td>

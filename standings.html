@@ -630,10 +630,10 @@
 
             let html = `<tr class="${isMe ? 'my-team' : ''}">`;
             html += `<td class="td-rank">${rank}</td>`;
-            html += `<td class="td-team"><span class="td-team-abbr">${s.team}</span></td>`;
+            html += `<td class="td-team"><a class="td-team-abbr" href="rosters.html?team=${encodeURIComponent(s.team)}">${s.team}</a></td>`;
             html += `<td class="td-record">${computeOverallRecord(s)}</td>`;
             html += `<td class="td-gb">${(s.gb || 0) <= 0.05 ? '—' : s.gb.toFixed(1)}</td>`;
-            html += `<td class="td-opponent">${s.opponent || '—'}</td>`;
+            html += `<td class="td-opponent">${s.opponent ? (typeof teamLinkHTML === 'function' ? teamLinkHTML(s.opponent) : s.opponent) : '—'}</td>`;
             html += `<td class="td-score"><span class="win">${w}</span>-<span class="loss">${l}</span>-<span class="tie">${t}</span></td>`;
 
             const catCell = (c, i, startCls) => {

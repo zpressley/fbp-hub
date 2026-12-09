@@ -183,7 +183,7 @@
         <button type="button" class="auc-player-detail-close" aria-label="Close player details">
           <i class="fas fa-times"></i> CLOSE
         </button>
-        <div class="auc-player-detail-name">${esc(player.name || '')}</div>
+        <div class="auc-player-detail-name">${playerLinkHTML(player)}</div>
         <div class="auc-player-detail-title">${esc(position)} - ${esc(mlbTeam)}</div>
         <div class="auc-player-detail-actions">
           <a href="${esc(profileLink)}" class="auc-player-profile-link">
@@ -429,7 +429,7 @@
     // Header
     let hdr = `<th class="th-rank">#</th><th class="th-team">Team</th><th class="th-balance">WB Bal</th><th class="th-spend">Committed</th><th class="th-claim">Prospect</th><th class="th-time">OB Time</th>`;
     cols.forEach((abbr, i) => {
-      hdr += `<th class="th-bid"><div class="th-team-badge"><span class="th-team-abbr" style="${badgeStyle(abbr)}">${abbr}</span><span class="th-priority">P${i+1}</span></div></th>`;
+      hdr += `<th class="th-bid"><div class="th-team-badge"><a class="th-team-abbr" href="${teamHref(abbr)}" style="${badgeStyle(abbr)}">${abbr}</a><span class="th-priority">P${i+1}</span></div></th>`;
     });
     hdr += `<th class="th-bid" style="min-width:90px;color:rgba(170,170,170,.25);font-size:.58rem;letter-spacing:.5px;">SAT</th>`;
 

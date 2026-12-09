@@ -710,3 +710,53 @@ main h3.hm-h { font-family: var(--font-title); font-weight: 400; font-size: 1.35
     .hm-roster-table td, .hm-roster-table th { padding-left: 6px; padding-right: 6px; }
     .hm-name a { font-size: 0.92rem; }
 }
+
+/* ------------------------------------------------------------------
+   Links everywhere: every team tag and player name goes somewhere.
+   Names keep the colour of the text around them; the underline shows
+   on hover and keyboard focus so tables stay quiet.
+   ------------------------------------------------------------------ */
+a.player-link,
+a.team-link,
+a.td-team-abbr {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+a.player-link:hover,
+a.team-link:hover,
+a.td-team-abbr:hover,
+a.player-link:focus-visible,
+a.team-link:focus-visible,
+a.td-team-abbr:focus-visible {
+  text-decoration: underline;
+}
+a.team-badge,
+a.txn-team-badge,
+a.team-tag,
+a.th-team-abbr {
+  text-decoration: none;
+  cursor: pointer;
+}
+a.team-badge:hover,
+a.txn-team-badge:hover,
+a.team-tag:hover,
+a.th-team-abbr:hover {
+  filter: brightness(1.12);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* A single team's roster page: banner in the team's main colour. */
+.team-roster-card.is-team-page > .team-roster-header[style] {
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  border: 0;
+}
+.team-roster-card.is-team-page > .team-roster-header[style] .team-name,
+.team-roster-card.is-team-page > .team-roster-header[style] .team-count {
+  color: inherit;
+}
+@media (max-width: 640px) {
+  .team-roster-card.is-team-page > .team-roster-header[style] { padding: 14px 16px; }
+}

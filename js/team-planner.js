@@ -215,7 +215,7 @@ function keeperRowHtml(k) {
     const il = canILTag(k), rat = canRaT(k);
     return `<tr class="${k.dropped ? 'dropped' : ''}${k.added ? ' added' : ''}">
         <td><span class="td-pos">${k.pos}</span></td>
-        <td class="td-name">${k.name}${k.added ? ' <span class="badge b-new">NEW</span>' : ''}
+        <td class="td-name">${playerLinkHTML(k)}${k.added ? ' <span class="badge b-new">NEW</span>' : ''}
             ${k.fromTeam ? `<span class="from-tag">via ${k.fromTeam}</span>` : ''}</td>
         <td>${k.team || ''}</td>
         <td><span class="badge ${badgeClass(eff)}">${eff}</span>${k.rat ? ' <span class="badge ct-fc" style="border-color:var(--red)">RaT</span>' : ''}</td>
@@ -270,7 +270,7 @@ function prospectRowHtml(p) {
         : '';
     return `<tr class="${p.dropped ? 'dropped' : ''}${p.added ? ' added' : ''}">
         <td><span class="td-pos">${p.pos}</span></td>
-        <td class="td-name">${p.name}${p.added ? ' <span class="badge b-new">NEW</span>' : ''}
+        <td class="td-name">${playerLinkHTML(p)}${p.added ? ' <span class="badge b-new">NEW</span>' : ''}
             ${p.fromTeam ? `<span class="from-tag">via ${p.fromTeam}</span>` : ''}</td>
         <td>${p.team || ''}</td>
         <td><span class="badge ${badgeClass(p.tier)}">${p.tier}</span>${isFree ? ' <span class="badge free-badge" title="Top 100 on Nov 1 — free keep">FREE KEEP</span>' : ''}</td>

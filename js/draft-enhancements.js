@@ -57,7 +57,7 @@ function openDraftPlayerDetail(playerId) {
             <button class="detail-close-btn" onclick="closeDraftPlayerDetail()">
                 <i class="fas fa-times"></i> CLOSE
             </button>
-            <div class="player-detail-name">${player.name}</div>
+            <div class="player-detail-name">${playerLinkHTML(player)}</div>
             <div class="player-detail-title">${player.position || '??'} — ${player.team || 'Free Agent'}</div>
             <div class="player-detail-badges">
                 ${contractBadgeHTML}
