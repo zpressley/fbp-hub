@@ -224,6 +224,17 @@ function themeTextOn(hex) {
     const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
     return ratio(hex, '#16130F') >= ratio(hex, '#F7F3E8') ? '#16130F' : '#F7F3E8';
 }
+// WCAG contrast ratio between two #RRGGBB colours.
+function themeContrast(a, b) {
+    const lum = (h) => {
+        const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255)
+            .map(v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const la = lum(a), lb = lum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+window.themeContrast = themeContrast;
 const THEME_STORAGE_KEY = 'fbp_site_theme';
 
 function applyTheme(themeId) {
@@ -1027,7 +1038,59 @@ FBPHub.loadTeamColors = async function() {
     }
 
     FBPHub.data.teamColors = merged;
+
+    // Team logos: content/team-logos.json (league-wide) + this device's uploads.
+    let logos = {};
+    try {
+        const r = await fetch('content/team-logos.json');
+        if (r.ok) logos = await r.json();
+    } catch (e) { /* no logos yet */ }
+    try {
+        Object.assign(logos, JSON.parse(localStorage.getItem('team_logos') || '{}'));
+    } catch (e) { /* ignore */ }
+    FBPHub.data.teamLogos = logos || {};
 };
+
+/** The colour shelf (named minor-league club colours) from brand/themes.json. */
+FBPHub.loadShelf = function() {
+    if (!FBPHub._shelf) {
+        FBPHub._shelf = fetch('brand/themes.json')
+            .then(r => (r.ok ? r.json() : {}))
+            .then(d => ({ shelf: d.shelf || [], lockBelow: (d.teamColours || {}).lockBelowContrast || 1.5 }))
+            .catch(() => ({ shelf: [], lockBelow: 1.5 }));
+    }
+    return FBPHub._shelf;
+};
+
+/**
+ * Has this team chosen its colours under the 2027 rules? True when its
+ * second colour is on the shelf. Needs the shelf from FBPHub.loadShelf().
+ */
+FBPHub.teamColoursCurrent = function(teamAbbr, shelf) {
+    const c = FBPHub.data.teamColors?.[teamAbbr];
+    if (!c || !c.secondary) return false;
+    const on = new Set((shelf || []).map(x => String(x.hex).toUpperCase()));
+    return on.has(String(c.secondary).toUpperCase());
+};
+
+/**
+ * A team's mark: its logo in a circle, or a plain circle in its main
+ * colour carrying the abbreviation when it has no logo.
+ */
+function teamLogoHTML(teamAbbr, size) {
+    const px = size || 48;
+    const abbr = fbpEscape(teamAbbr || '');
+    const logo = FBPHub.data.teamLogos?.[teamAbbr];
+    const dim = `width:${px}px;height:${px}px;`;
+    if (logo && /^(data:image\/(png|jpeg|webp);base64,|content\/logos\/)[A-Za-z0-9+\/=._-]+$/.test(logo)) {
+        return `<span class="team-mark has-logo" style="${dim}"><img src="${logo}" alt="${abbr} logo"></span>`;
+    }
+    const primary = FBPHub.data.teamColors?.[teamAbbr]?.primary;
+    const ok = primary && /^#[0-9a-f]{6}$/i.test(primary);
+    const fill = ok ? primary : getTeamColor(teamAbbr);
+    return `<span class="team-mark" style="${dim}background:${fill};color:${themeTextOn(fill)};font-size:${Math.round(px * 0.3)}px">${abbr}</span>`;
+}
+window.teamLogoHTML = teamLogoHTML;
 
 /**
  * Get fallback team color when no custom colors are configured
@@ -1141,7 +1204,11 @@ function createTeamBadge(teamAbbr, options) {
 
     const colors = FBPHub.data.teamColors?.[teamAbbr];
     if (colors && colors.primary) {
-        const textColor = colors.secondary || '#FFFFFF';
+        const hexOk = (h) => /^#[0-9a-f]{6}$/i.test(h || '');
+        let textColor = colors.secondary || '#FFFFFF';
+        if (hexOk(colors.primary) && (!hexOk(textColor) || themeContrast(colors.primary, textColor) < 3)) {
+            textColor = themeTextOn(colors.primary);
+        }
         const style = `background-color: ${colors.primary}; color: ${textColor};`;
         return `<${open} class="team-badge" style="${style}">${teamAbbr}</${close}>`;
     }

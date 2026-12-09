@@ -180,10 +180,20 @@
             id: 'picks', label: 'Draft Picks', icon: 'fa-ticket-alt', href: 'draft-picks.html',
             status: 'Who owns which pick, and buy-ins.'
         });
-        always.push({
+        const settings = {
             id: 'settings', label: 'Team Settings', icon: 'fa-cog', href: 'settings.html',
-            status: 'Team colours, logo and site theme.'
-        });
+            status: 'Team colours, logo and the look of the site.'
+        };
+        if (data.shelf && data.shelf.length && window.FBPHub && typeof FBPHub.teamColoursCurrent === 'function'
+            && !FBPHub.teamColoursCurrent(team.abbreviation, data.shelf)) {
+            settings.label = 'Choose your 2027 colours and logo';
+            settings.status = 'Every team picks again for Hub 3.1.';
+            settings.href = 'settings.html#teamColours';
+            settings.cta = 'Choose';
+            open.push(settings);
+        } else {
+            always.push(settings);
+        }
         if (data.isAdmin) {
             always.push({
                 id: 'admin', label: 'Commissioner’s Office', icon: 'fa-shield-alt', href: 'admin.html',
@@ -238,7 +248,8 @@
             load('season_dates.json'), load('auction_current.json'), load('trades.json')
         ]);
         const isAdmin = !!(window.authManager && typeof authManager.isAdmin === 'function' && authManager.isAdmin());
-        render(root, build(team, { seasonDates, auction, trades, isAdmin }, new Date()));
+        const shelf = (window.FBPHub && typeof FBPHub.loadShelf === 'function') ? (await FBPHub.loadShelf()).shelf : [];
+        render(root, build(team, { seasonDates, auction, trades, isAdmin, shelf }, new Date()));
     }
 
     window.FBPFrontOffice = { build, render, init };

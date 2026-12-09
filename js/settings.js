@@ -3,52 +3,6 @@
  * Team color customization
  */
 
-const DEFAULT_COLORS = {
-    primary: '#EF3E42',
-    secondary: '#FFB612',
-    accent1: '#1E88C7',
-    accent2: '#4CAF50',
-    accent3: '#9C27B0'
-};
-
-const PRESETS = {
-    default: {
-        primary: '#EF3E42',
-        secondary: '#FFB612',
-        accent1: '#1E88C7',
-        accent2: '#4CAF50',
-        accent3: '#9C27B0'
-    },
-    rangers: {
-        primary: '#003278',
-        secondary: '#C0111F',
-        accent1: '#FFFFFF',
-        accent2: '',
-        accent3: ''
-    },
-    dodgers: {
-        primary: '#005A9C',
-        secondary: '#EF3E42',
-        accent1: '#FFFFFF',
-        accent2: '',
-        accent3: ''
-    },
-    yankees: {
-        primary: '#0C2340',
-        secondary: '#C4CED4',
-        accent1: '#FFFFFF',
-        accent2: '',
-        accent3: ''
-    },
-    braves: {
-        primary: '#CE1141',
-        secondary: '#13274F',
-        accent1: '#EAAA00',
-        accent2: '',
-        accent3: ''
-    }
-};
-
 let currentTeam = null;
 
 // Display metadata for the Website Theme picker. Actual color values live in
@@ -86,14 +40,8 @@ function initSettings() {
 
     document.getElementById('settingsContent').style.display = 'block';
 
-    // Load current team colors
+    // Team colours, shelf and logo
     loadTeamColors();
-
-    // Setup color input synchronization
-    setupColorInputs();
-
-    // Update preview
-    updatePreview();
 
     // Website Theme picker
     loadSiteThemeUI();
@@ -183,26 +131,45 @@ async function saveSiteTheme() {
     }
 }
 
-/**
- * Load team colors from storage
- */
-function loadTeamColors() {
-    const savedColors = getTeamColors(currentTeam.abbreviation);
-    
-    if (savedColors) {
-        setColorInputs(savedColors);
-    } else {
-        setColorInputs(DEFAULT_COLORS);
-    }
-    
-    // Update preview team name
-    document.getElementById('previewTeamName').textContent = currentTeam.abbreviation;
-    document.getElementById('previewTeamFull').textContent = currentTeam.name;
+/* ------------------------------------------------------------------
+   Team colours: any main colour; second colour and accents from the
+   shelf of named minor-league club colours (brand/themes.json).
+   ------------------------------------------------------------------ */
+const TC_SLOTS = [
+    { key: 'secondary', label: 'Second colour', required: true },
+    { key: 'accent1', label: 'Accent 1' },
+    { key: 'accent2', label: 'Accent 2' },
+    { key: 'accent3', label: 'Accent 3' }
+];
+const tc = { shelf: [], lockBelow: 1.5, primary: '#862633', picks: {}, slot: 'secondary', logo: null, logoChanged: false };
+
+const tcHex = (v) => /^#[0-9A-Fa-f]{6}$/.test(v || '');
+const tcShelfItem = (hex) => tc.shelf.find(x => x.hex.toUpperCase() === String(hex || '').toUpperCase());
+const tcLocked = (hex) => themeContrast(tc.primary, hex) < tc.lockBelow;
+const tcEsc = (v) => (typeof fbpEscape === 'function' ? fbpEscape(v) : String(v));
+
+async function loadTeamColors() {
+    const loaded = await FBPHub.loadShelf();
+    tc.shelf = loaded.shelf;
+    tc.lockBelow = loaded.lockBelow;
+
+    const saved = getTeamColors(currentTeam.abbreviation)
+        || FBPHub.data.teamColors?.[currentTeam.abbreviation] || {};
+    if (tcHex(saved.primary)) tc.primary = saved.primary.toUpperCase();
+    // Colours saved before the shelf existed are not carried over.
+    TC_SLOTS.forEach(({ key }) => {
+        const item = tcShelfItem(saved[key]);
+        tc.picks[key] = item ? item.hex.toUpperCase() : null;
+    });
+    tc.logo = FBPHub.data.teamLogos?.[currentTeam.abbreviation] || null;
+
+    document.getElementById('primaryColor').value = tc.primary;
+    document.getElementById('primaryColorHex').value = tc.primary;
+    setupColorInputs();
+    setupLogoInput();
+    renderTeamColours();
 }
 
-/**
- * Get team colors from localStorage
- */
 function getTeamColors(teamAbbr) {
     try {
         const allColors = JSON.parse(localStorage.getItem('team_colors') || '{}');
@@ -212,213 +179,196 @@ function getTeamColors(teamAbbr) {
     }
 }
 
-/**
- * Save team colors to localStorage
- */
 function saveTeamColorsToStorage(teamAbbr, colors) {
-    const allColors = JSON.parse(localStorage.getItem('team_colors') || '{}');
+    let allColors = {};
+    try { allColors = JSON.parse(localStorage.getItem('team_colors') || '{}'); } catch (e) {}
     allColors[teamAbbr] = colors;
     localStorage.setItem('team_colors', JSON.stringify(allColors));
 }
 
-/**
- * Setup color input synchronization
- */
 function setupColorInputs() {
-    const colorFields = ['primary', 'secondary', 'accent1', 'accent2', 'accent3'];
-    
-    colorFields.forEach(field => {
-        const picker = document.getElementById(`${field}Color`);
-        const hexInput = document.getElementById(`${field}ColorHex`);
-        
-        // Sync picker to hex input
-        picker.addEventListener('input', (e) => {
-            hexInput.value = e.target.value.toUpperCase();
-            updatePreview();
-        });
-        
-        // Sync hex input to picker
-        hexInput.addEventListener('input', (e) => {
-            const value = e.target.value;
-            if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
-                picker.value = value;
-                updatePreview();
-            }
-        });
-        
-        hexInput.addEventListener('blur', (e) => {
-            const value = e.target.value;
-            if (!/^#[0-9A-Fa-f]{6}$/.test(value) && value !== '') {
-                // Invalid color, reset to picker value
-                e.target.value = picker.value.toUpperCase();
-            }
-        });
-    });
-}
-
-/**
- * Set color inputs
- */
-function setColorInputs(colors) {
-    const fields = {
-        primary: colors.primary || DEFAULT_COLORS.primary,
-        secondary: colors.secondary || DEFAULT_COLORS.secondary,
-        accent1: colors.accent1 || '',
-        accent2: colors.accent2 || '',
-        accent3: colors.accent3 || ''
+    const picker = document.getElementById('primaryColor');
+    const hexInput = document.getElementById('primaryColorHex');
+    const set = (value) => {
+        tc.primary = value.toUpperCase();
+        renderTeamColours();
     };
-    
-    Object.entries(fields).forEach(([field, color]) => {
-        const picker = document.getElementById(`${field}Color`);
-        const hexInput = document.getElementById(`${field}ColorHex`);
-        
-        if (color) {
-            picker.value = color;
-            hexInput.value = color.toUpperCase();
-        } else {
-            picker.value = '#000000';
-            hexInput.value = '';
+    picker.addEventListener('input', (e) => {
+        hexInput.value = e.target.value.toUpperCase();
+        set(e.target.value);
+    });
+    hexInput.addEventListener('input', (e) => {
+        let value = e.target.value.trim();
+        if (value && value[0] !== '#') value = '#' + value;
+        if (tcHex(value)) {
+            picker.value = value;
+            set(value);
         }
     });
-    
+    hexInput.addEventListener('blur', () => { hexInput.value = tc.primary; });
+}
+
+function renderTeamColours() {
+    const slotsEl = document.getElementById('tcSlots');
+    const shelfEl = document.getElementById('tcShelf');
+    if (!slotsEl || !shelfEl) return;
+
+    // Slots
+    slotsEl.innerHTML = TC_SLOTS.map(({ key, label }) => {
+        const hex = tc.picks[key];
+        const item = hex ? tcShelfItem(hex) : null;
+        const clash = hex && tcLocked(hex);
+        const name = item ? item.colour : (key === 'secondary' ? 'Choose one' : 'None');
+        const sw = hex ? `style="background:${hex}"` : '';
+        return `<button type="button" role="tab" class="tc-slot${tc.slot === key ? ' is-active' : ''}${clash ? ' is-clash' : ''}"
+                    aria-selected="${tc.slot === key}" data-slot="${key}">
+                <span class="tc-swatch${hex ? '' : ' is-empty'}" ${sw}></span>
+                <span class="tc-slot-text"><span class="tc-slot-label">${label}</span>
+                <span class="tc-slot-name">${tcEsc(name)}${clash ? ' (too close)' : ''}</span></span>
+            </button>`;
+    }).join('');
+    slotsEl.querySelectorAll('.tc-slot').forEach(btn => btn.addEventListener('click', () => {
+        tc.slot = btn.dataset.slot;
+        renderTeamColours();
+    }));
+
+    // Shelf for the active slot
+    const active = TC_SLOTS.find(x => x.key === tc.slot);
+    const current = tc.picks[tc.slot];
+    const none = active.required ? '' : `<button type="button" role="option" class="tc-chip${current ? '' : ' is-picked'}"
+            aria-selected="${!current}" data-hex="">
+            <span class="tc-swatch is-empty"></span>
+            <span class="tc-chip-text"><span class="tc-chip-name">None</span><span class="tc-chip-club">Leave this accent out</span></span>
+        </button>`;
+    shelfEl.innerHTML = none + tc.shelf.map(item => {
+        const hex = item.hex.toUpperCase();
+        const locked = tcLocked(hex);
+        const picked = current === hex;
+        return `<button type="button" role="option" class="tc-chip${picked ? ' is-picked' : ''}" aria-selected="${picked}"
+                    data-hex="${hex}" ${locked ? 'disabled' : ''}>
+                <span class="tc-swatch" style="background:${hex}"></span>
+                <span class="tc-chip-text"><span class="tc-chip-name">${tcEsc(item.colour)}</span>
+                <span class="tc-chip-club">${locked ? 'Too close to your main colour' : tcEsc(item.club)}</span></span>
+            </button>`;
+    }).join('');
+    shelfEl.querySelectorAll('.tc-chip').forEach(btn => btn.addEventListener('click', () => {
+        tc.picks[tc.slot] = btn.dataset.hex || null;
+        renderTeamColours();
+    }));
+
+    document.getElementById('tcHint').textContent = 'Choosing: ' + active.label.toLowerCase()
+        + (active.required ? '.' : ' (optional).');
+
+    // Save is allowed once the second colour is chosen and nothing clashes
+    const problem = tcProblem();
+    const save = document.getElementById('tcSave');
+    save.disabled = !!problem;
+    save.title = problem || '';
+
     updatePreview();
 }
 
-/**
- * Update preview with current colors
- */
+function tcProblem() {
+    if (!tc.picks.secondary) return 'Choose a second colour from the shelf';
+    const clash = TC_SLOTS.find(({ key }) => tc.picks[key] && tcLocked(tc.picks[key]));
+    return clash ? clash.label + ' is too close to your main colour' : '';
+}
+
 function updatePreview() {
-    const colors = {
-        primary: document.getElementById('primaryColor').value,
-        secondary: document.getElementById('secondaryColor').value,
-        accent1: document.getElementById('accent1ColorHex').value || null,
-        accent2: document.getElementById('accent2ColorHex').value || null,
-        accent3: document.getElementById('accent3ColorHex').value || null
-    };
-    
-    // Update preview banner: solid primary background, secondary text color
-    const banner = document.getElementById('previewBanner');
-    const teamNameEl = document.getElementById('previewTeamName');
-    const teamFullEl = document.getElementById('previewTeamFull');
-
-    banner.style.background = colors.primary;
-
-    const textColor = colors.secondary || '#FFFFFF';
-    if (teamNameEl) teamNameEl.style.color = textColor;
-    if (teamFullEl) teamFullEl.style.color = textColor;
-    
-    // Update preview badges
-    const badge1 = document.getElementById('previewBadge1');
-    badge1.style.backgroundColor = colors.primary;
-    badge1.style.color = 'white';
-    
-    const badge2 = document.getElementById('previewBadge2');
-    badge2.style.backgroundColor = colors.secondary;
-    badge2.style.color = getContrastColor(colors.secondary);
-    
-    // Update accent previews
-    const accent1 = document.getElementById('previewAccent1');
-    if (colors.accent1) {
-        accent1.style.borderColor = colors.accent1;
-        accent1.style.color = colors.accent1;
-        accent1.style.opacity = '1';
-    } else {
-        accent1.style.opacity = '0.3';
-        accent1.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-        accent1.style.color = 'var(--text-gray)';
-    }
-    
-    const accent2 = document.getElementById('previewAccent2');
-    if (colors.accent2) {
-        accent2.style.borderColor = colors.accent2;
-        accent2.style.color = colors.accent2;
-        accent2.style.opacity = '1';
-    } else {
-        accent2.style.opacity = '0.3';
-        accent2.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-        accent2.style.color = 'var(--text-gray)';
-    }
-    
-    const accent3 = document.getElementById('previewAccent3');
-    if (colors.accent3) {
-        accent3.style.borderColor = colors.accent3;
-        accent3.style.color = colors.accent3;
-        accent3.style.opacity = '1';
-    } else {
-        accent3.style.opacity = '0.3';
-        accent3.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-        accent3.style.color = 'var(--text-gray)';
-    }
+    const el = document.getElementById('tcPreview');
+    if (!el) return;
+    const abbr = currentTeam.abbreviation;
+    const on = themeTextOn(tc.primary);
+    const mark = tcMarkHTML(64);
+    const chips = TC_SLOTS.filter(({ key }) => tc.picks[key]).map(({ key }) => {
+        const hex = tc.picks[key];
+        return `<span class="tc-prev-chip" style="background:${hex};color:${themeTextOn(hex)}">${tcEsc(tcShelfItem(hex).colour)}</span>`;
+    }).join('');
+    const second = tc.picks.secondary;
+    const badgeText = second && themeContrast(tc.primary, second) >= 3 ? second : on;
+    el.innerHTML = `
+        <div class="tc-prev-banner" style="background:${tc.primary};color:${on}">
+            ${mark}
+            <div><div class="tc-prev-name">${tcEsc(currentTeam.name)}</div>
+            <div class="tc-prev-sub">Front Office</div></div>
+        </div>
+        <div class="tc-prev-row">
+            <span class="team-badge" style="background-color:${tc.primary};color:${badgeText}">${tcEsc(abbr)}</span>
+            ${chips || '<span class="tc-prev-none">No shelf colours chosen yet</span>'}
+        </div>`;
+    const lm = document.getElementById('tcLogoMark');
+    if (lm) lm.innerHTML = tcMarkHTML(72);
+    const rm = document.getElementById('tcLogoRemove');
+    if (rm) rm.hidden = !tc.logo;
 }
 
-/**
- * Get contrasting text color for background
- */
-function getContrastColor(hexColor) {
-    const r = parseInt(hexColor.substr(1, 2), 16);
-    const g = parseInt(hexColor.substr(3, 2), 16);
-    const b = parseInt(hexColor.substr(5, 2), 16);
-    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-    return brightness > 155 ? '#000000' : '#FFFFFF';
+function tcMarkHTML(px) {
+    const abbr = tcEsc(currentTeam.abbreviation);
+    const dim = `width:${px}px;height:${px}px;`;
+    if (tc.logo) return `<span class="team-mark has-logo" style="${dim}"><img src="${tc.logo}" alt="${abbr} logo"></span>`;
+    return `<span class="team-mark" style="${dim}background:${tc.primary};color:${themeTextOn(tc.primary)};font-size:${Math.round(px * 0.3)}px;box-shadow:inset 0 0 0 2px ${themeTextOn(tc.primary)}">${abbr}</span>`;
 }
 
-/**
- * Apply preset colors
- */
-function applyPreset(presetName) {
-    const preset = PRESETS[presetName];
-    if (!preset) return;
-    
-    setColorInputs(preset);
-    showToast(`Applied ${presetName} preset`, 'success');
+/* Logo: scaled in the browser to a 256px square PNG before it is kept. */
+function setupLogoInput() {
+    const file = document.getElementById('tcLogoFile');
+    const remove = document.getElementById('tcLogoRemove');
+    file.addEventListener('change', () => {
+        const f = file.files && file.files[0];
+        file.value = '';
+        if (!f) return;
+        if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { showToast('Use a PNG, JPG or WebP image', 'error'); return; }
+        if (f.size > 8 * 1024 * 1024) { showToast('That image is over 8 MB', 'error'); return; }
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            // Fit the whole image inside the square, centred.
+            const scale = Math.min(size / img.width, size / img.height);
+            const w = img.width * scale, h = img.height * scale;
+            ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+            URL.revokeObjectURL(url);
+            tc.logo = canvas.toDataURL('image/png');
+            tc.logoChanged = true;
+            updatePreview();
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); showToast('That image could not be read', 'error'); };
+        img.src = url;
+    });
+    remove.addEventListener('click', () => {
+        tc.logo = null;
+        tc.logoChanged = true;
+        updatePreview();
+    });
 }
 
-/**
- * Reset single color to default
- */
-function resetColor(field) {
-    const defaultColor = DEFAULT_COLORS[field];
-    document.getElementById(`${field}Color`).value = defaultColor;
-    document.getElementById(`${field}ColorHex`).value = defaultColor.toUpperCase();
-    updatePreview();
-}
-
-/**
- * Clear optional color
- */
-function clearColor(field) {
-    document.getElementById(`${field}Color`).value = '#000000';
-    document.getElementById(`${field}ColorHex`).value = '';
-    updatePreview();
-}
-
-/**
- * Reset all colors to defaults
- */
-function resetToDefaults() {
-    if (confirm('Reset all colors to FBP defaults?')) {
-        setColorInputs(DEFAULT_COLORS);
-        showToast('Reset to default colors', 'success');
+function saveLogoToStorage(teamAbbr, logo) {
+    let all = {};
+    try { all = JSON.parse(localStorage.getItem('team_logos') || '{}'); } catch (e) {}
+    if (logo) all[teamAbbr] = logo; else delete all[teamAbbr];
+    localStorage.setItem('team_logos', JSON.stringify(all));
+    if (FBPHub.data.teamLogos) {
+        if (logo) FBPHub.data.teamLogos[teamAbbr] = logo; else delete FBPHub.data.teamLogos[teamAbbr];
     }
 }
 
 /**
- * Save team colors
+ * Save team colours (and the logo, when it changed)
  */
 async function saveTeamColors() {
-    const colors = {
-        primary: document.getElementById('primaryColor').value,
-        secondary: document.getElementById('secondaryColor').value,
-        accent1: document.getElementById('accent1ColorHex').value || null,
-        accent2: document.getElementById('accent2ColorHex').value || null,
-        accent3: document.getElementById('accent3ColorHex').value || null
-    };
+    const problem = tcProblem();
+    if (problem) { showToast(problem, 'error'); return; }
 
-    // Validate required colors
-    if (!colors.primary || !colors.secondary) {
-        showToast('Primary and Secondary colors are required', 'error');
-        return;
-    }
+    const colors = {
+        primary: tc.primary,
+        secondary: tc.picks.secondary,
+        accent1: tc.picks.accent1 || null,
+        accent2: tc.picks.accent2 || null,
+        accent3: tc.picks.accent3 || null
+    };
 
     // Must be logged in (we need the Discord token so the Worker can map → X-Manager-Team)
     const session = (typeof authManager !== 'undefined' && authManager.getSession)
@@ -429,37 +379,37 @@ async function saveTeamColors() {
         showToast('Please log in again to save settings', 'error');
         return;
     }
+    const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.token}` };
 
     try {
-        console.log('💾 Saving team colors globally:', colors);
-
         const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/settings/team-colors`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${session.token}`,
-            },
-            body: JSON.stringify(colors),
+            method: 'POST', headers, body: JSON.stringify(colors),
         });
-
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) {
-            throw new Error(data.detail || data.error || 'Failed to save team colors');
+            throw new Error(data.detail || data.error || 'Failed to save team colours');
         }
 
         // Save locally too for immediate UX (hub sync may lag)
         saveTeamColorsToStorage(currentTeam.abbreviation, colors);
-
-        // Apply colors globally
         applyTeamColorsGlobally(colors);
 
-        showToast('Team colors saved globally!', 'success');
+        // Logo: kept on this device, and sent to the league when the bot accepts it.
+        let logoNote = '';
+        if (tc.logoChanged) {
+            saveLogoToStorage(currentTeam.abbreviation, tc.logo);
+            let shared = false;
+            try {
+                const r = await fetch(`${AUTH_CONFIG.workerUrl}/api/settings/team-logo`, {
+                    method: 'POST', headers, body: JSON.stringify({ image: tc.logo }),
+                });
+                shared = r.ok;
+            } catch (e) { shared = false; }
+            tc.logoChanged = false;
+            if (!shared) logoNote = ' Your logo is saved on this device only for now.';
+        }
 
-        // Redirect to dashboard to see changes
-        setTimeout(() => {
-            window.location.href = 'dashboard.html';
-        }, 1500);
-
+        showToast('Team colours saved.' + logoNote, 'success');
     } catch (err) {
         console.error('Failed saving team colors', err);
         showToast(`Save failed: ${err.message || err}`, 'error');
@@ -486,16 +436,18 @@ function applyTeamColorsGlobally(colors) {
 function showToast(message, type = 'success') {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
+    toast.setAttribute('role', 'status');
     toast.style.cssText = `
         position: fixed;
         bottom: 100px;
-        right: 20px;
-        background-color: var(--bg-charcoal);
-        border: 3px solid ${type === 'success' ? '#4CAF50' : '#EF3E42'};
-        color: white;
-        padding: 15px 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        right: 16px;
+        left: 16px;
+        max-width: 420px;
+        margin-left: auto;
+        background: var(--surface);
+        color: var(--ink);
+        border: 2px solid ${type === 'success' ? 'var(--ink)' : 'var(--text-accent)'};
+        padding: 14px 16px;
         z-index: 10000;
         font-family: var(--font-body);
         font-weight: 600;
@@ -514,10 +466,6 @@ function showToast(message, type = 'success') {
 
 // Expose functions globally
 window.initSettings = initSettings;
-window.applyPreset = applyPreset;
-window.resetColor = resetColor;
-window.clearColor = clearColor;
-window.resetToDefaults = resetToDefaults;
 window.saveTeamColors = saveTeamColors;
 window.selectThemeSwatch = selectThemeSwatch;
 window.saveSiteTheme = saveSiteTheme;

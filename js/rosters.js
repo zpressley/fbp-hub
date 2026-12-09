@@ -308,6 +308,7 @@ function createTeamRosterCard(teamAbbr, detailed = false) {
     return `
         <div class="team-roster-card${detailed ? ' is-team-page' : ''}">
             <div class="team-roster-header"${bannerStyle}>
+                ${detailed && typeof teamLogoHTML === 'function' ? teamLogoHTML(teamAbbr, 56) : ''}
                 <div class="team-name">${detailed ? `${teamAbbr} - ${teamName}` : `<a class="team-link" href="${teamHref(teamAbbr)}">${teamAbbr} - ${teamName}</a>`}</div>
                 <div class="team-count">${rosterPlayers.length} players</div>
             </div>

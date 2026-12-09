@@ -27,3 +27,11 @@ The History page (`history.html`). `seasons` holds one entry per year:
 is the record book: `{ "record": "...", "holder": "...", "value": "...", "season": 2019 }`.
 
 The look of each season (colours and fonts) comes from `brand/themes.json`.
+
+## team-logos.json
+
+League-wide team logos: `{ "WAR": "content/logos/WAR.png" }`. Until the bot
+accepts logo uploads (`POST /api/settings/team-logo` with `{ "image": "<data URL>" }`),
+a logo uploaded on the settings page is kept on that manager's device only;
+add the file here to show it to everyone. A team with no logo gets a circle
+in its main colour.

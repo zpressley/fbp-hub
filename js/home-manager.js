@@ -65,6 +65,15 @@
             });
         });
 
+        // Hub 3.1: every team chooses its colours again, from the new shelf
+        if (data.shelf && data.shelf.length && window.FBPHub && !FBPHub.teamColoursCurrent(team, data.shelf)) {
+            needs.push({
+                title: 'Choose your 2027 colours and logo',
+                detail: 'Every team picks again for Hub 3.1',
+                href: 'settings.html#teamColours', cta: 'Choose'
+            });
+        }
+
         // Prospect auction: a bidding window is open and this team has not bid
         const auction = data.auction || {};
         const bids = Array.isArray(auction.bids) ? auction.bids : [];
@@ -211,7 +220,8 @@
             load('trades.json'), load('auction_current.json'), load('season_dates.json')
         ]);
         const now = new Date();
-        const needs = buildNeeds(team.abbreviation, { trades, auction, seasonDates }, now);
+        const shelf = typeof FBPHub.loadShelf === 'function' ? (await FBPHub.loadShelf()).shelf : [];
+        const needs = buildNeeds(team.abbreviation, { trades, auction, seasonDates, shelf }, now);
 
         // One line about what is coming, for the "all clear" state
         let nextLine = 'The league is in its off-season.';
