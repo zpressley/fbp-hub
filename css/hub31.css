@@ -1461,3 +1461,124 @@ html:not([data-theme]) .nav-xv {
   .tc-hint#tcHint { font-weight: 600; color: var(--ink); min-height: 1.4em; }
   .tc-logo .tc-label { margin-top: 14px; }
 }
+
+/* === Heat map === */
+/* js/heat-map.js marks stat cells data-heat="1".."5" by where the value
+   stands in its column (1 weakest, 5 strongest, 3 the unshaded middle).
+   Two hues from the theme, so every palette and both modes get a scale
+   of their own: the second text accent for "stronger", the first for
+   "weaker". Hue is never the only cue: stronger cells are also bold,
+   the far steps are deeper than the near ones, and each cell's title
+   gives its rank. Tints are see-through so the viewer's own row and the
+   hover row still show underneath. Ink on the deepest tint stays above
+   4.5:1 in Pennant light and dark. */
+table[data-heat-on], .heat-ctl {
+  --heat-strong: var(--text-accent2, var(--band));
+  --heat-weak: var(--text-accent, var(--band));
+  --heat-1: color-mix(in srgb, var(--heat-weak) 24%, transparent);
+  --heat-2: color-mix(in srgb, var(--heat-weak) 12%, transparent);
+  --heat-4: color-mix(in srgb, var(--heat-strong) 18%, transparent);
+  --heat-5: color-mix(in srgb, var(--heat-strong) 38%, transparent);
+}
+table[data-heat-on] > tbody > tr > td[data-heat="1"], table[data-heat-on] .tx-item[data-heat="1"] { background-color: var(--heat-1); }
+table[data-heat-on] > tbody > tr > td[data-heat="2"], table[data-heat-on] .tx-item[data-heat="2"] { background-color: var(--heat-2); }
+table[data-heat-on] > tbody > tr > td[data-heat="4"], table[data-heat-on] .tx-item[data-heat="4"] { background-color: var(--heat-4); }
+table[data-heat-on] > tbody > tr > td[data-heat="5"], table[data-heat-on] .tx-item[data-heat="5"] { background-color: var(--heat-5); }
+table[data-heat-on] > tbody > tr > td[data-heat="1"],
+table[data-heat-on] > tbody > tr > td[data-heat="2"],
+table[data-heat-on] > tbody > tr > td[data-heat="4"],
+table[data-heat-on] > tbody > tr > td[data-heat="5"] { color: var(--ink); }
+table[data-heat-on] > tbody > tr > td[data-heat="4"],
+table[data-heat-on] > tbody > tr > td[data-heat="5"],
+table[data-heat-on] .tx-item[data-heat="4"] .tx-v,
+table[data-heat-on] .tx-item[data-heat="5"] .tx-v { font-weight: 700; }
+table[data-heat-on] .tx-item[data-heat="1"] .tx-v,
+table[data-heat-on] .tx-item[data-heat="2"] .tx-v,
+table[data-heat-on] .tx-item[data-heat="3"] .tx-v { font-weight: 400; }
+/* Leaders (standings): the leader colours are not safe on a tint, so a
+   leader keeps ink and is underlined instead. */
+table[data-heat-on] > tbody > tr > td[data-heat].cat-leader-league,
+table[data-heat-on] > tbody > tr > td[data-heat].cat-leader-division {
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+table[data-heat-on] > tbody > tr > td[data-heat].cat-leader-division { text-decoration-style: dotted; }
+table[data-heat-on] .tx-item[data-heat].cat-leader-league { box-shadow: inset 0 -3px 0 var(--ink); }
+table[data-heat-on] .tx-item[data-heat].cat-leader-division { box-shadow: inset 0 -3px 0 var(--muted); }
+
+/* The switch and its key */
+.heat-ctl {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  min-width: 0;
+}
+.heat-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: .72rem;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.heat-switch-track {
+  box-sizing: border-box;
+  display: inline-block;
+  width: 34px;
+  height: 18px;
+  padding: 2px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm, 0);
+  background: transparent;
+  transition: background-color .12s;
+}
+.heat-switch-knob {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--muted);
+  border-radius: var(--radius-sm, 0);
+  transition: transform .12s, background-color .12s;
+}
+.heat-ctl.is-on .heat-switch-track { background: var(--ink); }
+.heat-ctl.is-on .heat-switch-knob { background: var(--surface); transform: translateX(16px); }
+.heat-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.heat-legend {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: .64rem;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.heat-ctl.is-on .heat-legend { display: inline-flex; }
+.heat-legend-steps { display: inline-flex; border: 1px solid var(--rule); background: var(--surface); }
+.heat-legend-steps i { display: block; width: 14px; height: 12px; }
+.heat-legend-steps i + i { border-left: 1px solid var(--rule); }
+.heat-legend-steps i[data-heat="1"] { background: var(--heat-1); }
+.heat-legend-steps i[data-heat="2"] { background: var(--heat-2); }
+.heat-legend-steps i[data-heat="4"] { background: var(--heat-4); }
+.heat-legend-steps i[data-heat="5"] { background: var(--heat-5); }
+.heat-legend-end:last-child { font-weight: 700; color: var(--ink); }
+/* Draft pool: the switch sits on its own line above the table. */
+.heat-ctl[data-heat-for="keeper-pool"] { display: flex; padding: 6px 0; }
+@media (max-width: 768px) {
+  .heat-ctl[data-heat-for="keeper-pool"] { padding: 6px 8px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heat-switch-track, .heat-switch-knob { transition: none; }
+}

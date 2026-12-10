@@ -433,6 +433,7 @@
     <script src="js/main.js?v=20260829161541"></script>
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/table-expand.js?v=20261209"></script>
+    <script src="js/heat-map.js?v=20261210"></script>
     <script src="js/auth.js?v=20260829161541"></script>
     <script>
     (async function () {
@@ -597,6 +598,11 @@
             return ' ip-risk-green';
         }
 
+        // Heat map (js/heat-map.js): which way each scored category runs.
+        function heatDir(c) {
+            return c.display_only ? 'none' : (catLowerIsBetter(c) ? 'low' : 'high');
+        }
+
         // Build header
         function renderHead() {
             let html = '<tr>';
@@ -609,11 +615,11 @@
 
             batCats.forEach((c, i) => {
                 const cls = (i === 0 ? ' th-bat-start' : '') + (c.display_only ? ' th-display' : '');
-                html += `<th class="${cls}" data-sort="cat_${c.display_name}" title="${c.name}">${c.display_name}</th>`;
+                html += `<th class="${cls}" data-sort="cat_${c.display_name}" data-heat-dir="${heatDir(c)}" title="${c.name}">${c.display_name}</th>`;
             });
             pitchCats.forEach((c, i) => {
                 const cls = (i === 0 ? ' th-pitch-start' : '') + (c.display_only ? ' th-display' : '');
-                html += `<th class="${cls}" data-sort="cat_${c.display_name}" title="${c.name}">${c.display_name}</th>`;
+                html += `<th class="${cls}" data-sort="cat_${c.display_name}" data-heat-dir="${heatDir(c)}" title="${c.name}">${c.display_name}</th>`;
             });
 
             html += '</tr>';
