@@ -255,3 +255,9 @@
 .modal-actions .btn-danger { background-color: var(--band); color: var(--on-band); border: 2px solid var(--band); }
 .modal-actions .btn-danger:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); }
 .modal-actions .btn-danger:disabled { background: transparent; color: var(--muted); border: 1px dashed var(--rule); cursor: not-allowed; }
+
+/* Notices sit above the phone tab bar */
+@media (max-width: 767px) {
+    body .toast.show { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+body .toast { background-color: var(--ink); color: var(--page); }
