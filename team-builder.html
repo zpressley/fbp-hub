@@ -10,10 +10,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#862633">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=20261211">
-  <link rel="stylesheet" href="css/team-builder.css?v=20260829161541">
+  <link rel="stylesheet" href="css/team-builder.css?v=20261211">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261211">
     <script src="js/theme-boot.js?v=20261210"></script>
@@ -159,12 +157,12 @@
 </nav>
 
 <!-- ── Main Content ───────────────────────────────────────────────────────── -->
-<div class="app">
+<main class="container app">
 
   <!-- Page Header -->
-  <div class="page-hdr">
-    <h1><i class="fas fa-drafting-compass"></i> Team Builder</h1>
-    <p>Multi-season salary planning · KAP spend · Tax brackets · Prospect projections</p>
+  <div class="page-header">
+    <h2>Team Builder</h2>
+    <p class="page-subtitle">Multi-season salary planning · KAP spend · Tax brackets · Prospect projections</p>
   </div>
 
   <!-- Controls: Team + Season + Reset -->
@@ -222,7 +220,7 @@
         <span class="b-val cyan" id="bPadBudget">$120</span>
         <span class="b-sub" id="bPadSub">consolation bracket</span>
       </div>
-      <div class="b-cell" style="padding:0">
+      <div class="b-cell b-cell-settings">
         <button class="budget-settings-btn" id="budgetSettingsBtn">
           <i class="fas fa-sliders-h"></i> Budget Settings
         </button>
@@ -233,7 +231,7 @@
     <div class="tax-row">
       <span class="tax-label">Draft Tax:</span>
       <div class="tax-brackets" id="taxBrackets"></div>
-      <span id="taxNoneMsg" class="tax-none" style="display:none">✅ No tax (≤$325 taxable)</span>
+      <span id="taxNoneMsg" class="tax-none" style="display:none">No tax (≤$325 taxable)</span>
     </div>
 
     <!-- Spend meters -->
@@ -326,12 +324,12 @@
       <tbody id="keeperBody"></tbody>
       <tfoot>
         <tr>
-          <td colspan="3" style="color:var(--dim)">Keeper Totals</td>
-          <td class="r" id="keeperTotalCost" style="font-family:var(--M);font-weight:700;color:var(--white)">$0</td>
+          <td colspan="3" class="tot-label">Keeper Totals</td>
+          <td class="r tot-main" id="keeperTotalCost" data-label="2026">$0</td>
           <td></td>
-          <td class="r" id="keeperTotal1" style="font-family:var(--M);color:var(--dimmer)">$0</td>
-          <td class="r" id="keeperTotal2" style="font-family:var(--M);color:var(--dimmer)">$0</td>
-          <td class="r" id="keeperTotal3" style="font-family:var(--M);color:var(--dimmer)">$0</td>
+          <td class="r" id="keeperTotal1" data-label="2027">$0</td>
+          <td class="r" id="keeperTotal2" data-label="2028">$0</td>
+          <td class="r" id="keeperTotal3" data-label="2029">$0</td>
           <td></td>
         </tr>
       </tfoot>
@@ -339,7 +337,7 @@
   </div>
 
   <!-- ── Prospects Section ──────────────────────────────────────────── -->
-  <div class="section-hdr" style="margin-top:22px">
+  <div class="section-hdr">
     <h3><i class="fas fa-seedling"></i> Farm System
       <span class="count-badge" id="prospectCount">0</span>
     </h3>
@@ -364,8 +362,8 @@
       <tbody id="prospectBody"></tbody>
       <tfoot>
         <tr>
-          <td colspan="4" style="color:var(--dim)">Prospect Totals</td>
-          <td class="r" id="prospectPadTotal" style="font-family:var(--M);font-weight:700;color:#06b6d4">$0</td>
+          <td colspan="4" class="tot-label">Prospect Totals</td>
+          <td class="r tot-main" id="prospectPadTotal" data-label="PAD">$0</td>
           <td colspan="3"></td>
           <td></td>
         </tr>
@@ -373,12 +371,12 @@
     </table>
   </div>
 
-</div><!-- /app -->
+</main><!-- /app -->
 
 <!-- ── Add Player Modal ─────────────────────────────────────────────────── -->
 <div class="modal-overlay" id="addModal">
   <div class="modal">
-    <button class="modal-close" id="modalClose">✕</button>
+    <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
     <div class="modal-title"><i class="fas fa-plus-circle"></i> <span id="modalTitleText">Add Player</span></div>
 
     <div class="modal-tabs">
@@ -404,7 +402,7 @@
       </div>
       <!-- Original contract -->
       <div class="modal-row">
-        <label class="modal-label">Current Contract <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--dimmer);font-size:.62rem;margin-left:4px">what they hold now (or at acquisition)</span></label>
+        <label class="modal-label">Current Contract <span class="modal-label-note">what they hold now (or at acquisition)</span></label>
         <select class="modal-select" id="addContract" onchange="syncProjectedContract()">
           <option value="TC R">TC R - $5 (Rookie / Grad)</option>
           <option value="TC BC 1">TC BC 1 - $5 (BC Grad yr 1)</option>
@@ -420,12 +418,12 @@
 
       <!-- Projected contract (editable, drives all math) -->
       <div class="modal-row">
-        <label class="modal-label" style="display:flex;align-items:center;gap:8px">
+        <label class="modal-label">
           Projected Contract for Your Roster
-          <span id="projContractChanged" style="display:none;font-family:var(--T);font-size:.62rem;font-weight:700;color:var(--amber)">overriding original</span>
+          <span id="projContractChanged" class="modal-flag" style="display:none">overriding original</span>
         </label>
-        <div style="display:flex;gap:8px;align-items:center">
-          <select class="modal-select" id="addProjectedContract" style="flex:1" onchange="updateProjPreview()">
+        <div class="modal-proj">
+          <select class="modal-select" id="addProjectedContract" onchange="updateProjPreview()">
             <option value="TC R">TC R - $5</option>
             <option value="TC BC 1">TC BC 1 - $5</option>
             <option value="TC BC 2">TC BC 2 - $5</option>
@@ -436,15 +434,14 @@
             <option value="FC 1">FC 1 - $85</option>
             <option value="FC 2+">FC 2+ - $125</option>
           </select>
-          <span id="projCostPreview" style="font-family:var(--M);font-weight:700;font-size:1rem;color:var(--purple);white-space:nowrap">$35 KAP</span>
+          <span id="projCostPreview" class="modal-proj-cost">$35 KAP</span>
         </div>
-        <div id="projContractNote" style="font-family:var(--T);font-size:.7rem;color:var(--dimmer);margin-top:5px">
+        <div id="projContractNote" class="modal-note">
           Matches current contract. Future year projections use this contract as the baseline.
         </div>
       </div>
-      <div class="modal-row" style="font-size:.72rem;color:var(--dimmer);font-family:var(--T);background:rgba(255,255,255,.03);padding:7px 10px;border-radius:4px">
-        <i class="fas fa-info-circle" style="color:var(--amber);margin-right:5px"></i>
-        Simulated players show with a purple row border and a "sim" badge. Drop or reset to remove.
+      <div class="modal-row modal-aside">
+        Simulated players carry a dashed "sim" mark. Drop or reset to remove.
       </div>
     </div>
 
@@ -522,7 +519,7 @@
 <script src="js/main.js?v=20261211"></script>
 <script src="js/site-search.js?v=20261209"></script>
 <script src="js/auth.js?v=20260829161541"></script>
-<script src="js/team-builder.js?v=20260829161541"></script>
+<script src="js/team-builder.js?v=20261211"></script>
 
 </body>
 </html>

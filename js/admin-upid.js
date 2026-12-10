@@ -180,7 +180,7 @@ async function executeUpidSearch() {
         resultsEl.innerHTML = results.map(rec => renderUpidCard(rec)).join('');
     } catch (err) {
         console.error('UPID search failed:', err);
-        resultsEl.innerHTML = `<div style="color: var(--danger); padding: var(--space-md);">Search failed: ${err.message}</div>`;
+        resultsEl.innerHTML = `<div style="color: var(--bad-text, var(--text-accent)); padding: var(--space-md);">Search failed: ${err.message}</div>`;
     }
 }
 
@@ -668,7 +668,7 @@ async function searchUpidMergeTarget(sourceUpid) {
             </div>
         `).join('');
     } catch (err) {
-        resultsEl.innerHTML = `<div style="color: var(--danger);">Search failed: ${err.message}</div>`;
+        resultsEl.innerHTML = `<div style="color: var(--bad-text, var(--text-accent));">Search failed: ${err.message}</div>`;
     }
 }
 

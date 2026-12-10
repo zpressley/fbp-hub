@@ -13,7 +13,7 @@
   <!-- Site-wide base -->
   <link rel="stylesheet" href="css/styles.css?v=20261211">
   <!-- Dashboard depth-chart styles (existing) -->
-  <link rel="stylesheet" href="css/dashboard.css?v=20260829161541">
+  <link rel="stylesheet" href="css/dashboard.css?v=20261211">
   <!-- Contract purchase modal (existing) -->
   <link rel="stylesheet" href="css/contract-purchase.css?v=20260829161541">
   <!-- Auction phase banner + bid cells (existing) -->
@@ -21,9 +21,9 @@
   <!-- Transaction feed cards (existing) -->
   <link rel="stylesheet" href="css/transactions-feed.css?v=20260829161541">
   <!-- Tab bar, panels, quick actions, notes -->
-  <link rel="stylesheet" href="css/dashboard-tabs.css?v=20260829161541">
+  <link rel="stylesheet" href="css/dashboard-tabs.css?v=20261211">
   <!-- Advanced lineup builder with real stats -->
-  <link rel="stylesheet" href="css/lineup-builder.css?v=20260829161541">
+  <link rel="stylesheet" href="css/lineup-builder.css?v=20261211">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261211">
     <script src="js/theme-boot.js?v=20261210"></script>
@@ -169,16 +169,19 @@
 <main class="container-generous" id="dashboardApp">
 
   <!-- Team header (rendered by dashboard-tabs.js) -->
-  <div class="dash-header" id="dashHeader">
-    <div class="dash-team-info">
-      <div class="dash-kicker">Front Office</div>
-      <div class="dash-team-name" id="dashTeamName">Loading…</div>
+  <div class="dash-header hm-banner" id="dashHeader">
+    <span class="dash-team-mark" id="dashTeamMark"></span>
+    <div class="dash-team-info hm-banner-main">
+      <div class="dash-kicker hm-kicker">Front Office</div>
+      <h2 class="dash-team-name hm-team" id="dashTeamName">Loading…</h2>
       <div class="dash-team-meta" id="dashTeamMeta">FBP Hub 3.1</div>
     </div>
-    <div class="dash-matchup-badge">
-      <div class="dash-matchup-rec" id="dashMatchupRec">—</div>
-      <div class="dash-matchup-vs"  id="dashMatchupVs">vs —</div>
-    </div>
+    <dl class="hm-facts dash-facts">
+      <div><dt>This week</dt><dd id="dashMatchupRec">—</dd></div>
+      <div><dt>Season</dt><dd id="dashSeasonRec">—</dd></div>
+      <div><dt>WizBucks</dt><dd id="dashWbFact">—</dd></div>
+    </dl>
+    <div class="dash-matchup-vs" id="dashMatchupVs"></div>
   </div>
 
   <!-- Front Office desk: every tool, ordered by the season calendar
@@ -219,11 +222,11 @@
           <div class="dash-wb-cell"><span class="dash-wb-label">Available</span><span class="dash-wb-val green" id="dashAucWBAvailable">—</span></div>
         </div>
         <div>
-          <div class="dash-section-hdr"><i class="fas fa-user-check"></i> YOUR BIDS THIS WEEK</div>
+          <div class="dash-section-hdr">Your bids this week</div>
           <div id="dashMyBids"><div class="dash-loading"><div class="spinner"></div><span>Loading…</span></div></div>
         </div>
         <div>
-          <div class="dash-section-hdr"><i class="fas fa-eye"></i> ACTIVE AUCTION</div>
+          <div class="dash-section-hdr">Active auction</div>
           <div id="dashAllBids"><div class="dash-loading"><div class="spinner"></div><span>Loading…</span></div></div>
         </div>
         <a href="auction.html" class="dash-link-btn"><i class="fas fa-arrow-right"></i> Full Auction Portal</a>
@@ -265,7 +268,7 @@
             </div>
           </div>
         </div>
-        <a href="draft-board.html" class="dash-link-btn" style="margin-top:var(--space-lg)"><i class="fas fa-arrow-right"></i> Full Draft Board</a>
+        <a href="draft-board.html" class="dash-link-btn"><i class="fas fa-arrow-right"></i> Full Draft Board</a>
       </div>
 
     </div><!-- /dash-panels -->
@@ -328,11 +331,11 @@
 <script src="js/auth.js?v=20260829161541"></script>
 <script src="js/dashboard.js?v=20260829161541"></script>
 <!-- Advanced lineup builder -->
-<script src="js/lineup-builder.js?v=20261210"></script>
+<script src="js/lineup-builder.js?v=20261211"></script>
 <!-- Tab system -->
-<script src="js/home-manager.js?v=20261209"></script>
+<script src="js/home-manager.js?v=20261211"></script>
 <script src="js/front-office.js?v=20261209"></script>
-<script src="js/dashboard-tabs.js?v=20260829161541"></script>
+<script src="js/dashboard-tabs.js?v=20261211"></script>
 <!-- Module bridge for transactions -->
 <script type="module">
   import { loadTransactionFeed, renderFeedHTML } from './js/transactions.js';
