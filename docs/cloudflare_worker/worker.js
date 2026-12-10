@@ -141,9 +141,19 @@ export default {
       }
 
       // --- Settings APIs ---
-      // These endpoints require Authorization so we can map the caller to a team
-      // and inject X-Manager-Team for the bot.
-      if (path.startsWith('/api/settings/') && (request.method === 'GET' || request.method === 'POST')) {
+      // Every page is painted with these, so the reads are public. The logo is an image,
+      // passed through as bytes with the bot's cache header.
+      if (request.method === 'GET' && (path === '/api/settings/teams' || /^\/api\/settings\/team-logo\/[A-Za-z0-9]{2,4}$/.test(path))) {
+        return await proxyPublicGet(`${path}${url.search}`, env);
+      }
+
+      // Saving a team's colours, theme or logo needs a real Discord login (no dev tokens).
+      if (path.startsWith('/api/settings/') && request.method === 'POST') {
+        return await proxyToBotAsVerifiedTeam(`${path}${url.search}`, env, request);
+      }
+
+      // Other settings reads keep the older manager check.
+      if (path.startsWith('/api/settings/') && request.method === 'GET') {
         const pathAndQuery = `${path}${url.search}`;
         return await proxyToBotAsManager(pathAndQuery, env, request);
       }
@@ -386,6 +396,30 @@ async function proxyToBot(pathAndQuery, env, originalRequest = null) {
   });
 }
 
+// A public read passed through untouched: the body as bytes (it may be an image) and the
+// bot's own Content-Type and Cache-Control.
+async function proxyPublicGet(pathAndQuery, env) {
+  const botBase = env.BOT_API_URL;
+  const apiKey = env.BOT_API_KEY;
+
+  if (!botBase || !apiKey) {
+    return jsonResponse({ error: 'BOT_API_URL or BOT_API_KEY not configured' }, 500);
+  }
+
+  const resp = await fetch(new URL(pathAndQuery, botBase).toString(), {
+    headers: { 'X-API-Key': apiKey },
+  });
+
+  const headers = {
+    'Content-Type': resp.headers.get('Content-Type') || 'application/json',
+    ...corsHeaders,
+  };
+  const cache = resp.headers.get('Cache-Control');
+  if (cache) headers['Cache-Control'] = cache;
+
+  return new Response(resp.body, { status: resp.status, headers });
+}
+
 async function proxyToBotAsManager(pathAndQuery, env, originalRequest) {
   const botBase = env.BOT_API_URL;
   const apiKey = env.BOT_API_KEY;
@@ -463,6 +497,7 @@ async function proxyToBotAsVerifiedTeam(pathAndQuery, env, originalRequest) {
     headers: {
       'X-API-Key': apiKey,
       'X-FBP-Team': teamAbbr,
+      'X-Manager-Team': teamAbbr, // the settings routes still read the older header
       'Content-Type': 'application/json',
     },
     body,
