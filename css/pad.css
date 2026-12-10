@@ -17,7 +17,7 @@
 
 .auth-required i {
     font-size: var(--text-4xl);
-    color: var(--primary-red);
+    color: var(--text-accent);
     margin-bottom: var(--space-lg);
 }
 
@@ -29,7 +29,7 @@
        approximate height of the sticky nav on desktop and mobile. */
     top: 80px;
     z-index: 120;
-    background-color: var(--bg-charcoal);
+    background-color: var(--surface);
     border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-lg) var(--space-xl);
@@ -58,7 +58,7 @@
 .wb-bar-label {
     font-family: var(--font-body);
     font-size: var(--text-xs);
-    color: var(--text-gray);
+    color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 1px;
     font-weight: 700;
@@ -72,24 +72,24 @@
 }
 
 .wb-bar-value.total {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
 }
 
 .wb-bar-value.spent {
-    color: var(--primary-red);
+    color: var(--text-accent);
 }
 
 .wb-bar-value.remaining {
-    color: var(--success);
+    color: var(--ok-text, var(--text-accent2));
 }
 
 .wb-bar-value.rollover {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
 }
 
 /* Contracts count in sticky bar */
 #barContractsCount {
-    color: #1E88C7;
+    color: var(--ink);
 }
 
 /* Progress Steps */
@@ -99,7 +99,7 @@
     justify-content: center;
     margin-bottom: var(--space-md);
     padding: var(--space-lg);
-    background-color: var(--bg-charcoal);
+    background-color: var(--surface);
     border-radius: var(--radius-lg);
 }
 
@@ -110,7 +110,7 @@
     gap: var(--space-lg);
     margin-bottom: var(--space-xl);
     padding: var(--space-md) var(--space-lg);
-    background-color: var(--bg-charcoal);
+    background-color: var(--surface);
     border-radius: var(--radius-lg);
 }
 
@@ -126,7 +126,7 @@
     font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: var(--text-gray);
+    color: var(--muted);
     font-weight: 700;
 }
 
@@ -134,7 +134,7 @@
     font-family: var(--font-mono);
     font-size: var(--text-xl);
     font-weight: 700;
-    color: var(--text-white);
+    color: var(--ink);
 }
 
 @media (min-width: 900px) {
@@ -166,32 +166,32 @@
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: var(--text-lg);
-    color: var(--text-gray);
+    color: var(--muted);
     transition: all var(--transition-normal);
 }
 
 .progress-step.active .step-circle {
-    background-color: var(--primary-red);
-    border-color: var(--box);
-    color: var(--text-white);
+    background-color: var(--band);
+    border-color: var(--band);
+    color: var(--on-band);
     transform: scale(1.1);
 }
 
 .progress-step.completed .step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
-    color: var(--text-white);
+    background-color: var(--band);
+    border-color: var(--band);
+    color: var(--on-band);
 }
 
 .step-label {
     font-family: var(--font-body);
     font-size: var(--text-sm);
-    color: var(--text-gray);
+    color: var(--muted);
     font-weight: 600;
 }
 
 .progress-step.active .step-label {
-    color: var(--text-white);
+    color: var(--ink);
 }
 
 .progress-line {
@@ -205,7 +205,7 @@
 .rollover-add-card {
     margin-bottom: var(--space-xl);
     padding: var(--space-lg);
-    background-color: var(--bg-charcoal);
+    background-color: var(--surface);
     border-radius: var(--radius-lg);
 }
 
@@ -218,7 +218,7 @@
 
 .rollover-add-header p {
     margin: 0 0 var(--space-md) 0;
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-sm);
 }
 
@@ -237,7 +237,7 @@
     border-radius: var(--radius-sm);
     border: 1px solid var(--rule);
     background-color: var(--surface);
-    color: var(--text-white);
+    color: var(--ink);
     font-family: var(--font-mono);
 }
 
@@ -254,7 +254,7 @@
 .rollover-add-meta {
     margin: 0;
     font-size: var(--text-xs);
-    color: var(--text-gray);
+    color: var(--muted);
 }
 
 /* PAD Steps */
@@ -273,7 +273,7 @@
 .step-header h3 {
     font-family: var(--font-title);
     font-weight: 700;
-    color: var(--text-white);
+    color: var(--ink);
     font-size: var(--text-2xl);
     margin-bottom: var(--space-sm);
     letter-spacing: 2px;
@@ -281,13 +281,13 @@
 
 .step-header p {
     font-family: var(--font-body);
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-base);
 }
 
 /* Prospect Cards */
 .prospect-card {
-    background-color: var(--bg-charcoal);
+    background-color: var(--surface);
     border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-md);
@@ -301,7 +301,7 @@
 }
 
 .prospect-card.has-contract {
-    border-color: rgba(76, 175, 80, 0.4);
+    border-color: var(--rule);
 }
 
 .prospect-info {
@@ -325,7 +325,7 @@
 .prospect-name {
     font-family: var(--font-body);
     font-weight: 700;
-    color: var(--text-white);
+    color: var(--ink);
     font-size: var(--text-xl);
 }
 
@@ -335,7 +335,7 @@
     gap: var(--space-sm);
     font-family: var(--font-body);
     font-size: var(--text-sm);
-    color: var(--text-gray);
+    color: var(--muted);
 }
 
 .contract-badge {
@@ -349,26 +349,26 @@
 
 .contract-badge.dc {
     background-color: var(--hover);
-    color: #FFFFFF;
-    border: 1px solid #FFFFFF;
+    color: var(--ink);
+    border: 1px solid var(--rule);
 }
 
 .contract-badge.pc {
     background-color: var(--highlight-bg);
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     border: 1px solid var(--box-hover);
 }
 
 .contract-badge.bc {
-    background-color: rgba(30, 136, 199, 0.2);
-    color: #1E88C7;
-    border: 1px solid #1E88C7;
+    background-color: var(--hover);
+    color: var(--ink);
+    border: 1px solid var(--rule);
 }
 
 .contract-badge.unassigned {
-    background-color: rgba(158, 158, 158, 0.2);
-    color: #9E9E9E;
-    border: 1px solid #9E9E9E;
+    background-color: var(--hover);
+    color: var(--muted);
+    border: 1px solid var(--rule);
 }
 
 .prospect-actions {
@@ -396,18 +396,18 @@
 }
 
 .btn-contract.dc {
-    background-color: #FFFFFF;
-    color: var(--primary-red);
+    background-color: transparent;
+    color: var(--text-accent);
 }
 
 .btn-contract.pc {
-    background-color: var(--accent-yellow);
-    color: #2B2B2B;
+    background-color: var(--fill-accent);
+    color: var(--on-fill-accent);
 }
 
 .btn-contract.bc {
-    background-color: #1E88C7;
-    color: #FFFFFF;
+    background-color: var(--band);
+    color: var(--on-band);
 }
 
 .btn-contract:hover {
@@ -415,7 +415,7 @@
 }
 
 .btn-contract:disabled {
-    background-color: rgba(158, 158, 158, 0.3);
+    background-color: var(--hover);
     color: var(--muted);
     cursor: not-allowed;
     transform: none;
@@ -426,9 +426,9 @@
     min-width: 140px;
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-md);
-    border: 1px solid #f44336;
-    background-color: rgba(244, 67, 54, 0.15);
-    color: #f44336;
+    border: 1px solid var(--rule);
+    background-color: var(--hover);
+    color: var(--bad-text, var(--text-accent));
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -437,14 +437,14 @@
 }
 
 .btn-remove-contract:hover {
-    background-color: #f44336;
-    color: #ffffff;
+    background-color: var(--band);
+    color: var(--on-band);
     transform: scale(1.03);
 }
 
 /* Slot Sections */
 .slot-section {
-    background-color: var(--bg-charcoal);
+    background-color: var(--surface);
     border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
@@ -452,8 +452,8 @@
 }
 
 .slot-section.bc-section {
-    background-color: rgba(255, 193, 7, 0.03);
-    border-color: rgba(255, 193, 7, 0.2);
+    background-color: var(--hover);
+    border-color: var(--rule);
 }
 
 .slot-header {
@@ -464,7 +464,7 @@
 .slot-header h4 {
     font-family: var(--font-title);
     font-weight: 700;
-    color: var(--text-white);
+    color: var(--ink);
     font-size: var(--text-xl);
     margin-bottom: var(--space-xs);
     letter-spacing: 1px;
@@ -473,13 +473,13 @@
 .slot-subtitle {
     font-family: var(--font-body);
     font-weight: 400;
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-base);
 }
 
 .slot-header p {
     font-family: var(--font-body);
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-sm);
 }
 
@@ -495,9 +495,9 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background-color: var(--primary-red);
+    background-color: var(--band);
     border: none;
-    color: white;
+    color: var(--on-band);
     cursor: pointer;
     font-size: var(--text-xl);
     transition: all var(--transition-fast);
@@ -507,13 +507,13 @@
 }
 
 .counter-btn:hover {
-    background-color: var(--accent-yellow);
-    color: var(--bg-dark);
+    background-color: var(--fill-accent);
+    color: var(--on-fill-accent);
     transform: scale(1.1);
 }
 
 .counter-btn:disabled {
-    background-color: rgba(158, 158, 158, 0.3);
+    background-color: var(--hover);
     cursor: not-allowed;
     transform: none;
 }
@@ -522,7 +522,7 @@
     font-family: var(--font-mono);
     font-size: var(--text-4xl);
     font-weight: 700;
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     min-width: 100px;
     text-align: center;
 }
@@ -530,12 +530,12 @@
 .slot-cost {
     text-align: center;
     font-family: var(--font-mono);
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-lg);
 }
 
 .slot-cost strong {
-    color: var(--primary-red);
+    color: var(--text-accent);
     font-size: var(--text-xl);
 }
 
@@ -549,8 +549,8 @@
 }
 
 .bc-slot-item {
-    background-color: rgba(255, 193, 7, 0.08);
-    border: var(--border-width) solid rgba(255, 193, 7, 0.3);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-md) var(--space-lg);
     display: flex;
@@ -561,7 +561,7 @@
 .bc-slot-label {
     font-family: var(--font-body);
     font-weight: 700;
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     display: flex;
     align-items: center;
     gap: var(--space-sm);
@@ -569,7 +569,7 @@
 }
 
 .bc-slot-label i {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
 }
 
 .bc-slot-right {
@@ -580,15 +580,15 @@
 
 .bc-slot-cost {
     font-family: var(--font-mono);
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-base);
     font-weight: 700;
 }
 
 .btn-remove-bc {
-    background-color: rgba(244, 67, 54, 0.2);
-    border: 1px solid #f44336;
-    color: #f44336;
+    background-color: var(--hover);
+    border: 1px solid var(--rule);
+    color: var(--bad-text, var(--text-accent));
     padding: var(--space-xs) var(--space-md);
     border-radius: var(--radius-sm);
     cursor: pointer;
@@ -601,40 +601,27 @@
 }
 
 .btn-remove-bc:hover {
-    background-color: #f44336;
-    color: white;
+    background-color: var(--band);
+    color: var(--on-band);
     transform: scale(1.05);
 }
 
 .bc-slots-empty {
     text-align: center;
     padding: var(--space-xl);
-    color: var(--text-gray);
+    color: var(--muted);
     font-style: italic;
     font-size: var(--text-sm);
 }
 
 .btn-add-slot {
-    width: 100%;
     justify-content: center;
-    background-color: #1E88C7 !important;
-    color: #ffffff !important;
-    border: none;
-    border-radius: var(--radius-md);
-    font-weight: 700;
-    /* Make the button feel more substantial for this high-impact action */
-    padding: var(--space-lg) var(--space-2xl);
-    font-size: var(--text-base);
-}
-
-.btn-add-slot:hover {
-    transform: scale(1.03);
 }
 
 /* Info Banner */
 .info-banner {
-    background-color: rgba(33, 150, 243, 0.1);
-    border-left: 4px solid #2196F3;
+    background-color: var(--hover);
+    border-left: 4px solid var(--rule);
     padding: var(--space-md) var(--space-lg);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-xl);
@@ -645,13 +632,13 @@
 
 .info-banner i {
     font-size: var(--text-xl);
-    color: #2196F3;
+    color: var(--muted);
     margin-top: 2px;
     flex-shrink: 0;
 }
 
 .info-banner strong {
-    color: var(--text-white);
+    color: var(--ink);
     display: block;
     margin-bottom: var(--space-xs);
     font-family: var(--font-body);
@@ -659,7 +646,7 @@
 }
 
 .info-banner p {
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-sm);
     margin: 0;
     font-family: var(--font-body);
@@ -667,7 +654,7 @@
 
 /* Summary Sections */
 .summary-section {
-    background-color: var(--bg-charcoal);
+    background-color: var(--surface);
     border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
@@ -677,7 +664,7 @@
 .summary-section h4 {
     font-family: var(--font-title);
     font-weight: 700;
-    color: var(--text-white);
+    color: var(--ink);
     font-size: var(--text-xl);
     margin-bottom: var(--space-lg);
     letter-spacing: 1px;
@@ -687,7 +674,7 @@
 }
 
 .summary-section h4 i {
-    color: var(--primary-red);
+    color: var(--text-accent);
 }
 
 .summary-list {
@@ -706,23 +693,23 @@
 }
 
 .summary-item strong {
-    color: var(--text-white);
+    color: var(--ink);
     font-weight: 700;
 }
 
 .summary-item.bc-auto {
-    border-left-color: var(--success);
-    background-color: rgba(76, 175, 80, 0.05);
+    border-left-color: var(--rule);
+    background-color: var(--hover);
 }
 
 .summary-item.bc-auto strong {
-    color: var(--success);
+    color: var(--ok-text, var(--text-accent2));
 }
 
 .summary-empty {
     text-align: center;
     padding: var(--space-2xl);
-    color: var(--text-gray);
+    color: var(--muted);
     font-style: italic;
 }
 
@@ -742,7 +729,7 @@
     text-align: right;
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
 }
 
 .summary-table .total-row {
@@ -752,16 +739,16 @@
 .summary-table .total-row td {
     padding-top: var(--space-lg);
     font-weight: 700;
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     font-size: var(--text-lg);
 }
 
 .summary-table .rollover-row {
-    background-color: rgba(76, 175, 80, 0.05);
+    background-color: var(--hover);
 }
 
 .summary-table .rollover-row td {
-    color: var(--success);
+    color: var(--ok-text, var(--text-accent2));
 }
 
 /* Navigation Buttons */
@@ -804,29 +791,21 @@
    but in the league red instead of yellow. */
 .nav-buttons .btn-primary,
 .nav-buttons-top .btn-primary {
-    background-color: var(--primary-red);
-    color: var(--text-white);
+    background-color: var(--band);
+    color: var(--on-band);
     border: none;
 }
 
 .nav-buttons .btn-primary:hover,
 .nav-buttons-top .btn-primary:hover {
-    background-color: #D63034;
+    background-color: var(--band);
     transform: scale(1.06);
-    box-shadow: var(--shadow-off, 0 6px 16px rgba(239, 62, 66, 0.4));
+    box-shadow: none;
 }
 
 .btn-submit {
-    background-color: var(--success) !important;
-    color: white !important;
-    font-size: var(--text-lg) !important;
-    padding: var(--space-lg) var(--space-2xl) !important;
     flex: 1;
     max-width: 100%;
-}
-
-.btn-submit:hover {
-    background-color: #45a049 !important;
 }
 
 /* Confirmation Modal */
@@ -849,7 +828,7 @@
 }
 
 .confirmation-content {
-    background-color: var(--bg-charcoal);
+    background-color: var(--surface);
     border: 3px solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
@@ -867,14 +846,14 @@
 .confirmation-header h2 {
     font-family: var(--font-title);
     font-weight: 700;
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     font-size: var(--text-2xl);
     margin-bottom: var(--space-sm);
     letter-spacing: 2px;
 }
 
 .confirmation-header p {
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-base);
     font-family: var(--font-body);
 }
@@ -887,7 +866,7 @@
 }
 
 .confirmation-section h4 {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     font-size: var(--text-lg);
     margin-bottom: var(--space-md);
     font-weight: 700;
@@ -902,7 +881,7 @@
 
 .confirmation-section li {
     padding: var(--space-xs) 0;
-    color: var(--text-white);
+    color: var(--ink);
     font-size: var(--text-sm);
     font-family: var(--font-body);
 }
@@ -935,8 +914,8 @@
 }
 
 .confirmation-warning {
-    background-color: rgba(255, 152, 0, 0.1);
-    border: 2px solid #FF9800;
+    background-color: var(--hover);
+    border: 2px solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     text-align: center;
@@ -945,14 +924,14 @@
 
 .confirmation-warning i {
     font-size: var(--text-3xl);
-    color: #FF9800;
+    color: var(--warn-text, var(--kicker));
     display: block;
     margin-bottom: var(--space-sm);
 }
 
 .confirmation-warning strong {
     display: block;
-    color: var(--text-white);
+    color: var(--ink);
     font-size: var(--text-lg);
     margin-bottom: var(--space-xs);
     font-family: var(--font-body);
@@ -960,7 +939,7 @@
 }
 
 .confirmation-warning p {
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-sm);
     margin: 0;
     font-family: var(--font-body);
@@ -980,8 +959,8 @@
 
 /* Submitted Banner */
 .submitted-banner {
-    background-color: rgba(76, 175, 80, 0.1);
-    border: var(--border-width-thick) solid var(--success);
+    background-color: var(--hover);
+    border: var(--border-width-thick) solid var(--rule);
     border-radius: var(--radius-lg);
     padding: var(--space-2xl);
     margin-bottom: var(--space-2xl);
@@ -993,12 +972,13 @@
 .submitted-icon {
     width: 72px;
     height: 72px;
-    background-color: var(--success);
+    background-color: var(--band);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    color: var(--on-band);
 }
 
 .submitted-icon i {
@@ -1009,21 +989,21 @@
 .submitted-content h3 {
     font-family: var(--font-title);
     font-weight: 700;
-    color: var(--success);
+    color: var(--ok-text, var(--text-accent2));
     font-size: var(--text-2xl);
     margin-bottom: var(--space-xs);
     letter-spacing: 2px;
 }
 
 .submitted-content p {
-    color: var(--text-gray);
+    color: var(--muted);
     margin-bottom: var(--space-xs);
     font-family: var(--font-body);
 }
 
 .submitted-date {
     font-family: var(--font-mono);
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     font-weight: 700;
     font-size: var(--text-sm);
 }
@@ -1036,7 +1016,7 @@
     /* Override global toast centering so PAD toasts stay pinned right */
     left: auto;
     transform: none;
-    background-color: var(--bg-charcoal);
+    background-color: var(--surface);
     border: var(--border-width-thick) solid;
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
@@ -1051,11 +1031,11 @@
 }
 
 .toast.success {
-    border-color: var(--success);
+    border-color: var(--rule);
 }
 
 .toast.error {
-    border-color: var(--danger);
+    border-color: var(--rule);
 }
 
 .toast i {
@@ -1063,16 +1043,16 @@
 }
 
 .toast.success i {
-    color: var(--success);
+    color: var(--ok-text, var(--text-accent2));
 }
 
 .toast.error i {
-    color: var(--danger);
+    color: var(--bad-text, var(--text-accent));
 }
 
 .toast span {
     font-family: var(--font-body);
-    color: var(--text-white);
+    color: var(--ink);
 }
 
 @keyframes slideIn {
@@ -1090,7 +1070,7 @@
 .empty-message {
     text-align: center;
     padding: var(--space-2xl);
-    color: var(--text-gray);
+    color: var(--muted);
 }
 
 .empty-message i {
@@ -1159,3 +1139,221 @@
         gap: var(--space-2xl);
     }
 }
+
+/* ============================================
+   Pennant pass: flat ruled sections, token colours, phone tap sizes.
+   Selectors carry `main` (or the modal root) so they hold whatever the
+   shared layer says about the same class.
+   ============================================ */
+.auth-required { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 0; text-align: left; background: transparent; border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); color: var(--ink); }
+.pad-note { margin: 6px 0 0; font-family: var(--font-body); font-size: 0.9rem; color: var(--ink); }
+.pad-return { margin-top: 24px; }
+
+/* Totals bar: four figures on one ruled line */
+main .wizbucks-sticky-bar { background: var(--page); border: 0; border-bottom: 3px solid var(--ink); padding: 8px 0; box-shadow: none; }
+main .wizbucks-sticky-bar.is-stuck { box-shadow: none; }
+main .wb-bar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+main .wb-bar-item { padding: 2px 8px; border-left: 1px solid var(--rule); align-items: flex-start; text-align: left; }
+main .wb-bar-item:first-child { border-left: 0; padding-left: 0; }
+main .wb-bar-label { font-size: 0.7rem; white-space: nowrap; }
+main .wb-bar-value { font-size: 1.15rem; line-height: 1.2; }
+main .wb-bar-value.total, main #barContractsCount { color: var(--ink); }
+main .wb-bar-value.spent { color: var(--bad-text, var(--text-accent)); }
+main .wb-bar-value.remaining, main .wb-bar-value.rollover { color: var(--ok-text, var(--text-accent2)); }
+
+/* Steps */
+main .progress-steps { background: transparent; border: 0; padding: 14px 0 6px; }
+main .progress-step.completed .step-circle { border-color: var(--ink); }
+main .step-label { color: var(--muted); }
+main .progress-step.active .step-label { color: var(--ink); }
+main .prospect-status-bar { background: transparent; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 8px 0; }
+main .step-header { text-align: left; margin-bottom: 12px; }
+main .step-header h3 { letter-spacing: 0; margin: 0 0 4px; }
+main .step-header p { color: var(--muted); margin: 0; }
+
+/* Prospects: one ruled row each */
+main .prospect-card { background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: 12px 2px; margin: 0; }
+main .prospect-card:hover { border-color: var(--rule); box-shadow: none; }
+main .prospect-card.has-contract { background-color: var(--highlight-bg); padding-left: 8px; padding-right: 8px; }
+main .prospect-info { align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+main .prospect-name-line { margin: 0; }
+main .prospect-name, main .prospect-name a { font-family: var(--font-body); font-weight: 700; font-size: 1rem; letter-spacing: 0; color: var(--ink); text-decoration: none; }
+main .prospect-inline-meta { font-family: var(--font-body); font-size: 0.82rem; letter-spacing: 0; color: var(--muted); }
+main .contract-badge { border-radius: 0; font-family: var(--font-label); font-weight: 400; font-size: 0.72rem; letter-spacing: 0.05em; white-space: nowrap; padding: 3px 8px; }
+main .contract-badge.dc, main .contract-badge.pc { background-color: var(--ink); color: var(--page); border: 1px solid var(--ink); }
+main .contract-badge.bc { background-color: var(--fill-accent); color: var(--on-fill-accent); border: 1px solid var(--fill-accent); }
+main .contract-badge.unassigned { background-color: transparent; color: var(--muted); border: 1px dashed var(--muted); }
+main .prospect-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+main .btn-contract, main .btn-contract.dc, main .btn-contract.pc, main .btn-contract.bc {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 8px 12px;
+    background-color: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    box-shadow: none;
+}
+main .btn-contract i, main .btn-remove-contract i, main .btn-remove-bc i { display: none; }
+main .btn-contract:hover, main .btn-contract:focus-visible { background-color: var(--ink); color: var(--page); transform: none; }
+main .btn-contract:disabled, main .btn-contract:disabled:hover { background-color: transparent; color: var(--muted); border: 1px dashed var(--muted); cursor: not-allowed; }
+main .btn-remove-contract, main .btn-remove-bc {
+    min-height: 44px;
+    padding: 8px 14px;
+    background-color: transparent;
+    color: var(--ink);
+    border: 0;
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+main .btn-remove-contract { flex: 0 0 auto; padding-left: 0; }
+main .btn-remove-contract:hover, main .btn-remove-bc:hover, main .btn-remove-contract:focus-visible, main .btn-remove-bc:focus-visible { background: transparent; border: 0; color: var(--text-accent); transform: none; }
+.prospect-auto-note { flex: 1; align-self: center; font-family: var(--font-label); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ok-text, var(--text-accent2)); }
+.prospect-auto-note i { display: none; }
+main .empty-message { text-align: left; padding: 16px 2px; border-bottom: 1px solid var(--rule); }
+main .empty-message i { display: none; }
+
+/* Draft slots */
+main .slot-section, main .slot-section.bc-section { background: transparent; border: 0; border-top: 3px solid var(--ink); border-radius: 0; padding: 14px 0 18px; margin: 0 0 8px; text-align: left; }
+main .slot-header { text-align: left; margin-bottom: 10px; }
+main .slot-header h4 { font-family: var(--font-title); font-weight: 400; font-size: 1.2rem; letter-spacing: 0; color: var(--ink); margin: 0 0 2px; text-transform: none; }
+main .slot-subtitle { font-family: var(--font-body); font-size: 0.85rem; letter-spacing: 0; color: var(--muted); }
+main .slot-header p { color: var(--muted); margin: 0; font-size: 0.88rem; }
+main .counter-controls { justify-content: flex-start; gap: 16px; margin: 10px 0; }
+main .counter-btn { width: 48px; height: 48px; font-family: var(--font-title); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+main .counter-btn:hover { background-color: var(--ink); color: var(--page); transform: none; }
+main .counter-btn:disabled { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
+main .counter-value { font-family: var(--font-title); font-weight: 400; color: var(--ink); min-width: 2.5rem; text-align: center; }
+main .slot-cost { text-align: left; color: var(--muted); }
+main .slot-cost strong { font-family: var(--font-title); font-weight: 400; color: var(--ink); }
+main .bc-slots-list { background: transparent; border: 0; padding: 0; margin: 8px 0 12px; border-top: 1px solid var(--rule); }
+main .bc-slot-item { background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 4px 2px; margin: 0; min-height: 48px; }
+main .bc-slot-label, main .bc-slot-label i { color: var(--ink); font-family: var(--font-body); font-weight: 600; }
+main .bc-slot-label i { display: none; }
+main .bc-slot-cost { color: var(--muted); font-family: var(--font-body); }
+main .bc-slots-empty { text-align: left; font-style: normal; color: var(--muted); padding: 12px 2px; border-bottom: 1px solid var(--rule); }
+main .btn-add-slot, main .btn-primary.btn-add-slot {
+    width: auto;
+    min-height: 44px;
+    padding: 8px 18px;
+    background-color: var(--band);
+    color: var(--on-band);
+    border: 2px solid var(--band);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-size: 0.8rem;
+}
+main .btn-add-slot i { display: none; }
+main .btn-add-slot:hover, main .btn-primary.btn-add-slot:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); transform: none; }
+
+/* Review */
+main .info-banner { background: transparent; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 0; text-align: left; }
+main .info-banner i { display: none; }
+main .info-banner strong { font-family: var(--font-label); font-weight: 400; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kicker); }
+main .info-banner p { color: var(--muted); margin: 0; }
+main .summary-section { background: transparent; border: 0; border-top: 3px solid var(--ink); border-radius: 0; padding: 12px 0 4px; margin: 20px 0 0; }
+main .summary-section h4 { font-family: var(--font-title); font-weight: 400; font-size: 1.2rem; letter-spacing: 0; color: var(--ink); text-transform: none; margin: 0 0 6px; }
+main .summary-section h4 i { display: none; }
+main .summary-item, main .summary-item.bc-auto { background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 10px 2px; margin: 0; }
+main .summary-item strong, main .summary-item.bc-auto strong { color: var(--ink); }
+.summary-item-sub { margin-top: 2px; color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+main .summary-item div { color: var(--muted); }
+main .summary-empty { text-align: left; font-style: normal; color: var(--muted); padding: 10px 2px; border-bottom: 1px solid var(--rule); }
+main .summary-table td { padding: 10px 2px; color: var(--ink); background: transparent; }
+main .summary-table tr { background: transparent; }
+main .summary-table td:last-child { font-family: var(--font-title); font-weight: 400; color: var(--ink); }
+main .summary-table td.is-free { color: var(--ok-text, var(--text-accent2)); }
+main .summary-table td.summary-empty-cell { text-align: left; color: var(--muted); font-family: var(--font-body); }
+main .summary-table .total-row td, main .summary-table .rollover-row td { color: var(--ink); background: transparent; }
+main .summary-table .rollover-row { background: transparent; }
+
+/* Step buttons */
+main .nav-buttons, main .nav-buttons-top { gap: 10px; border-top: 0; }
+main .nav-buttons { border-top: 1px solid var(--rule); }
+main .nav-buttons button, main .nav-buttons-top button { min-height: 44px; padding: 8px 18px; font-size: 0.8rem; text-transform: uppercase; }
+main .nav-buttons button i, main .nav-buttons-top button i { display: none; }
+main .nav-buttons .btn-primary, main .nav-buttons-top .btn-primary, main .btn-submit { background-color: var(--band); color: var(--on-band); border: 2px solid var(--band); }
+main .nav-buttons .btn-primary:hover, main .nav-buttons-top .btn-primary:hover, main .btn-submit:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); transform: none; box-shadow: none; }
+main .nav-buttons .btn-secondary, main .nav-buttons-top .btn-secondary { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+
+/* Submitted view */
+main .submitted-banner { background: transparent; border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); border-radius: 0; padding: 14px 0; text-align: left; display: block; }
+main .submitted-icon { display: none; }
+main .submitted-content h3 { font-family: var(--font-title); font-weight: 400; color: var(--ink); letter-spacing: 0; margin: 0 0 4px; }
+main .submitted-content p { color: var(--muted); margin: 0; }
+main .submitted-date { font-family: var(--font-label); font-size: 0.75rem; letter-spacing: 0.04em; color: var(--kicker); }
+
+/* Confirm window */
+.confirmation-modal { background-color: rgba(0, 0, 0, 0.6); padding: 16px; }
+.confirmation-content { background: var(--page); border: 2px solid var(--ink); border-radius: 0; box-shadow: none; padding: 18px; }
+.confirmation-header { text-align: left; border-bottom: 3px solid var(--ink); padding-bottom: 8px; margin-bottom: 12px; }
+.confirmation-header h2 { font-family: var(--font-title); font-weight: 400; font-size: 1.3rem; letter-spacing: 0; color: var(--ink); margin: 0 0 2px; }
+.confirmation-header p { color: var(--muted); margin: 0; }
+.confirmation-section { background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 8px 0; margin: 0; }
+.confirmation-section h4 { font-family: var(--font-label); font-weight: 400; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kicker); margin: 0 0 4px; }
+.confirmation-section ul { list-style: none; margin: 0; padding: 0; }
+.confirmation-section li { color: var(--ink); padding: 2px 0; font-size: 0.9rem; line-height: 1.45; }
+.confirmation-totals { background: transparent; border: 0; border-radius: 0; padding: 4px 0; margin: 0; }
+.confirmation-totals-row { padding: 6px 0; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.confirmation-totals-row.total { border-top: 0; }
+.confirmation-totals-row strong { font-family: var(--font-title); font-weight: 400; color: var(--ink); }
+.confirmation-warning { background: transparent; border: 0; border-radius: 0; padding: 10px 0; margin: 0; text-align: left; }
+.confirmation-warning i { display: none; }
+.confirmation-warning strong { display: block; font-family: var(--font-label); font-weight: 400; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--bad-text, var(--text-accent)); }
+.confirmation-warning p { color: var(--ink); margin: 2px 0 0; font-size: 0.88rem; }
+.confirmation-actions { gap: 10px; }
+.confirmation-actions button { min-height: 44px; border-radius: 0; font-family: var(--font-label); font-weight: 400; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+.confirmation-actions button i { display: none; }
+.confirmation-actions .btn-secondary { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+.confirmation-actions .btn-secondary:hover { background-color: var(--ink); color: var(--page); }
+.confirmation-actions .btn-submit { background-color: var(--band); color: var(--on-band); border: 2px solid var(--band); }
+.confirmation-actions .btn-submit:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); }
+.confirmation-actions .btn-submit:disabled { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
+
+/* Notices: a filled ink strip above the phone tab bar; tap to dismiss.
+   While the confirm window is open it moves to the top, clear of the buttons. */
+body .toast {
+    right: 16px;
+    left: auto;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    min-width: 0;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 10px 14px;
+    background-color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    box-shadow: none;
+    cursor: pointer;
+}
+body .toast span { color: var(--page); font-weight: 600; font-size: 0.9rem; }
+body .toast i { display: none; }
+body .toast.error { background-color: var(--band); border-color: var(--band); }
+body .toast.error span { color: var(--on-band); }
+.confirmation-modal.active ~ .toast { top: 12px; bottom: auto; }
+
+@media (max-width: 767px) {
+    main .wb-bar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    main .wb-bar-item { padding: 2px 6px; }
+    main .wb-bar-label { font-size: 0.69rem; letter-spacing: 0.02em; }
+    main .wb-bar-value { font-size: 1.05rem; }
+    main .nav-buttons button, main .nav-buttons-top button { flex: 1 1 0; }
+    body .toast { left: 16px; right: 16px; max-width: none; }
+}
+main .prospect-actions { justify-content: flex-start; }
+body .toast { justify-content: space-between; }
+body .toast::after { content: 'Dismiss'; flex: 0 0 auto; margin-left: 12px; font-family: var(--font-label); font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; color: var(--page); }
+body .toast.error::after { color: var(--on-band); }
+.confirmation-content { max-height: calc(100vh - 32px); overflow-y: auto; }
+main .nav-buttons .btn-submit, main .nav-buttons-top .btn-submit { font-size: 0.8rem; padding: 8px 18px; min-height: 44px; white-space: nowrap; }

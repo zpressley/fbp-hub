@@ -182,7 +182,7 @@ async function checkSubmissionStatus() {
             }
         }
     } catch (e) {
-        console.log('No submission data found');
+        // No submissions file yet: nobody has submitted.
     }
 }
 
@@ -677,16 +677,16 @@ function displayKeepers() {
                             <span>Age ${p.age || '?'}</span>
                         </div>
                     </div>
-                    <div class="keeper-checkbox ${p.isKeeper ? 'checked' : ''}" onclick="toggleKeeper('${p.upid}')">
-                        <i class="fas fa-check"></i>
-                    </div>
+                    <button type="button" class="keeper-checkbox ${p.isKeeper ? 'checked' : ''}" role="checkbox" aria-checked="${p.isKeeper ? 'true' : 'false'}" aria-label="Keep ${String(p.name || '').replace(/"/g, '&quot;')}" onclick="toggleKeeper('${p.upid}')">
+                        <span class="keeper-check-mark" aria-hidden="true"></span>
+                    </button>
                 </div>
                 <div class="keeper-salary-row">
                     <div class="contract-display">
                         <div class="contract-tier ${contractTier.toLowerCase()}">${p.contract}</div>
                         <div class="contract-advancement">→ ${nextContract}</div>
                     </div>
-                    <div style="text-align: right;">
+                    <div class="keeper-salary">
                         <div class="salary-amount ${ilDiscount > 0 ? 'discounted' : ''}">
                             $${finalCost}
                         </div>
@@ -771,11 +771,11 @@ function displayILTags() {
                     ${ilTag ? ilTag.name : 'Available'}
                 </div>
                 ${ilTag ? `
-                    <button class="btn-secondary" style="margin-top: var(--space-sm); width: 100%;" onclick="removeILTag('${tier}')">
+                    <button class="btn-secondary il-tag-control" onclick="removeILTag('${tier}')">
                         <i class="fas fa-times"></i> Remove
                     </button>
                 ` : `
-                    <select class="filter-select" style="margin-top: var(--space-sm); width: 100%;" onchange="applyILTag('${tier}', this.value)">
+                    <select class="filter-select il-tag-control" onchange="applyILTag('${tier}', this.value)">
                         <option value="">Select player...</option>
                         ${getILEligiblePlayers(tier).map(p => `
                             <option value="${p.upid}">${p.name}</option>
@@ -1141,10 +1141,10 @@ function updateSummary() {
         return `
             <div class="summary-item">
                 <strong><a href="${profileLink}" class="player-link">${player.name}</a></strong> (${player.position} - ${player.team})
-                <div style="margin-top: var(--space-xs); font-family: var(--font-mono); font-size: var(--text-sm);">
+                <div class="summary-item-sub">
                     ${player.contract} → $${finalCost}
-                    ${player.hasILTag ? ' <span style="color: var(--success);">(IL Tag)</span>' : ''}
-                    ${player.hasRaT ? ' <span style="color: #2196F3;">(RaT Applied)</span>' : ''}
+                    ${player.hasILTag ? ' <span class="summary-flag">(IL Tag)</span>' : ''}
+                    ${player.hasRaT ? ' <span class="summary-flag">(RaT Applied)</span>' : ''}
                 </div>
             </div>
         `;
@@ -1308,23 +1308,23 @@ function showConfirmation() {
         <div class="confirmation-totals">
             <div class="confirmation-totals-row">
                 <span>Taxable Spend:</span>
-                <strong style="color: var(--primary-red);">$${taxableSpend}</strong>
+                <strong>$${taxableSpend}</strong>
             </div>
             <div class="confirmation-totals-row">
                 <span>Tax-Free (RaT):</span>
-                <strong style="color: #2196F3;">$${taxFreeSpend}</strong>
+                <strong>$${taxFreeSpend}</strong>
             </div>
             <div class="confirmation-totals-row total">
                 <span>Total Spend:</span>
-                <strong style="color: var(--accent-yellow);">$${totalSpend}</strong>
+                <strong>$${totalSpend}</strong>
             </div>
             <div class="confirmation-totals-row">
                 <span>Draft Tax:</span>
-                <strong style="color: #FF9800;">${taxBracket.rounds.length > 0 ? `Rounds ${taxBracket.rounds.join(', ')}` : 'None'}</strong>
+                <strong class="is-tax">${taxBracket.rounds.length > 0 ? `Rounds ${taxBracket.rounds.join(', ')}` : 'None'}</strong>
             </div>
             <div class="confirmation-totals-row">
                 <span>Rollover to APA:</span>
-                <strong style="color: var(--success);">$${rollover}</strong>
+                <strong>$${rollover}</strong>
             </div>
         </div>
     `;
@@ -1497,7 +1497,7 @@ async function confirmSubmit() {
         localStorage.removeItem(`kap_draft_${KAP_STATE.team}_2026`);
 
         document.getElementById('confirmationModal').classList.remove('active');
-        showToast('✅ KAP Submitted Successfully!', 'success');
+        showToast('KAP submitted.', 'success');
 
         setTimeout(() => {
             window.location.href = 'index.html';

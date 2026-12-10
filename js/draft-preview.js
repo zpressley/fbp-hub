@@ -196,14 +196,14 @@ function updateDraftStatus() {
     const draftInfo = document.getElementById('draftInfo');
     
     if (!PREVIEW_STATE.seasonDates) {
-        statusText.textContent = 'PRE-DRAFT';
+        statusText.textContent = 'Pre-draft';
         draftInfo.innerHTML = `
             <div class="round-display">
-                <span class="round-label">KEEPER DRAFT</span>
+                <span class="round-label">Keeper draft</span>
                 <span class="round-number">TBD</span>
             </div>
             <div class="pick-display">
-                <span class="pick-label">PROSPECT DRAFT</span>
+                <span class="pick-label">Prospect draft</span>
                 <span class="pick-number">TBD</span>
             </div>
         `;
@@ -215,19 +215,19 @@ function updateDraftStatus() {
     const prospectDate = PREVIEW_STATE.seasonDates.prospect_draft;
     
     // Determine status
-    let status = 'PRE-DRAFT';
+    let status = 'Pre-draft';
     let statusClass = 'pre-draft';
     
     if (today === keeperDate || today === prospectDate) {
-        status = 'DRAFT DAY';
+        status = 'Draft day';
         statusClass = 'draft-day';
         statusBadge.querySelector('i').className = 'fas fa-gavel';
     } else if (today > keeperDate) {
-        status = 'POST-DRAFT';
+        status = 'Draft complete';
         statusClass = 'post-draft';
         statusBadge.querySelector('i').className = 'fas fa-check-circle';
     } else if (today > prospectDate && today < keeperDate) {
-        status = 'BETWEEN DRAFTS';
+        status = 'Between drafts';
         statusClass = 'pre-draft';
     }
     
@@ -237,11 +237,11 @@ function updateDraftStatus() {
     // Update draft info
     draftInfo.innerHTML = `
         <div class="round-display">
-            <span class="round-label">KEEPER</span>
+            <span class="round-label">Keeper draft</span>
             <span class="round-number">${formatDate(keeperDate)}</span>
         </div>
         <div class="pick-display">
-            <span class="pick-label">PROSPECT</span>
+            <span class="pick-label">Prospect draft</span>
             <span class="pick-number">${formatDate(prospectDate)}</span>
         </div>
     `;
@@ -373,6 +373,33 @@ function setupProspectTableSorting() {
     });
 }
 
+const KEEPER_PREVIEW_PAGE = 100;
+
+function keeperPagerHTML(total) {
+    const shown = Math.min(PREVIEW_STATE.keeperShown || KEEPER_PREVIEW_PAGE, total);
+    if (total <= shown) return '';
+    const next = Math.min(KEEPER_PREVIEW_PAGE, total - shown);
+    return `
+        <div class="pool-pager" data-total="${total}">
+            <span class="pool-pager-count">Showing ${shown} of ${total}</span>
+            <button type="button" class="pool-pager-btn" data-keeper-more>Show ${next} more</button>
+        </div>
+    `;
+}
+
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-keeper-more]');
+    if (!btn) return;
+    const grid = btn.closest('#keeperGrid');
+    if (!grid) return;
+    Array.from(grid.querySelectorAll('tbody > tr[hidden]')).slice(0, KEEPER_PREVIEW_PAGE).forEach(row => row.removeAttribute('hidden'));
+    PREVIEW_STATE.keeperShown = (PREVIEW_STATE.keeperShown || KEEPER_PREVIEW_PAGE) + KEEPER_PREVIEW_PAGE;
+    const pager = grid.querySelector('.pool-pager');
+    if (!pager) return;
+    const html = keeperPagerHTML(Number(pager.dataset.total) || 0);
+    if (html) pager.outerHTML = html; else pager.remove();
+});
+
 /**
  * Display keeper draft preview
  */
@@ -479,11 +506,20 @@ async function displayKeeperPreview() {
     
     // Display
     const container = document.getElementById('keeperGrid');
-    
+
     if (available.length === 0) {
         container.innerHTML = '<div class="empty-state">No available keeper players</div>';
         return;
     }
+
+    // Paging: every row is rendered so search and sorting cover the whole
+    // list, but rows past the current page stay hidden until "Show more".
+    const keeperSignature = [searchTerm, positionFilter, teamFilter, PREVIEW_STATE.keeperSort?.field, PREVIEW_STATE.keeperSort?.direction].join('|');
+    if (keeperSignature !== PREVIEW_STATE.keeperSignature) {
+        PREVIEW_STATE.keeperSignature = keeperSignature;
+        PREVIEW_STATE.keeperShown = KEEPER_PREVIEW_PAGE;
+    }
+    const keeperLimit = PREVIEW_STATE.keeperShown || KEEPER_PREVIEW_PAGE;
     
     // Helper to get stat value or '-'
     const getStat = (player, statKey) => {
@@ -552,8 +588,8 @@ async function displayKeeperPreview() {
                         const profileLink = (typeof createPlayerLink === 'function') ? createPlayerLink(p) : '#';
                         
                         return `
-                            <tr class="prospect-row"
-                                data-player-id="${p.upid || ''}" 
+                            <tr class="prospect-row"${idx >= keeperLimit ? ' hidden' : ''}
+                                data-player-id="${p.upid || ''}"  
                                 data-player-name="${(p.name || '').replace(/"/g, '&quot;')}">
                                 <td class="prospect-rank sticky-col-rk">${typeof p.rank === 'number' ? p.rank : '-'}</td>
                                 <td class="prospect-name sticky-col-name">
@@ -590,8 +626,9 @@ async function displayKeeperPreview() {
                 </tbody>
             </table>
         </div>
+        ${keeperPagerHTML(available.length)}
     `;
-    
+
     container.innerHTML = tableHTML;
     
     // Wire up sortable headers
@@ -1279,7 +1316,7 @@ async function openPicksModal() {
         body.innerHTML = `
             <p style="margin-bottom: 1rem;">Please log in to view your draft picks.</p>
             <a href="login.html" class="btn-primary">
-                <i class="fas fa-sign-in-alt"></i> Login with Discord
+                Sign in with Discord
             </a>
         `;
         return;
@@ -1306,7 +1343,7 @@ async function openPicksModal() {
         html += '<ul class="simple-list">';
         prospectPicks.forEach(p => {
             const label = p.round_type === 'fypd' ? 'FYPD' : (p.round_type || 'PROSPECT').toUpperCase();
-            html += `<li>Round ${p.round}, Pick ${p.pick} <span style="color: var(--accent-yellow); font-family: var(--font-mono); font-size: 0.8rem;">(${label})</span></li>`;
+            html += `<li>Round ${p.round}, Pick ${p.pick} <span class="picks-round-type">(${label})</span></li>`;
         });
         html += '</ul>';
     }

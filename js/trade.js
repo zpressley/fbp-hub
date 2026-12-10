@@ -354,7 +354,7 @@ function renderTransferItem(t, idx, showRemove = true) {
           <div class="trade-asset-name">${label}</div>
           <div class="trade-asset-meta"><span>from ${t.from_team}</span></div>
         </div>
-        ${showRemove ? `<button class="btn-remove-asset" onclick="removeTransfer(${idx})"><i class="fas fa-times"></i></button>` : ''}
+        ${showRemove ? `<button class="btn-remove-asset" type="button" onclick="removeTransfer(${idx})" aria-label="Remove from trade">Remove</button>` : ''}
       </div>
     `;
   }
@@ -368,7 +368,7 @@ function renderTransferItem(t, idx, showRemove = true) {
           <div class="trade-asset-name">Keeper Pick R${r} P${k}</div>
           <div class="trade-asset-meta"><span>from ${t.from_team}</span></div>
         </div>
-        ${showRemove ? `<button class="btn-remove-asset" onclick="removeTransfer(${idx})"><i class="fas fa-times"></i></button>` : ''}
+        ${showRemove ? `<button class="btn-remove-asset" type="button" onclick="removeTransfer(${idx})" aria-label="Remove from trade">Remove</button>` : ''}
       </div>
     `;
   }
@@ -376,8 +376,8 @@ function renderTransferItem(t, idx, showRemove = true) {
   if (t.type === 'wizbucks') {
     return `
       <div class="trade-asset-card">
-        <div class="trade-asset-wb">$${t.amount} WB <span style="color: var(--text-gray);">from ${t.from_team}</span></div>
-        ${showRemove ? `<button class="btn-remove-asset" onclick="removeTransfer(${idx})"><i class="fas fa-times"></i></button>` : ''}
+        <div class="trade-asset-wb">$${t.amount} WB <span class="trade-asset-from">from ${t.from_team}</span></div>
+        ${showRemove ? `<button class="btn-remove-asset" type="button" onclick="removeTransfer(${idx})" aria-label="Remove from trade">Remove</button>` : ''}
       </div>
     `;
   }
@@ -1022,7 +1022,7 @@ function previewTrade() {
         <div class="trade-preview-section get">
           <h5><i class="fas fa-arrow-left"></i> RECEIVE</h5>
           <ul>
-            ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li style="color: var(--text-gray)">Nothing</li>'}
+            ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
           </ul>
         </div>
       </div>
@@ -1095,7 +1095,7 @@ async function submitTrade() {
     // for downstream UI updates).
     closePreview();
 
-    showToast('✅ Trade sent! Check Discord for the approval thread.', 'success');
+    showToast('Trade sent. Check Discord for the approval thread.', 'success');
 
     resetTradeStateButKeepTeams();
     displayTradeBuilder();
@@ -1137,9 +1137,9 @@ async function loadTradeQueue() {
   } catch (e) {
     console.error('Error loading queue', e);
     document.getElementById('tradeQueueList').innerHTML = `
-      <div class="empty-state">
-        <i class="fas fa-exclamation-triangle"></i>
-        <p>Error loading offers</p>
+      <div class="trade-load-error">
+        <p>We couldn't load your offers. The trade service did not answer.</p>
+        <button class="trade-retry-btn" type="button" onclick="loadTradeQueue()">Try again</button>
       </div>
     `;
   }
@@ -1178,7 +1178,7 @@ function displayTradeQueue(trades) {
           ${renderReceivesBlocks(trade.receives || {})}
         </div>
         <div class="trade-card-footer">
-          <span style="color: ${daysLeft <= 3 ? '#f44336' : 'var(--text-gray)'}">
+          <span class="trade-expiry${daysLeft <= 3 ? ' is-soon' : ''}">
             <i class="fas fa-hourglass-half"></i> Expires in ${daysLeft} days
           </span>
           <div class="trade-card-actions">
@@ -1205,7 +1205,7 @@ function renderReceivesBlocks(receives) {
       <div class="trade-card-team">
         <h4>${abbr} receives:</h4>
         <ul>
-          ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li style="color: var(--text-gray)">Nothing</li>'}
+          ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
         </ul>
       </div>
     `;
@@ -1262,9 +1262,9 @@ async function loadTradeInbox() {
   } catch (e) {
     console.error('Inbox error', e);
     document.getElementById('tradeInboxList').innerHTML = `
-      <div class="empty-state">
-        <i class="fas fa-exclamation-triangle"></i>
-        <p>Error loading trade offers</p>
+      <div class="trade-load-error">
+        <p>We couldn't load your inbox. The trade service did not answer.</p>
+        <button class="trade-retry-btn" type="button" onclick="loadTradeInbox()">Try again</button>
       </div>
     `;
   }
@@ -1301,7 +1301,7 @@ function displayTradeInbox(trades) {
           <div class="trade-card-title">From: ${fromTeam} - ${getTeamName(fromTeam)}</div>
           <div class="trade-card-meta">
             <span><i class="fas fa-clock"></i> ${formatShortDate(trade.created_at)}</span>
-            <span style="color: ${daysLeft <= 3 ? '#f44336' : 'var(--text-gray)'}">
+            <span class="trade-expiry${daysLeft <= 3 ? ' is-soon' : ''}">
               <i class="fas fa-hourglass-half"></i> ${daysLeft}d left
             </span>
           </div>
@@ -1310,13 +1310,13 @@ function displayTradeInbox(trades) {
           <div class="trade-card-team">
             <h4>You receive (preview):</h4>
             <ul>
-              ${myReceives.length ? myReceives.map((l) => `<li>${l}</li>`).join('') : '<li style="color: var(--text-gray)">Nothing</li>'}
+              ${myReceives.length ? myReceives.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
             </ul>
           </div>
           <div class="trade-card-team">
             <h4>You send (preview):</h4>
             <ul>
-              ${sendLines.length ? sendLines.map((l) => `<li>${l}</li>`).join('') : '<li style="color: var(--text-gray)">Nothing</li>'}
+              ${sendLines.length ? sendLines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
             </ul>
           </div>
         </div>
@@ -1358,7 +1358,7 @@ async function viewInboxTrade(tradeId) {
           <div class="trade-preview-section get">
             <h5><i class="fas fa-arrow-left"></i> RECEIVE</h5>
             <ul>
-              ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li style="color: var(--text-gray)">Nothing</li>'}
+              ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
             </ul>
           </div>
         </div>
@@ -1399,13 +1399,13 @@ function acceptInboxTrade() {
     <div class="trade-preview-section get">
       <h5>You will receive:</h5>
       <ul>
-        ${receiveLines.length ? receiveLines.map((l) => `<li>${l}</li>`).join('') : '<li style="color: var(--text-gray)">Nothing</li>'}
+        ${receiveLines.length ? receiveLines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
       </ul>
     </div>
     <div class="trade-preview-section give">
       <h5>You will send:</h5>
       <ul>
-        ${sendLines.length ? sendLines.map((l) => `<li>${l}</li>`).join('') : '<li style="color: var(--text-gray)">Nothing</li>'}
+        ${sendLines.length ? sendLines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
       </ul>
     </div>
   `;
@@ -1438,7 +1438,7 @@ async function confirmAcceptTrade() {
     if (!resp.ok) throw new Error(data.detail || 'Failed to accept trade');
 
     closeAcceptConfirm();
-    showToast('✅ Acceptance recorded. Check Discord thread for status.', 'success');
+    showToast('Acceptance recorded. Check Discord thread for status.', 'success');
 
     await loadTradeInbox();
     await loadTradeQueue();
@@ -1521,9 +1521,9 @@ async function loadTradeHistory() {
   } catch (e) {
     console.error('History load failed', e);
     container.innerHTML = `
-      <div class="empty-state">
-        <i class="fas fa-exclamation-triangle"></i>
-        <p>Error loading trade history</p>
+      <div class="trade-load-error">
+        <p>We couldn't load trade history. The trade service did not answer.</p>
+        <button class="trade-retry-btn" type="button" onclick="loadTradeHistory()">Try again</button>
       </div>
     `;
   }
@@ -1557,7 +1557,7 @@ function displayTradeHistory(trades) {
         </div>
         ${trade.rejection_reason ? `
           <div class="trade-card-footer">
-            <span style="color: #f44336;"><i class="fas fa-ban"></i> Rejected: ${trade.rejection_reason}</span>
+            <span class="trade-rejected">Rejected: ${trade.rejection_reason}</span>
           </div>
         ` : ''}
       </div>

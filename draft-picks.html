@@ -12,7 +12,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
     <link rel="stylesheet" href="css/styles.css?v=20261211">
-    <link rel="stylesheet" href="css/draft-picks.css?v=20260829161541">
+    <link rel="stylesheet" href="css/draft-picks.css?v=20261211">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261211">
     <script src="js/theme-boot.js?v=20261210"></script>
@@ -156,63 +156,18 @@
     <main class="container">
         <div class="page-header">
             <h2>2026 Keeper Draft Picks</h2>
-            <p class="page-subtitle">Track draft pick ownership and buy-in status</p>
+            <p class="page-subtitle">Who owns each pick, and which buy-ins are paid</p>
         </div>
 
-        <!-- Tax Bracket Reference -->
-        <div class="tax-brackets-banner">
-            <div class="tax-brackets-header">
-                <i class="fas fa-chart-bar"></i>
-                <strong>Draft Pick Tax Brackets</strong>
+        <div class="dp-controls">
+            <div class="view-toggle" id="dpScope" role="group" aria-label="Which picks to show">
+                <button class="view-toggle-btn" type="button" data-scope="mine" id="dpScopeMine">My picks</button>
+                <button class="view-toggle-btn active" type="button" data-scope="all" id="dpScopeAll">All picks</button>
             </div>
-            <div class="tax-brackets-grid">
-                <div class="tax-bracket">
-                    <div class="tax-bracket-range">$421-$435</div>
-                    <div class="tax-bracket-penalty">Lose Rounds 4-8</div>
-                </div>
-                <div class="tax-bracket">
-                    <div class="tax-bracket-range">$401-$420</div>
-                    <div class="tax-bracket-penalty">Lose Rounds 5-7</div>
-                </div>
-                <div class="tax-bracket">
-                    <div class="tax-bracket-range">$376-$400</div>
-                    <div class="tax-bracket-penalty">Lose Rounds 6-8</div>
-                </div>
-                <div class="tax-bracket">
-                    <div class="tax-bracket-range">$351-$375</div>
-                    <div class="tax-bracket-penalty">Lose Rounds 7-9</div>
-                </div>
-                <div class="tax-bracket">
-                    <div class="tax-bracket-range">$326-$350</div>
-                    <div class="tax-bracket-penalty">Lose Rounds 8-10</div>
-                </div>
-                <div class="tax-bracket no-tax">
-                    <div class="tax-bracket-range">≤ $325</div>
-                    <div class="tax-bracket-penalty">No Tax</div>
-                </div>
-            </div>
+            <button class="dp-text-btn" type="button" id="dpToggleAll" hidden>Open all rounds</button>
         </div>
+        <p class="dp-summary" id="dpSummary"></p>
 
-        <!-- Buy-In Info Banner -->
-        <div class="info-banner">
-            <div class="info-icon"><i class="fas fa-dollar-sign"></i></div>
-            <div class="info-content">
-                <strong>Buy-In Requirements:</strong>
-                Round 1 ($55) • Round 2 ($35) • Round 3 ($10)
-                <br>
-                <small>Buy-ins are taxable and permanent. Required to trade picks in Rounds 1-3.</small>
-            </div>
-        </div>
-
-        <!-- Filter Controls -->
-        <div class="filter-controls">
-            <label class="filter-toggle">
-                <input type="checkbox" id="yourPicksFilter" onchange="displayKeeperDraft()">
-                <span><i class="fas fa-filter"></i> Show Only Your Picks</span>
-            </label>
-        </div>
-
-        <!-- Draft Grid View -->
         <section class="draft-grid-view" id="gridView">
             <div id="draftGridContainer">
                 <div class="loading-message">
@@ -221,6 +176,27 @@
                 </div>
             </div>
         </section>
+
+        <details class="dp-ref">
+            <summary>Buy-ins and tax brackets</summary>
+            <div class="dp-ref-body">
+                <p><strong>Buy-ins:</strong> Round 1 costs $55, Round 2 $35, Round 3 $10.</p>
+                <p class="dp-note">Buy-ins are taxable and permanent. A pick in Rounds 1 to 3 can only be traded once its buy-in is paid, and only the original owner can pay it.</p>
+                <table class="dp-ref-table">
+                    <thead>
+                        <tr><th>Keeper salary</th><th>Draft pick tax</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>$421 to $435</td><td>Lose Rounds 4-8</td></tr>
+                        <tr><td>$401 to $420</td><td>Lose Rounds 5-7</td></tr>
+                        <tr><td>$376 to $400</td><td>Lose Rounds 6-8</td></tr>
+                        <tr><td>$351 to $375</td><td>Lose Rounds 7-9</td></tr>
+                        <tr><td>$326 to $350</td><td>Lose Rounds 8-10</td></tr>
+                        <tr><td>$325 or less</td><td>No tax</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
     </main>
 
     <!-- Bottom Navigation (mobile) -->
@@ -255,7 +231,7 @@
     <div class="modal" id="buyinModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3><i class="fas fa-exclamation-triangle"></i> Confirm Buy-In Purchase</h3>
+                <h3>Confirm buy-in</h3>
             </div>
             <div class="modal-body" id="buyinModalBody">
                 <!-- Dynamic content -->
@@ -275,7 +251,7 @@
     <div class="modal" id="refundModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3><i class="fas fa-undo"></i> Refund Buy-In</h3>
+                <h3>Refund buy-in</h3>
             </div>
             <div class="modal-body" id="refundModalBody">
                 <!-- Dynamic content -->
@@ -294,6 +270,6 @@
     <script src="js/main.js?v=20261211"></script>
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
-    <script src="js/draft-picks.js?v=20260829161541"></script>
+    <script src="js/draft-picks.js?v=20261211"></script>
 </body>
 </html>

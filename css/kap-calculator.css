@@ -1,14 +1,14 @@
 /* KAP Draft Pick Calculator Styles */
 
 .draft-pick-preview {
-    background: var(--bg-charcoal);
+    background: var(--surface);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin: var(--space-lg) 0;
 }
 
 .preview-header h3 {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     font-family: var(--font-title);
     font-size: var(--text-xl);
     margin-bottom: var(--space-lg);
@@ -39,7 +39,7 @@
     margin-top: var(--space-sm);
     padding-top: var(--space-md);
     font-weight: 700;
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
 }
 
 .math-row.buyin-penalty {
@@ -49,15 +49,15 @@
     padding-left: calc(var(--space-lg) + var(--space-sm));
     padding-right: calc(var(--space-lg) + var(--space-sm));
     font-size: var(--text-base);
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
 }
 
 .math-row .label {
-    color: var(--text-gray);
+    color: var(--muted);
 }
 
 .math-row .value {
-    color: var(--text-white);
+    color: var(--ink);
     font-weight: 700;
 }
 
@@ -77,11 +77,11 @@
 }
 
 .picks-section.final {
-    border-left-color: var(--success);
+    border-left-color: var(--rule);
 }
 
 .picks-section h4 {
-    color: var(--text-white);
+    color: var(--ink);
     font-family: var(--font-title);
     font-size: var(--text-lg);
     margin-bottom: var(--space-md);
@@ -108,7 +108,7 @@
 }
 
 .pick-row.removed {
-    background: rgba(102, 102, 102, 0.2);
+    background: var(--hover);
     opacity: 0.7;
 }
 
@@ -118,14 +118,14 @@
 }
 
 .pick-row.final {
-    background: rgba(76, 175, 80, 0.1);
-    border: 1px solid var(--success);
+    background: var(--hover);
+    border: 1px solid var(--rule);
 }
 
 .pick-label {
     font-family: var(--font-body);
     font-weight: 600;
-    color: var(--text-white);
+    color: var(--ink);
 }
 
 .status-badge {
@@ -138,24 +138,24 @@
 }
 
 .status-badge.eliminated {
-    background: var(--primary-red);
-    color: white;
+    background: var(--band);
+    color: var(--on-band);
 }
 
 .section-note {
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-sm);
     font-style: italic;
 }
 
 .final-summary {
-    background: rgba(76, 175, 80, 0.1);
-    border: 2px solid var(--success);
+    background: var(--hover);
+    border: 2px solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     text-align: center;
     margin-top: var(--space-lg);
-    color: var(--text-white);
+    color: var(--ink);
     font-size: var(--text-lg);
 }
 
@@ -168,7 +168,7 @@
 }
 
 .kap-summary h3 {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     font-family: var(--font-title);
     font-size: var(--text-lg);
     margin-bottom: var(--space-md);
@@ -199,13 +199,13 @@
 }
 
 .confirmation-warning i {
-    color: var(--primary-red);
+    color: var(--text-accent);
     font-size: var(--text-2xl);
 }
 
 .confirmation-warning p {
     margin: 0;
-    color: var(--text-white);
+    color: var(--ink);
     font-weight: 600;
 }
 
@@ -220,7 +220,7 @@
 
 .error-message p {
     margin: var(--space-sm) 0;
-    color: var(--text-white);
+    color: var(--ink);
 }
 
 .picks-status {
@@ -228,7 +228,7 @@
 }
 
 .picks-status h4 {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     margin-bottom: var(--space-md);
 }
 
@@ -246,13 +246,13 @@
 }
 
 .picks-checklist li.has-pick {
-    background: rgba(76, 175, 80, 0.1);
-    color: var(--success);
+    background: var(--hover);
+    color: var(--ok-text, var(--text-accent2));
 }
 
 .picks-checklist li.missing-pick {
     background: var(--hover);
-    color: var(--primary-red);
+    color: var(--text-accent);
 }
 
 .solution-options {
@@ -262,7 +262,7 @@
 }
 
 .solution-options h4 {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     margin-bottom: var(--space-md);
 }
 
@@ -272,7 +272,7 @@
 
 .solution-options li {
     margin: var(--space-md) 0;
-    color: var(--text-white);
+    color: var(--ink);
 }
 
 .solution-options ul {
@@ -281,7 +281,7 @@
 }
 
 .solution-options small {
-    color: var(--text-gray);
+    color: var(--muted);
 }
 
 /* Modal Overrides */
@@ -297,7 +297,7 @@
 }
 
 .modal-header.error h2 {
-    color: var(--primary-red);
+    color: var(--text-accent);
 }
 
 /* Toast Notifications */
@@ -305,7 +305,7 @@
     position: fixed;
     bottom: var(--space-xl);
     right: var(--space-xl);
-    background: var(--bg-charcoal);
+    background: var(--surface);
     border: 2px solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
@@ -323,16 +323,16 @@
 }
 
 .toast-notification.success {
-    border-color: var(--success);
+    border-color: var(--rule);
 }
 
 .toast-notification i {
     font-size: var(--text-xl);
-    color: var(--success);
+    color: var(--ok-text, var(--text-accent2));
 }
 
 .toast-notification span {
-    color: var(--text-white);
+    color: var(--ink);
     font-family: var(--font-body);
     font-weight: 600;
 }
@@ -346,7 +346,7 @@
 }
 
 .buyin-effects h4 {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     margin-bottom: var(--space-md);
     font-family: var(--font-title);
 }
@@ -358,14 +358,14 @@
 
 .buyin-effects li {
     padding: var(--space-sm) 0;
-    color: var(--text-white);
+    color: var(--ink);
     display: flex;
     align-items: center;
     gap: var(--space-sm);
 }
 
 .buyin-effects li i {
-    color: var(--accent-yellow);
+    color: var(--text-accent2);
     width: 20px;
 }
 
@@ -378,13 +378,13 @@
 }
 
 .modal-error strong {
-    color: var(--primary-red);
+    color: var(--text-accent);
     display: block;
     margin-bottom: var(--space-sm);
 }
 
 .modal-error p {
-    color: var(--text-white);
+    color: var(--ink);
     margin: 0;
 }
 

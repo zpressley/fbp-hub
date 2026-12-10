@@ -394,27 +394,27 @@ function updateDraftHeader() {
     if (!draft) return;
     
     // Update title
-    const draftTypeText = draft.draft_type === 'keeper' ? 'KEEPER' : 'PROSPECT';
-    document.getElementById('draftTitle').textContent = `FBP ${draftTypeText} DRAFT ${draft.season}`;
+    const draftTypeText = draft.draft_type === 'keeper' ? 'Keeper' : 'Prospect';
+    document.getElementById('draftTitle').textContent = `${draft.season} ${draftTypeText} Draft`;
 
     // Update status badge
     const statusEl = document.getElementById('draftStatus');
     if (statusEl) {
         const statusSpan = statusEl.querySelector('span');
-        let label = 'PRE-DRAFT';
+        let label = 'Pre-draft';
         switch (draft.status) {
             case 'active_draft':
-                label = (draft.raw_status === 'paused') ? 'PAUSED' : 'ACTIVE DRAFT';
+                label = (draft.raw_status === 'paused') ? 'Paused' : 'Draft in progress';
                 break;
             case 'draft_day':
-                label = 'DRAFT DAY';
+                label = 'Draft day';
                 break;
             case 'post_draft':
-                label = 'POST-DRAFT';
+                label = 'Draft complete';
                 break;
             case 'pre_draft':
             default:
-                label = 'PRE-DRAFT';
+                label = 'Pre-draft';
         }
         if (statusSpan) {
             statusSpan.textContent = label;
@@ -594,13 +594,9 @@ function startPickTimer() {
         
         // Color based on time remaining
         const timerBar = document.getElementById('timerBar');
-        if (remaining < 30) {
-            timerBar.style.backgroundColor = '#f44336';
-        } else if (remaining < 60) {
-            timerBar.style.backgroundColor = '#FF9800';
-        } else {
-            timerBar.style.backgroundColor = 'var(--accent-yellow)';
-        }
+        // The bar keeps the theme's accent fill and turns to the banner's
+        // own text colour for the last minute.
+        timerBar.style.backgroundColor = remaining < 60 ? 'currentColor' : '';
         
         if (remaining === 0) {
             clearInterval(DRAFT_STATE.timerInterval);
@@ -986,8 +982,8 @@ function displayDraftOrder() {
                         <div class="order-position">${team}</div>
                         <div>
                             <div class="order-team-name">${TEAM_NAMES[team] || team}</div>
-                            <div style="font-size: var(--text-xs); color: var(--text-gray); margin-top: 4px;">
-                                BC: ${bcUsed}/${bcSlots}  b7 DC: ${dcUsed}/${dcSlots}
+                            <div class="order-team-sub">
+                                BC: ${bcUsed}/${bcSlots} &middot; DC: ${dcUsed}/${dcSlots}
                             </div>
                         </div>
                     </div>
@@ -1019,7 +1015,7 @@ function displayDraftOrder() {
                     <div class="order-position">${idx + 1}</div>
                     <div>
                         <div class="order-team-name">${team} - ${TEAM_NAMES[team] || team}</div>
-                        <div style="font-size: var(--text-xs); color: var(--text-gray); margin-top: 4px;">
+                        <div class="order-team-sub">
                             Total slots: ${totalPicks}
                         </div>
                     </div>
@@ -1497,6 +1493,56 @@ function renderDraftPoolStatusBadges(statusArr) {
 }
 
 /**
+ * Draft pool paging. Every matching row is rendered, so search, sorting and
+ * the heat map (which grades each stat against the whole list) keep working;
+ * rows past the current page are hidden until "Show more" is pressed.
+ */
+const DRAFT_POOL_PAGE = 100;
+let draftPoolShown = DRAFT_POOL_PAGE;
+let draftPoolSignature = '';
+
+function draftPoolPageLimit(signature) {
+    // A new search, filter, sort or mode starts again from the first page;
+    // a live-draft refresh of the same list keeps what is already open.
+    if (signature !== draftPoolSignature) {
+        draftPoolSignature = signature;
+        draftPoolShown = DRAFT_POOL_PAGE;
+    }
+    return draftPoolShown;
+}
+
+function draftPoolPagerHTML(total) {
+    const shown = Math.min(draftPoolShown, total);
+    if (total <= shown) return '';
+    const next = Math.min(DRAFT_POOL_PAGE, total - shown);
+    return `
+        <div class="pool-pager" data-total="${total}">
+            <span class="pool-pager-count">Showing ${shown} of ${total}</span>
+            <button type="button" class="pool-pager-btn" data-pool-more>Show ${next} more</button>
+        </div>
+    `;
+}
+
+function showMoreDraftPool(poolList) {
+    const hiddenRows = Array.from(poolList.querySelectorAll('tbody > tr[hidden]'));
+    hiddenRows.slice(0, DRAFT_POOL_PAGE).forEach(row => row.removeAttribute('hidden'));
+    draftPoolShown += DRAFT_POOL_PAGE;
+    const pager = poolList.querySelector('.pool-pager');
+    if (!pager) return;
+    const total = Number(pager.dataset.total) || 0;
+    const html = draftPoolPagerHTML(total);
+    if (html) pager.outerHTML = html; else pager.remove();
+}
+
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pool-more]');
+    if (!btn) return;
+    const poolList = btn.closest('#draftPoolList');
+    if (poolList) showMoreDraftPool(poolList);
+});
+
+
+/**
  * Display draft pool (live view) with enriched filters + FYPD-only rounds
  * 1–2. This keeps the underlying eligibility identical to the previous
  * implementation while upgrading the UX.
@@ -1561,12 +1607,15 @@ async function displayDraftPool() {
         }
         
         countEl.textContent = `${available.length} players`;
-        
+
         if (!available.length) {
             poolList.innerHTML = '<div class="empty-state">No eligible players match your filters</div>';
             return;
         }
-        
+
+        const keeperSort = DRAFT_STATE.keeperPoolSort;
+        const pageLimit = draftPoolPageLimit(['keeper', searchTerm, posFilter, teamFilter, keeperSort?.field, keeperSort?.direction].join('|'));
+
         // Helper to get stat value or '-'
         const getStat = (player, statKey) => {
             const stats = player.stats_2025;
@@ -1634,8 +1683,8 @@ async function displayDraftPool() {
                             const profileLink = (typeof createPlayerLink === 'function') ? createPlayerLink(p) : '#';
                             
                             return `
-                                <tr class="prospect-row"
-                                    data-player-id="${p.upid || ''}" 
+                                <tr class="prospect-row"${idx >= pageLimit ? ' hidden' : ''}
+                                    data-player-id="${p.upid || ''}"
                                     data-player-name="${(p.name || '').replace(/"/g, '&quot;')}">
                                     <td class="prospect-rank sticky-col-rk">${typeof p.rank === 'number' ? p.rank : '-'}</td>
                                     <td class="prospect-name sticky-col-name">
@@ -1672,8 +1721,9 @@ async function displayDraftPool() {
                     </tbody>
                 </table>
             </div>
+            ${draftPoolPagerHTML(available.length)}
         `;
-        
+
         poolList.innerHTML = tableHTML;
         
         // Wire up sortable headers
@@ -1737,6 +1787,9 @@ async function displayDraftPool() {
         return;
     }
 
+    const prospectSort = DRAFT_STATE.draftPoolSort || DRAFT_STATE.poolSort;
+    const prospectLimit = draftPoolPageLimit(['prospect', searchTerm, fvYear, statusFilter, posFilter, badgeFilter, isFypdRound, prospectSort?.field, prospectSort?.direction].join('|'));
+
     // Render as table; rows keep the preview-player-row structure so
     // draft-enhancements.js can keep wiring click handlers.
     const tableHTML = `
@@ -1759,7 +1812,7 @@ async function displayDraftPool() {
                     const isFypd = !!p.fypd;
 
                     return `
-                        <tr class="prospect-row${isFypd ? ' prospect-row-fypd' : ''}"
+                        <tr class="prospect-row${isFypd ? ' prospect-row-fypd' : ''}"${idx >= prospectLimit ? ' hidden' : ''}
                             data-player-id="${p.upid || ''}" data-player-name="${(p.name || '').replace(/"/g, '&quot;')}">
                             <td class="prospect-name">
                                 <a href="${profileLink}" class="prospect-name-link${(p.name || '').length > 16 ? ' long-name' : ''}">${p.name || 'Unknown'}</a>
@@ -1776,6 +1829,7 @@ async function displayDraftPool() {
                 }).join('')}
             </tbody>
         </table>
+        ${draftPoolPagerHTML(available.length)}
     `;
 
     poolList.innerHTML = tableHTML;
@@ -1928,7 +1982,7 @@ function displayUpcomingPicks() {
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
                         <div style="font-family: var(--font-title); font-weight:700;">${teamName}</div>
-                        <div style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-gray);">${item.team}</div>
+                        <div class="upcoming-team">${item.team}</div>
                     </div>
                     <div style="text-align:right; font-family: var(--font-mono); font-size: var(--text-sm);">
                         PK ${item.pick}
@@ -1950,30 +2004,13 @@ function showPickNotification() {
     const notification = document.createElement('div');
     notification.className = 'draft-notification';
     notification.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <i class="fas fa-gavel" style="font-size: 24px; color: var(--primary-red);"></i>
-            <div>
-                <div style="font-weight: 700; margin-bottom: 4px;">${lastPick.team} selects</div>
-                <div style="font-size: 14px;">${lastPick.player_name} (${lastPick.position})</div>
-            </div>
-        </div>
-    `;
-    notification.style.cssText = `
-        position: fixed;
-        top: 100px;
-        right: 20px;
-        background-color: var(--bg-charcoal);
-        border: 3px solid var(--primary-red);
-        padding: 20px;
-        border-radius: 12px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-        z-index: 10000;
-        animation: slideInRight 0.3s ease-out;
+        <div class="draft-notification-team">${lastPick.team} selects</div>
+        <div class="draft-notification-player">${lastPick.player_name} (${lastPick.position})</div>
     `;
     
     document.body.appendChild(notification);
     setTimeout(() => {
-        notification.style.animation = 'slideOutRight 0.3s ease-out';
+        notification.classList.add('is-leaving');
         setTimeout(() => notification.remove(), 300);
     }, 5000);
 }

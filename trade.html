@@ -12,7 +12,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
     <link rel="stylesheet" href="css/styles.css?v=20261211">
-    <link rel="stylesheet" href="css/trade.css?v=20260829161541">
+    <link rel="stylesheet" href="css/trade.css?v=20261211">
     <link rel="stylesheet" href="css/players.css?v=20260829161541">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261211">
@@ -156,9 +156,8 @@
     <main class="container">
         <!-- Auth Required -->
         <div class="auth-required" id="authRequired" style="display: none;">
-            <i class="fas fa-lock"></i>
-            <p>Please log in to access Trade Portal</p>
-            <a href="login.html" class="btn-primary">LOGIN WITH DISCORD</a>
+            <p>Sign in to open the Trade Portal.</p>
+            <a href="login.html" class="btn-primary">Sign in with Discord</a>
         </div>
 
         <!-- Trade Content -->
@@ -186,7 +185,7 @@
                     </div>
                     <div class="trade-info-item">
                         <span class="trade-info-label">Trade Window</span>
-                        <span class="trade-info-value" id="tradeWindow">CHECKING...</span>
+                        <span class="trade-info-value" id="tradeWindow">Checking...</span>
                     </div>
                     <div class="trade-info-item">
                         <span class="trade-info-label">Next Processing</span>
@@ -202,7 +201,7 @@
             <!-- Main Trade Builder -->
             <div class="trade-builder-section">
                 <div class="trade-builder-header">
-                    <h3><i class="fas fa-handshake"></i> New Trade Proposal</h3>
+                    <h3>New Trade Proposal</h3>
                     <div class="team-count-toggle">
                         <button class="team-count-btn active" data-count="2" onclick="setTeamCount(2)">
                             2 Teams
@@ -218,13 +217,13 @@
                     <!-- Team 1 (User's team) -->
                     <div class="trade-column">
                         <div class="trade-column-header your-team">
-                            <h4>YOUR TEAM</h4>
+                            <h4>Your Team</h4>
                             <span class="team-badge-trade" id="team1Badge">WIZ</span>
                         </div>
                         
                         <div class="trade-section">
                             <div class="trade-section-title get">
-                                <i class="fas fa-arrow-left"></i> YOU RECEIVE
+                                You receive
                             </div>
                             <div class="trade-receives-list" id="team1ReceiveList">
                                 <div class="empty-trade-list">Add players, picks, or WizBucks...</div>
@@ -246,7 +245,7 @@
                     <!-- Team 2 -->
                     <div class="trade-column">
                         <div class="trade-column-header">
-                            <h4>TEAM 2</h4>
+                            <h4>Team 2</h4>
                             <select id="team2Select" class="team-select" onchange="handleTeamSelect('team2')">
                                 <option value="">Select Team...</option>
                             </select>
@@ -254,7 +253,7 @@
                         
                         <div class="trade-section">
                             <div class="trade-section-title get">
-                                <i class="fas fa-arrow-left"></i> TEAM 2 RECEIVES
+                                Team 2 receives
                             </div>
                             <div class="trade-receives-list" id="team2ReceiveList">
                                 <div class="empty-trade-list">Select team first...</div>
@@ -276,7 +275,7 @@
                     <!-- Team 3 (Optional) -->
                     <div class="trade-column" id="team3Column" style="display: none;">
                         <div class="trade-column-header">
-                            <h4>TEAM 3</h4>
+                            <h4>Team 3</h4>
                             <select id="team3Select" class="team-select" onchange="handleTeamSelect('team3')">
                                 <option value="">Select Team...</option>
                             </select>
@@ -284,7 +283,7 @@
                         
                         <div class="trade-section">
                             <div class="trade-section-title get">
-                                <i class="fas fa-arrow-left"></i> TEAM 3 RECEIVES
+                                Team 3 receives
                             </div>
                             <div class="trade-receives-list" id="team3ReceiveList">
                                 <div class="empty-trade-list">Select team first...</div>
@@ -318,7 +317,7 @@
             <!-- Trade Inbox -->
             <div class="trade-inbox-section" id="tradeInboxSection">
                 <div class="section-header">
-                    <h3><i class="fas fa-inbox"></i> TRADE INBOX</h3>
+                    <h3>Trade Inbox</h3>
                     <span class="inbox-count-badge" id="inboxCountBadge">0 offers</span>
                 </div>
                 <div id="tradeInboxList">
@@ -332,7 +331,7 @@
             <!-- Sent Trades Queue -->
             <div class="trade-queue-section">
                 <div class="section-header">
-                    <h3><i class="fas fa-paper-plane"></i> YOUR OFFERS</h3>
+                    <h3>Your Offers</h3>
                     <span class="queue-count-badge" id="queueCountBadge">0/12</span>
                 </div>
                 <div id="tradeQueueList">
@@ -346,7 +345,7 @@
             <!-- Trade History -->
             <div class="trade-history-section">
                 <div class="section-header">
-                    <h3><i class="fas fa-history"></i> TRADE HISTORY</h3>
+                    <h3>Trade History</h3>
                     <button class="btn-secondary btn-sm" onclick="loadTradeHistory()">
                         <i class="fas fa-sync"></i> Refresh
                     </button>
@@ -366,9 +365,7 @@
         <div class="modal-content modal-content-large">
             <div class="modal-header">
                 <h3>Select Player</h3>
-                <button class="modal-close" onclick="closePlayerPicker()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <button class="modal-close" type="button" onclick="closePlayerPicker()" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -412,9 +409,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Add WizBucks</h3>
-                <button class="modal-close" onclick="closeWBPicker()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <button class="modal-close" type="button" onclick="closeWBPicker()" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -441,9 +436,7 @@
         <div class="modal-content modal-content-large">
             <div class="modal-header">
                 <h3>Select Keeper Picks</h3>
-                <button class="modal-close" onclick="closePickPicker()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <button class="modal-close" type="button" onclick="closePickPicker()" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -657,6 +650,6 @@
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
     <script src="js/player-profile.js?v=20260829161541"></script>
-    <script src="js/trade.js?v=20260829161541"></script>
+    <script src="js/trade.js?v=20261211"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
     <link rel="stylesheet" href="css/styles.css?v=20261211">
-    <link rel="stylesheet" href="css/pad.css?v=20260829161541">
+    <link rel="stylesheet" href="css/pad.css?v=20261211">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261211">
     <script src="js/theme-boot.js?v=20261210"></script>
@@ -156,19 +156,16 @@
     <main class="container">
         <!-- Auth Required -->
         <div class="auth-required" id="authRequired" style="display: none;">
-            <i class="fas fa-lock"></i>
-            <p>Please log in to access Prospect Allocation Day</p>
-            <a href="login.html" class="btn-primary">LOGIN WITH DISCORD</a>
+            <p>Sign in to open Prospect Allocation Day.</p>
+            <a href="login.html" class="btn-primary">Sign in with Discord</a>
         </div>
 
         <!-- PAD Form -->
         <div id="padContent" style="display: none;">
             <div class="page-header">
                 <h2>Prospect Allocation Day</h2>
-                <p class="page-subtitle">Assign contracts and allocate draft slots for 2026  Changes are saved as draft</p>
-                <p class="page-subtitle" style="margin-top: 0.5rem; color: var(--accent-yellow);">
-                    2026 Special: Your first non-legacy BC contract is FREE.
-                </p>
+                <p class="page-subtitle">Assign contracts and buy draft slots for 2026. Changes are saved as a draft until you submit.</p>
+                <p class="pad-note">2026 special: your first non-legacy BC contract is free.</p>
             </div>
 
             <!-- Sticky WizBucks Bar -->
@@ -183,7 +180,7 @@
                         <span class="wb-bar-value remaining" id="barRemainingBalance">$165</span>
                     </div>
                     <div class="wb-bar-item">
-                        <span class="wb-bar-label">→ KAP</span>
+                        <span class="wb-bar-label">To KAP</span>
                         <span class="wb-bar-value rollover" id="barRolloverToKAP">$30</span>
                     </div>
                     <div class="wb-bar-item">
@@ -270,13 +267,9 @@
                         <p>$5 per slot • Maximum 15 slots</p>
                     </div>
                     <div class="counter-controls">
-                        <button class="counter-btn" onclick="adjustDCSlots(-1)">
-                            <i class="fas fa-minus"></i>
-                        </button>
+                        <button class="counter-btn" type="button" onclick="adjustDCSlots(-1)" aria-label="One fewer DC slot">&minus;</button>
                         <div class="counter-value" id="dcSlotsCount">0</div>
-                        <button class="counter-btn" onclick="adjustDCSlots(1)">
-                            <i class="fas fa-plus"></i>
-                        </button>
+                        <button class="counter-btn" type="button" onclick="adjustDCSlots(1)" aria-label="One more DC slot">+</button>
                     </div>
                     <div class="slot-cost">
                         Cost: <strong id="dcSlotsCost">$0</strong>
@@ -395,7 +388,7 @@
                 <div id="submittedSummary"></div>
             </div>
 
-            <div style="text-align: center; margin-top: var(--space-2xl);">
+            <div class="pad-return">
                 <a href="index.html" class="btn-primary">
                     <i class="fas fa-home"></i> Return to Home
                 </a>
@@ -462,6 +455,6 @@
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
     <script src="js/player-profile.js?v=20260829161541"></script>
-    <script src="js/pad.js?v=20260829161541"></script>
+    <script src="js/pad.js?v=20261211"></script>
 </body>
 </html>
