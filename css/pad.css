@@ -89,7 +89,7 @@
 
 /* Contracts count in sticky bar */
 #barContractsCount {
-    color: #1E88C7;
+    color: var(--ink);
 }
 
 /* Progress Steps */
@@ -349,8 +349,8 @@
 
 .contract-badge.dc {
     background-color: var(--hover);
-    color: #FFFFFF;
-    border: 1px solid #FFFFFF;
+    color: var(--ink);
+    border: 1px solid var(--rule);
 }
 
 .contract-badge.pc {
@@ -360,15 +360,15 @@
 }
 
 .contract-badge.bc {
-    background-color: rgba(30, 136, 199, 0.2);
-    color: #1E88C7;
-    border: 1px solid #1E88C7;
+    background-color: var(--hover);
+    color: var(--ink);
+    border: 1px solid var(--rule);
 }
 
 .contract-badge.unassigned {
-    background-color: rgba(158, 158, 158, 0.2);
-    color: #9E9E9E;
-    border: 1px solid #9E9E9E;
+    background-color: var(--hover);
+    color: var(--muted);
+    border: 1px solid var(--rule);
 }
 
 .prospect-actions {
@@ -396,7 +396,7 @@
 }
 
 .btn-contract.dc {
-    background-color: #FFFFFF;
+    background-color: transparent;
     color: var(--text-accent);
 }
 
@@ -406,8 +406,8 @@
 }
 
 .btn-contract.bc {
-    background-color: #1E88C7;
-    color: #FFFFFF;
+    background-color: var(--band);
+    color: var(--on-band);
 }
 
 .btn-contract:hover {
@@ -415,7 +415,7 @@
 }
 
 .btn-contract:disabled {
-    background-color: rgba(158, 158, 158, 0.3);
+    background-color: var(--hover);
     color: var(--muted);
     cursor: not-allowed;
     transform: none;
@@ -513,7 +513,7 @@
 }
 
 .counter-btn:disabled {
-    background-color: rgba(158, 158, 158, 0.3);
+    background-color: var(--hover);
     cursor: not-allowed;
     transform: none;
 }
@@ -798,9 +798,9 @@
 
 .nav-buttons .btn-primary:hover,
 .nav-buttons-top .btn-primary:hover {
-    background-color: #D63034;
+    background-color: var(--band);
     transform: scale(1.06);
-    box-shadow: var(--shadow-off, 0 6px 16px rgba(239, 62, 66, 0.4));
+    box-shadow: none;
 }
 
 .btn-submit {

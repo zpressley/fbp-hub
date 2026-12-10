@@ -226,7 +226,7 @@
 .pick-summary-row.eliminated {
     opacity: 0.5;
     text-decoration: line-through;
-    background-color: #3A3A3A;
+    background-color: transparent;
 }
 
 .pick-summary-row.traded {
@@ -240,7 +240,7 @@
 }
 
 .pick-summary-row.taxed {
-    background-color: rgba(255, 61, 61, 0.1);
+    background-color: var(--hover);
     border-color: var(--box);
     opacity: 0.6;
 }
@@ -471,9 +471,9 @@
     font-size: var(--text-sm);
 }
 
-.contract-tier.tc { background-color: var(--hover); color: #FFFFFF; border: 1px solid #FFFFFF; }
+.contract-tier.tc { background-color: var(--hover); color: var(--ink); border: 1px solid var(--rule); }
 .contract-tier.vc { background-color: var(--highlight-bg); color: var(--text-accent2); border: 1px solid var(--box-hover); }
-.contract-tier.fc { background-color: rgba(30, 136, 199, 0.2); color: #1E88C7; border: 1px solid #1E88C7; }
+.contract-tier.fc { background-color: var(--hover); color: var(--ink); border: 1px solid var(--rule); }
 
 .contract-advancement {
     font-size: var(--text-sm);
@@ -975,9 +975,9 @@
 
 .nav-buttons .btn-primary:hover,
 .nav-buttons-top .btn-primary:hover {
-    background-color: #D63034;
+    background-color: var(--band);
     transform: scale(1.06);
-    box-shadow: var(--shadow-off, 0 6px 16px rgba(239, 62, 66, 0.4));
+    box-shadow: none;
 }
 
 .btn-submit {

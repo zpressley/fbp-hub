@@ -197,7 +197,7 @@ body.draft-preview-page .pick-number {
     font-family: var(--font-mono);
     font-size: var(--text-lg);
     font-weight: 900;
-    color: #FFFFFF;
+    color: var(--on-band);
     white-space: nowrap;
 }
 
@@ -289,7 +289,7 @@ body.draft-preview-page .pick-number {
 
 .btn-draft-pick:hover {
     background-color: var(--band);
-    box-shadow: var(--shadow-off, 0 4px 12px rgba(69, 160, 73, 0.4));
+    box-shadow: none;
     color: var(--on-band);
 }
 
@@ -411,7 +411,7 @@ body.draft-preview-page .pick-number {
     margin-top: var(--space-md);
     border-bottom: 1px solid var(--rule);
     font-weight: 700;
-    color: #fff;
+    color: var(--ink);
     font-size: var(--text-sm);
 }
 
@@ -446,7 +446,7 @@ body.draft-preview-page .pick-number {
 
 .pick-result-player {
     flex: 1;
-    color: #fff;
+    color: var(--ink);
     font-weight: 600;
 }
 
@@ -1446,7 +1446,7 @@ body.draft-preview-page .pick-number {
 
 .prospect-table th.sorted i {
     opacity: 1;
-    color: #000000;
+    color: var(--ink);
 }
 
 .prospect-table tbody tr {
@@ -1698,7 +1698,7 @@ body.draft-preview-page .pick-number {
 
 .status-debuted {
     background-color: var(--hover);
-    color: #CE93D8;
+    color: var(--ink);
     border: 1px solid var(--rule);
 }
 
@@ -2179,7 +2179,7 @@ body.draft-preview-page .pick-number {
 
 .btn-draft-player-header:hover:not(:disabled) {
     background-color: var(--band);
-    box-shadow: var(--shadow-off, 0 4px 12px rgba(69, 160, 73, 0.4));
+    box-shadow: none;
     color: var(--on-band);
 }
 
@@ -2576,7 +2576,7 @@ body.draft-preview-page .pick-number {
 .btn-confirm-pick:hover {
     background: var(--band);
     transform: translateY(-1px);
-    box-shadow: var(--shadow-off, 0 4px 12px rgba(76, 175, 80, 0.3));
+    box-shadow: none;
     color: var(--on-band);
 }
 

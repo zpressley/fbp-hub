@@ -45,7 +45,7 @@
 
 /* Trade Inbox Alert */
 .trade-inbox-alert {
-    background: linear-gradient(135deg, var(--hover), var(--highlight-bg));
+    background: var(--highlight-bg);
     border: var(--border-width) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
@@ -178,7 +178,7 @@
 }
 
 .trade-column-header.your-team {
-    background: linear-gradient(135deg, var(--hover), transparent);
+    background: transparent;
     margin: calc(var(--space-lg) * -1) calc(var(--space-lg) * -1) 0;
     padding: var(--space-lg);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -241,13 +241,13 @@
 }
 
 .trade-section-title.give {
-    background: linear-gradient(135deg, var(--hover), transparent);
+    background: transparent;
     color: var(--text-accent);
     border-left: 4px solid var(--box);
 }
 
 .trade-section-title.get {
-    background: linear-gradient(135deg, var(--hover), transparent);
+    background: transparent;
     color: var(--ok-text, var(--text-accent2));
     border-left: 4px solid var(--rule);
 }
@@ -504,9 +504,9 @@
 }
 
 .trade-card-status.expired {
-    background-color: rgba(158, 158, 158, 0.2);
-    color: #9e9e9e;
-    border: 1px solid #9e9e9e;
+    background-color: var(--hover);
+    color: var(--muted);
+    border: 1px solid var(--rule);
 }
 
 .trade-card-body {
@@ -575,7 +575,7 @@
     padding: var(--space-md);
     border-radius: var(--radius-md);
     border: var(--border-width) solid var(--box-hover);
-    background: linear-gradient(135deg, var(--highlight-bg), transparent);
+    background: var(--highlight-bg);
     display: flex;
     gap: var(--space-md);
     align-items: flex-start;
@@ -793,8 +793,8 @@
 }
 
 .top-100-badge {
-    background: linear-gradient(135deg, #ffd700, #ffed4e);
-    color: #1a1a1a;
+    background: var(--fill-accent);
+    color: var(--on-fill-accent);
     padding: 2px 8px;
     border-radius: var(--radius-sm);
     font-weight: 700;
@@ -803,7 +803,7 @@
 
 /* WizBucks Picker Modal */
 .wb-picker-info {
-    background: linear-gradient(135deg, var(--highlight-bg), transparent);
+    background: var(--highlight-bg);
     border: var(--border-width) solid var(--box-hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
