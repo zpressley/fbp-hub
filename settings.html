@@ -10,11 +10,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20260829161541">
-    <link rel="stylesheet" href="css/settings.css?v=20260829161541">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211">
+    <link rel="stylesheet" href="css/settings.css?v=20261211">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261210">
+    <link rel="stylesheet" href="css/hub31.css?v=20261211">
     <script src="js/theme-boot.js?v=20261210"></script>
 </head>
 <body>
@@ -205,41 +205,39 @@
                     <div class="tc-shelf" id="tcShelf" role="listbox" aria-label="Colour shelf"></div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn-primary" id="tcSave" onclick="saveTeamColors()">Save team colours</button>
+                        <button type="submit" class="btn btn-primary" id="tcSave" onclick="saveTeamColors()">Save team colours</button>
                     </div>
                 </form>
             </div>
 
             <!-- Website Theme -->
             <div class="settings-section">
-                <h3><i class="fas fa-palette"></i> Website Theme</h3>
+                <h3>Website theme</h3>
                 <p class="section-description">The look of the whole site, colours and type. Tap one to try it on, then save. Your team colours are separate and never change the fonts.</p>
 
                 <div class="theme-grid" id="themeGrid"></div>
 
                 <div class="form-actions">
-                    <button type="button" class="btn-primary" onclick="saveSiteTheme()">
-                        <i class="fas fa-save"></i> Save Website Theme
-                    </button>
+                    <button type="button" class="btn btn-primary" onclick="saveSiteTheme()">Save website theme</button>
                 </div>
                 <p class="tb-save-note" id="themeSaveNote" role="status" aria-live="polite"></p>
             </div>
 
             <!-- Future Settings Placeholder -->
             <div class="settings-section">
-                <h3><i class="fas fa-sliders-h"></i> Additional Settings</h3>
-                <p class="section-description">More customization options coming soon</p>
+                <h3>Still in the workshop</h3>
+                <p class="section-description">Not built yet. Listed so nobody files a grievance.</p>
 
                 <div class="future-settings">
                     <div class="future-setting-item">
                         <i class="fas fa-bell"></i>
                         <span>Notification Preferences</span>
-                        <span class="coming-soon">Coming Soon</span>
+                        <span class="coming-soon">Later</span>
                     </div>
                     <div class="future-setting-item">
                         <i class="fas fa-chart-line"></i>
                         <span>Stats Display Options</span>
-                        <span class="coming-soon">Coming Soon</span>
+                        <span class="coming-soon">Later</span>
                     </div>
                 </div>
             </div>
@@ -247,7 +245,7 @@
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Main">
         <a href="index.html" class="bottom-nav-item">
             <i class="fas fa-home"></i>
             <span>Home</span>
@@ -274,7 +272,7 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261210"></script>
+    <script src="js/main.js?v=20261211"></script>
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
     <script src="js/settings.js?v=20261210b"></script>

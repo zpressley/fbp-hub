@@ -90,9 +90,7 @@ function setupRosterTypeToggle() {
         });
         
         // Set active based on current type
-        if (btn.dataset.type === currentRosterType) {
-            btn.classList.add('active');
-        }
+        btn.classList.toggle('active', btn.dataset.type === currentRosterType);
     });
 }
 
@@ -134,20 +132,19 @@ function setupTeamSelector() {
  */
 function updateRosterType() {
     const titleEl = document.getElementById('rosterTitle');
-    
-    if (titleEl) {
-        if (currentRosterType === 'keepers') {
-            titleEl.innerHTML = `
-                <i class="fas fa-baseball-ball"></i>
-                Keeper Rosters
-            `;
-        } else {
-            titleEl.innerHTML = `
-                <i class="fas fa-seedling"></i>
-                Prospect Rosters
-            `;
-        }
-    }
+    const subEl = document.getElementById('rosterSubtitle');
+    const keepers = currentRosterType === 'keepers';
+    const teamName = selectedTeam ? TEAM_NAMES[selectedTeam] : '';
+
+    // A single team's page is titled with the team; the league view with the roster type.
+    const title = teamName || (keepers ? 'Keeper Rosters' : 'Prospect Rosters');
+    const sub = teamName
+        ? (keepers ? `${selectedTeam} keeper roster, by position` : `${selectedTeam} prospects, by contract`)
+        : (keepers ? 'Depth charts for all 12 teams' : 'Farm systems for all 12 teams');
+
+    if (titleEl) titleEl.textContent = title;
+    if (subEl) subEl.textContent = sub;
+    document.title = `${teamName ? `${teamName} - ${keepers ? 'Keepers' : 'Prospects'}` : title} - FBP Hub`;
 }
 
 /**
@@ -157,7 +154,9 @@ function displayRosters() {
     const container = document.getElementById('rosterContainer');
     
     if (!container) return;
-    
+
+    updateRosterType();
+
     if (selectedTeam) {
         displaySingleTeamRoster(selectedTeam, container);
     } else {
@@ -301,7 +300,11 @@ function createTeamRosterCard(teamAbbr, detailed = false) {
     if (detailed) {
         const primary = FBPHub.data.teamColors?.[teamAbbr]?.primary;
         if (primary && /^#[0-9a-f]{6}$/i.test(primary) && typeof themeTextOn === 'function') {
-            bannerStyle = ` style="background:${primary};color:${themeTextOn(primary)}"`;
+            // Banner text is ink/cream (or black/white on a mid-tone), 4.5:1 on the fill.
+            const ink = themeTextOn(primary);
+            const onFill = themeContrast(primary, ink) >= 4.5 ? ink
+                : (themeContrast('#000000', primary) >= themeContrast('#FFFFFF', primary) ? '#000000' : '#FFFFFF');
+            bannerStyle = ` style="background:${primary};color:${onFill}"`;
         }
     }
 

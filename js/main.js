@@ -492,6 +492,21 @@ function applyTheme(themeId) {
     setVar('--text-accent2', T.textAccent2);
     setVar('--kicker', T.kicker);
 
+    // Status colours that are safe as TEXT (see the top of css/hub31.css):
+    // each is nudged toward the ink until it reaches 4.5:1 on the page, the
+    // surface and the highlighted-row colour of whichever theme is active.
+    // --success / --danger / --warning above are fills, not text.
+    const mode = themeTextOn(T.page) === '#16130F' ? 'light' : 'dark';
+    const grounds = [T.page, T.surface, L.highlight].filter(h => /^#[0-9a-f]{6}$/i.test(h || ''));
+    const statusText = (light, darkHex) => themeReadable(mode === 'light' ? light : darkHex, grounds, T.ink, 4.5);
+    setVar('--ok-text', statusText('#1F6B36', '#7FD08A'));
+    setVar('--bad-text', statusText('#A3261E', '#FF9A8F'));
+    setVar('--warn-text', statusText('#7A5A0E', '#F0B429'));
+
+    // Browser chrome (phone address bar) wears the theme's band.
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme && /^#[0-9a-f]{6}$/i.test(T.band || '')) metaTheme.setAttribute('content', T.band);
+
     const F = theme.fonts || LEGACY_FONTS;
     setVar('--font-hero', F.hero);
     setVar('--font-title', F.title);
@@ -506,7 +521,7 @@ function applyTheme(themeId) {
     // data-title marks a script title face (see the end of css/hub31.css).
     const attrs = {
         'data-theme': resolvedId,
-        'data-mode': themeTextOn(T.page) === '#16130F' ? 'light' : 'dark',
+        'data-mode': mode,
         'data-throwback': theme.throwback ? resolvedId : null,
         'data-title': theme.scriptTitle ? 'script' : null
     };
@@ -926,6 +941,15 @@ function highlightActivePage() {
     if (leagueToggle && leaguePages.includes(currentPage)) {
         leagueToggle.classList.add('active');
     }
+
+    // Phone tab bar: the same five tabs on every page; light the one we are on.
+    document.querySelectorAll('.bottom-nav a.bottom-nav-item').forEach(item => {
+        const itemPage = (item.getAttribute('href') || '').split('?')[0];
+        const on = itemPage === currentPage
+            || (itemPage === 'dashboard.html' && frontOfficePages.includes(currentPage));
+        item.classList.toggle('is-active', on);
+        if (on) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
+    });
 }
 
 /**
@@ -1340,7 +1364,7 @@ function teamLogoHTML(teamAbbr, size) {
     const primary = FBPHub.data.teamColors?.[teamAbbr]?.primary;
     const ok = primary && /^#[0-9a-f]{6}$/i.test(primary);
     const fill = ok ? primary : getTeamColor(teamAbbr);
-    return `<span class="team-mark" style="${dim}background:${fill};color:${themeTextOn(fill)};font-size:${Math.round(px * 0.3)}px">${abbr}</span>`;
+    return `<span class="team-mark" style="${dim}background:${fill};color:${teamChipColours(teamAbbr).text};font-size:${Math.round(px * 0.3)}px">${abbr}</span>`;
 }
 window.teamLogoHTML = teamLogoHTML;
 
@@ -1448,27 +1472,37 @@ window.teamLinkHTML = teamLinkHTML;
 window.playerHref = playerHref;
 window.playerLinkHTML = playerLinkHTML;
 
+/**
+ * A team chip's colours: the team's main colour as the fill and a label
+ * that always reads on it (4.5:1 or better). The team's second colour is
+ * the label only when it reaches 4.5:1 on the fill; otherwise ink or cream,
+ * and on a mid-tone that carries neither, plain black or white.
+ */
+function teamChipColours(teamAbbr) {
+    const hexOk = (h) => /^#[0-9a-f]{6}$/i.test(h || '');
+    const colors = FBPHub.data.teamColors?.[teamAbbr];
+    const fill = (colors && hexOk(colors.primary)) ? colors.primary : getTeamColor(teamAbbr);
+    let text = (colors && hexOk(colors.primary) && hexOk(colors.secondary)) ? colors.secondary : null;
+    if (!text || themeContrast(fill, text) < 4.5) text = themeTextOn(fill);
+    if (themeContrast(fill, text) < 4.5) {
+        text = themeContrast('#000000', fill) >= themeContrast('#FFFFFF', fill) ? '#000000' : '#FFFFFF';
+    }
+    return { fill, text };
+}
+/** Inline style for a team chip: "background-color: #...; color: #...;" */
+function teamChipStyle(teamAbbr) {
+    const c = teamChipColours(teamAbbr);
+    return `background-color: ${c.fill}; color: ${c.text};`;
+}
+window.teamChipColours = teamChipColours;
+window.teamChipStyle = teamChipStyle;
+
 function createTeamBadge(teamAbbr, options) {
     if (!teamAbbr) return '';
     const linked = !(options && options.link === false) && isLeagueTeam(teamAbbr);
     const open = linked ? `a href="${teamHref(teamAbbr)}"` : 'span';
     const close = linked ? 'a' : 'span';
-
-    const colors = FBPHub.data.teamColors?.[teamAbbr];
-    if (colors && colors.primary) {
-        const hexOk = (h) => /^#[0-9a-f]{6}$/i.test(h || '');
-        let textColor = colors.secondary || '#FFFFFF';
-        if (hexOk(colors.primary) && (!hexOk(textColor) || themeContrast(colors.primary, textColor) < 3)) {
-            textColor = themeTextOn(colors.primary);
-        }
-        const style = `background-color: ${colors.primary}; color: ${textColor};`;
-        return `<${open} class="team-badge" style="${style}">${teamAbbr}</${close}>`;
-    }
-
-    // Fallback to static color map and base CSS styling
-    const fallback = getTeamColor(teamAbbr);
-    const style = `background-color: ${fallback}; color: #FFFFFF;`;
-    return `<${open} class="team-badge" style="${style}">${teamAbbr}</${close}>`;
+    return `<${open} class="team-badge" style="${teamChipStyle(teamAbbr)}">${teamAbbr}</${close}>`;
 }
 
 /**

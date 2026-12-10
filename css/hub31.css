@@ -4,9 +4,56 @@
    of nav, table, tab, button and panel styles applies site-wide.
    Colours and fonts come only from the tokens in css/styles.css.
    Structure comes from rules and type: no edge stripes, no drop shadows.
+
+   SHARED VOCABULARY - use these instead of inventing page-level ones.
+
+   Colour tokens (set for every theme by applyTheme in js/main.js)
+     --page --surface          backgrounds
+     --ink --muted             text
+     --rule --hover            hairlines, hover wash
+     --band / --on-band        table heads, primary buttons, and the text on them
+     --fill-accent / --on-fill-accent   an "on" chip or count, and the text on it
+     --text-accent --text-accent2 --kicker   accents that are safe as text
+     --ok-text --bad-text --warn-text        status colours that are safe as
+         TEXT: 4.5:1 or better on --page, --surface and --highlight-bg in every
+         theme (Pennant light and dark, each throwback, the retired palettes).
+         Use them for win/loss digits, +/- amounts, "open"/"closed", warnings.
+         A page stylesheet that may be served before a fresh js/main.js can
+         write var(--ok-text, var(--text-accent2)), var(--bad-text,
+         var(--text-accent)) and var(--warn-text, var(--kicker)).
+     The legacy names (--primary-red, --text-white, --accent-yellow, --success,
+     --danger, --warning, --info, --bg-charcoal) are NOT a fill-and-label set:
+     --text-white is ink in a light theme, and --primary-red is a text-safe
+     pink in a dark one. Never pair them; use --band/--on-band for a fill.
+
+   Layout
+     --gutter (16px)   the phone side gutter. .container, .container-generous
+                       and .container-compact all use it under 768px.
+     Page header       <div class="page-header">
+                           <h2>Title</h2>
+                           <p class="page-subtitle">One muted line</p>
+                       </div>
+                       Left-aligned slab title, muted line, 3px ink rule.
+                       (h1 works too. No icon in the title.)
+     Section header    <div class="section-header"><h3>Title</h3></div>
+
+   Controls
+     .btn-primary      band fill, the one main action
+     .btn-secondary    ink outline, everything else (.btn-outline is the same)
+     Add .btn for the standard size; any <button> in <main> or a modal gets a
+     40px label-face baseline without it. :disabled is handled here.
+     Tabs / segmented controls: see "One tab pattern". Filter chips: "One chip
+     pattern". Team chips: createTeamBadge(abbr) or teamChipStyle(abbr) in
+     js/main.js, which always pick a label that reads on the team's colour.
+     Table heads: every <thead> <th> is on the band with --on-band text; add
+     class="no-band" to a <th> that must not be.
    ============================================ */
 
-:root { --logo: url(../brand/fbp-logo-black.png); --width: 1240px; }
+:root { --logo: url(../brand/fbp-logo-black.png); --width: 1240px; --gutter: 16px; }
+/* First paint, before js/main.js has set the theme (and for a cached main.js
+   that predates these tokens). applyTheme sets them inline for every theme. */
+:root { --ok-text: #1F6B36; --bad-text: #A3261E; --warn-text: #7A5A0E; }
+@media (prefers-color-scheme: dark) { :root { --ok-text: #7FD08A; --bad-text: #FF9A8F; --warn-text: #F0B429; } }
 @media (prefers-color-scheme: dark) { :root { --logo: url(../brand/fbp-logo-white.png); } }
 html[data-mode="light"] { --logo: url(../brand/fbp-logo-black.png); }
 html[data-mode="dark"] { --logo: url(../brand/fbp-logo-white.png); }
@@ -129,7 +176,7 @@ html:not([data-theme]) .nav-brand::after {
 .user-menu-dropdown a:hover, .user-menu-dropdown button:hover { background-color: var(--hover); }
 
 @media (max-width: 767px) {
-    .nav-container { grid-template-columns: 1fr auto; padding: 10px 14px; gap: 8px; }
+    .nav-container { grid-template-columns: 1fr auto; padding: 10px var(--gutter); gap: 8px; }
     .nav-toggle { display: none; }
     .nav-brand { grid-column: 1; grid-row: 1; min-width: 0; }
     .nav-brand h1 { font-size: 1.05rem; }
@@ -167,9 +214,35 @@ html:not([data-theme]) .nav-brand::after {
 }
 
 /* ---------- Phone tab bar ---------- */
-.bottom-nav { background-color: var(--page); border-top: 3px solid var(--ink); box-shadow: none; }
-.bottom-nav-item { color: var(--muted); font-family: var(--font-label); }
-.bottom-nav-item.is-active { color: var(--text-accent); }
+/* The same five tabs on every page (Home, Search, Rosters, Office, Menu).
+   Each tab fills the bar, so the whole 56px strip is the tap target. */
+.bottom-nav {
+    background-color: var(--page);
+    border-top: 3px solid var(--ink);
+    box-shadow: none;
+    backdrop-filter: none;
+    box-sizing: content-box;
+    height: 56px;
+    align-items: stretch;
+}
+.bottom-nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+    align-self: stretch;
+    height: auto;
+    min-height: 56px;
+    padding: 0 2px;
+    color: var(--muted);
+    font-family: var(--font-label);
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    border-radius: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+.bottom-nav-item:hover { color: var(--ink); }
+.bottom-nav-item.is-active { color: var(--ink); box-shadow: inset 0 3px 0 var(--band); }
+.bottom-nav-item:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
 
 /* ---------- Page and section headings ---------- */
 .page-header { border-bottom: 3px solid var(--ink); padding-bottom: 12px; margin-bottom: 20px; }
@@ -184,6 +257,8 @@ html:not([data-theme]) .nav-brand::after {
     margin: 0 0 4px;
 }
 .page-header h2 i { display: none; }
+.page-header { text-align: left; margin-top: 8px; }
+.page-header h2, .page-header h1 { display: block; }
 .page-subtitle { color: var(--muted); font-family: var(--font-body); font-size: 0.95rem; }
 .section-header { border-bottom: 3px solid var(--ink); }
 .section-header h3 {
@@ -197,13 +272,83 @@ html:not([data-theme]) .nav-brand::after {
 .section-header h3 i { color: var(--text-accent); }
 
 /* ---------- Buttons ---------- */
-.btn { border-radius: 0; font-family: var(--font-label); font-weight: 400; letter-spacing: 0.04em; box-shadow: none; }
-.btn-primary { background-color: var(--band); color: var(--on-band); border: 2px solid var(--band); }
-.btn-primary:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); transform: none; box-shadow: none; }
-.btn-secondary { background-color: var(--fill-accent); color: var(--on-fill-accent); border: 2px solid var(--fill-accent); }
-.btn-secondary:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); transform: none; box-shadow: none; }
-.btn-outline { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
-.btn-outline:hover { background-color: var(--ink); color: var(--page); }
+/* .btn is the standard size. The three variants are written to out-rank the
+   older page rules (".nav-buttons .btn-primary" and the like), which paired
+   --primary-red with --text-white: ink on cardinal in a light theme, cream
+   on pink in a dark one. :not([hidden]) is there for that weight. */
+.btn {
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    box-shadow: none;
+    min-height: 44px;
+    padding: 10px 18px;
+    justify-content: center;
+    text-decoration: none;
+    line-height: 1.2;
+}
+body .btn-primary:not([hidden]), body .btn-submit:not([hidden]), body .btn-buyin:not([hidden]), body .btn-save:not([hidden]) {
+    background: var(--band);
+    color: var(--on-band);
+    border: 2px solid var(--band);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    box-shadow: none;
+    opacity: 1;
+    cursor: pointer;
+}
+body .btn-primary:not([hidden]):hover, body .btn-submit:not([hidden]):hover, body .btn-buyin:not([hidden]):hover, body .btn-save:not([hidden]):hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--page);
+    transform: none;
+    box-shadow: none;
+}
+body .btn-secondary:not([hidden]), body .btn-outline:not([hidden]) {
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    box-shadow: none;
+    cursor: pointer;
+}
+body .btn-secondary:not([hidden]):hover, body .btn-outline:not([hidden]):hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--page);
+    transform: none;
+    box-shadow: none;
+}
+body .btn-primary:not([hidden]):disabled, body .btn-submit:not([hidden]):disabled, body .btn-buyin:not([hidden]):disabled, body .btn-save:not([hidden]):disabled,
+body .btn-secondary:not([hidden]):disabled, body .btn-outline:not([hidden]):disabled,
+body .btn-primary:not([hidden])[aria-disabled="true"], body .btn-secondary:not([hidden])[aria-disabled="true"] {
+    background: transparent;
+    color: var(--muted);
+    border: 2px dashed var(--rule);
+    cursor: not-allowed;
+    transform: none;
+}
+/* A variant without .btn (a.btn-primary, button.btn-secondary) still gets a
+   button's shape; :where keeps this at the weight of one class. */
+:where(a, button, label, input).btn-primary, :where(a, button, label, input).btn-secondary, :where(a, button, label, input).btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-decoration: none;
+}
+.btn-sm, .btn.btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.75rem; }
 
 /* ---------- Panels ---------- */
 .card { background-color: var(--surface); border: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
@@ -301,7 +446,7 @@ select, input[type="text"], input[type="search"], input[type="number"], textarea
     .tile-card:nth-child(3n) { border-right: 0; }
     .tile-card:nth-child(-n+3) { border-bottom: 1px solid var(--rule); }
     .tile-stat { font-size: 1.3rem; }
-    .tile-title { font-size: 0.62rem; letter-spacing: 0.02em; }
+    .tile-title { font-size: 0.6875rem; letter-spacing: 0; overflow-wrap: anywhere; }
     .tile-label { display: none; }
 }
 @media (min-width: 900px) { .tile-card:last-child { border-right: 0; } }
@@ -485,7 +630,7 @@ main h4 { font-family: var(--font-label); font-weight: 400; letter-spacing: 0.05
 }
 
 /* One chip pattern for filters: square outline, accent fill when on. */
-.filter-chip, .dash-txn-chip, .roster-filter-chip, #leadersToggle {
+.filter-chip, .dash-txn-chip, .roster-filter-chip {
     background: transparent;
     border: 2px solid var(--ink);
     border-radius: 0;
@@ -496,7 +641,7 @@ main h4 { font-family: var(--font-label); font-weight: 400; letter-spacing: 0.05
     box-shadow: none;
 }
 .filter-chip:hover, .dash-txn-chip:hover, .roster-filter-chip:hover { background-color: var(--hover); }
-.filter-chip.active, .dash-txn-chip.active, .roster-filter-chip.active, #leadersToggle.active {
+.filter-chip.active, .dash-txn-chip.active, .roster-filter-chip.active {
     background-color: var(--fill-accent);
     border-color: var(--fill-accent);
     color: var(--on-fill-accent);
@@ -511,7 +656,21 @@ main table thead th {
     font-weight: 400;
     letter-spacing: 0.05em;
 }
-.standings-table th:hover, .standings-table th.sort-active { color: var(--fill-accent); }
+/* Any header cell in a <thead> sits on the band, so its label is always the
+   on-band colour, whatever grey a page stylesheet gave it (.tb-table th,
+   .auc-table th, .player-log-table th ...). Sort arrows and links inside
+   follow. A sortable head's hover/active state may still pick an accent,
+   and it is checked against the band below. class="no-band" opts a cell out. */
+body table thead th:not(.no-band) {
+    background-color: var(--band);
+    color: var(--on-band);
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-style: normal;
+}
+body table thead th:not(.no-band) :is(a, button, i, small, .sort-arrow, .sort-indicator, .sort-icon):not([style]) { color: inherit; }
+body table thead th:not(.no-band):is(.sort-active, .sorted, .active, [aria-sort="ascending"], [aria-sort="descending"]) { color: var(--on-band); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.standings-table th:hover { color: var(--on-band); text-decoration: underline; text-underline-offset: 4px; }
 .standings-table tbody tr.my-team { background-color: var(--highlight-bg); }
 .standings-table td, main table td { border-color: var(--rule); }
 .th-bat-start, .th-pitch-start { border-left-color: rgba(255, 255, 255, 0.25); }
@@ -519,14 +678,45 @@ main table thead th {
 /* Panels are ruled sections, not boxes inside boxes. */
 main section, main .panel { box-shadow: none; }
 
-/* Buttons everywhere: label face, square. */
-main button, main .btn, main input[type="submit"] { font-family: var(--font-label); letter-spacing: 0.04em; }
+/* One button baseline. Any <button> in <main> or in a modal is a square,
+   outlined, label-face control at least 40px tall, with a visible focus
+   ring, even when the markup forgot .btn. Written with :where() so it has
+   no weight: a page class that sets a property always wins.
+   Left alone on purpose: tabs, toggles and switches, colour-picker and
+   theme chips (.tc-*, .tb-swatch), phone-table and Front Office rows
+   (.tx-*, .fo-*), search (.ss-*), the heat-map switch (.heat-*), anything
+   inside a table cell, icon-only and close buttons, steppers, chips and
+   the phone tab bar. */
+:where(main, [class*="modal"], [role="dialog"]) :where(button, input[type="submit"], input[type="button"]):where(:not(
+    [role="tab"], [role="switch"], [role="option"], [class*="tab"], [class*="toggle"], [class*="switch"],
+    [class*="tc-"], [class*="tb-"], [class*="tx-"], [class*="fo-"], [class*="ss-"], [class*="heat-"], [class*="mu-"], [class*="hx-"],
+    [class*="close"], [class*="icon"], [class*="chip"], [class*="swatch"], [class*="counter"], [class*="stepper"],
+    [class*="tog-"], [class*="link"], [class*="caret"], [class*="collapse"], [class*="accordion"], [class*="expand"], [class*="row"], [class*="card"], [class*="item"],
+    .bottom-nav-item, td *, th *
+)) {
+    font-family: var(--font-label);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    min-height: 40px;
+    padding: 8px 14px;
+    background-color: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    cursor: pointer;
+}
+/* Every button, special or not: label face, pointer, a ring you can see. */
+:where(main, [class*="modal"], [role="dialog"]) :where(button, .btn, input[type="submit"]) { font-family: var(--font-label); letter-spacing: 0.04em; cursor: pointer; }
+:where(main, [class*="modal"], [role="dialog"]) :where(button, .btn, a.btn-primary, a.btn-secondary, a.btn-outline, input[type="submit"]):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:where(main, [class*="modal"], [role="dialog"]) :where(button):disabled { cursor: not-allowed; }
 main button i { font-family: "Font Awesome 6 Free"; }
 
-/* Win/loss and risk colours that read on cream as well as on dark. */
-html[data-mode="light"] .td-score .win, html[data-mode="light"] .ip-risk-green { color: #1F7A3D; }
-html[data-mode="light"] .ip-risk-red { color: #B3261E; }
-html[data-mode="light"] .ip-risk-yellow { color: #8A6410; }
+/* Win/loss and risk colours: the text-safe status tokens, every theme. */
+.td-score .win, .ip-risk-green { color: var(--ok-text); }
+.td-score .loss, .ip-risk-red { color: var(--bad-text); }
+.ip-risk-yellow { color: var(--warn-text); }
 html[data-mode="light"] .cat-leader-division { color: #1E5AA8; }
 
 /* Standings matchups */
@@ -538,9 +728,8 @@ html[data-mode="light"] .cat-leader-division { color: #1E5AA8; }
 .balance-grid, .balances-grid { gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
 .balance-card, .balance-item { border: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: transparent; }
 
-/* Small utility buttons that were unstyled browser defaults */
-main button:not([class]) { background: transparent; border: 2px solid var(--ink); color: var(--ink); padding: 5px 10px; cursor: pointer; }
-main button:not([class]):hover { background-color: var(--ink); color: var(--page); }
+/* Buttons with no class of their own invert on hover, like .btn-secondary. */
+main button:not([class]):hover:not(:disabled) { background-color: var(--ink); color: var(--page); }
 
 /* Sideways scroll fixes */
 @media (max-width: 767px) { .constitution-layout, .constitution-container, .constitution-content { max-width: 100%; min-width: 0; overflow-wrap: anywhere; } }
@@ -607,20 +796,7 @@ main button:not([class]):hover { background-color: var(--ink); color: var(--page
 .progress-step.completed .step-circle { background-color: var(--ink); color: var(--page); }
 .progress-line { background-color: var(--ink); height: 2px; }
 .step-header h3, .slot-header h3, .tool-header h3 { font-family: var(--font-title); font-weight: 400; color: var(--ink); font-size: clamp(1.3rem, 4.5vw, 1.8rem); }
-main .btn-primary, main .btn-submit, .btn-buyin {
-    background-color: var(--band);
-    color: var(--on-band);
-    border: 2px solid var(--band);
-    border-radius: 0;
-    font-family: var(--font-label);
-    font-weight: 400;
-    box-shadow: none;
-    opacity: 1;
-}
-main .btn-primary:hover, main .btn-submit:hover, .btn-buyin:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); transform: none; }
-main .btn-primary:disabled, main .btn-submit:disabled { background: transparent; color: var(--muted); border-color: var(--rule); }
-main .btn-secondary { background: transparent; color: var(--ink); border: 2px solid var(--ink); border-radius: 0; font-family: var(--font-label); font-weight: 400; }
-main .btn-secondary:hover { background-color: var(--ink); color: var(--page); transform: none; }
+/* .btn-primary / .btn-submit / .btn-buyin / .btn-secondary: see "Buttons" near the top. */
 .counter-btn { border-radius: 0; border: 2px solid var(--ink); background: transparent; color: var(--ink); }
 .summary-table th { background-color: var(--band); color: var(--on-band); }
 .total-row td { font-family: var(--font-title); font-weight: 400; border-top: 3px solid var(--ink); }
@@ -649,7 +825,6 @@ main h1 + p, main h1 + .sub, main .hint { font-family: var(--font-body); text-tr
 .page-hdr h1 > i { display: none; }
 .page-hdr p, .hint { font-family: var(--font-body); text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 0.95rem; }
 .page-hdr-top { border-bottom: 3px solid var(--ink); padding-bottom: 12px; margin-bottom: 16px; }
-.btn-save { background-color: var(--band); color: var(--on-band); border: 2px solid var(--band); border-radius: 0; font-family: var(--font-label); font-weight: 400; }
 
 /* ============================================
    Home, logged-in manager view (js/home-manager.js)
@@ -756,6 +931,12 @@ a.th-team-abbr:hover {
 .team-roster-card.is-team-page > .team-roster-header[style] .team-name,
 .team-roster-card.is-team-page > .team-roster-header[style] .team-count {
   color: inherit;
+}
+/* The player count on a team banner is an outline in the banner's own text
+   colour: a gold fill behind cream text read at 1.6:1 on some team colours. */
+.team-roster-card.is-team-page > .team-roster-header[style] .team-count {
+  background: transparent;
+  border: 1px solid currentColor;
 }
 @media (max-width: 640px) {
   .team-roster-card.is-team-page > .team-roster-header[style] { padding: 14px 16px; }
@@ -1581,6 +1762,8 @@ table[data-heat-on] .tx-item[data-heat].cat-leader-division { box-shadow: inset 
 }
 @media (prefers-reduced-motion: reduce) {
   .heat-switch-track, .heat-switch-knob { transition: none; }
+}
+
 /* === Throwback themes === */
 /* Past seasons' looks as site themes (js/main.js THROWBACK_THEMES). A
    throwback changes colours and type only: it keeps the flat, square, ruled
@@ -1762,3 +1945,29 @@ main .btn-add-slot:hover, .btn-add-slot:hover { background-color: var(--ink) !im
     text-underline-offset: 2px;
 }
 .lb-slot-link:hover, .lb-slot-link:focus-visible { color: var(--ink); }
+
+/* === Shared foundations === */
+
+/* One phone gutter. The three container classes had 16, 32 and 8/16px. */
+@media (max-width: 767px) {
+    .container, .container-generous, .container-compact { padding-left: var(--gutter); padding-right: var(--gutter); }
+    .container-generous { padding-top: var(--gutter); padding-bottom: var(--gutter); }
+    .site-footer { padding-left: var(--gutter); padding-right: var(--gutter); }
+}
+
+/* Season calendar: a ruled list on the page, not a list inside a box. */
+.card:has(> #seasonDatesContainer) { background: transparent; border: 0; border-top: 1px solid var(--rule); }
+.card:has(> #seasonDatesContainer):hover { border-color: var(--rule); }
+#seasonDatesContainer { padding: 0; }
+
+/* History: links are tap targets on a phone. */
+.hx-links a { display: inline-flex; align-items: center; min-height: 40px; }
+@media (max-width: 767px) {
+    .hx-links { gap: 0 20px; margin-top: 4px; }
+    .hx-links a { font-size: 0.72rem; }
+    .hx-wear { min-height: 40px; }
+}
+
+/* Segmented controls that still paired --primary-red with --text-white for
+   their "on" state: the same ink fill as every other tab. */
+body .draft-type-btn.active, body .team-count-btn.active { background: var(--ink); border-color: var(--ink); color: var(--page); }
