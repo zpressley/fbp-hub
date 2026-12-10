@@ -547,7 +547,7 @@ async function submitAddPlayer() {
         
         const result = await res.json();
         
-        showToast(`✅ ${formData.name} added successfully! UPID: ${result.upid}`, 'success');
+        showToast(`${formData.name} added successfully! UPID: ${result.upid}`, 'success');
         
         // Close modal and refresh
         document.getElementById('addPlayerModal').classList.remove('active');
@@ -674,7 +674,7 @@ function showBulkGraduationModal() {
                         <strong>${p.name}</strong>
                         <span>${p.team || 'FA'} ${p.position || 'N/A'}</span>
                         <span>Owner: ${p.manager || 'Unowned'}</span>
-                        ${isBC ? '<span style="color: #64B5F6; font-weight: 700;">BC</span>' : ''}
+                        ${isBC ? '<span style="color: var(--ink); font-weight: 700;">BC</span>' : ''}
                     </div>
                 `;
             }).join('')}
@@ -682,8 +682,8 @@ function showBulkGraduationModal() {
         ${hasBCProspects && hasNonBCProspects ? `
         <div class="bulk-graduation-options" style="margin-bottom: var(--space-md);">
             <div style="background: rgba(66,165,245,0.1); border: 1px solid rgba(66,165,245,0.3); border-radius: var(--radius-sm); padding: var(--space-md); margin-bottom: var(--space-md);">
-                <i class="fas fa-info-circle" style="color: #64B5F6;"></i>
-                <strong style="color: #64B5F6;">Mixed selection:</strong>
+                <i class="fas fa-info-circle" style="color: var(--ink);"></i>
+                <strong style="color: var(--ink);">Mixed selection:</strong>
                 <span style="color: var(--text-gray); font-size: var(--text-sm);">
                     BC prospects will graduate to TC-BC-1. Non-BC prospects will graduate to the tier you select below.
                 </span>
@@ -698,8 +698,8 @@ function showBulkGraduationModal() {
         ` : hasBCProspects ? `
         <div class="bulk-graduation-options">
             <div style="background: rgba(66,165,245,0.1); border: 1px solid rgba(66,165,245,0.3); border-radius: var(--radius-sm); padding: var(--space-md); margin-bottom: var(--space-md);">
-                <i class="fas fa-star" style="color: #64B5F6;"></i>
-                <strong style="color: #64B5F6;">Blue Chip graduates</strong>
+                <i class="fas fa-star" style="color: var(--ink);"></i>
+                <strong style="color: var(--ink);">Blue Chip graduates</strong>
                 <span style="color: var(--text-gray); font-size: var(--text-sm);">
                     — will receive TC-BC-1 ($5, lasts 2 seasons per Constitution Art. 3 §04.5)
                 </span>
@@ -776,7 +776,7 @@ async function confirmBulkGraduation() {
         
         const result = await res.json();
         
-        showToast(`✅ ${result.count} players graduated`, 'success');
+        showToast(`${result.count} players graduated`, 'success');
         
         document.getElementById('bulkGraduationModal').classList.remove('active');
         clearBulkSelection();
@@ -867,7 +867,7 @@ async function confirmBulkContract() {
         
         const result = await res.json();
         
-        showToast(`✅ ${result.count} contracts updated to ${newContract || '(None)'}`, 'success');
+        showToast(`${result.count} contracts updated to ${newContract || '(None)'}`, 'success');
         
         document.getElementById('bulkContractModal').classList.remove('active');
         clearBulkSelection();
@@ -962,7 +962,7 @@ async function confirmBulkRelease() {
         
         const result = await res.json();
         
-        showToast(`✅ ${result.count} players released`, 'success');
+        showToast(`${result.count} players released`, 'success');
         
         document.getElementById('bulkReleaseModal').classList.remove('active');
         clearBulkSelection();
@@ -1419,7 +1419,7 @@ async function applyWBAdjustment() {
         document.getElementById('wbAdjustmentForm').reset();
         await loadTeamBalances();
         
-        showToast(`✅ $${amount >= 0 ? '+' : ''}${amount} applied to ${team}`, 'success');
+        showToast(`$${amount >= 0 ? '+' : ''}${amount} applied to ${team}`, 'success');
     } catch (err) {
         console.error('WB adjustment error', err);
         showToast(`Adjustment failed: ${err.message}`, 'error');

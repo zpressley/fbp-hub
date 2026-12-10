@@ -158,7 +158,8 @@
         const facts = [];
         if (row) {
             facts.push(['Rank', '#' + row.rank]);
-            facts.push(['Record', row.record]);
+            if (row.live_record) facts.push(['This week', row.live_record]);
+            facts.push(['Season', row.record]);
         }
         if (typeof wb === 'number') facts.push(['WizBucks', '$' + wb]);
         facts.push(['Keepers', String(ctx.keepers.length)]);

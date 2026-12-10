@@ -28,58 +28,45 @@
 
 .dash-empty i { font-size: 1.6rem; }
 
-/* ── Team header ──────────────────────────────────────────────── */
+/* ── Team header: a flat banner in the team's main colour ──────
+   (colour and text colour are set inline by dashboard-tabs.js from the
+   team's palette via themeTextOn(); the fallback is ink on page.) */
 .dash-header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  padding: var(--space-lg) 0 var(--space-md);
-  border-bottom: 2px solid var(--team-primary, var(--box));
+  justify-content: flex-start;
+  gap: 12px 18px;
+  padding: 16px 18px;
   margin-bottom: var(--space-lg);
-  gap: var(--space-md);
+  background: var(--ink);
+  color: var(--page);
 }
 
-.dash-team-info { flex: 1; min-width: 0; }
+.dash-team-mark { flex: none; display: flex; }
+.dash-team-mark:empty { display: none; }
+.dash-team-info { flex: 1 1 200px; min-width: 0; }
 
-.dash-team-name {
-  font-family: var(--font-hero);
-  font-weight: 900;
-  font-size: var(--text-xl);
-  color: var(--team-primary, var(--primary-red));
-  letter-spacing: 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.dash-team-name { color: inherit; overflow-wrap: anywhere; }
 
 .dash-team-meta {
-  font-family: var(--font-label);
-  font-size: .8rem;
-  color: var(--muted);
-  letter-spacing: .5px;
+  font-family: var(--font-body);
+  font-size: .9rem;
+  color: inherit;
   margin-top: 2px;
 }
 
-.dash-matchup-badge {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.dash-matchup-rec {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: var(--text-lg);
-  color: var(--text-white);
-}
+.dash-facts { flex: 0 1 auto; }
+.dash-facts a { color: inherit; text-decoration: none; }
+.dash-facts a:hover { text-decoration: underline; }
 
 .dash-matchup-vs {
-  font-family: var(--font-label);
-  font-size: .78rem;
-  color: var(--muted);
+  flex: 1 1 100%;
+  font-family: var(--font-body);
+  font-size: .9rem;
+  color: inherit;
 }
+.dash-matchup-vs:empty { display: none; }
 
 /* ── Tab bar ──────────────────────────────────────────────────── */
 .dash-tabs {
@@ -98,13 +85,14 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 11px 6px;
+  padding: 0 6px;
+  min-height: 44px;
   background: transparent;
   border: none;
   color: var(--muted);
   font-family: var(--font-label);
   font-weight: 700;
-  font-size: .75rem;
+  font-size: .78rem;
   letter-spacing: .4px;
   text-transform: uppercase;
   cursor: pointer;
@@ -116,13 +104,13 @@
 .dash-tab i { font-size: .85rem; }
 
 .dash-tab.active {
-  color: var(--text-white);
+  color: var(--ink);
   border-bottom-color: var(--team-primary, var(--box));
   background: var(--hover);
 }
 
 .dash-tab:hover:not(.active) {
-  color: var(--text-white);
+  color: var(--ink);
   background: var(--hover);
 }
 
@@ -132,7 +120,7 @@
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   border: 1px solid var(--rule);
   border-top: none;
-  background: var(--bg-charcoal);
+  background: transparent;
   margin-bottom: var(--space-xl);
   transition: height .28s cubic-bezier(.4,0,.2,1);
 }
@@ -184,13 +172,14 @@
   align-items: center;
   gap: 6px;
   margin-top: var(--space-md);
-  padding: 8px 14px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
+  padding: 0 14px;
+  min-height: 40px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
   font-family: var(--font-label);
-  font-weight: 700;
-  font-size: .75rem;
+  font-weight: 400;
+  font-size: .78rem;
   text-transform: uppercase;
   letter-spacing: .4px;
   text-decoration: none;
@@ -198,19 +187,16 @@
 }
 
 .dash-link-btn:hover {
-  color: var(--text-white);
-  border-color: var(--rule);
-  background: var(--hover);
+  color: var(--page);
+  background: var(--ink);
 }
 
 /* ── WizBucks bar ──────────────────────────────────────────────── */
 .dash-wb-row {
   display: flex;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
   margin-bottom: var(--space-md);
-  overflow: hidden;
 }
 
 .dash-wb-cell {
@@ -218,31 +204,32 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 9px 12px;
+  padding: 9px 12px 9px 0;
   border-right: 1px solid var(--rule);
 }
 
+.dash-wb-cell + .dash-wb-cell { padding-left: 12px; }
 .dash-wb-cell:last-child { border-right: none; }
 
 .dash-wb-label {
   font-family: var(--font-label);
-  font-weight: 700;
-  font-size: .6rem;
-  letter-spacing: .7px;
+  font-weight: 400;
+  font-size: .72rem;
+  letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--kicker);
 }
 
 .dash-wb-val {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: .95rem;
-  color: var(--text-white);
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  color: var(--ink);
 }
 
-.dash-wb-val.purple { color: #a78bfa; }
-.dash-wb-val.red    { color: var(--primary-red); }
-.dash-wb-val.green  { color: #22c55e; }
+.dash-wb-val.red    { color: var(--bad-text, var(--text-accent)); }
+.dash-wb-val.green  { color: var(--ok-text, var(--text-accent2)); }
 
 /* ── Compact "no bids" state ────────────────────────────────────── */
 .dash-bids-empty .dash-empty {
@@ -255,42 +242,52 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 0;
+  min-height: 40px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--rule);
-  font-family: var(--font-label);
-  font-size: .88rem;
+  font-family: var(--font-body);
+  font-size: .92rem;
 }
 
 .dash-bid-row:last-child { border-bottom: none; }
 
-.dash-bid-name { flex: 1; color: var(--text-white); font-weight: 700; }
+.dash-bid-name { flex: 1; min-width: 0; color: var(--ink); font-weight: 600; }
 .dash-bid-type {
-  font-family: var(--font-mono);
-  font-size: .7rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
+  font-family: var(--font-label);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  padding: 1px 6px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
 }
 
-.dash-bid-type.ob {
-  background: rgba(34,197,94,.15);
-  color: #22c55e;
-}
-
-.dash-bid-type.cb {
-  background: rgba(245,158,11,.15);
-  color: #f59e0b;
-}
+.dash-bid-type.ob { border-color: var(--ink); }
+.dash-bid-type.cb { background: var(--fill-accent); border-color: var(--fill-accent); color: var(--on-fill-accent); }
 
 .dash-bid-amount {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 700;
-  font-size: .9rem;
-  color: var(--text-white);
+  font-size: .95rem;
+  color: var(--ink);
 }
 
-.dash-bid-win  { color: #22c55e; }
+.dash-bid-win  { color: var(--ok-text, var(--text-accent2)); }
 .dash-bid-lose { color: var(--muted); }
+
+/* The auction phase line on the Auction tab: a plain ruled notice, no
+   coloured edge and no roundel (auction.css styles the full portal). */
+#dashPanel1 .auc-phase-banner {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 0 10px;
+  margin-bottom: var(--space-md);
+}
+#dashPanel1 .auc-phase-icon { display: none; }
+#dashPanel1 .auc-phase-title { font-family: var(--font-title); font-weight: 400; font-size: 1.2rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+#dashPanel1 .auc-phase-sub { font-family: var(--font-body); font-size: .9rem; color: var(--muted); }
 
 /* ── Transaction filter chips ──────────────────────────────────── */
 .dash-txn-filter-bar {
@@ -301,7 +298,8 @@
 }
 
 .dash-txn-chip {
-  padding: 4px 10px;
+  min-height: 40px;
+  padding: 0 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--rule);
   background: transparent;
@@ -317,13 +315,13 @@
 
 .dash-txn-chip:hover {
   border-color: var(--rule);
-  color: var(--text-white);
+  color: var(--ink);
 }
 
 .dash-txn-chip.active {
-  background: var(--primary-red);
-  border-color: var(--box);
-  color: #fff;
+  background: var(--band);
+  border-color: var(--band);
+  color: var(--on-band);
 }
 
 /* ── Draft board panel ─────────────────────────────────────────── */
@@ -335,7 +333,8 @@
 
 .dash-board-type-btn {
   flex: 1;
-  padding: 7px;
+  min-height: 40px;
+  padding: 0 7px;
   background: transparent;
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
@@ -350,9 +349,9 @@
 }
 
 .dash-board-type-btn.active {
-  background: var(--hover);
-  border-color: var(--rule);
-  color: var(--text-white);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--page);
 }
 
 .dash-board-controls {
@@ -366,10 +365,11 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  color: var(--text-white);
-  font-family: var(--font-label);
-  font-size: .88rem;
-  padding: 7px 10px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: .92rem;
+  min-height: 40px;
+  padding: 0 10px;
 }
 
 .dash-board-search:focus {
@@ -378,11 +378,12 @@
 }
 
 .dash-board-save-btn {
-  padding: 7px 14px;
+  min-height: 40px;
+  padding: 0 14px;
   background: transparent;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  color: var(--primary-red);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
   font-family: var(--font-label);
   font-weight: 700;
   font-size: .78rem;
@@ -423,11 +424,9 @@
 }
 
 .dash-board-count {
-  font-family: var(--font-mono);
-  background: var(--hover);
-  border-radius: var(--radius-pill);
-  padding: 0 6px;
-  font-size: .68rem;
+  font-family: var(--font-body);
+  padding: 0 4px;
+  font-size: .72rem;
   color: var(--muted);
 }
 
@@ -449,10 +448,10 @@
 .dash-board-item:last-child { border-bottom: none; }
 
 .dash-board-rank {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 700;
-  font-size: .75rem;
-  color: var(--accent-yellow);
+  font-size: .78rem;
+  color: var(--muted);
   min-width: 22px;
   text-align: right;
 }
@@ -462,12 +461,12 @@
   font-family: var(--font-label);
   font-weight: 700;
   font-size: .88rem;
-  color: var(--text-white);
+  color: var(--ink);
 }
 
 .dash-board-pos {
-  font-family: var(--font-mono);
-  font-size: .68rem;
+  font-family: var(--font-label);
+  font-size: .72rem;
   color: var(--muted);
 }
 
@@ -494,20 +493,20 @@
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   color: var(--muted);
-  width: 22px;
-  height: 22px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: .7rem;
+  font-size: .8rem;
   cursor: pointer;
   flex-shrink: 0;
   transition: all .12s;
 }
 
 .dash-avail-add:hover {
-  border-color: var(--box);
-  color: var(--primary-red);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 /* ── Quick Actions (FLEX WRAP BUTTONS) ──────────────────── */
@@ -526,7 +525,7 @@
 }
 
 #dashQASection .dash-qa-label {
-  font-size: .6rem;
+  font-size: .72rem;
   padding-bottom: 3px;
   margin-bottom: 5px;
 }
@@ -537,13 +536,14 @@
 }
 
 #dashQASection .dash-qa-tile {
-  padding: 4px 10px;
-  font-size: .72rem;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: .78rem;
   gap: 5px;
 }
 
 #dashQASection .dash-qa-tile i {
-  font-size: .65rem;
+  font-size: .72rem;
 }
 
 .dash-qa-label {
@@ -562,12 +562,12 @@
 }
 
 .dash-preseason-badge {
-  font-family: var(--font-mono);
-  font-size: .6rem;
+  font-family: var(--font-body);
+  font-size: .72rem;
   letter-spacing: .3px;
-  color: #f59e0b;
-  background: rgba(245,158,11,.12);
-  border: 1px solid rgba(245,158,11,.3);
+  color: var(--warn-text, var(--kicker));
+  background: transparent;
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   padding: 2px 6px;
 }
@@ -588,7 +588,7 @@
   font-family: var(--font-label);
   font-weight: 700;
   font-size: .8rem;
-  color: var(--text-white);
+  color: var(--ink);
   cursor: pointer;
   transition: all .15s;
   text-decoration: none;
@@ -635,7 +635,7 @@
 
 .dash-notes-private {
   font-family: var(--font-label);
-  font-size: .62rem;
+  font-size: .72rem;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -647,9 +647,9 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  color: var(--text-white);
-  font-family: var(--font-label);
-  font-size: .88rem;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: .92rem;
   padding: 9px 10px;
   resize: vertical;
   min-height: 80px;
@@ -671,17 +671,18 @@
 }
 
 .dash-notes-count {
-  font-family: var(--font-mono);
-  font-size: .65rem;
+  font-family: var(--font-label);
+  font-size: .72rem;
   color: var(--muted);
 }
 
 .dash-notes-save {
-  padding: 5px 12px;
+  min-height: 40px;
+  padding: 0 14px;
   background: transparent;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
   font-family: var(--font-label);
   font-weight: 700;
   font-size: .72rem;
@@ -695,61 +696,55 @@
 
 .dash-notes-save:hover {
   border-color: var(--rule);
-  color: var(--text-white);
+  color: var(--ink);
 }
 
 /* ── Responsive ────────────────────────────────────────────────── */
 @media (max-width: 767px) {
-  /* Crush container padding on the dashboard page */
+  /* Same 16px gutter as every other page. */
   #dashboardApp.container-generous {
-    padding: 6px;
+    padding: 16px;
   }
 
-  .dash-header {
-    padding: var(--space-sm) 0 var(--space-xs);
-  }
+  .dash-header { padding: 14px 16px; gap: 10px 14px; }
+  .dash-facts { flex: 1 1 100%; }
 
   .dash-tab {
-    font-size: .68rem;
-    padding: 10px 2px;
+    font-size: .72rem;
+    padding: 0 2px;
     gap: 4px;
-    flex-direction: column;
   }
+  .dash-tab i { display: none; }
 
-  .dash-panels-outer {
-    border-radius: 0;
-    border-left: none;
-    border-right: none;
-    margin-left: -6px;
-    margin-right: -6px;
-    width: calc(100% + 12px);
-  }
-
-  .dash-tabs {
-    border-radius: 0;
-    margin-left: -6px;
-    margin-right: -6px;
-    width: calc(100% + 12px);
-  }
-
-  .dash-qa-section {
-    margin-left: -6px;
-    margin-right: -6px;
-    width: calc(100% + 12px);
-    border-radius: 0;
-    border-left: none;
-    border-right: none;
-  }
-
-  #dashPanel0 {
-    padding: 0;
-  }
+  #dashPanel0 { padding: 0; }
 
   #dashPanel1,
   #dashPanel2,
   #dashPanel3 {
-    padding: var(--space-xs) 4px;
+    padding: var(--space-md) 0;
   }
+}
 
-  .dash-team-name { font-size: var(--text-lg); }
+/* ── Overrides that must beat the shared layer (css/hub31.css) ─────
+   Kept here, scoped to the page, rather than appended to hub31. */
+#dashboardApp .dash-header { border-bottom: 0; padding: 16px 18px; margin-bottom: 18px; align-items: center; justify-content: flex-start; }
+#dashboardApp .dash-header .dash-kicker,
+#dashboardApp .dash-header .dash-team-meta,
+#dashboardApp .dash-header .dash-matchup-rec,
+#dashboardApp .dash-header h2.dash-team-name { color: inherit; }
+#dashboardApp .dash-header .hm-kicker,
+#dashboardApp .dash-header .hm-facts dt { opacity: 1; font-size: .72rem; }
+#dashboardApp .dash-header .dash-team-name { font-size: clamp(1.6rem, 6.5vw, 2.6rem); margin: 0; }
+#dashboardApp .dash-header .hm-facts dd a { color: inherit; }
+/* The team mark sits on the team colour: give it a thin keyline in the text colour. */
+#dashboardApp .dash-header .team-mark { box-shadow: 0 0 0 2px currentColor; }
+/* The desk's primary action matches Home's "needs you" button: cardinal band. */
+#dashboardApp .fo-cta {
+  background: var(--band); color: var(--on-band); border-color: var(--band);
+  min-height: 40px; display: inline-flex; align-items: center; font-size: .8rem; letter-spacing: .05em;
+}
+#dashboardApp .fo-tag { font-size: .6875rem; }
+#dashboardApp .lb-slot-link { font-size: .6875rem; }
+@media (max-width: 767px) {
+  #dashboardApp .dash-header { padding: 14px 16px; }
 }

@@ -219,11 +219,11 @@
     const phase   = auc?.phase || 'off_week';
 
     const cfgs = {
-      ob_window:  { cls:'phase-ob',    title:'🟢 OB Window Open',       sub:'Mon 3pm – Tue EOD ET · Min $10' },
-      cb_window:  { cls:'phase-cb',    title:'🟡 Challenge Bid Window',  sub:'Wed – Fri 9pm ET · Min high +$5' },
-      ob_final:   { cls:'phase-match', title:'🟣 Match / Forfeit Window', sub:'Saturday · OB managers decide' },
-      processing: { cls:'phase-proc',  title:'🔵 Processing Results',    sub:'Sunday · Transactions page will update' },
-      off_week:   { cls:'phase-off',   title:'No Auction This Week',     sub:'Opens Monday 3pm ET' },
+      ob_window:  { cls:'phase-ob',    title:'Opening bids are open',   sub:'Mon 3pm – end of day Tue ET · Min $10' },
+      cb_window:  { cls:'phase-cb',    title:'Challenge bids are open', sub:'Wed 12am – Fri 9pm ET · Min high +$5' },
+      ob_final:   { cls:'phase-match', title:'Match or forfeit',        sub:'Sat – Sun 10am ET · Opening bidders decide' },
+      processing: { cls:'phase-proc',  title:'Processing results',      sub:'Sunday · Transactions page will update' },
+      off_week:   { cls:'phase-off',   title:'No auction this week',    sub:'Opens Monday 3pm ET' },
     };
     const cfg = cfgs[phase] || cfgs.off_week;
 
@@ -736,21 +736,40 @@
     const vsEl   = document.getElementById('dashMatchupVs');
 
     if (nameEl) nameEl.textContent = _team?.name || _team?.abbreviation || '—';
-    const wb = getWBBalance(abbr);
-    const wbStr = wb !== 0 ? ` · WB: $${wb}` : '';
-    if (metaEl) metaEl.textContent = `${abbr || ''} · FBP 2026${wbStr}`;
+    if (metaEl) metaEl.textContent = `${abbr || ''} · FBP 2026`;
+
+    // A manager's own space wears the team's colours: a flat banner in the
+    // team's main colour, text picked for contrast, and the team mark.
+    const header = document.getElementById('dashHeader');
+    const primary = window.FBPHub?.data?.teamColors?.[abbr]?.primary;
+    if (header && primary && /^#[0-9a-f]{6}$/i.test(primary) && typeof themeTextOn === 'function') {
+      header.style.background = primary;
+      header.style.color = themeTextOn(primary);
+    }
+    const markEl = document.getElementById('dashTeamMark');
+    if (markEl && abbr && typeof teamLogoHTML === 'function') markEl.innerHTML = teamLogoHTML(abbr, 56);
+
+    // CRITICAL: WizBucks balance comes from the wallet (see CRITICAL_RULES.md)
+    const wallet = window.FBPHub?.data?.wizbucks;
+    const wbEl = document.getElementById('dashWbFact');
+    if (wbEl) wbEl.textContent = (wallet && typeof wallet[_team?.name] === 'number') ? `$${wallet[_team.name]}` : `$${getWBBalance(abbr)}`;
 
     try {
       const standings = await fetchJ('standings.json');
       if (standings?.standings) {
         const entry = standings.standings.find(s => String(s.team).toUpperCase() === (abbr || '').toUpperCase());
         if (entry) {
-          // Show live record (W-L-T this week) as a link to standings
+          // This week's W-L-T and the season record, both labelled, both
+          // linking to the standings.
           if (recEl) {
-            recEl.innerHTML = `<a href="standings.html" style="color:inherit;text-decoration:none;">${entry.live_record || entry.record || '—'}</a>`;
+            recEl.innerHTML = `<a href="standings.html">${esc(entry.live_record || '—')}</a>`;
+          }
+          const seasonEl = document.getElementById('dashSeasonRec');
+          if (seasonEl) {
+            seasonEl.innerHTML = `<a href="standings.html">${esc(entry.record || '—')}</a>`;
           }
           if (vsEl) {
-            vsEl.textContent = entry.opponent ? `vs ${entry.opponent} · ${entry.score}-${entry.opponent_score}` : '';
+            vsEl.textContent = entry.opponent ? `This week vs ${entry.opponent} · ${entry.score}-${entry.opponent_score}` : '';
           }
         }
       }

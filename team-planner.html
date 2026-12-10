@@ -10,10 +10,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#EF3E42">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=20260829161541">
-  <link rel="stylesheet" href="css/team-planner.css?v=20260829161541">
+  <link rel="stylesheet" href="css/team-planner.css?v=20261211">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261210">
     <script src="js/theme-boot.js?v=20261210"></script>
@@ -159,19 +157,17 @@
 </nav>
 
 <!-- ── Main Content ───────────────────────────────────────────────────────── -->
-<div class="app">
+<main class="container app">
 
-  <div class="page-hdr">
-    <div class="page-hdr-top">
-      <div>
-        <h1><i class="fas fa-drafting-compass"></i> Team Planner</h1>
-        <p>Plan your whole roster for next season · Add any real player, pick, or prospect from the league · Not contingent on what you currently own</p>
-      </div>
+  <div class="page-header tp-header">
+    <div>
+      <h2>Team Planner</h2>
+      <p class="page-subtitle">Plan your whole roster for next season · Add any real player, pick, or prospect from the league · Not contingent on what you currently own</p>
+    </div>
       <div class="save-block">
         <button class="btn-save" id="btnSaveTop" onclick="savePlan()"><i class="fas fa-floppy-disk"></i> Save plan</button>
         <span class="saved-meta" id="savedMetaTop">Not saved yet</span>
       </div>
-    </div>
   </div>
 
   <div class="controls-bar">
@@ -188,13 +184,13 @@
         <button class="m-tab" id="modeTabPad" onclick="setMode('pad')">PAD</button>
       </div>
     </div>
-    <span class="hint">No login required — open to plan any team.</span>
+    <span class="hint" id="noLoginHint">No login required — open to plan any team.</span>
   </div>
 
   <div class="summary-bar" id="kapSummaryBar">
-    <div class="stat-card"><div class="lbl">Taxable spend</div><div class="val" id="sumTaxable">$0</div></div>
-    <div class="stat-card"><div class="lbl">Tax-free spend</div><div class="val" id="sumTaxfree">$0</div></div>
-    <div class="stat-card"><div class="lbl">Total WB spend</div><div class="val" id="sumTotal">$0</div></div>
+    <div class="stat-card"><div class="lbl">Taxable</div><div class="val" id="sumTaxable">$0</div></div>
+    <div class="stat-card"><div class="lbl">Tax-free</div><div class="val" id="sumTaxfree">$0</div></div>
+    <div class="stat-card"><div class="lbl">Total spend</div><div class="val" id="sumTotal">$0</div></div>
     <div class="stat-card" id="bracketCard"><div class="lbl">Tax bracket</div><div class="val" id="sumBracket">—</div></div>
     <div class="stat-card"><div class="lbl">WB balance</div><div class="val" id="sumWbBalance">$0</div></div>
   </div>
@@ -219,19 +215,19 @@
       </div>
     </div>
 
-    <div class="acc-section" id="accPicks" style="margin-top:12px">
+    <div class="acc-section" id="accPicks">
       <div class="section-hdr acc-hdr" onclick="toggleAccSection('accPicks')">
         <h3><i class="fas fa-ticket"></i> Draft picks <span class="count-badge" id="picksSummaryBadge">29</span></h3>
         <button class="btn-add" onclick="event.stopPropagation(); openPickPicker()"><i class="fas fa-magnifying-glass"></i> Add pick</button>
         <i class="fas fa-chevron-down acc-chev"></i>
       </div>
       <div class="acc-content">
-        <p class="hint" style="margin:4px 0 10px">Projected: one pick per round — next year's draft hasn't happened, so nothing's been traded yet. Use "Add pick" to model acquiring one, or the × on a pick to model trading it away.</p>
+        <p class="hint">Projected: one pick per round — next year's draft hasn't happened, so nothing's been traded yet. Use "Add pick" to model acquiring one, or the × on a pick to model trading it away.</p>
         <div class="picks-grid" id="picksGrid"></div>
       </div>
     </div>
 
-    <div class="acc-section" id="accWB" style="margin-top:12px">
+    <div class="acc-section" id="accWB">
       <div class="section-hdr acc-hdr" onclick="toggleAccSection('accWB')">
         <h3><i class="fas fa-sack-dollar"></i> WizBucks adjustment <span class="count-badge" id="wbAdjustBadge">$0</span></h3>
         <i class="fas fa-chevron-down acc-chev"></i>
@@ -255,7 +251,7 @@
             <button class="bracket-btn" data-bracket="elimination" onclick="setProjectedBracket('elimination')">Elimination</button>
           </div>
           <div class="wb-projection-result" id="wbProjectionResult">
-            <div class="hint" style="align-self:auto">Pick a projected finish above to preview next year's potential PAD and KAP allotment.</div>
+            <div class="hint">Pick a projected finish above to preview next year's potential PAD and KAP allotment.</div>
           </div>
         </div>
       </div>
@@ -284,7 +280,7 @@
           </div>
         </div>
 
-        <div class="acc-section" id="accSlots" style="margin-top:12px">
+        <div class="acc-section" id="accSlots">
           <div class="section-hdr acc-hdr" onclick="toggleAccSection('accSlots')">
             <h3><i class="fas fa-lock"></i> Draft slots <span class="count-badge" id="slotsSummaryBadge">0</span></h3>
             <i class="fas fa-chevron-down acc-chev"></i>
@@ -325,12 +321,12 @@
     <span class="saved-meta" id="savedMetaBottom">Not saved yet</span>
   </div>
 
-</div><!-- /app -->
+</main><!-- /app -->
 
 <!-- ── Player / Prospect Picker Modal ───────────────────────────────────── -->
 <div class="tp-modal-overlay" id="playerPickerModal">
   <div class="tp-modal">
-    <button class="tp-modal-close" onclick="closePlayerPicker()">✕</button>
+    <button class="tp-modal-close" onclick="closePlayerPicker()" aria-label="Close">&times;</button>
     <div class="tp-modal-title" id="pickerTitle">Add real player</div>
     <div class="tp-modal-filters">
       <input type="text" id="pickerSearch" placeholder="Search by name..." oninput="filterPlayerPicker()">
@@ -344,7 +340,7 @@
 <!-- ── Pick Picker Modal ─────────────────────────────────────────────────── -->
 <div class="tp-modal-overlay" id="pickPickerModal">
   <div class="tp-modal">
-    <button class="tp-modal-close" onclick="closePickPicker()">✕</button>
+    <button class="tp-modal-close" onclick="closePickPicker()" aria-label="Close">&times;</button>
     <div class="tp-modal-title">Add pick (hypothetical)</div>
     <div class="tp-modal-filters">
       <select id="pickPickerTeamFilter" onchange="filterPickPicker()"><option value="">All teams</option></select>
@@ -390,7 +386,7 @@
 <script src="js/main.js?v=20261210"></script>
 <script src="js/site-search.js?v=20261209"></script>
 <script src="js/auth.js?v=20260829161541"></script>
-<script src="js/team-planner.js?v=20260829161541"></script>
+<script src="js/team-planner.js?v=20261211"></script>
 
 </body>
 </html>

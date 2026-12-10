@@ -258,7 +258,7 @@
       <button class="lb-season-btn${c24}" data-season="2024">2024</button>
       <button class="lb-season-btn${c25}" data-season="2025">2025</button>
       <button class="lb-season-btn${c26}" data-season="2026">2026</button>
-      <span class="lb-save-indicator" id="lbSaveIndicator" style="opacity:0;color:#22c55e;font-size:0.8rem;margin-left:12px;transition:opacity 0.3s ease;">
+      <span class="lb-save-indicator" id="lbSaveIndicator" style="opacity:0;">
         <i class="fas fa-check-circle"></i> Saved
       </span>
     </div>`;
@@ -586,12 +586,12 @@
     for (const [type, list] of Object.entries(groups)) {
       if (list.length === 0) continue;
       html += `<div class="lb-farm-group">`;
-      html += `  <div class="lb-farm-hdr ${type}">${type.toUpperCase()} <span class="lb-farm-count">(${list.length})</span></div>`;
+      html += `  <div class="lb-farm-hdr ${type}">${{ bc: 'Blue Chip', pc: 'Purchased', dc: 'Development' }[type]} (${type.toUpperCase()}) <span class="lb-farm-count">${list.length}</span></div>`;
       html += `  <div class="lb-farm-players">`;
       for (const p of list) {
         html += `<div class="lb-farm-row">`;
         html += `  <span class="lb-farm-pos">${esc(p.position || '')}</span>`;
-        html += `  <span class="lb-farm-name">${esc(p.name)}</span>`;
+        html += `  <span class="lb-farm-name">${typeof window.playerLinkHTML === 'function' ? window.playerLinkHTML(p) : esc(p.name)}</span>`;
         html += `  <span class="lb-farm-org">${esc(p.team || '')}</span>`;
         if (p.pipeline_rank) html += `  <span class="lb-farm-rank">${esc(p.pipeline_rank)}</span>`;
         html += `</div>`;

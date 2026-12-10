@@ -257,17 +257,12 @@
     border-color: var(--box);
 }
 
+/* The lineup sits straight on the page: no box around the ruled rows. */
 .roster-preview {
-    background-color: var(--bg-charcoal);
-    border: var(--border-width) solid var(--rule);
-    border-radius: var(--radius-md);
-    padding: var(--space-sm) var(--space-md);
-}
-
-@media (min-width: 768px) {
-  .roster-preview {
-    padding: var(--space-md) var(--space-lg);
-  }
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
 }
 
 /* Depth Chart Roster Layout (FanGraphs Style) */
@@ -346,7 +341,7 @@
  * - FC (Franchise): primary red
  * - Rookie TC (R / R-*, TC-R): legacy blue
  */
-.dash-roster-status.tc { color: #FFFFFF; }
+.dash-roster-status.tc { color: var(--ink); }
 .dash-roster-status.vc { color: var(--accent-yellow); }
 .dash-roster-status.fc { color: var(--primary-red); }
 .dash-roster-status.rookie { color: var(--legacy-blue); }
