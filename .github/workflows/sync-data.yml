@@ -156,6 +156,9 @@ jobs:
           download_file "draft_order_2026.json" || FAILED=$((FAILED + 1))
           # Team colors (global Settings)
           download_file "team_colors.json" || FAILED=$((FAILED + 1))
+          # Team logos and each manager's website theme (global Settings)
+          download_file "team_logos.json" || FAILED=$((FAILED + 1))
+          download_file "site_theme.json" || FAILED=$((FAILED + 1))
           # UPID reference DB + MLB team map, used by admin-enhanced.js —
           # previously never synced by any mechanism, drifted stale
           # (confirmed hub's upid_database.json was ~145KB behind bot repo)

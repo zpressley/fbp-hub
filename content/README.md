@@ -30,8 +30,7 @@ The look of each season (colours and fonts) comes from `brand/themes.json`.
 
 ## team-logos.json
 
-League-wide team logos: `{ "WAR": "content/logos/WAR.png" }`. Until the bot
-accepts logo uploads (`POST /api/settings/team-logo` with `{ "image": "<data URL>" }`),
-a logo uploaded on the settings page is kept on that manager's device only;
-add the file here to show it to everyone. A team with no logo gets a circle
-in its main colour.
+Hand-added team logos: `{ "WAR": "content/logos/WAR.png" }`. Normally a
+manager uploads a logo on the settings page and the bot stores it in
+`data/team_logos.json`; use this file only to set one by hand. A team with
+no logo gets a circle in its main colour.

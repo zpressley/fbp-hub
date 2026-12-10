@@ -333,7 +333,10 @@ function setupLogoInput() {
             const w = img.width * scale, h = img.height * scale;
             ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
             URL.revokeObjectURL(url);
-            tc.logo = canvas.toDataURL('image/png');
+            // WebP keeps the file small; browsers that cannot write it return PNG.
+            const out = canvas.toDataURL('image/webp', 0.9);
+            if (out.length > 380000) { showToast('That logo is too detailed to save. Try a simpler image.', 'error'); return; }
+            tc.logo = out;
             tc.logoChanged = true;
             updatePreview();
         };
@@ -408,7 +411,7 @@ async function saveTeamColors() {
                 shared = r.ok;
             } catch (e) { shared = false; }
             tc.logoChanged = false;
-            if (!shared) logoNote = ' Your logo is saved on this device only for now.';
+            if (!shared) logoNote = ' Your logo could not be sent to the league, so it is saved on this device only.';
         }
 
         showToast('Team colours saved.' + logoNote, 'success');

@@ -1039,12 +1039,15 @@ FBPHub.loadTeamColors = async function() {
 
     FBPHub.data.teamColors = merged;
 
-    // Team logos: content/team-logos.json (league-wide) + this device's uploads.
+    // Team logos: content/team-logos.json (hand-added), data/team_logos.json
+    // (uploaded through the bot) + this device's uploads.
     let logos = {};
-    try {
-        const r = await fetch('content/team-logos.json');
-        if (r.ok) logos = await r.json();
-    } catch (e) { /* no logos yet */ }
+    for (const src of ['content/team-logos.json', `${FBPHub.config.dataPath}team_logos.json`]) {
+        try {
+            const r = await fetch(src);
+            if (r.ok) Object.assign(logos, await r.json());
+        } catch (e) { /* no logos yet */ }
+    }
     try {
         Object.assign(logos, JSON.parse(localStorage.getItem('team_logos') || '{}'));
     } catch (e) { /* ignore */ }
