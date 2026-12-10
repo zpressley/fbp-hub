@@ -316,7 +316,7 @@
     font-family: var(--font-subhead);
     font-weight: 600;
     margin-bottom: var(--space-sm);
-    color: var(--primary-red);
+    color: var(--kicker);
     font-size: var(--text-sm);
     letter-spacing: 1px;
 }
