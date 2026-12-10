@@ -840,11 +840,11 @@ main h1 + p, main h1 + .sub, main .hint { font-family: var(--font-body); text-tr
     justify-content: space-between;
     gap: 14px 28px;
 }
-.hm-kicker { font-family: var(--font-label); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+.hm-kicker { font-family: var(--font-label); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
 main h2.hm-team { font-family: var(--font-title); font-weight: 400; font-size: clamp(1.7rem, 7vw, 2.8rem); line-height: 1.02; color: inherit; margin: 2px 0 0; }
 .hm-facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
 .hm-facts div { min-width: 0; }
-.hm-facts dt { font-family: var(--font-label); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+.hm-facts dt { font-family: var(--font-label); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .hm-facts dd { font-family: var(--font-title); font-size: 1.35rem; line-height: 1.1; margin: 0; }
 main h3.hm-h { font-family: var(--font-title); font-weight: 400; font-size: 1.35rem; margin: 0; color: var(--ink); }
 .hm-count { font-family: var(--font-label); font-size: 0.8rem; background: var(--fill-accent); color: var(--on-fill-accent); padding: 2px 8px; vertical-align: middle; }
