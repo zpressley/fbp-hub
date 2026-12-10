@@ -342,7 +342,7 @@ function showBuyinConfirmationModal(round, cost, kapBalance, pickNumber = null) 
             </div>
             <div class="modal-body">
                 <div class="modal-warning">
-                    <strong>⚠️ This purchase is immediate and NON-REFUNDABLE</strong>
+                    <strong>This purchase is immediate and cannot be refunded</strong>
                     <p>The buy-in will be purchased now, not when you submit KAP.</p>
                 </div>
                 
@@ -365,7 +365,7 @@ function showBuyinConfirmationModal(round, cost, kapBalance, pickNumber = null) 
                 
                 ${kapBalance < cost ? `
                     <div class="modal-error">
-                        <strong>❌ Insufficient WizBucks</strong>
+                        <strong>Not enough WizBucks</strong>
                         <p>You need $${cost} but only have $${kapBalance} available.</p>
                     </div>
                 ` : ''}

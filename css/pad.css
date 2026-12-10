@@ -615,20 +615,7 @@
 }
 
 .btn-add-slot {
-    width: 100%;
     justify-content: center;
-    background-color: #1E88C7 !important;
-    color: #ffffff !important;
-    border: none;
-    border-radius: var(--radius-md);
-    font-weight: 700;
-    /* Make the button feel more substantial for this high-impact action */
-    padding: var(--space-lg) var(--space-2xl);
-    font-size: var(--text-base);
-}
-
-.btn-add-slot:hover {
-    transform: scale(1.03);
 }
 
 /* Info Banner */
@@ -817,17 +804,8 @@
 }
 
 .btn-submit {
-    background-color: var(--band) !important;
-    color: var(--on-band) !important;
-    font-size: var(--text-lg) !important;
-    padding: var(--space-lg) var(--space-2xl) !important;
     flex: 1;
     max-width: 100%;
-}
-
-.btn-submit:hover {
-    background-color: var(--band) !important;
-    color: var(--on-band);
 }
 
 /* Confirmation Modal */
@@ -1269,8 +1247,8 @@ main .btn-add-slot, main .btn-primary.btn-add-slot {
     width: auto;
     min-height: 44px;
     padding: 8px 18px;
-    background-color: var(--band) !important;
-    color: var(--on-band) !important;
+    background-color: var(--band);
+    color: var(--on-band);
     border: 2px solid var(--band);
     border-radius: 0;
     font-family: var(--font-label);
@@ -1278,7 +1256,7 @@ main .btn-add-slot, main .btn-primary.btn-add-slot {
     font-size: 0.8rem;
 }
 main .btn-add-slot i { display: none; }
-main .btn-add-slot:hover { background-color: var(--ink) !important; border-color: var(--ink); color: var(--page) !important; transform: none; }
+main .btn-add-slot:hover, main .btn-primary.btn-add-slot:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); transform: none; }
 
 /* Review */
 main .info-banner { background: transparent; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 0; text-align: left; }
