@@ -19,33 +19,15 @@ let managersData = null;
 let currentUser = null;
 let isAdmin = false;
 
-/**
- * Get team color fallback
- */
-function getTeamColor(teamAbbr) {
-    const teamColors = {
-        'WIZ': '#FF8C42',
-        'B2J': '#4ECDC4',
-        'CFL': '#95E1D3',
-        'HAM': '#F38181',
-        'JEP': '#AA96DA',
-        'LFB': '#FCBAD3',
-        'DMN': '#A8E6CF',
-        'SAD': '#FFD3B6',
-        'DRO': '#FFAAA5',
-        'RV': '#FF8B94',
-        'TBB': '#A8E6CF',
-        'WAR': '#C7CEEA'
-    };
-    return teamColors[teamAbbr] || '#FF8C42';
-}
+// View state: which picks are listed, and which rounds are open.
+let pickScope = 'all';
+let openRounds = new Set([1]);
+let scopeChosen = false;
 
 /**
  * Initialize draft picks page
  */
 async function initDraftPicksPage() {
-    console.log('🎯 Initializing draft picks page...');
-    
     // Load data first (needed to check admin role)
     await loadDraftData();
     
@@ -59,8 +41,61 @@ async function initDraftPicksPage() {
         }
     }
     
+    // A signed-in manager sees their own picks first.
+    if (currentUser && !scopeChosen && keeperPicks.some(p => p.current_owner === currentUser)) {
+        pickScope = 'mine';
+    }
+    wireDraftPicksControls();
+
     // Display keeper draft
     displayKeeperDraft();
+}
+
+/**
+ * My picks / All picks switch and the open-all-rounds control
+ */
+function wireDraftPicksControls() {
+    const scope = document.getElementById('dpScope');
+    if (scope && !scope.dataset.wired) {
+        scope.dataset.wired = '1';
+        scope.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-scope]');
+            if (!btn) return;
+            pickScope = btn.dataset.scope;
+            scopeChosen = true;
+            displayKeeperDraft();
+        });
+    }
+    const toggleAll = document.getElementById('dpToggleAll');
+    if (toggleAll && !toggleAll.dataset.wired) {
+        toggleAll.dataset.wired = '1';
+        toggleAll.addEventListener('click', () => {
+            const rounds = [...new Set(keeperPicks.map(p => p.round))];
+            const allOpen = rounds.every(r => openRounds.has(r));
+            openRounds = allOpen ? new Set() : new Set(rounds);
+            displayKeeperDraft();
+        });
+    }
+    const container = document.getElementById('draftGridContainer');
+    if (container && !container.dataset.wired) {
+        container.dataset.wired = '1';
+        // <details> toggle events do not bubble, so listen in the capture phase.
+        container.addEventListener('toggle', (e) => {
+            const d = e.target;
+            if (!d.classList || !d.classList.contains('dp-round')) return;
+            const round = Number(d.dataset.round);
+            if (d.open) openRounds.add(round); else openRounds.delete(round);
+            updateToggleAllLabel();
+        }, true);
+    }
+}
+
+function updateToggleAllLabel() {
+    const toggleAll = document.getElementById('dpToggleAll');
+    if (!toggleAll) return;
+    const rounds = [...new Set(keeperPicks.map(p => p.round))];
+    toggleAll.hidden = pickScope !== 'all' || rounds.length === 0;
+    toggleAll.textContent = rounds.every(r => openRounds.has(r)) ? 'Close all rounds' : 'Open all rounds';
 }
 
 /**
@@ -73,14 +108,12 @@ async function loadDraftData() {
         if (draftRes.ok) {
             draftData = await draftRes.json();
             keeperPicks = draftData.filter(pick => pick.draft === 'keeper');
-            console.log(`✅ Loaded ${keeperPicks.length} keeper draft picks`);
         }
         
         // Load managers data for team info and KAP balances
         const managersRes = await fetch('./config/managers.json');
         if (managersRes.ok) {
             managersData = await managersRes.json();
-            console.log('✅ Loaded managers data');
         }
     } catch (error) {
         console.error('Error loading draft data:', error);
@@ -88,106 +121,131 @@ async function loadDraftData() {
 }
 
 /**
- * Get full manager display name
- */
-function getManagerName(teamAbbr) {
-    const teamData = managersData?.teams?.[teamAbbr];
-    if (teamData?.name) {
-        return `${teamData.name} (${teamAbbr})`;
-    }
-    return teamAbbr;
-}
-
-/**
- * Calculate overall pick number accounting for buy-ins and taxed picks
- */
-function calculateOverallPickNumber(pick, allPicks) {
-    // Count all non-eliminated picks before this one
-    let overallCount = 0;
-    for (const p of allPicks) {
-        if (p.round > pick.round) break;
-        if (p.round === pick.round && p.pick > pick.pick) break;
-        
-        // Only count if not eliminated (taxed out)
-        if (!p.taxed_out) {
-            overallCount++;
-        }
-    }
-    return overallCount;
-}
-
-/**
- * Display keeper draft as list view with team colors
+ * Display keeper draft picks as ruled rows: the signed-in manager's own
+ * picks as one list, or every pick grouped into collapsible rounds.
  */
 function displayKeeperDraft() {
     const container = document.getElementById('draftGridContainer');
     if (!container) return;
-    
+
+    const summary = document.getElementById('dpSummary');
+    const mineBtn = document.getElementById('dpScopeMine');
+    const allBtn = document.getElementById('dpScopeAll');
+
     if (!keeperPicks || keeperPicks.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-exclamation-triangle"></i>
-                <p>No keeper draft data available</p>
+                <p>No keeper draft picks to show yet.</p>
             </div>
         `;
+        if (summary) summary.textContent = '';
+        updateToggleAllLabel();
         return;
     }
-    
+
     // Sort all picks by round and pick number
     const allPicks = [...keeperPicks].sort((a, b) => {
         if (a.round !== b.round) return a.round - b.round;
         return a.pick - b.pick;
     });
-    
-    console.log(`📊 Displaying ${allPicks.length} keeper picks across ${new Set(allPicks.map(p => p.round)).size} rounds`);
-    
-    // Check for filter
-    const showYourPicks = document.getElementById('yourPicksFilter')?.checked;
-    
-    let html = '<div class="draft-picks-list">';
-    
-    // Group by round
-    for (let round = 1; round <= 29; round++) {
-        const roundPicks = allPicks.filter(p => p.round === round);
-        if (roundPicks.length === 0) {
-            console.warn(`⚠️ Round ${round} has no picks`);
-            continue;
-        }
-        
-        // Filter for user's picks if enabled
-        const filteredPicks = showYourPicks && currentUser
-            ? roundPicks.filter(p => p.current_owner === currentUser)
-            : roundPicks;
-        
-        if (filteredPicks.length === 0) continue;
-        
-        console.log(`✅ Round ${round}: ${roundPicks.length} picks`);
-        
-        const buyInCost = BUY_IN_COSTS[round];
-        
-        html += `
-            <div class="round-group">
-                <div class="round-header">
-                    <span class="round-title">Round ${round}</span>
-                    ${buyInCost ? `<span class="round-buyin">Buy-In: $${buyInCost}</span>` : ''}
-                </div>
-                <div class="round-picks">
-                    ${filteredPicks.map(pick => createPickRow(pick, allPicks)).join('')}
-                </div>
-            </div>
-        `;
+
+    // Overall pick numbers skip picks lost to tax.
+    const overall = new Map();
+    let count = 0;
+    allPicks.forEach(p => {
+        if (!p.taxed_out) count++;
+        overall.set(p, count);
+    });
+
+    const myPicks = currentUser ? allPicks.filter(p => p.current_owner === currentUser) : [];
+    if (pickScope === 'mine' && !currentUser) pickScope = 'all';
+
+    if (mineBtn) {
+        mineBtn.hidden = !currentUser;
+        mineBtn.classList.toggle('active', pickScope === 'mine');
+        mineBtn.setAttribute('aria-pressed', String(pickScope === 'mine'));
     }
-    
-    html += '</div>';
+    if (allBtn) {
+        allBtn.classList.toggle('active', pickScope === 'all');
+        allBtn.setAttribute('aria-pressed', String(pickScope === 'all'));
+    }
+
+    let html = '';
+
+    if (pickScope === 'mine') {
+        const live = myPicks.filter(p => !p.taxed_out);
+        const lost = myPicks.length - live.length;
+        const unpaid = live.filter(p => p.round <= 3 && !p.buyin_purchased).length;
+        if (summary) {
+            summary.innerHTML = `<strong>${fbpEscape(currentUser)}</strong> holds ${live.length} pick${live.length === 1 ? '' : 's'}`
+                + (lost ? `, ${lost} lost to draft pick tax` : '')
+                + (unpaid ? `, ${unpaid} buy-in${unpaid === 1 ? '' : 's'} not paid` : '')
+                + '.';
+        }
+        if (myPicks.length === 0) {
+            html = '<div class="empty-state"><p>You do not hold any keeper draft picks.</p></div>';
+        } else {
+            html = `
+                <div class="dp-list">
+                    <ul class="dp-rows">
+                        ${myPicks.map(pick => createPickRow(pick, overall.get(pick), false)).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+    } else {
+        const rounds = [...new Set(allPicks.map(p => p.round))];
+        if (summary) {
+            summary.textContent = `${allPicks.length} picks in ${rounds.length} rounds. Tap a round to open it.`;
+        }
+        html = '<div class="dp-list">';
+        rounds.forEach(round => {
+            const roundPicks = allPicks.filter(p => p.round === round);
+            const buyInCost = BUY_IN_COSTS[round];
+            const mineCount = currentUser ? roundPicks.filter(p => p.current_owner === currentUser).length : 0;
+            const live = roundPicks.filter(p => !p.taxed_out).length;
+            const meta = [];
+            if (buyInCost) meta.push(`Buy-in $${buyInCost}`);
+            meta.push(`${live} pick${live === 1 ? '' : 's'}`);
+            if (mineCount) meta.push(`<span class="dp-mine">${mineCount} yours</span>`);
+            html += `
+                <details class="dp-round" data-round="${round}"${openRounds.has(round) ? ' open' : ''}>
+                    <summary>
+                        <span class="dp-round-title">Round ${round}</span>
+                        <span class="dp-round-meta">${meta.join(' &middot; ')}</span>
+                    </summary>
+                    <ul class="dp-rows">
+                        ${roundPicks.map(pick => createPickRow(pick, overall.get(pick), true)).join('')}
+                    </ul>
+                </details>
+            `;
+        });
+        html += '</div>';
+    }
+
     container.innerHTML = html;
+    updateToggleAllLabel();
 }
 
 
 /**
- * Create pick row HTML with website colors and team tag
- * Format: R# - P# (Overall) Manager [Tag]
+ * Team tag on the team's own colour, with label text chosen to read on it.
  */
-function createPickRow(pick, allPicks) {
+function pickTeamTag(team) {
+    const colors = FBPHub?.data?.teamColors?.[team];
+    const primary = colors?.primary || (typeof getTeamColor === 'function' ? getTeamColor(team) : '');
+    if (!/^#[0-9a-f]{6}$/i.test(primary || '')) return createTeamBadge(team);
+    const secondary = colors?.secondary;
+    const text = (/^#[0-9a-f]{6}$/i.test(secondary || '') && themeContrast(primary, secondary) >= 4.5)
+        ? secondary
+        : themeTextOn(primary);
+    return `<a class="team-badge" href="${teamHref(team)}" style="background-color: ${primary}; color: ${text};">${fbpEscape(team)}</a>`;
+}
+
+/**
+ * One ruled row per pick: pick number, team tag, owner, status.
+ */
+function createPickRow(pick, overallPick, markMine) {
     const team = pick.current_owner;
     const round = pick.round;
     const pickNumber = pick.pick;
@@ -199,83 +257,53 @@ function createPickRow(pick, allPicks) {
     // Buy-ins can only be purchased by the ORIGINAL OWNER (and only while they still own the pick).
     // If you acquire another team's pick, you cannot purchase their buy-in.
     const canPurchase = isUserCurrentOwner && isUserOriginalOwner && !purchased && round <= 3;
-    
+
     // Use taxed_out field from data
     const isEliminated = pick.taxed_out || false;
-    
-    // Calculate overall pick number dynamically
-    const overallPick = calculateOverallPickNumber(pick, allPicks);
-    
-    // Get team colors for tag only
-    const teamColors = FBPHub?.data?.teamColors?.[team];
-    const teamColor = teamColors?.primary || getTeamColor(team);
-    
-    // Determine row state classes
-    let rowClass = 'pick-row';
-    if (isEliminated) rowClass += ' eliminated';
-    if (!purchased && round <= 3) rowClass += ' not-purchased';
-    if (purchased) rowClass += ' purchased';
-    if (traded) rowClass += ' traded';
-    
-    // Build action/status HTML
-    let actionHTML = '';
-    
+
+    let rowClass = 'dp-row';
+    if (isEliminated) rowClass += ' is-lost';
+    if (markMine && isUserCurrentOwner) rowClass += ' is-mine';
+
+    // Status / action
+    let sideHTML = '';
     if (isEliminated) {
-        actionHTML = '<span class="pick-status eliminated"><i class="fas fa-ban"></i> Eliminated</span>';
+        sideHTML = '<span class="dp-status is-lost">Lost to tax</span>';
     } else if (round <= 3) {
         if (purchased) {
-            actionHTML = '<span class="pick-status purchased"><i class="fas fa-check-circle"></i> Purchased</span>';
+            sideHTML = '<span class="dp-status is-paid">Buy-in paid</span>';
             if (isAdmin) {
-                actionHTML += `
-                    <button class="refund-btn" onclick="showRefundModal(${round}, '${team}', ${pickNumber})">
-                        <i class="fas fa-undo"></i> Refund
-                    </button>
-                `;
+                sideHTML += `<button class="dp-refund" type="button" onclick="showRefundModal(${round}, '${team}', ${pickNumber})">Refund</button>`;
             }
         } else if (canPurchase) {
-            actionHTML = `
-                <button class="buyin-btn" onclick="showBuyinModal(${round}, ${pick.buyin_cost}, '${pick.original_owner}', ${pickNumber})">
-                    <i class="fas fa-shopping-cart"></i> Purchase ($${pick.buyin_cost})
-                </button>
-            `;
-        } else if (!purchased) {
-            // If the current owner isn't the original owner, they cannot purchase this buy-in.
-            if (isUserCurrentOwner && !isUserOriginalOwner) {
-                actionHTML = `<span class="pick-status not-purchased"><i class="fas fa-lock"></i> Buy-in required (original owner: ${pick.original_owner})</span>`;
-            } else {
-                actionHTML = '<span class="pick-status not-purchased"><i class="fas fa-lock"></i> Not Purchased</span>';
-            }
+            sideHTML = `<button class="dp-buy" type="button" onclick="showBuyinModal(${round}, ${pick.buyin_cost}, '${pick.original_owner}', ${pickNumber})">Pay $${pick.buyin_cost}</button>`;
+        } else {
+            sideHTML = '<span class="dp-status is-unpaid">Buy-in not paid</span>';
         }
     }
-    
+
     const managerName = managersData?.teams?.[team]?.name || team;
     const originalOwnerName = managersData?.teams?.[pick.original_owner]?.name || pick.original_owner;
-    
-    // New format: R# - P# (Overall) Manager [Tag]
-    const pickLabel = `R${round} - P${pick.pick} (${overallPick}) ${managerName}`;
-    const teamTag = `<a class="team-tag" href="${teamHref(team)}" style="background-color: ${teamColor};">${team}</a>`;
-    
-    // Build traded info with crossed out original owner
-    let tradedHTML = '';
-    if (traded) {
-        tradedHTML = `
-            <span class="pick-traded">
-                <span class="original-owner">${originalOwnerName}</span>
-            </span>
-        `;
+
+    const sub = [];
+    if (traded) sub.push(`from ${fbpEscape(originalOwnerName)}`);
+    if (!isEliminated && round <= 3 && !purchased && isUserCurrentOwner && !isUserOriginalOwner) {
+        sub.push(`only ${fbpEscape(pick.original_owner)} can pay this buy-in`);
     }
-    
+    if (pick.result && pick.result.player) {
+        sub.push(`picked ${playerLinkHTML(pick.result.player)}`);
+    }
+
     return `
-        <div class="${rowClass}">
-            <div class="pick-info">
-                <span class="pick-label">${pickLabel} ${teamTag}</span>
-                ${tradedHTML}
-                ${isEliminated ? '<span class="pick-tax-label">Tax Penalty</span>' : ''}
-            </div>
-            <div class="pick-actions">
-                ${actionHTML}
-            </div>
-        </div>
+        <li class="${rowClass}">
+            <span class="dp-num">${round}.${String(pickNumber).padStart(2, '0')}<small>${isEliminated ? '&nbsp;' : '#' + overallPick}</small></span>
+            <span class="dp-team">${pickTeamTag(team)}</span>
+            <span class="dp-who">
+                <span class="dp-owner">${fbpEscape(managerName)}</span>
+                ${sub.length ? `<span class="dp-sub">${sub.join(' &middot; ')}</span>` : ''}
+            </span>
+            <span class="dp-side">${sideHTML}</span>
+        </li>
     `;
 }
 
@@ -297,8 +325,8 @@ window.showBuyinModal = function(round, cost, team, pickNumber) {
     const modalBody = document.getElementById('buyinModalBody');
     modalBody.innerHTML = `
         <div class="modal-warning">
-            <strong><i class="fas fa-exclamation-triangle"></i> This purchase is NON-REFUNDABLE</strong>
-            <p>Once purchased, Round ${round} buy-in cannot be undone except by commissioner action.</p>
+            <strong>This purchase cannot be undone</strong>
+            <p>Once paid, a Round ${round} buy-in can only be reversed by the commissioner.</p>
         </div>
         
         <div class="modal-info">
@@ -446,7 +474,7 @@ window.showRefundModal = function(round, currentOwner, pickNumber) {
             <p>Original Owner (refunded): <strong>${refundTeam}</strong></p>
             <p>Current Owner: <strong>${pick.current_owner}</strong></p>
             <p>Refund Amount: <strong>$${cost}</strong></p>
-            ${pick.buyin_purchased_at ? `<p>Purchased: ${formatDate(pick.buyin_purchased_at)}</p>` : ''}
+            ${pick.buyin_purchased_at ? `<p>Purchased: ${new Date(pick.buyin_purchased_at).toLocaleDateString()}</p>` : ''}
         </div>
         
         <div class="modal-warning">
@@ -528,17 +556,6 @@ async function confirmRefund(round, team, cost) {
     }
 }
 
-
-/**
- * Format date helper
- */
-function formatDate(dateStr) {
-    if (typeof window.formatDate === 'function') {
-        return window.formatDate(dateStr);
-    }
-    const date = new Date(dateStr);
-    return date.toLocaleDateString();
-}
 
 // Make function available globally
 window.initDraftPicksPage = initDraftPicksPage;
