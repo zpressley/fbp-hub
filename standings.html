@@ -9,8 +9,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20260829161541">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .standings-header {
@@ -83,7 +83,7 @@
             font-family: var(--font-mono);
             font-weight: 700;
             font-size: .9rem;
-            color: var(--primary-red);
+            color: var(--ink);
         }
         .td-team {
             text-align: left;
@@ -108,9 +108,11 @@
             font-weight: 700;
             font-size: .85rem;
         }
-        .td-score .win { color: #22c55e; }
-        .td-score .loss { color: var(--primary-red); }
-        .td-score .tie { color: var(--text-gray); }
+        /* Text-safe status tokens (js/main.js applyTheme): 4.5:1 on the page,
+           the surface and the highlighted row in every theme. */
+        .td-score .win { color: var(--ok-text); }
+        .td-score .loss { color: var(--bad-text); }
+        .td-score .tie { color: var(--muted); }
         .td-cat {
             font-family: var(--font-mono);
             font-size: .8rem;
@@ -128,9 +130,9 @@
         .td-display { color: var(--muted); }
 
         /* IP Min risk coloring — placed after .td-display so it wins the tie */
-        .ip-risk-red { color: #ef4444; font-weight: 700; }
-        .ip-risk-yellow { color: #eab308; font-weight: 700; }
-        .ip-risk-green { color: #22c55e; font-weight: 700; }
+        .ip-risk-red { color: var(--bad-text); font-weight: 700; }
+        .ip-risk-yellow { color: var(--warn-text); font-weight: 700; }
+        .ip-risk-green { color: var(--ok-text); font-weight: 700; }
 
         /* Category leader highlight (Leaders toggle) */
         .cat-leader-league { color: var(--accent-yellow); font-weight: 800; }
@@ -183,13 +185,12 @@
         .standings-view-toggle .view-toggle-btn + .view-toggle-btn {
             border-left: 1px solid var(--rule);
         }
-        .view-toggle-btn.active { background: var(--primary-red); color: #fff; }
+        .view-toggle-btn.active { background: var(--ink); color: var(--page); }
         .view-toggle-btn:not(.active):hover { background: var(--hover); }
-        #leadersToggle {
-            border: 1px solid var(--rule);
-            border-radius: var(--radius-sm);
-        }
-        #leadersToggle.active { background: var(--accent-yellow); color: #1a1a1a; border-color: var(--box-hover); }
+        /* Leaders is a switch, drawn as one more tab: same ink underline, same
+           ink fill when on (see "One tab pattern" in css/hub31.css). */
+        #leadersToggle { border-bottom: 3px solid var(--ink); }
+        #leadersToggle.active { background: var(--ink); color: var(--page); }
 
         .division-header-row td {
             background: var(--surface);
@@ -255,20 +256,29 @@
         }
 
         .mu-card { border: 1px solid var(--rule); border-top: none; }
-        .mu-card.mine { border-left: 3px solid var(--box-hover); }
+        /* The viewer's own matchup is marked by the highlight wash, not an edge stripe. */
+        .mu-card.mine { background: var(--highlight-bg); }
         .mu-head {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+            color: inherit;
+            cursor: pointer;
+        }
+        .mu-team { display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; min-height: 48px; padding: 8px 12px; color: var(--ink); text-decoration: none; }
+        a.mu-team:hover .mu-abbr, a.mu-team:focus-visible .mu-abbr { text-decoration: underline; text-underline-offset: 3px; }
+        .mu-toggle {
             display: flex;
             align-items: center;
             gap: 10px;
-            width: 100%;
-            padding: 10px 12px;
+            flex: none;
+            min-height: 48px;
+            padding: 8px 10px;
             background: transparent;
-            border: none;
+            border: 0;
             color: inherit;
             cursor: pointer;
-            text-align: left;
         }
-        .mu-team { display: flex; flex-direction: column; flex: 1; min-width: 0; }
         .mu-team.right { align-items: flex-end; text-align: right; }
         .mu-abbr { font-family: var(--font-label); font-weight: 800; font-size: .85rem; letter-spacing: .5px; }
         .mu-rec { font-family: var(--font-mono); font-size: .7rem; color: var(--text-gray); }
@@ -302,7 +312,7 @@
             .mu-cats td { font-size: .74rem; }
         }
     </style>
-    <link rel="stylesheet" href="css/hub31.css?v=20261210">
+    <link rel="stylesheet" href="css/hub31.css?v=20261211">
     <script src="js/theme-boot.js?v=20261210"></script>
 </head>
 <body>
@@ -397,7 +407,7 @@
                     <button class="view-toggle-btn active" data-view="league" type="button">League</button>
                     <button class="view-toggle-btn" data-view="divisional" type="button">Divisional</button>
                 </div>
-                <button class="view-toggle-btn" id="leadersToggle" type="button"><i class="fas fa-star"></i> Leaders</button>
+                <button class="view-toggle-btn" id="leadersToggle" type="button" aria-pressed="false">Leaders</button>
                 <div class="leaders-legend" id="leadersLegend"></div>
             </div>
         </div>
@@ -419,19 +429,34 @@
         </div>
     </main>
 
-    <nav class="bottom-nav">
-        <a href="index.html" class="bottom-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
-        <a href="players.html" class="bottom-nav-item"><i class="fas fa-search"></i><span>Search</span></a>
-        <a href="rosters.html" class="bottom-nav-item"><i class="fas fa-baseball-ball"></i><span>Rosters</span></a>
-        <a href="dashboard.html" class="bottom-nav-item"><i class="fas fa-tachometer-alt"></i><span>Office</span></a>
-        <button class="bottom-nav-item" id="bottomMenuToggle" type="button"><i class="fas fa-bars"></i><span>Menu</span></button>
+    <nav class="bottom-nav" aria-label="Main">
+        <a href="index.html" class="bottom-nav-item">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="players.html" class="bottom-nav-item">
+            <i class="fas fa-search"></i>
+            <span>Search</span>
+        </a>
+        <a href="rosters.html" class="bottom-nav-item">
+            <i class="fas fa-baseball-ball"></i>
+            <span>Rosters</span>
+        </a>
+        <a href="dashboard.html" class="bottom-nav-item">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Office</span>
+        </a>
+        <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
+            <i class="fas fa-bars"></i>
+            <span>Menu</span>
+        </button>
     </nav>
 
     <footer class="site-footer">
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261210"></script>
+    <script src="js/main.js?v=20261211"></script>
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/table-expand.js?v=20261209"></script>
     <script src="js/heat-map.js?v=20261210b"></script>
@@ -783,24 +808,30 @@
             // The viewer's own matchup starts expanded; the rest collapse so
             // four 22-row tables don't bury the standings below.
             return `<div class="mu-card${mine ? ' mine open' : ''}">
-                <button class="mu-head" type="button" aria-expanded="${mine ? 'true' : 'false'}">
-                    <span class="mu-team">
-                        <span class="mu-abbr">${t1.team || '—'}</span>
-                        <span class="mu-rec">${r1?.live_record || ''}</span>
-                    </span>
-                    <span class="mu-score">
-                        <span class="${s1 > s2 ? 'lead' : ''}">${s1}</span>
-                        <span class="mu-dash">–</span>
-                        <span class="${s2 > s1 ? 'lead' : ''}">${s2}</span>
-                    </span>
-                    <span class="mu-team right">
-                        <span class="mu-abbr">${t2.team || '—'}</span>
-                        <span class="mu-rec">${r2?.live_record || ''}</span>
-                    </span>
-                    <i class="fas fa-chevron-down mu-caret"></i>
-                </button>
+                <div class="mu-head">
+                    ${muTeam(t1.team, r1?.live_record, '')}
+                    <button class="mu-toggle" type="button" aria-expanded="${mine ? 'true' : 'false'}" aria-label="Category detail, ${esc(t1.team)} against ${esc(t2.team)}">
+                        <span class="mu-score">
+                            <span class="${s1 > s2 ? 'lead' : ''}">${s1}</span>
+                            <span class="mu-dash">–</span>
+                            <span class="${s2 > s1 ? 'lead' : ''}">${s2}</span>
+                        </span>
+                        <i class="fas fa-chevron-down mu-caret" aria-hidden="true"></i>
+                    </button>
+                    ${muTeam(t2.team, r2?.live_record, ' right')}
+                </div>
                 <div class="mu-body"><table class="mu-cats"><tbody>${rows}</tbody></table></div>
             </div>`;
+        }
+
+        // One side of a matchup head: the team's name links to its team page.
+        function esc(v) { return typeof fbpEscape === 'function' ? fbpEscape(v || '') : String(v || '').replace(/[&<>"']/g, ''); }
+        function muTeam(abbr, record, side) {
+            const inner = `<span class="mu-abbr">${esc(abbr) || '—'}</span><span class="mu-rec">${esc(record)}</span>`;
+            const linked = abbr && typeof teamHref === 'function' && (typeof isLeagueTeam !== 'function' || isLeagueTeam(abbr));
+            return linked
+                ? `<a class="mu-team${side}" href="${teamHref(abbr)}" title="${esc(abbr)} team page">${inner}</a>`
+                : `<span class="mu-team${side}">${inner}</span>`;
         }
 
         function renderMatchups() {
@@ -833,11 +864,13 @@
         }
 
         document.getElementById('matchupsBrackets')?.addEventListener('click', e => {
+            // Team names are links; anywhere else on the head opens the detail.
+            if (e.target.closest('a')) return;
             const head = e.target.closest('.mu-head');
             if (!head) return;
             const card = head.closest('.mu-card');
             const open = card.classList.toggle('open');
-            head.setAttribute('aria-expanded', open ? 'true' : 'false');
+            head.querySelector('.mu-toggle')?.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
         
 
@@ -889,6 +922,7 @@
         document.getElementById('leadersToggle')?.addEventListener('click', () => {
             showLeaders = !showLeaders;
             document.getElementById('leadersToggle').classList.toggle('active', showLeaders);
+            document.getElementById('leadersToggle').setAttribute('aria-pressed', showLeaders ? 'true' : 'false');
             updateLeadersLegend();
             renderBody();
         });

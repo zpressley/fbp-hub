@@ -10,58 +10,54 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20260829161541">
-    <link rel="stylesheet" href="css/auth.css?v=20260829161541">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211">
+    <link rel="stylesheet" href="css/auth.css?v=20261211">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261210">
+    <link rel="stylesheet" href="css/hub31.css?v=20261211">
     <script src="js/theme-boot.js?v=20261210"></script>
 </head>
 <body class="auth-page">
-    <div class="auth-container">
+    <main class="auth-container">
         <div class="auth-card">
             <div class="auth-header">
-                <div class="auth-logo">
-                    <i class="fas fa-baseball-ball"></i>
+                <div class="auth-logo" role="img" aria-label="Fantasy Baseball Pantheon"></div>
+                <div>
+                    <h1>FBP Hub</h1>
+                    <p class="auth-subtitle">Fantasy Baseball Pantheon &middot; Est. 2012</p>
                 </div>
-                <h1>FBP HUB 3.1</h1>
-                <p class="auth-subtitle established-year">Est. 2012</p>
             </div>
 
             <div id="authStatus" class="auth-status"></div>
 
             <div class="auth-form" id="loginForm">
-                <h2>Sign In</h2>
+                <h2>Sign in</h2>
                 <p class="auth-description">
-                    Sign in with your Discord account to access your team dashboard
+                    Managers sign in with Discord to reach the Front Office: your roster, your WizBucks and every form with a deadline on it.
                 </p>
 
-                <button class="btn-discord" id="discordLoginBtn">
-                    <i class="fab fa-discord"></i>
-                    <span>CONTINUE WITH DISCORD</span>
+                <button class="btn-discord" id="discordLoginBtn" type="button">
+                    <i class="fab fa-discord" aria-hidden="true"></i>
+                    <span>Continue with Discord</span>
                 </button>
 
                 <div class="auth-divider"><span>or</span></div>
 
-                <a href="index.html" class="btn-secondary btn-full">
-                    <i class="fas fa-home"></i>
-                    <span>CONTINUE AS GUEST</span>
+                <a href="index.html" class="auth-guest">
+                    <span>Continue as guest</span>
                 </a>
 
-                <p class="auth-note">
-                    <i class="fas fa-info-circle"></i>
-                    Guest mode: View-only access to public data
-                </p>
+                <p class="auth-note">Guests can read everything public. They cannot touch anything, which is how the league office prefers it.</p>
             </div>
         </div>
-    </div>
+    </main>
 
     <footer class="site-footer">
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
-        <p class="established-year">Thirteen seasons of dynasty baseball excellence</p>
+        <p>Fifteen seasons in the books. The front office regrets almost none of them.</p>
     </footer>
 
-    <script src="js/main.js?v=20261210"></script>
+    <script src="js/main.js?v=20261211"></script>
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
     <script src="js/login.js?v=20260829161541"></script>

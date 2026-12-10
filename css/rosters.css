@@ -405,7 +405,7 @@
 
 .contract-group .position-group-header {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     gap: var(--space-sm);
 }
@@ -424,13 +424,13 @@
 
 .top100-rank {
     display: inline-block;
-    background: linear-gradient(135deg, var(--accent-yellow), #d4a00a);
-    color: #000;
-    font-family: var(--font-mono);
-    font-weight: 900;
+    background: var(--fill-accent);
+    color: var(--on-fill-accent);
+    font-family: var(--font-label);
+    font-weight: 400;
     font-size: var(--text-sm);
-    padding: 4px 10px;
-    border-radius: var(--radius-sm);
+    padding: 3px 8px;
+    border-radius: 0;
     min-width: 40px;
 }
 
