@@ -3,10 +3,10 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Constitution Art 5 Sec 4 enforced on the frontend:
  *
- *   OB  • Mon 3pm – Tue 6:00am  · min $10  · 1 per team per week
- *   CB  • Tue 6:00am – Fri 9:00pm  · min current high + $5  · 1 per team per prospect per day
+ *   OB  • Mon 3pm – end of day Tue  · min $10  · 1 per team per week
+ *   CB  • Wed 12:00am – Fri 9:00pm  · min current high + $5  · 1 per team per prospect per day
  *        · Lower-seeded team (worse record) may priority-match at current high amount
- *   Match/Forfeit  • Saturday only, OB manager only
+ *   Match/Forfeit  • Sat 12:00am – Sun 10:00am, OB manager only
  *   Processing     • Sunday — read-only results view
  *
  * UPID is the canonical prospect identifier stored in bids.
@@ -259,9 +259,9 @@
   // ── Phase rendering ────────────────────────────────────────────────────────
   // Window ends, as [weekday (0 = Sunday), hour] in Eastern time.
   const PHASE_ENDS = {
-    ob_window: { dow: 2, hour: 6,  label: 'Closes Tue 6:00am ET' },
+    ob_window: { dow: 3, hour: 0,  label: 'Closes end of day Tue ET' },
     cb_window: { dow: 5, hour: 21, label: 'Closes Fri 9:00pm ET' },
-    ob_final:  { dow: 0, hour: 14, label: 'Closes Sun 2:00pm ET' },
+    ob_final:  { dow: 0, hour: 10, label: 'Closes Sun 10:00am ET' },
   };
 
   /** Milliseconds until the next [weekday, hour] on the Eastern clock. */

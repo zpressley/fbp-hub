@@ -3,9 +3,10 @@
   "seasons": [
     {
       "year": 2026,
-      "champion": null,
-      "runner_up": null,
-      "note": ""
+      "champion": "Hammers",
+      "runner_up": "Whiz Kids",
+      "note": "",
+      "champion_abbr": "HAM"
     },
     {
       "year": 2025,

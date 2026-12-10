@@ -176,15 +176,15 @@
     <div class="auc-phase-schedule">
       <div class="auc-sched-item" data-phase="ob_window">
         <span class="auc-sched-label">OB Window</span>
-        <span class="auc-sched-val">Mon 3pm – Tue 6:00am ET</span>
+        <span class="auc-sched-val">Mon 3pm – end of day Tue ET</span>
       </div>
       <div class="auc-sched-item" data-phase="cb_window">
         <span class="auc-sched-label">CB Window</span>
-        <span class="auc-sched-val">Tue 6:00am – Fri 9:00pm ET</span>
+        <span class="auc-sched-val">Wed 12:00am – Fri 9:00pm ET</span>
       </div>
       <div class="auc-sched-item" data-phase="ob_final">
         <span class="auc-sched-label">OB Match</span>
-        <span class="auc-sched-val">Saturday</span>
+        <span class="auc-sched-val">Sat – Sun 10:00am ET</span>
       </div>
       <div class="auc-sched-item" data-phase="processing">
         <span class="auc-sched-label">Process</span>
@@ -226,15 +226,15 @@
     <div class="auc-rules-grid">
       <div class="auc-rule">
         <strong>OB (Originating Bid)</strong> — $10 min · 1 per team per week ·
-        Mon 3pm – Tue 6:00am ET · OBs win <em>all</em> tiebreaks.
+        Mon 3pm – end of day Tue ET · OBs win <em>all</em> tiebreaks.
       </div>
       <div class="auc-rule">
         <strong>CB (Challenge Bid)</strong> — Must raise current high by at least $5 ·
-        1 CB per prospect per calendar day · Tue 6:00am – Fri 9:00pm ET · No weekly CB limit.
+        1 CB per prospect per calendar day · Wed 12:00am – Fri 9:00pm ET · No weekly CB limit.
       </div>
       <div class="auc-rule">
         <strong>Saturday Match Window</strong> — OB manager may match the high challenge
-        bid amount, or forfeit. This is Saturday only.
+        bid amount, or forfeit, from Saturday until Sunday 10:00am ET.
       </div>
       <div class="auc-rule">
         <strong>Tiebreak</strong> — OB beats CB. Among tied CBs: lower standings rank
@@ -352,7 +352,7 @@
 <script src="js/main.js?v=20261210"></script>
 <script src="js/site-search.js?v=20261209"></script>
 <script src="js/auth.js?v=20260829161541"></script>
-<script src="js/auction.js?v=20261210"></script>
+<script src="js/auction.js?v=20261211"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof window.initAuctionPage === 'function') {

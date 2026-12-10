@@ -23,7 +23,7 @@ home page). Newest first is not required; items are sorted by `date`.
 ## history.json
 
 The History page (`history.html`). `seasons` holds one entry per year:
-`champion`, `runner_up`, `note` and `links` are all optional. `records`
+`champion` (team name), `champion_abbr` (links the name to that team), `runner_up`, `note` and `links` are all optional. `records`
 is the record book: `{ "record": "...", "holder": "...", "value": "...", "season": 2019 }`.
 
 The look of each season (colours and fonts) comes from `brand/themes.json`.
