@@ -606,6 +606,18 @@ FBPHub.loadSiteTheme = async function () {
 
     let localTheme = null;
     try { localTheme = localStorage.getItem(THEME_STORAGE_KEY); } catch (e) {}
+
+    // Live settings are the account's own record, so a theme saved on another
+    // device follows the manager here.
+    const settings = await FBPHub.fetchLiveSettings();
+    if (settings && settings.live) {
+        const saved = settings.teams?.[team]?.site_theme;
+        if (saved && resolveThemeId(saved) && resolveThemeId(saved) !== resolveThemeId(localTheme || '')) {
+            applyTheme(saved);
+            rememberTheme(saved);
+        }
+        return;
+    }
     if (localTheme) return; // last save already reflected locally; synced copy can only lag behind it
 
     try {
@@ -1287,7 +1299,73 @@ function formatRelativeTime(dateString) {
 /**
  * Load team colors from data/team_colors.json + localStorage overrides
  */
+/**
+ * Live team settings from the bot (Postgres): every team's colours, website
+ * theme and logo version. One request per page, shared by the colour loader
+ * and the theme loader. When the bot cannot answer (settings not switched
+ * on yet, or it is down) the last good copy kept on this device is used,
+ * and failing that the callers fall back to the synced JSON files.
+ * Resolves to { teams, live } or null.
+ */
+const LIVE_SETTINGS_KEY = 'fbp_team_settings_live';
+FBPHub.fetchLiveSettings = function() {
+    if (FBPHub._liveSettings) return FBPHub._liveSettings;
+    FBPHub._liveSettings = (async () => {
+        const base = FBPHub.config.apiBase;
+        if (base) {
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+            try {
+                const r = await fetch(`${base}/api/settings/teams`, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+                if (r.ok) {
+                    const teams = await r.json();
+                    if (teams && typeof teams === 'object' && !Array.isArray(teams)) {
+                        try { localStorage.setItem(LIVE_SETTINGS_KEY, JSON.stringify({ at: Date.now(), teams })); } catch (e) {}
+                        return { teams, live: true };
+                    }
+                }
+            } catch (e) { /* bot unreachable: use the last good copy */ }
+            finally { if (timer) clearTimeout(timer); }
+        }
+        try {
+            const kept = JSON.parse(localStorage.getItem(LIVE_SETTINGS_KEY) || 'null');
+            if (kept && kept.teams) return { teams: kept.teams, live: false };
+        } catch (e) {}
+        return null;
+    })();
+    return FBPHub._liveSettings;
+};
+
+/** Where a team's logo is served from, for a given logo version. */
+function teamLogoURL(teamAbbr, version) {
+    return `${FBPHub.config.apiBase}/api/settings/team-logo/${encodeURIComponent(teamAbbr)}?v=${encodeURIComponent(version)}`;
+}
+window.teamLogoURL = teamLogoURL;
+
+/**
+ * Load team colours and logos. Live settings from the bot win; without them,
+ * data/team_colors.json + content/data team logos + this device's own saves.
+ */
 FBPHub.loadTeamColors = async function() {
+    const settings = await FBPHub.fetchLiveSettings();
+    if (settings) {
+        const colors = {}, logos = {};
+        for (const [abbr, t] of Object.entries(settings.teams)) {
+            if (!t) continue;
+            if (t.primary) colors[abbr] = { primary: t.primary, secondary: t.secondary, accent1: t.accent1, accent2: t.accent2, accent3: t.accent3 };
+            if (t.logo_version) logos[abbr] = teamLogoURL(abbr, t.logo_version);
+        }
+        // Hand-added logos still count for teams the database has none for.
+        try {
+            const r = await fetch('content/team-logos.json');
+            if (r.ok) for (const [abbr, src] of Object.entries(await r.json())) if (!logos[abbr]) logos[abbr] = src;
+        } catch (e) { /* none */ }
+        FBPHub.data.teamColors = colors;
+        FBPHub.data.teamLogos = logos;
+        FBPHub.data.teamSettingsLive = settings.live;
+        return;
+    }
+
     let jsonColors = {};
     try {
         const response = await fetch(`${FBPHub.config.dataPath}team_colors.json`);
@@ -1358,7 +1436,9 @@ function teamLogoHTML(teamAbbr, size) {
     const abbr = fbpEscape(teamAbbr || '');
     const logo = FBPHub.data.teamLogos?.[teamAbbr];
     const dim = `width:${px}px;height:${px}px;`;
-    if (logo && /^(data:image\/(png|jpeg|webp);base64,|content\/logos\/)[A-Za-z0-9+\/=._-]+$/.test(logo)) {
+    const served = typeof logo === 'string' && logo.startsWith(`${FBPHub.config.apiBase}/api/settings/team-logo/`)
+        && /^[A-Za-z0-9:\/._?=%+-]+$/.test(logo);
+    if (logo && (served || /^(data:image\/(png|jpeg|webp);base64,|content\/logos\/)[A-Za-z0-9+\/=._-]+$/.test(logo))) {
         return `<span class="team-mark has-logo" style="${dim}"><img src="${logo}" alt="${abbr} logo"></span>`;
     }
     const primary = FBPHub.data.teamColors?.[teamAbbr]?.primary;

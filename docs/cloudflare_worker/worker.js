@@ -140,6 +140,15 @@ export default {
         return await proxyToBotAsManager('/api/manager/add-player-request', env, request);
       }
 
+      // --- Settings APIs: public reads ---
+      // Every team's colours, theme and logo version, and the logo images.
+      // Every page is painted with these, signed in or not, and an <img> tag
+      // cannot send Authorization, so these two reads skip the manager check.
+      if (request.method === 'GET'
+          && (path === '/api/settings/teams' || /^\/api\/settings\/team-logo\/[A-Za-z0-9]{1,6}$/.test(path))) {
+        return await proxyBotPublicGet(`${path}${url.search}`, env);
+      }
+
       // --- Settings APIs ---
       // These endpoints require Authorization so we can map the caller to a team
       // and inject X-Manager-Team for the bot.
@@ -330,6 +339,26 @@ export default {
 };
 
 // --- Proxy to bot API with X-API-Key (handles both GET and POST) ---
+
+/**
+ * A public GET passed straight through, body untouched so images survive,
+ * keeping the bot's Content-Type and Cache-Control.
+ */
+async function proxyBotPublicGet(pathAndQuery, env) {
+  const botBase = env.BOT_API_URL;
+  const apiKey = env.BOT_API_KEY;
+  if (!botBase || !apiKey) {
+    return jsonResponse({ error: 'BOT_API_URL or BOT_API_KEY not configured' }, 500);
+  }
+  const resp = await fetch(new URL(pathAndQuery, botBase).toString(), {
+    method: 'GET',
+    headers: { 'X-API-Key': apiKey },
+  });
+  const headers = { ...corsHeaders, 'Content-Type': resp.headers.get('Content-Type') || 'application/json' };
+  const cache = resp.headers.get('Cache-Control');
+  headers['Cache-Control'] = cache || 'no-store';
+  return new Response(resp.body, { status: resp.status, headers });
+}
 
 async function proxyToBot(pathAndQuery, env, originalRequest = null) {
   const botBase = env.BOT_API_URL;

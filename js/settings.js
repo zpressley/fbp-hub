@@ -440,16 +440,26 @@ async function saveTeamColors() {
         // Logo: kept on this device, and sent to the league when the bot accepts it.
         let logoNote = '';
         if (tc.logoChanged) {
-            saveLogoToStorage(currentTeam.abbreviation, tc.logo);
-            let shared = false;
+            let shared = false, version = null;
             try {
                 const r = await fetch(`${AUTH_CONFIG.workerUrl}/api/settings/team-logo`, {
                     method: 'POST', headers, body: JSON.stringify({ image: tc.logo }),
                 });
                 shared = r.ok;
+                if (r.ok) version = (await r.json().catch(() => ({}))).logo_version || null;
             } catch (e) { shared = false; }
             tc.logoChanged = false;
-            if (!shared) logoNote = ' Your logo could not be sent to the league, so it is saved on this device only.';
+            if (shared) {
+                // The league copy is the record now; drop any device-only copy.
+                saveLogoToStorage(currentTeam.abbreviation, null);
+                if (FBPHub.data.teamLogos) {
+                    if (tc.logo && version && typeof teamLogoURL === 'function') FBPHub.data.teamLogos[currentTeam.abbreviation] = teamLogoURL(currentTeam.abbreviation, version);
+                    else if (!tc.logo) delete FBPHub.data.teamLogos[currentTeam.abbreviation];
+                }
+            } else {
+                saveLogoToStorage(currentTeam.abbreviation, tc.logo);
+                logoNote = ' Your logo could not be sent to the league, so it is saved on this device only.';
+            }
         }
 
         showToast('Team colours saved.' + logoNote, 'success');
