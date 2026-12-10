@@ -5,18 +5,19 @@
 
 let currentTeam = null;
 
-// Display metadata for the Website Theme picker. Actual color values live in
-// THEME_PALETTES (js/main.js) -- this is just names/descriptions for the UI,
-// kept separate so main.js doesn't need to know anything about settings.html.
-const THEME_META = [
-    { id: 'pennant', name: 'Pennant', desc: '2027 season — cream, cardinal and gold' },
-    { id: 'pennant-dark', name: 'Pennant Dark', desc: '2027 season — warm black, cardinal and gold' },
-    { id: 'red-gold', name: 'Red & Gold', desc: 'Hub 3.0 throwback — bold red/gold on near-black' },
-    { id: 'diamond-dusk', name: 'Diamond Dusk', desc: 'Navy base, copper + sky-blue accents' },
-    { id: 'turf-green', name: 'Turf Green', desc: 'Near-black green with a bright lime pop' },
-    { id: 'ballpark-cream', name: 'Ballpark Cream', desc: 'Warm parchment, navy + brick-red — the light theme' },
-    { id: 'steel-cyan', name: 'Steel & Cyan', desc: 'Graphite black, electric cyan + orange' }
+// The Website Theme picker. Colours, fonts and names all live with the
+// themes in js/main.js (THEME_PALETTES, THROWBACK_THEMES); this only says
+// which themes are offered and how they are grouped.
+const SEASON_THEMES = [
+    { id: 'pennant', name: 'Pennant' },
+    { id: 'pennant-dark', name: 'Pennant Dark' }
 ];
+// Hub 3.0 palettes that are no longer offered. One only appears in the picker
+// for a manager who still has it on.
+const RETIRED_THEME_NAMES = {
+    'diamond-dusk': 'Diamond Dusk', 'turf-green': 'Turf Green',
+    'ballpark-cream': 'Ballpark Cream', 'steel-cyan': 'Steel & Cyan'
+};
 let selectedTheme = null; // previewed-but-not-yet-saved theme id
 
 /**
@@ -58,16 +59,32 @@ function loadSiteThemeUI() {
 
     selectedTheme = (typeof FBPHub !== 'undefined' && FBPHub._currentTheme) || DEFAULT_THEME;
 
-    grid.innerHTML = THEME_META.map(meta => {
-        const palette = THEME_PALETTES[meta.id]?.legacy;
-        if (!palette) return '';
-        const swatchColors = [palette.bgPage, palette.panel, palette.accent, palette.accent2];
-        return `<button type="button" class="theme-swatch-btn ${meta.id === selectedTheme ? 'selected' : ''}" data-theme-id="${meta.id}" onclick="selectThemeSwatch('${meta.id}')">
-            <div class="theme-swatch-preview">${swatchColors.map(c => `<span style="background:${c}"></span>`).join('')}</div>
-            <span class="theme-swatch-name">${meta.name}${meta.id === DEFAULT_THEME ? ' <span class="coming-soon">Default</span>' : ''}</span>
-            <span class="theme-swatch-desc">${meta.desc}</span>
+    const swatch = (id, name, year) => {
+        const info = FBPHub.themeInfo(id);
+        if (!info) return '';
+        const on = id === selectedTheme;
+        return `<button type="button" class="tb-swatch${on ? ' selected' : ''}" data-theme-id="${id}" aria-pressed="${on}" onclick="selectThemeSwatch('${id}')">
+            <span class="tb-strip" aria-hidden="true">${info.colours.map(c => `<span style="background:${c}"></span>`).join('')}</span>
+            ${year ? `<span class="tb-year">${year}</span>` : ''}
+            <span class="tb-name">${name}</span>
+            <span class="tb-face" style="font-family:${info.titleStack.replace(/"/g, '&quot;')}">${info.titleFont}</span>
         </button>`;
-    }).join('');
+    };
+    // "2021-23" -> "2021–23", "2024-hb" -> "2024"
+    const yearLabel = (id) => id.replace(/-(\d{2})$/, '–$1').replace(/-[a-z]+$/, '');
+    const throwbacks = (typeof THROWBACK_THEMES !== 'undefined' ? THROWBACK_THEMES : []).slice()
+        .sort((a, b) => b.id.localeCompare(a.id));
+    const retired = RETIRED_THEME_NAMES[selectedTheme]
+        ? `<div class="tb-group"><h4 class="tb-group-title">Retired <span>No longer offered. Yours until you change it.</span></h4>
+            <div class="tb-grid">${swatch(selectedTheme, RETIRED_THEME_NAMES[selectedTheme])}</div></div>`
+        : '';
+
+    grid.innerHTML = `
+        <div class="tb-group"><h4 class="tb-group-title">2027 season</h4>
+            <div class="tb-grid tb-grid-season">${SEASON_THEMES.map(t => swatch(t.id, t.name)).join('')}</div></div>
+        <div class="tb-group"><h4 class="tb-group-title">Throwbacks <span>Colours and type as the league wore them</span></h4>
+            <div class="tb-grid">${throwbacks.map(t => swatch(t.id, t.name, yearLabel(t.id))).join('')}</div></div>
+        ${retired}`;
 }
 
 /**
@@ -76,34 +93,53 @@ function loadSiteThemeUI() {
  */
 function selectThemeSwatch(themeId) {
     if (typeof THEME_PALETTES === 'undefined' || !THEME_PALETTES[themeId]) return;
-    selectedTheme = themeId;
-    applyTheme(themeId);
-    document.querySelectorAll('.theme-swatch-btn').forEach(btn => {
-        btn.classList.toggle('selected', btn.dataset.themeId === themeId);
+    selectedTheme = applyTheme(themeId);
+    document.querySelectorAll('.tb-swatch').forEach(btn => {
+        const on = btn.dataset.themeId === selectedTheme;
+        btn.classList.toggle('selected', on);
+        btn.setAttribute('aria-pressed', on);
     });
+    themeSaveNote('Trying it on. Save to keep it.');
+}
+
+function themeSaveNote(text, isProblem) {
+    const note = document.getElementById('themeSaveNote');
+    if (!note) return;
+    note.textContent = text || '';
+    note.classList.toggle('is-problem', !!isProblem);
 }
 
 /**
- * Save the previewed Website Theme -- requires login (same as Team Colors;
- * the Worker needs the Discord token to resolve X-Manager-Team).
+ * Save the previewed Website Theme. It is kept on this device first, so the
+ * choice holds even when the bot cannot store it -- which is the case for a
+ * throwback until its id is added to VALID_THEMES in fbp-trade-bot
+ * (api_settings.py). The message says plainly which of the two happened.
  */
 async function saveSiteTheme() {
-    if (!selectedTheme || !THEME_PALETTES[selectedTheme]) {
-        showToast('Pick a theme first', 'error');
+    const themeId = selectedTheme && resolveThemeId(selectedTheme);
+    if (!themeId) {
+        showToast('Pick a theme first');
         return;
     }
+    const info = FBPHub.themeInfo(themeId);
+    const lookName = SEASON_THEMES.find(t => t.id === themeId)?.name || RETIRED_THEME_NAMES[themeId] || info.name;
+
+    applyTheme(themeId);
+    FBPHub.rememberTheme(themeId);
 
     const session = (typeof authManager !== 'undefined' && authManager.getSession)
         ? authManager.getSession()
         : null;
 
     if (!session?.token) {
-        showToast('Please log in again to save settings', 'error');
+        themeSaveNote(`${lookName} is on for this device. Log in again and save to have it follow you.`, true);
+        showToast('Saved on this device only');
         return;
     }
 
+    let status = 0;
     try {
-        console.log('💾 Saving website theme:', selectedTheme);
+        console.log('💾 Saving website theme:', themeId);
 
         const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/settings/site-theme`, {
             method: 'POST',
@@ -111,23 +147,25 @@ async function saveSiteTheme() {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${session.token}`,
             },
-            body: JSON.stringify({ theme: selectedTheme }),
+            body: JSON.stringify({ theme: THEME_SERVER_IDS[themeId] || themeId }),
         });
+        status = resp.status;
 
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) {
             throw new Error(data.detail || data.error || 'Failed to save website theme');
         }
 
-        // Save locally too for instant re-apply on the next page load (hub sync may lag)
-        try { localStorage.setItem('fbp_site_theme', selectedTheme); } catch (e) {}
-
-        applyTheme(selectedTheme);
-        showToast('Website theme saved!', 'success');
+        themeSaveNote(`${lookName} saved. It follows you to any device you log in on.`);
+        showToast('Website theme saved!');
 
     } catch (err) {
         console.error('Failed saving website theme', err);
-        showToast(`Save failed: ${err.message || err}`, 'error');
+        const refused = status === 400 || status === 422;
+        themeSaveNote(refused
+            ? `${lookName} is on for this device. The league office has not filed this look yet, so it will not follow you to other devices until it does.`
+            : `${lookName} is on for this device, but the league office did not pick up (${err.message || err}). It is not saved to your account; try Save again later.`, true);
+        showToast('Saved on this device only');
     }
 }
 

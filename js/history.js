@@ -44,7 +44,70 @@
     function lookHTML(look) {
         const chips = (look.colours || []).map((c) =>
             `<span class="hx-chip" style="background:${esc(c)}" title="${esc(c)}"></span>`).join('');
-        return `<div class="hx-look"><span class="hx-chips">${chips}</span><span class="hx-look-name">${esc(look.name)}</span><span class="hx-look-type">${esc(look.title)}</span></div>`;
+        return `<div class="hx-look"><span class="hx-chips">${chips}</span><span class="hx-look-name">${esc(look.name)}</span><span class="hx-look-type">${esc(look.title)}</span>${wearButtonHTML(look)}</div>`;
+    }
+
+    /* ---- Wear this look: a season's look as the site theme, on this device ---- */
+
+    const hub = () => (typeof FBPHub !== 'undefined' ? FBPHub : null);
+    /** The theme now on, if it is anything other than the season look. */
+    function wornLook() {
+        const h = hub();
+        const info = h && h.themeInfo && h.themeInfo(h._currentTheme);
+        return info && !/^pennant/.test(info.id) ? info : null;
+    }
+    const yearLabel = (id) => String(id).replace(/-(\d{2})$/, '–$1').replace(/-[a-z]+$/, '');
+
+    function wearButtonHTML(look) {
+        const h = hub();
+        if (!h || !h.themeInfo || !h.themeInfo(look.id)) return '';
+        const worn = wornLook();
+        const on = !!worn && worn.id === look.id;
+        return `<button type="button" class="hx-wear${on ? ' is-on' : ''}" data-wear="${esc(look.id)}" aria-pressed="${on}">${on ? 'Take it off' : 'Wear this look'}</button>`;
+    }
+
+    function wearingHTML() {
+        const worn = wornLook();
+        if (!worn) return '';
+        const what = worn.throwback
+            ? `the <strong>${esc(yearLabel(worn.id))} ${esc(worn.name)}</strong> throwbacks`
+            : 'a retired look';
+        return `<p class="hx-wearing-text">The whole site is wearing ${what} on this device. The 2027 Pennants are pressed and hanging in your locker.
+                <a href="settings.html">Save it in Settings</a> to take it on the road.</p>
+            <button type="button" class="hx-wear hx-wear-back" data-wear="">Back to Pennant</button>`;
+    }
+
+    function refreshWearing(root) {
+        const bar = root.querySelector('#hxWearing');
+        if (bar) {
+            const html = wearingHTML();
+            bar.innerHTML = html;
+            bar.hidden = !html;
+        }
+        const worn = wornLook();
+        root.querySelectorAll('.hx-look .hx-wear').forEach((btn) => {
+            const on = !!worn && worn.id === btn.dataset.wear;
+            btn.classList.toggle('is-on', on);
+            btn.setAttribute('aria-pressed', on);
+            btn.textContent = on ? 'Take it off' : 'Wear this look';
+        });
+    }
+
+    function onWear(root, btn) {
+        const h = hub();
+        if (!h || !h.wearTheme) return;
+        const worn = wornLook();
+        const id = btn.dataset.wear;
+        if (!id || (worn && worn.id === id)) {
+            // Back to the season look, kept as an explicit choice so the
+            // synced copy of an older save cannot put the throwback back on.
+            h.wearTheme(typeof DEFAULT_THEME !== 'undefined' ? DEFAULT_THEME : 'pennant');
+            if (typeof showToast === 'function') showToast('Back in the 2027 Pennants.');
+        } else {
+            const info = h.themeInfo(h.wearTheme(id));
+            if (info && typeof showToast === 'function') showToast(`Suited up: ${yearLabel(info.id)} ${info.name}.`);
+        }
+        refreshWearing(root);
     }
 
     function seasonHTML(s, looks) {
@@ -89,6 +152,7 @@
             `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('');
 
         root.innerHTML = `
+            <div class="hx-wearing" id="hxWearing" role="status" hidden></div>
             <section class="hx-section">
                 <div class="hx-section-head"><h2>Seasons</h2>
                     <span class="hx-count">${seasons.length} seasons${entered ? ` · ${entered} champions entered` : ''}</span></div>
@@ -100,6 +164,12 @@
                 ${recordsHTML(history.records || [])}
             </section>
             ${archive ? `<section class="hx-section"><div class="hx-section-head"><h2>The archive</h2></div><div class="hx-links hx-archive">${archive}</div></section>` : ''}`;
+
+        refreshWearing(root);
+        root.addEventListener('click', (e) => {
+            const btn = e.target.closest('.hx-wear');
+            if (btn) onWear(root, btn);
+        });
 
         if (location.hash) {
             const target = document.getElementById(location.hash.slice(1));
