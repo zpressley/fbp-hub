@@ -189,10 +189,9 @@ const THEME_PALETTES = {
         legacy: { bgPage: '#211A18', panel: '#2C2320', accent: '#D4606F', accent2: '#FEB200', text: '#F5EEDC', muted: '#B5A99A', row: '#2C2320', rowAlt: '#261E1B', highlight: '#3D3220', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' },
         planner: { bg0: '#211A18', bg1: '#2C2320', bg2: '#332A26', bg3: '#261E1B', bg4: '#332A26', red: '#D4606F', gold: '#FEB200', white: '#F5EEDC', dim: '#B5A99A', highlight: '#3D3220', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' }
     },
-    'red-gold': {
-        legacy: { bgPage: '#1C1C1C', panel: '#2B2B2B', accent: '#EF3E42', accent2: '#FFB612', text: '#EEEEEE', muted: '#999999', row: '#262626', rowAlt: '#212121', highlight: '#2F3A2B', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' },
-        planner: { bg0: '#1C1C1C', bg1: '#262626', bg2: '#2B2B2B', bg3: '#212121', bg4: '#2B2B2B', red: '#EF3E42', gold: '#FFB612', white: '#EEEEEE', dim: '#999999', highlight: '#2F3A2B', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' }
-    },
+    // 'red-gold' (Hub 3.0) is now the 2026 throwback below; the old id is an alias.
+    // The four palettes that follow are retired from the picker but still
+    // apply for any manager who saved one.
     'diamond-dusk': {
         legacy: { bgPage: '#12161F', panel: '#1B2230', accent: '#C97A3D', accent2: '#4FA8D8', text: '#E8ECF1', muted: '#7C8AA0', row: '#1A2029', rowAlt: '#161B23', highlight: '#223327', buy: '#2F6B4A', sell: '#7A3535', hold: '#6B5A2B', watch: '#2B4A6B' },
         planner: { bg0: '#12161F', bg1: '#1A2029', bg2: '#1B2230', bg3: '#161B23', bg4: '#1B2230', red: '#C97A3D', gold: '#4FA8D8', white: '#E8ECF1', dim: '#7C8AA0', highlight: '#223327', buy: '#2F6B4A', sell: '#7A3535', hold: '#6B5A2B', watch: '#2B4A6B' }
@@ -236,43 +235,239 @@ function themeContrast(a, b) {
 }
 window.themeContrast = themeContrast;
 const THEME_STORAGE_KEY = 'fbp_site_theme';
+// Everything applyTheme set for the saved theme, replayed by js/theme-boot.js
+// in <head> so the next page paints in the right colours and type at once.
+const THEME_BOOT_KEY = 'fbp_site_theme_boot';
+
+// ---------------------------------------------------------------------
+// Throwback themes
+// ---------------------------------------------------------------------
+// Every past season's look (brand/themes.json -> throwbacks) as a full site
+// theme, each with its own type. A throwback is described by the roles its
+// colours play; buildThrowback() derives every other token and checks text
+// contrast, so a look is one row here rather than a hand-made palette.
+//   colours  the look's real colours, as listed in brand/themes.json
+//   roles    page / ink / band / fill are used as given. accent, accent2 and
+//            kicker are used as text, so they are nudged toward the ink until
+//            they reach 4.5:1 on the page. surface, muted, rule and hover are
+//            derived unless given.
+//   fonts    family names; stacks and on-demand loading are below.
+//   legacy / planner   optional overrides for the two older token systems.
+// Ids match brand/themes.json. Keep VALID_THEMES in fbp-trade-bot in step.
+const THEME_FONT_STACKS = {
+    'Alfa Slab One': "'Alfa Slab One', Rockwell, 'Roboto Slab', Georgia, serif",
+    'Ultra': "'Ultra', 'Alfa Slab One', 'Rockwell Extra Bold', Rockwell, Georgia, serif",
+    'Pacifico': "'Pacifico', 'Brush Script MT', 'Segoe Script', cursive",
+    'Arvo': "'Arvo', Rockwell, 'Roboto Slab', Georgia, serif",
+    'Roboto Slab': "'Roboto Slab', Rockwell, Georgia, serif",
+    'Montserrat': "'Montserrat', 'Arial Black', 'Helvetica Neue', Arial, sans-serif",
+    // Proxima Nova was the original; Figtree stands in where it is not installed.
+    'Figtree': "'Proxima Nova', 'Figtree', 'Helvetica Neue', Helvetica, Arial, sans-serif",
+    'Verdana': "Verdana, Geneva, 'DejaVu Sans', sans-serif",
+    'Acme': "'Acme', 'Trebuchet MS', 'Gill Sans', 'Helvetica Neue', Arial, sans-serif",
+    'Barlow Condensed': "'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif",
+    'Roboto Mono': "'Roboto Mono', Menlo, Consolas, monospace"
+};
+// Families that css/styles.css does not already import: fetched only while a
+// theme that uses them is active. Verdana is a system font.
+const THEME_WEBFONTS = {
+    'Figtree': 'Figtree:wght@400;600;700',
+    'Ultra': 'Ultra',
+    'Acme': 'Acme',
+    'Arvo': 'Arvo:wght@400;700',
+    'Roboto Slab': 'Roboto+Slab:wght@400;600;700'
+};
+const THEME_SCRIPT_FACES = ['Pacifico'];
+
+const THROWBACK_THEMES = [
+    { id: '2019', name: 'Draft Rankings', colours: ['#434343', '#F3F3F3', '#FF0000', '#FFFF00', '#00FFFF'],
+      roles: { page: '#434343', ink: '#F3F3F3', band: '#FF0000', fill: '#FFFF00', accent: '#FFFF00', accent2: '#00FFFF', kicker: '#00FFFF' },
+      fonts: { title: 'Alfa Slab One', text: 'Figtree', label: 'Figtree' } },
+    { id: '2020', name: 'The Draft', colours: ['#2C1D30', '#4285F4', '#F1592B', '#CEDEF9'],
+      roles: { page: '#2C1D30', ink: '#CEDEF9', band: '#4285F4', fill: '#F1592B', accent: '#F1592B', accent2: '#4285F4', kicker: '#F1592B' },
+      fonts: { title: 'Ultra', text: 'Verdana', label: 'Verdana' } },
+    // The board was blue with cream cells; cream cannot carry text on that
+    // blue (2.8:1), so cream is the page and the blue is the band. The ink is
+    // not in the look: it is the board blue taken down to a navy.
+    { id: '2021', name: 'Official Draft Board', colours: ['#4A86E8', '#4285F4', '#FF6D01', '#F7E4D7'],
+      roles: { page: '#F7E4D7', ink: '#14223B', band: '#4285F4', fill: '#FF6D01', accent: '#4A86E8', accent2: '#FF6D01', kicker: '#FF6D01' },
+      fonts: { title: 'Alfa Slab One', text: 'Figtree', label: 'Figtree' } },
+    { id: '2021-23', name: 'League Hub', colours: ['#002D62', '#D31145', '#79BDE8', '#FFE4CA'],
+      roles: { page: '#002D62', ink: '#FFE4CA', band: '#D31145', fill: '#79BDE8', accent: '#79BDE8', accent2: '#D31145', kicker: '#79BDE8' },
+      fonts: { title: 'Pacifico', text: 'Acme', label: 'Acme' } },
+    // Ink is the pale seafoam lifted halfway to white, so the seafoam itself
+    // stays available as an accent.
+    { id: '2022', name: 'Draft boards', colours: ['#042C5B', '#045494', '#78C1B8', '#BDE2DA'],
+      roles: { page: '#042C5B', ink: '#DEF1ED', band: '#045494', fill: '#78C1B8', accent: '#78C1B8', accent2: '#BDE2DA', kicker: '#78C1B8' },
+      fonts: { title: 'Alfa Slab One', text: 'Figtree', label: 'Figtree' } },
+    // Green led the 2024 board, but neither the black nor the lime reads as
+    // body text on it, so the black is the page and the green is the band.
+    // The look has no light colour; the ink is an off-white.
+    { id: '2024', name: 'Prospect Draft', colours: ['#017E63', '#252022', '#6CFF00'],
+      roles: { page: '#252022', ink: '#F2F5EE', band: '#017E63', fill: '#6CFF00', accent: '#6CFF00', accent2: '#017E63', kicker: '#6CFF00' },
+      fonts: { title: 'Pacifico', text: 'Acme', label: 'Acme' } },
+    // Two colours only: parchment and charcoal. The fill is a derived tan.
+    { id: '2024-hb', name: 'History Book', colours: ['#F3DFC1', '#484747'],
+      roles: { page: '#F3DFC1', ink: '#484747', band: '#484747', fill: '#D9C19A', accent: '#484747', accent2: '#484747' },
+      fonts: { title: 'Arvo', text: 'Arvo', label: 'Arvo' } },
+    // The grey is the secondary text; the ink is an off-white.
+    { id: '2023-26', name: 'Hub 2.0', colours: ['#3E3C3D', '#FCB040', '#D64045', '#BDBDBD'],
+      roles: { page: '#3E3C3D', ink: '#F4F2EE', muted: '#BDBDBD', band: '#D64045', fill: '#FCB040', accent: '#FCB040', accent2: '#D64045', kicker: '#FCB040' },
+      fonts: { title: 'Alfa Slab One', text: 'Roboto Slab', label: 'Roboto Slab' } },
+    // Hub 3.0, formerly the "red-gold" theme: same colours, and the id
+    // "red-gold" still resolves here (THEME_ALIASES).
+    { id: '2026', name: 'Hub 3.0', colours: ['#1C1C1C', '#2B2B2B', '#EF3E42', '#FFB612'],
+      roles: { page: '#1C1C1C', surface: '#2B2B2B', ink: '#EEEEEE', muted: '#999999', band: '#EF3E42', fill: '#FFB612', accent: '#EF3E42', accent2: '#FFB612', kicker: '#FFB612' },
+      fonts: { title: 'Montserrat', text: 'Barlow Condensed', label: 'Barlow Condensed', mono: 'Roboto Mono' },
+      // The values the red-gold theme shipped with, for the older page styles.
+      legacy: { accent: '#EF3E42', row: '#262626', rowAlt: '#212121', highlight: '#2F3A2B' },
+      planner: { bg1: '#262626', bg2: '#2B2B2B', bg3: '#212121', bg4: '#2B2B2B', red: '#EF3E42', highlight: '#2F3A2B' } }
+];
+// Older ids that now mean a throwback. A manager who saved one keeps it.
+const THEME_ALIASES = { 'red-gold': '2026' };
+// What to send the bot for a theme it knows under an older id.
+const THEME_SERVER_IDS = { '2026': 'red-gold' };
+
+function themeMix(a, b, t) {
+    const ch = (h, i) => parseInt(h.substr(i, 2), 16);
+    return '#' + [1, 3, 5].map(i => Math.round(ch(a, i) * (1 - t) + ch(b, i) * t)
+        .toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function themeRgba(hex, alpha) {
+    return `rgba(${[1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)).join(',')},${alpha})`;
+}
+/** Move `hex` toward `toward` until it reaches `target` contrast on every background. */
+function themeReadable(hex, backgrounds, toward, target) {
+    for (let t = 0; t <= 1.0001; t += 0.05) {
+        const c = themeMix(hex, toward, Math.min(t, 1));
+        if (backgrounds.every(bg => themeContrast(c, bg) >= target)) return c;
+    }
+    return toward;
+}
+/** Text colour for a fill: the theme's own ink or page if either reads, else ink/cream. */
+function themeOn(fill, candidates) {
+    const best = candidates.slice().sort((a, b) => themeContrast(b, fill) - themeContrast(a, fill))[0];
+    if (themeContrast(best, fill) >= 4.5) return best;
+    const soft = themeTextOn(fill);
+    if (themeContrast(soft, fill) >= 4.5) return soft;
+    // A mid-tone fill: plain black or white is the most it can carry.
+    return themeContrast('#000000', fill) >= themeContrast('#FFFFFF', fill) ? '#000000' : '#FFFFFF';
+}
+
+function buildThrowback(def) {
+    const R = def.roles;
+    const page = R.page, ink = R.ink;
+    const dark = themeTextOn(page) !== '#16130F';
+    const surface = R.surface || (dark ? themeMix(page, ink, 0.07) : themeMix(page, '#FFFFFF', 0.5));
+    const grounds = [page, surface];
+    const muted = themeReadable(R.muted || themeMix(ink, page, 0.35), grounds, ink, 4.5);
+    const text = (hex) => themeReadable(hex, grounds, ink, 4.5);
+    const accent = text(R.accent), accent2 = text(R.accent2 || R.accent);
+    const bandText = text(R.band);
+    const status = dark
+        ? { buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' }
+        : { buy: '#4A6A3A', sell: '#A3352B', hold: '#8A6C1A', watch: '#1C3D5A' };
+    const rowAlt = themeMix(page, surface, 0.5);
+    const highlight = themeMix(surface, R.fill, 0.2);
+    const raised = themeMix(surface, dark ? ink : '#FFFFFF', dark ? 0.05 : 0.5);
+    // Older page stylesheets use these two both as fills and as text, so they
+    // get the text-safe versions.
+    const second = accent !== bandText ? accent : accent2;
+
+    const F = def.fonts;
+    const stack = (name) => THEME_FONT_STACKS[name] || `'${name}', sans-serif`;
+    const script = THEME_SCRIPT_FACES.includes(F.title);
+    const families = [F.title, F.text, F.label, F.mono].filter((f, i, all) => f && THEME_WEBFONTS[f] && all.indexOf(f) === i);
+
+    return {
+        throwback: true,
+        name: def.name,
+        colours: def.colours,
+        titleFont: F.title,
+        textFont: F.text,
+        scriptTitle: script,
+        fontHref: families.length
+            ? `https://fonts.googleapis.com/css2?${families.map(f => 'family=' + THEME_WEBFONTS[f]).join('&')}&display=swap`
+            : null,
+        fonts: {
+            hero: stack(F.title), title: stack(F.title), subhead: stack(F.label), label: stack(F.label),
+            body: stack(F.text), mono: stack(F.mono || F.text),
+            vintage: script ? stack(F.title) : stack(F.text)
+        },
+        tokens: {
+            page, surface, ink, muted,
+            rule: themeRgba(ink, dark ? 0.2 : 0.22), hover: themeRgba(ink, 0.07),
+            band: R.band, onBand: themeOn(R.band, [ink, page]),
+            fillAccent: R.fill, onFillAccent: themeOn(R.fill, [ink, page]),
+            textAccent: accent, textAccent2: accent2, kicker: R.kicker ? text(R.kicker) : muted
+        },
+        legacy: Object.assign({ bgPage: page, panel: surface, accent: bandText, accent2: second, text: ink, muted, row: surface, rowAlt, highlight }, status, def.legacy),
+        planner: Object.assign({ bg0: page, bg1: surface, bg2: raised, bg3: rowAlt, bg4: raised, red: bandText, gold: second, white: ink, dim: muted, highlight }, status, def.planner)
+    };
+}
+THROWBACK_THEMES.forEach((def) => { THEME_PALETTES[def.id] = buildThrowback(def); });
+Object.keys(THEME_ALIASES).forEach((old) => { THEME_PALETTES[old] = THEME_PALETTES[THEME_ALIASES[old]]; });
+
+/** The id a theme is known by now ("red-gold" -> "2026"); null if unknown. */
+function resolveThemeId(themeId) {
+    const id = THEME_ALIASES[themeId] || themeId;
+    return THEME_PALETTES[id] ? id : null;
+}
+window.resolveThemeId = resolveThemeId;
+
+/** Load (or drop) the one stylesheet of web fonts the active theme needs. */
+function loadThemeFonts(href) {
+    let link = document.getElementById('fbpThemeFonts');
+    if (!href) { if (link) link.remove(); return; }
+    if (link && link.getAttribute('href') === href) return;
+    if (!link) {
+        link = document.createElement('link');
+        link.id = 'fbpThemeFonts';
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+    }
+    link.href = href;
+}
+
 
 function applyTheme(themeId) {
-    const resolvedId = THEME_PALETTES[themeId] ? themeId : DEFAULT_THEME;
+    const resolvedId = resolveThemeId(themeId) || DEFAULT_THEME;
     const theme = THEME_PALETTES[resolvedId];
     const root = document.documentElement;
+    const vars = {};
+    const setVar = (name, value) => { root.style.setProperty(name, value); vars[name] = value; };
     const L = theme.legacy, P = theme.planner;
 
     // Legacy system (styles.css) -- every page except Team Planner/Builder
-    root.style.setProperty('--bg-page', L.bgPage);
-    root.style.setProperty('--bg-charcoal', L.panel);
-    root.style.setProperty('--row-bg', L.row);
-    root.style.setProperty('--row-alt-bg', L.rowAlt);
-    root.style.setProperty('--highlight-bg', L.highlight);
-    root.style.setProperty('--primary-red', L.accent);
-    root.style.setProperty('--accent-yellow', L.accent2);
-    root.style.setProperty('--text-white', L.text);
-    root.style.setProperty('--text-gray', L.muted);
-    root.style.setProperty('--success', L.buy);
-    root.style.setProperty('--warning', L.hold);
-    root.style.setProperty('--danger', L.sell);
-    root.style.setProperty('--info', L.watch);
+    setVar('--bg-page', L.bgPage);
+    setVar('--bg-charcoal', L.panel);
+    setVar('--row-bg', L.row);
+    setVar('--row-alt-bg', L.rowAlt);
+    setVar('--highlight-bg', L.highlight);
+    setVar('--primary-red', L.accent);
+    setVar('--accent-yellow', L.accent2);
+    setVar('--text-white', L.text);
+    setVar('--text-gray', L.muted);
+    setVar('--success', L.buy);
+    setVar('--warning', L.hold);
+    setVar('--danger', L.sell);
+    setVar('--info', L.watch);
 
     // team-planner.css / team-builder.css system
-    root.style.setProperty('--bg0', P.bg0);
-    root.style.setProperty('--bg1', P.bg1);
-    root.style.setProperty('--bg2', P.bg2);
-    root.style.setProperty('--bg3', P.bg3);
-    root.style.setProperty('--bg4', P.bg4);
-    root.style.setProperty('--red', P.red);
-    root.style.setProperty('--gold', P.gold);
-    root.style.setProperty('--white', P.white);
-    root.style.setProperty('--dim', P.dim);
-    root.style.setProperty('--highlight', P.highlight);
-    root.style.setProperty('--status-buy', P.buy);
-    root.style.setProperty('--status-sell', P.sell);
-    root.style.setProperty('--status-hold', P.hold);
-    root.style.setProperty('--status-watch', P.watch);
+    setVar('--bg0', P.bg0);
+    setVar('--bg1', P.bg1);
+    setVar('--bg2', P.bg2);
+    setVar('--bg3', P.bg3);
+    setVar('--bg4', P.bg4);
+    setVar('--red', P.red);
+    setVar('--gold', P.gold);
+    setVar('--white', P.white);
+    setVar('--dim', P.dim);
+    setVar('--highlight', P.highlight);
+    setVar('--status-buy', P.buy);
+    setVar('--status-sell', P.sell);
+    setVar('--status-hold', P.hold);
+    setVar('--status-watch', P.watch);
 
     // Semantic tokens for the shared components. Themes that predate Hub 3.1
     // have none of their own, so derive them from the legacy palette.
@@ -283,32 +478,84 @@ function applyTheme(themeId) {
         fillAccent: L.accent2, onFillAccent: themeTextOn(L.accent2),
         textAccent: L.accent, textAccent2: L.accent2, kicker: L.accent2
     };
-    root.style.setProperty('--page', T.page);
-    root.style.setProperty('--surface', T.surface);
-    root.style.setProperty('--ink', T.ink);
-    root.style.setProperty('--muted', T.muted);
-    root.style.setProperty('--rule', T.rule);
-    root.style.setProperty('--hover', T.hover);
-    root.style.setProperty('--band', T.band);
-    root.style.setProperty('--on-band', T.onBand);
-    root.style.setProperty('--fill-accent', T.fillAccent);
-    root.style.setProperty('--on-fill-accent', T.onFillAccent);
-    root.style.setProperty('--text-accent', T.textAccent);
-    root.style.setProperty('--text-accent2', T.textAccent2);
-    root.style.setProperty('--kicker', T.kicker);
+    setVar('--page', T.page);
+    setVar('--surface', T.surface);
+    setVar('--ink', T.ink);
+    setVar('--muted', T.muted);
+    setVar('--rule', T.rule);
+    setVar('--hover', T.hover);
+    setVar('--band', T.band);
+    setVar('--on-band', T.onBand);
+    setVar('--fill-accent', T.fillAccent);
+    setVar('--on-fill-accent', T.onFillAccent);
+    setVar('--text-accent', T.textAccent);
+    setVar('--text-accent2', T.textAccent2);
+    setVar('--kicker', T.kicker);
 
     const F = theme.fonts || LEGACY_FONTS;
-    root.style.setProperty('--font-hero', F.hero);
-    root.style.setProperty('--font-title', F.title);
-    root.style.setProperty('--font-subhead', F.subhead);
-    root.style.setProperty('--font-body', F.body);
-    root.style.setProperty('--font-mono', F.mono);
-    root.style.setProperty('--font-label', F.label);
+    setVar('--font-hero', F.hero);
+    setVar('--font-title', F.title);
+    setVar('--font-subhead', F.subhead);
+    setVar('--font-body', F.body);
+    setVar('--font-mono', F.mono);
+    setVar('--font-label', F.label);
 
-    root.setAttribute('data-theme', resolvedId);
-    root.setAttribute('data-mode', themeTextOn(T.page) === '#16130F' ? 'light' : 'dark');
+    setVar('--font-vintage', F.vintage || "'Pacifico', cursive");
+
+    // data-throwback switches on the flat Hub 3.1 shapes for throwbacks and
+    // data-title marks a script title face (see the end of css/hub31.css).
+    const attrs = {
+        'data-theme': resolvedId,
+        'data-mode': themeTextOn(T.page) === '#16130F' ? 'light' : 'dark',
+        'data-throwback': theme.throwback ? resolvedId : null,
+        'data-title': theme.scriptTitle ? 'script' : null
+    };
+    Object.keys(attrs).forEach((name) => {
+        if (attrs[name] == null) root.removeAttribute(name); else root.setAttribute(name, attrs[name]);
+    });
+    loadThemeFonts(theme.fontHref || null);
+
     FBPHub._currentTheme = resolvedId;
+    FBPHub._themeBoot = { id: resolvedId, vars, attrs, fontHref: theme.fontHref || null };
+    return resolvedId;
 }
+
+/**
+ * Remember a theme on this device: the id (THEME_STORAGE_KEY) plus the
+ * resolved tokens for js/theme-boot.js. Call after applyTheme(themeId).
+ */
+function rememberTheme(themeId) {
+    const id = resolveThemeId(themeId);
+    if (!id) return;
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, id);
+        if (FBPHub._themeBoot && FBPHub._themeBoot.id === id) {
+            localStorage.setItem(THEME_BOOT_KEY, JSON.stringify(FBPHub._themeBoot));
+        }
+    } catch (e) {}
+}
+/** Apply a theme now and keep it on this device (History's "Wear this look"). */
+FBPHub.wearTheme = function (themeId) {
+    const id = resolveThemeId(themeId);
+    if (!id) return null;
+    applyTheme(id);
+    rememberTheme(id);
+    return id;
+};
+FBPHub.rememberTheme = rememberTheme;
+/** Name, colours and title face of a theme, for pickers. */
+FBPHub.themeInfo = function (themeId) {
+    const id = resolveThemeId(themeId);
+    const t = id && THEME_PALETTES[id];
+    if (!t) return null;
+    const T = t.tokens;
+    return {
+        id, throwback: !!t.throwback, name: t.name || id,
+        colours: t.colours || (T ? [T.page, T.band, T.fillAccent, T.textAccent2] : [t.legacy.bgPage, t.legacy.panel, t.legacy.accent, t.legacy.accent2]),
+        titleFont: t.titleFont || (t.fonts === PENNANT_FONTS ? 'Alfa Slab One' : 'Barlow Condensed'),
+        titleStack: (t.fonts || LEGACY_FONTS).title
+    };
+};
 
 // Instant paint: apply whatever theme localStorage remembers (or the
 // default) immediately, at script-execution time -- well before
@@ -318,6 +565,8 @@ function applyTheme(themeId) {
     let saved = null;
     try { saved = localStorage.getItem(THEME_STORAGE_KEY); } catch (e) {}
     applyTheme(saved || DEFAULT_THEME);
+    // Refresh what theme-boot.js replays, so a palette change ships with a deploy.
+    if (saved && resolveThemeId(saved)) rememberTheme(saved);
 })();
 
 /**
@@ -349,9 +598,9 @@ FBPHub.loadSiteTheme = async function () {
         if (!response.ok) return;
         const synced = await response.json();
         const savedTheme = synced?.[team];
-        if (savedTheme && THEME_PALETTES[savedTheme]) {
+        if (savedTheme && resolveThemeId(savedTheme)) {
             applyTheme(savedTheme);
-            try { localStorage.setItem(THEME_STORAGE_KEY, savedTheme); } catch (e) {}
+            rememberTheme(savedTheme);
         }
     } catch (e) {
         console.warn('Site theme: no synced data/site_theme.json yet, using default');
