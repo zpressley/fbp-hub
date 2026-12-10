@@ -262,7 +262,40 @@
     return ctl;
   }
 
+  /* ---- keep ink readable on the tints in every theme ----
+     The tint strengths in the stylesheet suit Pennant. A throwback with
+     a light accent on a dark page would wash the ink out, so each step's
+     strength is capped at the most that still leaves ink at 4.5:1. */
+  let calibratedFor = null;
+  function calibrate() {
+    const root = document.documentElement;
+    const cs = getComputedStyle(root);
+    const tok = (n) => cs.getPropertyValue(n).trim();
+    const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v) ? v : null);
+    const ink = hex(tok('--ink')), strong = hex(tok('--text-accent2')) || hex(tok('--band')),
+      weak = hex(tok('--text-accent')) || hex(tok('--band'));
+    const bases = [hex(tok('--surface')), hex(tok('--page'))].filter(Boolean);
+    const sig = [ink, strong, weak].concat(bases).join();
+    if (sig === calibratedFor) return;
+    calibratedFor = sig;
+    if (!ink || !strong || !weak || !bases.length || typeof themeContrast !== 'function') return;
+    const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+    const mix = (a, b, t) => '#' + rgb(a).map((v, i) => Math.round(v * t + rgb(b)[i] * (1 - t))
+      .toString(16).padStart(2, '0')).join('');
+    const safe = (tint, want) => {
+      let pct = want;
+      while (pct > 4 && bases.some((b) => themeContrast(ink, mix(tint, b, pct / 100)) < 4.5)) pct -= 2;
+      return pct;
+    };
+    const far = { weak: safe(weak, 24), strong: safe(strong, 38) };
+    root.style.setProperty('--heat-p1', far.weak + '%');
+    root.style.setProperty('--heat-p2', Math.round(far.weak / 2) + '%');
+    root.style.setProperty('--heat-p4', Math.round(far.strong / 2) + '%');
+    root.style.setProperty('--heat-p5', far.strong + '%');
+  }
+
   function refresh(cfg, table) {
+    calibrate();
     const on = isOn(cfg);
     const ctl = control(cfg, table);
     ctl.classList.toggle('is-on', on);

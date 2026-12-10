@@ -1475,10 +1475,10 @@ html:not([data-theme]) .nav-xv {
 table[data-heat-on], .heat-ctl {
   --heat-strong: var(--text-accent2, var(--band));
   --heat-weak: var(--text-accent, var(--band));
-  --heat-1: color-mix(in srgb, var(--heat-weak) 24%, transparent);
-  --heat-2: color-mix(in srgb, var(--heat-weak) 12%, transparent);
-  --heat-4: color-mix(in srgb, var(--heat-strong) 18%, transparent);
-  --heat-5: color-mix(in srgb, var(--heat-strong) 38%, transparent);
+  --heat-1: color-mix(in srgb, var(--heat-weak) var(--heat-p1, 24%), transparent);
+  --heat-2: color-mix(in srgb, var(--heat-weak) var(--heat-p2, 12%), transparent);
+  --heat-4: color-mix(in srgb, var(--heat-strong) var(--heat-p4, 18%), transparent);
+  --heat-5: color-mix(in srgb, var(--heat-strong) var(--heat-p5, 38%), transparent);
 }
 table[data-heat-on] > tbody > tr > td[data-heat="1"], table[data-heat-on] .tx-item[data-heat="1"] { background-color: var(--heat-1); }
 table[data-heat-on] > tbody > tr > td[data-heat="2"], table[data-heat-on] .tx-item[data-heat="2"] { background-color: var(--heat-2); }
