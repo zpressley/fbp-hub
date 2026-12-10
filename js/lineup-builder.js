@@ -309,7 +309,7 @@
     html += renderPlayerOptions(slot.label, player, allAssigned);
     html += '</select>';
     if (player) {
-      html += renderPlayerMeta(player);
+      html += renderPlayerMeta(player, false, true);
     }
     html += '</div>';
     
@@ -379,7 +379,7 @@
     html += renderPlayerOptions(slot.label, player, allAssigned);
     html += '</select>';
     if (player) {
-      html += renderPlayerMeta(player);
+      html += renderPlayerMeta(player, false, true);
     }
     html += '</div>';
     
@@ -514,7 +514,18 @@
     return html;
   }
 
-  function renderPlayerMeta(player, showPos = false) {
+  // Small link to the selected player's page. The lineup slots are <select>
+  // dropdowns, so the name itself cannot be a link; this sits beside it and
+  // is rebuilt with the row whenever the selection changes.
+  function renderSlotLink(player) {
+    if (!player || typeof window.playerHref !== 'function') return '';
+    const href = window.playerHref(player);
+    if (!href) return '';
+    const label = `View ${player.name || 'player'} player page`;
+    return `<a class="lb-slot-link" href="${esc(href)}" aria-label="${esc(label)}" title="${esc(label)}">View</a>`;
+  }
+
+  function renderPlayerMeta(player, showPos = false, withLink = false) {
     const contract = player.years_simple || '';
     const cls = contract ? contractClass(contract) : '';
     const posInfo = showPos ? `${esc(player.position || '')} · ` : '';
@@ -533,6 +544,7 @@
     }
 
     html += `<span class="lb-inline-team">${posInfo}${esc(player.team || '')}</span>`;
+    if (withLink) html += renderSlotLink(player);
     html += '</div>';
     return html;
   }

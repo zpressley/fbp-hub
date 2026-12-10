@@ -1461,3 +1461,103 @@ html:not([data-theme]) .nav-xv {
   .tc-hint#tcHint { font-weight: 600; color: var(--ink); min-height: 1.4em; }
   .tc-logo .tc-label { margin-top: 14px; }
 }
+
+
+/* === Rough-spot fixes === */
+
+/* 1. Sideways scroll.
+   a) Admin, Auction tab: the two cards sit in a grid whose `fr` columns could
+      not shrink below their content (the unbreakable file name in the notes),
+      so under about 338px wide the grid pushed the page sideways.
+   b) Sign-in page (where admin.html sends anyone not signed in): the footer
+      was laid out beside the sign-in box instead of under it, which pushed the
+      page sideways under about 385px wide. */
+.auction-admin-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.auction-admin-card { min-width: 0; }
+.auction-admin-notes code { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+    .auction-admin-grid { grid-template-columns: minmax(0, 1fr); }
+}
+body.auth-page { flex-direction: column; }
+body.auth-page .site-footer { align-self: stretch; margin-top: var(--space-xl, 32px); }
+
+/* 2. Draft: the idle on-the-clock banner used an old colour that turns pale
+   in dark mode, leaving "Next Pick" cream on pink. The banner now uses the
+   band pair. During a live draft draft.js still paints the banner in the
+   team's colour and sets the text colour to suit it. */
+.clock-banner { background: var(--band); border-color: var(--band); border-radius: 0; }
+.clock-center-values, .clock-next { color: var(--on-band); }
+.clock-next { opacity: 1; font-family: var(--font-label); letter-spacing: 0.04em; }
+
+/* 3. PAD: contract choice buttons, badges and remove buttons on tokens.
+   Choice = outlined; assigned badge = filled; unavailable = dashed and muted. */
+.prospect-card { background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
+.prospect-card:hover { border-color: var(--rule); box-shadow: none; }
+.prospect-card.has-contract { background-color: var(--surface); border-color: var(--rule); }
+.prospect-name, .prospect-name a { color: var(--ink); }
+.prospect-inline-meta { color: var(--muted); }
+.btn-contract, .btn-contract.dc, .btn-contract.pc, .btn-contract.bc {
+    background-color: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    min-height: 44px;
+    box-shadow: none;
+}
+.btn-contract:hover, .btn-contract:focus-visible { background-color: var(--ink); color: var(--page); transform: none; }
+.btn-contract:disabled, .btn-contract:disabled:hover {
+    background-color: transparent;
+    color: var(--muted);
+    border: 1px dashed var(--rule);
+    cursor: not-allowed;
+}
+.contract-badge { border-radius: 0; font-family: var(--font-label); font-weight: 400; letter-spacing: 0.05em; white-space: nowrap; }
+.contract-badge.dc, .contract-badge.pc { background-color: var(--ink); color: var(--page); border: 1px solid var(--ink); }
+.contract-badge.bc { background-color: var(--fill-accent); color: var(--on-fill-accent); border: 1px solid var(--fill-accent); }
+.contract-badge.unassigned { background-color: transparent; color: var(--muted); border: 1px dashed var(--rule); }
+.btn-remove-contract, .btn-remove-bc {
+    background-color: transparent;
+    color: var(--text-accent);
+    border: 2px solid var(--text-accent);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    min-height: 44px;
+    cursor: pointer;
+}
+.btn-remove-contract:hover, .btn-remove-bc:hover,
+.btn-remove-contract:focus-visible, .btn-remove-bc:focus-visible { background-color: var(--fill-accent); border-color: var(--fill-accent); color: var(--on-fill-accent); transform: none; }
+main .btn-add-slot, .btn-add-slot {
+    background-color: var(--band) !important;
+    color: var(--on-band) !important;
+    border: 2px solid var(--band);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+}
+main .btn-add-slot:hover, .btn-add-slot:hover { background-color: var(--ink) !important; border-color: var(--ink); color: var(--page) !important; transform: none; }
+.bc-slot-label, .bc-slot-label i { color: var(--ink); }
+.bc-slot-cost { color: var(--muted); }
+
+/* 4. Front Office lineup: small link to the chosen player's page, on the
+   line under each filled dropdown. */
+.lb-player-meta { min-width: 0; }
+.lb-inline-team { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-slot-link {
+    margin: -6px 0 -6px auto;
+    padding: 6px 2px 6px 8px;
+    flex: 0 0 auto;
+    font-family: var(--font-label);
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.lb-slot-link:hover, .lb-slot-link:focus-visible { color: var(--ink); }
