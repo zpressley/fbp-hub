@@ -1,921 +1,888 @@
-/* ============================================================
-   FBP Hub – Auction Portal CSS
-   Aesthetic: matches transactions page — dark cards, red/gold accents
-   ============================================================ */
+/* ============================================
+   Prospect Auction
+   Flat, ruled, token colours only. Phones and tablets get one block per
+   prospect (.auc-lots); from 1024px up the full team grid (.auc-table).
+   Leading bids are marked by weight, a wash and a word, never colour alone.
+   ============================================ */
 
-/* ─── PHASE BANNER ────────────────────────────────────────────────────────── */
+/* ---------- Status: this week's window ---------- */
 .auc-phase-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  background: var(--surface);
-  border-left: 3px solid var(--box);
-  border-radius: var(--radius-sm);
-  padding: 14px 16px;
-  margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 24px;
+    align-items: end;
+    padding: 0 0 14px;
+    margin-bottom: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
 }
 
-.auc-phase-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--hover);
-  color: var(--primary-red);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  flex-shrink: 0;
+.auc-phase-kicker {
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kicker);
+    margin-bottom: 2px;
 }
-.auc-phase-banner.phase-ob    { border-left-color: #22c55e; }
-.auc-phase-banner.phase-ob    .auc-phase-icon { background: rgba(34,197,94,.15); color: #22c55e; }
-.auc-phase-banner.phase-cb    { border-left-color: #f59e0b; }
-.auc-phase-banner.phase-cb    .auc-phase-icon { background: rgba(245,158,11,.15); color: #f59e0b; }
-.auc-phase-banner.phase-match { border-left-color: #a78bfa; }
-.auc-phase-banner.phase-match .auc-phase-icon { background: rgba(167,139,250,.15); color: #a78bfa; }
-.auc-phase-banner.phase-proc  { border-left-color: #63b3ed; }
-.auc-phase-banner.phase-proc  .auc-phase-icon { background: rgba(99,179,237,.15); color: #63b3ed; }
-.auc-phase-banner.phase-off   { border-left-color: var(--rule); }
-.auc-phase-banner.phase-off   .auc-phase-icon { background: var(--hover); color: var(--muted); }
 
-.auc-phase-content { flex: 1; min-width: 0; }
 .auc-phase-title {
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--text-white);
-  letter-spacing: 0.3px;
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: clamp(1.2rem, 4.6vw, 1.6rem);
+    line-height: 1.15;
+    color: var(--ink);
 }
+
 .auc-phase-sub {
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin-top: 3px;
-  font-family: var(--font-label);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-top: 4px;
 }
 
+.auc-phase-countdown {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.auc-phase-countdown[hidden] { display: none; }
+
+.auc-countdown-time {
+    display: block;
+    font-family: var(--font-title);
+    font-size: clamp(1.2rem, 4.6vw, 1.6rem);
+    line-height: 1.15;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.auc-countdown-label {
+    display: block;
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-top: 4px;
+    white-space: nowrap;
+}
+
+/* The week as four steps; the current one is filled like an active tab */
 .auc-phase-schedule {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  flex-shrink: 0;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--rule);
+    border-bottom: 3px solid var(--ink);
 }
+
 .auc-sched-item {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-left: 1px solid var(--rule);
+    min-width: 0;
 }
+
+.auc-sched-item:first-child { border-left: 0; }
+
 .auc-sched-label {
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.62rem;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--muted);
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
 }
+
 .auc-sched-val {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--muted);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    line-height: 1.3;
+    color: var(--muted);
 }
 
-@media (max-width: 600px) {
-  .auc-phase-schedule { display: none; }
-}
+.auc-sched-item.is-current { background-color: var(--ink); }
+.auc-sched-item.is-current .auc-sched-label,
+.auc-sched-item.is-current .auc-sched-val { color: var(--page); }
 
-/* ─── WB SUMMARY BAR ─────────────────────────────────────────────────────── */
+/* ---------- WizBucks: balance, committed, available ---------- */
 .auc-wb-bar {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  margin-bottom: 10px;
-  overflow: hidden;
-  border: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin: 0 0 16px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
 }
+
 .auc-wb-item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 14px;
-  border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px;
+    border-left: 1px solid var(--rule);
+    min-width: 0;
 }
-.auc-wb-item:last-child { border-right: none; }
+
+.auc-wb-item:first-child { border-left: 0; padding-left: 0; }
+
 .auc-wb-label {
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.62rem;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--muted);
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--kicker);
 }
+
 .auc-wb-val {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--text-white);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
 }
-.auc-wb-val.money     { color: #a78bfa; }
-.auc-wb-val.neg       { color: var(--primary-red); }
-.auc-wb-val.pos       { color: #22c55e; }
 
-.auc-wb-login { flex: 0 0 auto; padding: 8px 14px; }
+.auc-wb-val.neg { color: var(--muted); }
+
+.auc-wb-login {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding: 10px 0;
+}
+
 .auc-login-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  background: transparent;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  color: var(--primary-red);
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: background .15s, border-color .15s;
-}
-.auc-login-btn:hover { background: var(--hover); border-color: var(--box); }
-
-@media (max-width: 540px) {
-  .auc-wb-bar { flex-wrap: wrap; }
-  .auc-wb-item { flex: 1 1 45%; }
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    background-color: var(--band);
+    color: var(--on-band);
+    border: 2px solid var(--band);
+    font-family: var(--font-label);
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    align-self: flex-start;
 }
 
-/* ─── RULES ──────────────────────────────────────────────────────────────── */
+.auc-login-btn:hover { background-color: var(--ink); border-color: var(--ink); color: var(--page); }
+
+/* ---------- Rules ---------- */
 .auc-rules-details {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  margin-bottom: 12px;
-  overflow: hidden;
+    margin: 0 0 20px;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    border-radius: 0;
 }
+
 .auc-rules-summary {
-  padding: 10px 14px;
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--muted);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  list-style: none;
-  transition: color .15s;
+    cursor: pointer;
+    padding: 10px 0;
+    min-height: 44px;
+    font-family: var(--font-label);
+    font-size: var(--text-sm);
+    letter-spacing: 0.05em;
+    color: var(--ink);
 }
-.auc-rules-summary::-webkit-details-marker { display: none; }
-.auc-rules-summary:hover { color: var(--text-white); }
+
+.auc-rules-summary i { color: var(--muted); margin-right: 4px; }
+
+.auc-rules-summary:hover { color: var(--text-accent); }
+
 .auc-rules-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 0 14px 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 28px;
+    padding: 4px 0 16px;
 }
+
 .auc-rule {
-  font-size: 0.8rem;
-  color: var(--muted);
-  line-height: 1.45;
-}
-.auc-rule strong { color: var(--accent-yellow); }
-@media (max-width: 540px) {
-  .auc-rules-grid { grid-template-columns: 1fr; }
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink);
 }
 
-/* ─── LOADING ─────────────────────────────────────────────────────────────── */
-.auc-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 60px;
-  color: var(--muted);
-  font-family: var(--font-label);
-  font-size: 0.9rem;
-}
+.auc-rule strong { display: block; font-family: var(--font-label); font-weight: 400; letter-spacing: 0.04em; color: var(--kicker); }
 
-/* ─── GRID WRAPPER ───────────────────────────────────────────────────────── */
+.auc-rule em { font-style: italic; }
+
+/* ---------- Grid wrapper, loading, empty and error states ---------- */
 .auc-grid-wrapper {
-  /* Horizontal scroll on mobile */
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  margin-bottom: 20px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    overflow: visible;
+    min-width: 0;
 }
 
-/* ─── OFF-WEEK STATE ─────────────────────────────────────────────────────── */
-.auc-off-week {
-  text-align: center;
-  padding: 60px 20px;
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  border: 1px dashed var(--rule);
-}
-.auc-off-week i { font-size: 2.4rem; color: var(--muted); margin-bottom: 14px; display: block; }
-.auc-off-week p { color: var(--muted); font-size: 0.95rem; }
-
-/* ─── AUCTION TABLE ──────────────────────────────────────────────────────── */
-.auc-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--font-title);
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  /* min-width prevents collapse on small screens */
-  min-width: 800px;
+.auc-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 48px 0;
+    color: var(--muted);
 }
 
-/* Header row */
-.auc-table thead tr {
-  background: var(--surface);
-  border-bottom: 2px solid var(--box);
-}
-.auc-table th {
-  padding: 10px 10px;
-  font-weight: 700;
-  font-size: 0.7rem;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.auc-table th.th-rank     { width: 36px; text-align: center; color: var(--primary-red); }
-.auc-table th.th-team     { width: 60px; }
-.auc-table th.th-balance  { width: 72px; }
-.auc-table th.th-spend    { width: 64px; }
-.auc-table th.th-claim    { min-width: 160px; }
-.auc-table th.th-time     { width: 90px; }
-.auc-table th.th-bid      { width: 58px; text-align: center; }
-
-/* Column header for each team — shows team abbr, colored badge */
-.th-team-badge {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.th-team-abbr {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  background: var(--hover);
-  border: 1px solid var(--rule);
-  color: var(--primary-red);
-  letter-spacing: 0.4px;
-}
-.th-priority {
-  font-size: 0.58rem;
-  color: var(--muted);
-  letter-spacing: 0.3px;
+.auc-empty {
+    padding: 28px 0;
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+    font-family: var(--font-body);
 }
 
-/* Body rows */
-.auc-table tbody tr {
-  border-bottom: 1px solid var(--rule);
-  transition: background .12s;
-}
-.auc-table tbody tr:hover { background: var(--hover); }
+.auc-empty p { margin: 0 0 6px; }
 
-/* My team row highlight */
-.auc-table tbody tr.my-row {
-  background: var(--highlight-bg);
-}
-.auc-table tbody tr.my-row:hover { background: var(--highlight-bg); }
-
-/* Totals row */
-.auc-table tfoot tr {
-  background: var(--surface);
-  border-top: 2px solid var(--rule);
-}
-.auc-table tfoot td {
-  padding: 10px 10px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.auc-empty-title {
+    font-family: var(--font-title);
+    font-size: 1.25rem;
+    color: var(--ink);
 }
 
-/* Cells */
-.auc-table td {
-  padding: 9px 10px;
-  font-size: 0.88rem;
-  color: var(--text-white);
-  vertical-align: middle;
-}
-.td-rank {
-  text-align: center;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: var(--primary-red);
-}
-.td-team {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.8rem;
-}
-.td-balance {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: #a78bfa;
-  font-weight: 700;
-}
-.td-spend {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--primary-red);
-  font-weight: 700;
-}
-.td-claim {
-  font-size: 0.88rem;
-  color: var(--text-white);
-}
-.td-claim .prospect-name { font-weight: 700; }
-.td-claim .prospect-pos  { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); margin-right: 4px; }
-.td-claim .auc-prospect-trigger {
-  background: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  text-align: left;
-  color: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 2px;
-  transition: color .12s, text-decoration-color .12s;
-}
-.td-claim .auc-prospect-trigger:hover,
-.td-claim .auc-prospect-trigger:focus-visible {
-  color: var(--accent-yellow);
-  text-decoration-color: rgba(255,182,18,.8);
-  outline: none;
-}
-.td-time {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--muted);
+.auc-empty .auc-lot-btn { margin-top: 10px; }
+
+/* ---------- Opening-bid entry ---------- */
+.auc-ob-form {
+    scroll-margin-top: 76px;
+    padding: 14px 0 18px;
+    border-top: 3px solid var(--ink);
 }
 
-/* ─── BID CELLS ──────────────────────────────────────────────────────────── */
-.auc-bid-cell {
-  text-align: center;
-  position: relative;
-}
-.auc-bid-amount {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: var(--muted);
-  display: block;
-}
-/* OB / CB marker */
-.auc-bid-marker {
-  font-size: 0.68rem;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  font-family: var(--font-label);
-  font-weight: 700;
-  color: var(--muted);
-  display: block;
-  margin-top: 2px;
+.auc-ob-form-title {
+    display: block;
+    font-family: var(--font-title);
+    font-size: 1.2rem;
+    color: var(--ink);
 }
 
-/* Winning bid cell — highlighted */
-.auc-bid-cell.winning {
-  background: rgba(34,197,94,.08);
-}
-.auc-bid-cell.winning .auc-bid-amount {
-  color: #22c55e;
-}
-.auc-bid-cell.winning .auc-bid-marker {
-  color: rgba(34,197,94,.5);
+.auc-ob-form-sub {
+    margin: 2px 0 10px;
+    font-size: 0.92rem;
+    color: var(--muted);
 }
 
-/* My bid (not winning) */
-.auc-bid-cell.my-bid .auc-bid-amount {
-  color: var(--accent-yellow);
-}
-.auc-bid-cell.my-bid .auc-bid-marker {
-  color: var(--accent-yellow);
+.auc-ob-form.is-done .auc-ob-form-sub { margin-bottom: 0; }
+
+.auc-ob-form-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    max-width: 560px;
 }
 
-/* Clickable bid cell */
-.auc-bid-cell.clickable {
-  cursor: pointer;
-  transition: background .12s;
-}
-.auc-bid-cell.clickable:hover {
-  background: var(--hover);
-}
-.auc-bid-cell.clickable.winning:hover {
-  background: rgba(34,197,94,.12);
-}
-
-/* Empty bid cell with "+" invite for OB row */
-.auc-bid-empty {
-  font-size: 0.7rem;
-  color: var(--muted);
-  font-family: var(--font-mono);
-}
-
-/* Totals cells */
-.td-total {
-  text-align: center;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: var(--primary-red);
-}
-.td-total.has-total { color: #22c55e; }
-
-/* ─── ADD BID ROW ────────────────────────────────────────────────────────── */
-/* The last row shows an empty "Place OB" row so managers can bid on new prospects */
-.auc-table tr.auc-new-prospect-row td {
-  padding: 6px 10px;
-  border-top: 1px dashed var(--rule);
-}
-.auc-add-ob-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  background: transparent;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: border-color .15s, color .15s, background .15s;
-}
-.auc-add-ob-btn:hover {
-  border-color: var(--box);
-  color: var(--text-white);
-  background: var(--hover);
-}
-
-/* ─── PROSPECT SEARCH (in new bid row) ───────────────────────────────────────── */
 .auc-prospect-search-wrap {
-  position: relative;
-  max-width: 240px;
+    position: relative;
+    flex: 1;
+    min-width: 0;
 }
+
 .auc-prospect-search {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  color: var(--text-white);
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-label);
-  font-size: 0.82rem;
-  font-weight: 600;
-  box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 1rem;
 }
-.auc-prospect-search::placeholder {
-  color: var(--muted);
-  font-weight: 400;
-}
-.auc-prospect-search:focus {
-  outline: none;
-  border-color: var(--box);
-}
+
+.auc-prospect-search:focus { border-color: var(--text-accent); outline: none; }
+
 .auc-prospect-results {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  max-height: 220px;
-  overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-top: none;
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  z-index: 100;
-  box-shadow: var(--shadow-off, 0 6px 16px rgba(0,0,0,.5));
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    max-height: 280px;
+    overflow-y: auto;
+    background-color: var(--surface);
+    border: 2px solid var(--ink);
+    border-top: 0;
 }
+
 .auc-sr-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  cursor: pointer;
-  transition: background .1s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
 }
-.auc-sr-item:hover {
-  background: var(--hover);
-}
-.auc-sr-name {
-  font-family: var(--font-label);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-white);
-}
+
+.auc-sr-item:last-child { border-bottom: 0; }
+
+.auc-sr-item:hover,
+.auc-sr-item:focus-visible { background-color: var(--highlight-bg); }
+
 .auc-sr-pos {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--muted);
-}
-.auc-sr-empty {
-  padding: 10px;
-  text-align: center;
-  color: var(--muted);
-  font-family: var(--font-label);
-  font-size: 0.78rem;
+    flex: none;
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    color: var(--muted);
 }
 
-/* ─── MODAL ──────────────────────────────────────────────────────────────── */
-.auc-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.75);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-.auc-modal {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-top: 3px solid var(--box);
-  border-radius: var(--radius-sm);
-  width: 100%;
-  max-width: 420px;
-  position: relative;
-  padding: 22px 22px 20px;
-}
-.auc-modal-close {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-size: 1rem;
-  cursor: pointer;
-  transition: color .15s;
-}
-.auc-modal-close:hover { color: var(--text-white); }
-.auc-modal-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.auc-modal-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--hover);
-  color: var(--primary-red);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-.auc-modal-title {
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--text-white);
-}
-.auc-modal-prospect {
-  font-family: var(--font-label);
-  font-size: 0.82rem;
-  color: var(--accent-yellow);
-  font-weight: 700;
-  margin-top: 2px;
-}
-.auc-modal-row { margin-bottom: 16px; }
-.auc-modal-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 8px;
-}
-.auc-modal-hint {
-  font-weight: 400;
-  font-size: 0.68rem;
-  color: var(--muted);
-  text-transform: none;
-  letter-spacing: 0;
-}
+.auc-sr-empty { padding: 12px; color: var(--muted); font-size: 0.92rem; }
 
-/* Bid type toggle */
-.auc-bid-type-toggle {
-  display: flex;
-  gap: 8px;
-}
-.auc-type-btn {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 10px;
-  background: var(--hover);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: background .15s, border-color .15s;
-}
-.auc-type-btn.active {
-  background: var(--hover);
-  border-color: var(--box);
-}
-.auc-type-btn:hover:not(.active) {
-  background: var(--hover);
-  border-color: var(--rule);
-}
-.auc-type-label {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--text-white);
-}
-.auc-type-desc {
-  font-family: var(--font-label);
-  font-size: 0.7rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* Amount row */
-.auc-amount-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.auc-amt-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  background: var(--hover);
-  border: 1px solid var(--rule);
-  color: var(--text-white);
-  font-size: 1rem;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  cursor: pointer;
-  transition: background .12s;
-  flex-shrink: 0;
-}
-.auc-amt-btn:hover { background: var(--hover); }
-.auc-amount-input {
-  flex: 1;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  color: var(--text-white);
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1.2rem;
-  padding: 7px 10px;
-  text-align: center;
-}
-.auc-amount-input:focus {
-  outline: none;
-  border-color: var(--box);
-}
-
-/* Modal info / error */
-.auc-modal-info {
-  font-family: var(--font-label);
-  font-size: 0.8rem;
-  color: var(--muted);
-  background: var(--hover);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  margin-bottom: 14px;
-  min-height: 36px;
-}
-.auc-modal-error {
-  font-family: var(--font-label);
-  font-size: 0.82rem;
-  color: var(--primary-red);
-  background: var(--hover);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  margin-bottom: 12px;
-}
+/* ---------- Buttons ---------- */
+.auc-add-ob-btn,
+.auc-lot-btn,
+.auc-match-btn,
 .auc-submit-btn {
-  width: 100%;
-  padding: 12px;
-  background: var(--primary-red);
-  border: none;
-  border-radius: var(--radius-sm);
-  color: #fff;
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background .15s, opacity .15s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.auc-submit-btn:hover { background: #d63334; }
-.auc-submit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-/* ─── MOBILE SCROLLBAR HINT ──────────────────────────────────────────────── */
-.auc-scroll-hint {
-  display: none;
-  font-family: var(--font-label);
-  font-size: 0.72rem;
-  color: var(--muted);
-  text-align: center;
-  padding: 4px;
-  margin-bottom: 6px;
-}
-@media (max-width: 799px) {
-  .auc-scroll-hint { display: block; }
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    background-color: var(--band);
+    color: var(--on-band);
+    border: 2px solid var(--band);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    cursor: pointer;
 }
 
-/* ─── PLAYER DETAIL PANEL ─────────────────────────────────────────────────── */
-body.auc-detail-open {
-  overflow: hidden;
+.auc-add-ob-btn:hover,
+.auc-lot-btn:hover,
+.auc-match-btn:hover,
+.auc-submit-btn:hover:not(:disabled) {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--page);
 }
 
-.auc-player-detail-panel {
-  position: fixed;
-  top: 0;
-  right: -100%;
-  width: 100%;
-  height: 100dvh;
-  background: var(--surface);
-  border-left: 1px solid var(--rule);
-  box-shadow: var(--shadow-off, -12px 0 30px rgba(0,0,0,.45));
-  z-index: 1300;
-  overflow-y: auto;
-  transition: right .25s ease;
+.auc-forfeit-btn,
+.auc-cell-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    cursor: pointer;
 }
 
-.auc-player-detail-panel.active {
-  right: 0;
+.auc-forfeit-btn:hover,
+.auc-cell-btn:hover {
+    background-color: var(--ink);
+    color: var(--page);
 }
 
-.auc-player-detail-placeholder {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--muted);
-  text-align: center;
-  padding: 28px;
+.auc-submit-btn { width: 100%; }
+.auc-submit-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* ---------- Shared bid pieces ---------- */
+.prospect-pos {
+    display: inline-block;
+    margin-right: 6px;
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    color: var(--muted);
 }
 
-.auc-player-detail-placeholder i {
-  font-size: 2rem;
-  color: var(--primary-red);
+.auc-bid-amount {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
 }
 
-.auc-player-detail-header {
-  position: sticky;
-  top: 0;
-  background: var(--surface);
-  border-bottom: 2px solid var(--box);
-  padding: 14px 16px;
-  z-index: 2;
+.auc-bid-marker {
+    font-family: var(--font-label);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
 }
 
-.auc-player-detail-close {
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  padding: 0;
-  cursor: pointer;
-  margin-bottom: 10px;
+.auc-bid-empty { color: var(--muted); }
+
+.auc-lot-note {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--muted);
 }
 
-.auc-player-detail-close:hover,
-.auc-player-detail-close:focus-visible {
-  color: var(--text-white);
-  outline: none;
+/* ---------- Phone and tablet: one block per prospect ---------- */
+.auc-lots { border-top: 3px solid var(--ink); }
+
+.auc-ob-form + .auc-lots { border-top-width: 1px; border-top-color: var(--rule); }
+
+.auc-lot {
+    padding: 14px 0 16px;
+    border-bottom: 1px solid var(--rule);
 }
 
-.auc-player-detail-name {
-  font-family: var(--font-title);
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: var(--primary-red);
-  line-height: 1.2;
+.auc-lot-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
 }
 
-.auc-player-detail-title {
-  margin-top: 4px;
-  font-family: var(--font-label);
-  font-size: 0.9rem;
-  color: var(--muted);
+.auc-lot-name {
+    min-width: 0;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
-.auc-player-detail-actions {
-  margin-top: 12px;
+.auc-lot-name a.player-link { color: var(--ink); }
+
+.auc-lot-high {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1;
 }
 
-.auc-player-profile-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  text-decoration: none;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--box-hover);
-  background: var(--highlight-bg);
-  color: var(--accent-yellow);
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
+.auc-lot-high-label {
+    font-family: var(--font-label);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--kicker);
 }
 
-.auc-player-profile-link:hover {
-  border-color: var(--box-hover);
-  background: var(--highlight-bg);
+.auc-lot-high-amt {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
 }
 
-.auc-player-detail-content {
-  padding: 14px 16px 22px;
+.auc-lot-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-top: 6px;
+    font-size: 0.88rem;
+    color: var(--muted);
 }
 
-.auc-player-detail-section {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  padding: 14px;
+.auc-lot-status {
+    margin-top: 10px;
+    padding: 6px 10px;
+    font-family: var(--font-label);
+    font-size: var(--text-sm);
+    letter-spacing: 0.03em;
+    border: 1px solid var(--rule);
+    color: var(--ink);
 }
 
-.auc-player-detail-section h3 {
-  margin: 0 0 12px;
-  font-family: var(--font-label);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--muted);
+.auc-lot-status.lead { background-color: var(--highlight-bg); border-color: var(--highlight-bg); }
+.auc-lot-status.outbid { border-color: var(--ink); }
+
+.auc-lot-bids {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
 }
 
-.auc-player-info-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 10px;
+.auc-lot-bid {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 4px 0;
+    border-top: 1px solid var(--rule);
 }
 
-.auc-player-info-label {
-  font-family: var(--font-label);
-  font-size: 0.64rem;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  color: var(--muted);
+.auc-lot-bid .team-badge { min-width: 4.6em; text-align: center; }
+.auc-lot-bid .auc-bid-amount { min-width: 3.2em; font-weight: 400; }
+.auc-lot-bid.winning .auc-bid-amount { font-weight: 700; }
+
+.auc-lot-lead {
+    margin-left: auto;
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
 }
 
-.auc-player-info-value {
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--text-white);
+.auc-lot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
 }
 
-@media (max-width: 520px) {
-  .auc-player-info-grid {
-    grid-template-columns: 1fr;
-  }
+.auc-lot-actions .auc-lot-btn,
+.auc-lot-actions .auc-match-btn,
+.auc-lot-actions .auc-forfeit-btn { flex: 1 1 140px; }
+
+/* ---------- Desktop: the team grid ---------- */
+.auc-table-scroll { display: none; }
+
+.auc-table,
+.auc-results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
 }
 
-@media (min-width: 900px) {
-  .auc-player-detail-panel {
-    width: 460px;
-    right: -460px;
-  }
+.auc-table th,
+.auc-results-table th {
+    padding: 8px 8px;
+    text-align: left;
+    font-size: var(--text-xs);
+    vertical-align: bottom;
+    white-space: nowrap;
+}
+
+.auc-table td,
+.auc-results-table td {
+    padding: 8px 8px;
+    vertical-align: middle;
+    font-family: var(--font-body);
+}
+
+.auc-table .th-bid { text-align: center; padding: 6px 2px; }
+
+.th-team-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+/* Twelve team tags share one row, so they run compact here */
+.auc-table .th-bid .team-badge {
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+    padding: 3px 4px;
+    min-width: 0;
+}
+
+.th-priority {
+    font-family: var(--font-label);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    color: var(--on-band);
+    opacity: 0.8;
+}
+
+.auc-table .td-claim,
+.auc-results-table .td-claim { font-weight: 700; min-width: 170px; }
+
+.auc-table .td-claim a.player-link,
+.auc-results-table .td-claim a.player-link { color: var(--ink); }
+
+.auc-table .td-balance,
+.auc-table .td-spend,
+.auc-results-table .td-balance { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.auc-table .td-time { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
+
+.auc-table .auc-bid-cell {
+    text-align: center;
+    padding: 6px 2px;
+    min-width: 50px;
+    line-height: 1.15;
+}
+
+.auc-bid-cell .auc-bid-amount,
+.auc-bid-cell .auc-bid-marker { display: block; }
+
+.auc-bid-cell.winning { background-color: var(--highlight-bg); }
+.auc-bid-cell.winning .auc-bid-amount { font-weight: 700; }
+.auc-bid-cell.winning .auc-bid-marker { color: var(--ink); }
+
+/* The signed-in team's own column and rows */
+.auc-table .th-bid.my-col { box-shadow: inset 0 -4px 0 var(--fill-accent); }
+.auc-table td.my-col { border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+.auc-table tbody tr.my-row,
+.auc-results-table tbody tr.my-row { background-color: var(--hover); }
+
+.auc-cell-btn {
+    min-height: 30px;
+    padding: 0 8px;
+    margin-top: 4px;
+    font-size: 0.7rem;
+    border-width: 1px;
+}
+
+.auc-table tfoot td {
+    padding: 8px 2px;
+    text-align: center;
+    border-top: 3px solid var(--ink);
+    border-bottom: 0;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
+
+.auc-table tfoot .td-total-label {
+    text-align: right;
+    padding-right: 12px;
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--kicker);
+}
+
+.auc-table tfoot .has-total { color: var(--ink); font-weight: 700; }
+
+/* Stacked, so the pair never widens the grid past the page */
+.auc-match-cell .auc-match-btn,
+.auc-match-cell .auc-forfeit-btn { display: flex; width: 100%; min-height: 32px; padding: 0 8px; font-size: var(--text-xs); margin: 2px 0; }
+
+/* ---------- Processing: results ---------- */
+.auc-results-note {
+    margin: 0;
+    padding: 12px 0;
+    border-top: 3px solid var(--ink);
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.auc-results-note a { color: var(--text-accent); }
+
+.auc-results-table { max-width: 640px; }
+.auc-results-table .td-claim { min-width: 0; overflow-wrap: anywhere; }
+.auc-results-empty { text-align: center; padding: 28px 8px; color: var(--muted); }
+
+/* ---------- Bid dialog ---------- */
+.auc-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.auc-modal {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    background-color: var(--page);
+    border: 3px solid var(--ink);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.auc-modal-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.auc-modal-close:hover { background-color: var(--ink); color: var(--page); }
+
+.auc-modal-header {
+    padding: 16px 60px 12px 16px;
+    border-bottom: 3px solid var(--ink);
+}
+
+.auc-modal-icon { display: none; }
+
+.auc-modal-title {
+    font-family: var(--font-label);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kicker);
+}
+
+.auc-modal-prospect {
+    font-family: var(--font-title);
+    font-size: 1.35rem;
+    line-height: 1.15;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.auc-modal-body { padding: 16px; }
+
+.auc-modal-row { margin-bottom: 16px; }
+
+.auc-modal-label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 10px;
+    margin-bottom: 6px;
+    font-family: var(--font-label);
+    font-size: var(--text-sm);
+    letter-spacing: 0.05em;
+    color: var(--ink);
+}
+
+.auc-modal-hint {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
+.auc-bid-type-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 3px solid var(--ink);
+}
+
+.auc-type-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-height: 48px;
+    padding: 6px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.auc-type-btn.active { background-color: var(--ink); color: var(--page); }
+.auc-type-btn:disabled { opacity: 0.45; cursor: default; }
+.auc-type-btn:hover:not(.active):not(:disabled) { background-color: var(--hover); color: var(--ink); }
+
+.auc-type-label { font-family: var(--font-label); font-size: 1rem; letter-spacing: 0.05em; }
+.auc-type-desc { font-family: var(--font-body); font-size: var(--text-xs); }
+
+.auc-amount-row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 56px;
+    gap: 8px;
+}
+
+.auc-amt-btn {
+    min-height: 52px;
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    color: var(--ink);
+    font-family: var(--font-label);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.auc-amt-btn:hover { background-color: var(--ink); color: var(--page); }
+
+.auc-amount-input,
+input[type="number"].auc-amount-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 4px 8px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.auc-amount-input:focus { border-color: var(--text-accent); outline: none; }
+
+.auc-modal-info {
+    margin-bottom: 14px;
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+.auc-modal-info:empty { display: none; }
+
+.auc-modal-error {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border: 2px solid var(--danger);
+    color: var(--ink);
+    font-size: 0.92rem;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (min-width: 1024px) {
+    .auc-lots { display: none; }
+    .auc-table-scroll {
+        display: block;
+        overflow-x: auto;
+        border-top: 0;
+    }
+    .auc-ob-form { border-top: 0; padding-top: 0; }
+}
+
+@media (max-width: 767px) {
+    .auc-rules-grid { grid-template-columns: minmax(0, 1fr); }
+
+    .auc-phase-schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .auc-sched-item:nth-child(odd) { border-left: 0; }
+    .auc-sched-item:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+
+    .auc-wb-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .auc-wb-item:first-child {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0 0;
+    }
+    .auc-wb-item:nth-child(2) { border-left: 0; padding-left: 0; }
+    .auc-wb-val { font-size: 1.15rem; }
+
+    .auc-ob-form-row { flex-direction: column; }
+
+    /* Bid dialog becomes a bottom sheet within thumb reach */
+    .auc-modal-overlay { align-items: flex-end; padding: 0; }
+    .auc-modal { max-width: none; border-width: 3px 0 0; max-height: 92vh; }
+    .auc-modal-body { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }

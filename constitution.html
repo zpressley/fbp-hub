@@ -12,7 +12,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#EF3E42">
     <link rel="stylesheet" href="css/styles.css?v=20260829161541">
-    <link rel="stylesheet" href="css/constitution.css?v=20260829161541">
+    <link rel="stylesheet" href="css/constitution.css?v=20261210">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261209">
 </head>
@@ -210,6 +210,13 @@
                     </div>
                 </section>
 
+                <section class="preamble" id="overview" hidden>
+                    <h3>Overview</h3>
+                    <div class="preamble-text overview-text" id="overviewContent">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
                 <!-- Constitution Articles -->
                 <div id="constitutionContent">
                     <!-- Populated by JS from markdown -->
@@ -230,7 +237,7 @@
             <i class="fas fa-search"></i>
             <input type="text" id="mobileSearch" placeholder="Search constitution...">
             <span class="search-count" id="mobileSearchCount"></span>
-            <button class="close-search-btn" onclick="closeMobileSearch()">
+            <button class="close-search-btn" onclick="closeMobileSearch()" aria-label="Close search">
                 <i class="fas fa-times"></i>
             </button>
         </div>
@@ -245,7 +252,7 @@
     <div class="mobile-toc-overlay" id="mobileTocOverlay">
         <div class="mobile-toc-header">
             <h3>Table of Contents</h3>
-            <button class="btn-close-mobile-toc" onclick="closeMobileToc()">
+            <button class="btn-close-mobile-toc" onclick="closeMobileToc()" aria-label="Close contents">
                 <i class="fas fa-times"></i>
             </button>
         </div>
@@ -256,12 +263,12 @@
 
     <!-- Mobile Floating Buttons -->
     <div class="mobile-float-buttons">
-        <button class="mobile-search-toggle" id="mobileSearchToggle" onclick="openMobileSearchDropdown()">
+        <button class="mobile-search-toggle" id="mobileSearchToggle" onclick="openMobileSearchDropdown()" aria-label="Search the constitution">
             <i class="fas fa-search"></i>
         </button>
         <button class="mobile-toc-toggle" id="mobileTocToggle" onclick="openMobileToc()">
             <i class="fas fa-list"></i>
-            <span>TOC</span>
+            <span>Contents</span>
         </button>
     </div>
 
@@ -299,11 +306,12 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Pinned: marked 16+ no longer ships marked.min.js, so the unversioned URL stopped resolving. -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
     <script src="js/main.js?v=20260829161541"></script>
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
-    <script src="js/constitution.js?v=20260829161541"></script>
+    <script src="js/constitution.js?v=20261210"></script>
     <script>
         if (typeof FBPHub !== 'undefined') {
             FBPHub.on('ready', () => {

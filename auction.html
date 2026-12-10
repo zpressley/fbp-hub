@@ -11,7 +11,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#EF3E42">
   <link rel="stylesheet" href="css/styles.css?v=20260829161541">
-  <link rel="stylesheet" href="css/auction.css?v=20260829161541">
+  <link rel="stylesheet" href="css/auction.css?v=20261210">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261209">
 </head>
@@ -156,40 +156,36 @@
 </nav>
 
 <!-- ── Main ───────────────────────────────────────────────────────────────── -->
-<main class="container-compact">
+<main class="container-compact auction-page">
 
   <!-- Page Header -->
   <div class="page-header">
     <h2><i class="fas fa-gavel"></i> Prospect Auction</h2>
-    <p class="page-subtitle">
-      Weekly Prospect Auction &mdash; columns ordered worst&nbsp;&rarr;&nbsp;best standing
-      &ensp;&middot;&ensp; Refreshes every 30s
-    </p>
+    <p class="page-subtitle">Weekly bidding on unowned prospects. Updates every 30 seconds.</p>
   </div>
 
   <!-- Phase Banner -->
   <div class="auc-phase-banner" id="phaseBanner">
-    <div class="auc-phase-icon" id="phaseIcon">
-      <i class="fas fa-clock"></i>
-    </div>
     <div class="auc-phase-content">
+      <div class="auc-phase-kicker">This week</div>
       <div class="auc-phase-title" id="phaseTitle">Loading auction status&hellip;</div>
       <div class="auc-phase-sub"   id="phaseSub"></div>
     </div>
+    <div class="auc-phase-countdown" id="phaseCountdown" aria-live="polite" hidden></div>
     <div class="auc-phase-schedule">
-      <div class="auc-sched-item">
+      <div class="auc-sched-item" data-phase="ob_window">
         <span class="auc-sched-label">OB Window</span>
         <span class="auc-sched-val">Mon 3pm – Tue 6:00am ET</span>
       </div>
-      <div class="auc-sched-item">
+      <div class="auc-sched-item" data-phase="cb_window">
         <span class="auc-sched-label">CB Window</span>
         <span class="auc-sched-val">Tue 6:00am – Fri 9:00pm ET</span>
       </div>
-      <div class="auc-sched-item">
+      <div class="auc-sched-item" data-phase="ob_final">
         <span class="auc-sched-label">OB Match</span>
         <span class="auc-sched-val">Saturday</span>
       </div>
-      <div class="auc-sched-item">
+      <div class="auc-sched-item" data-phase="processing">
         <span class="auc-sched-label">Process</span>
         <span class="auc-sched-val">Sunday</span>
       </div>
@@ -267,7 +263,7 @@
 
   <div class="auc-modal">
 
-    <button class="auc-modal-close" id="bidModalClose" aria-label="Close">✕</button>
+    <button type="button" class="auc-modal-close" id="bidModalClose" aria-label="Close">✕</button>
 
     <div class="auc-modal-header">
       <span class="auc-modal-icon"><i class="fas fa-gavel"></i></span>
@@ -322,14 +318,6 @@
     </div>
   </div>
 </div>
-<!-- ── Auction Player Card Popout ─────────────────────────────────────────── -->
-<div class="auc-player-detail-panel" id="auctionPlayerDetailPanel" aria-hidden="true">
-  <div class="auc-player-detail-placeholder">
-    <i class="fas fa-hand-pointer"></i>
-    <p>Click a player name to view details</p>
-  </div>
-</div>
-
 <!-- ── Bottom Navigation ──────────────────────────────────────────────────── -->
 <nav class="bottom-nav">
   <a href="index.html" class="bottom-nav-item">
@@ -363,7 +351,7 @@
 <script src="js/main.js?v=20260829161541"></script>
 <script src="js/site-search.js?v=20261209"></script>
 <script src="js/auth.js?v=20260829161541"></script>
-<script src="js/auction.js?v=20260829161541"></script>
+<script src="js/auction.js?v=20261210"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof window.initAuctionPage === 'function') {

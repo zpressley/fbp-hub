@@ -15,8 +15,21 @@ let CONSTITUTION_STATE = {
 async function initConstitution() {
     console.log('📜 Initializing constitution...');
     
+    // Keep anchors and the sidebar clear of the sticky header
+    syncHeaderOffset();
+    window.addEventListener('resize', syncHeaderOffset);
+
     // Load markdown
     await loadConstitutionMarkdown();
+    if (!CONSTITUTION_STATE.markdownContent) return;
+
+    // The Markdown library comes from a CDN; say so plainly if it did not arrive
+    if (typeof marked === 'undefined' || typeof marked.parse !== 'function') {
+        console.error('Markdown library (marked) did not load');
+        document.getElementById('constitutionContent').innerHTML =
+            '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>The Constitution could not be displayed. Check your connection and reload the page.</p></div>';
+        return;
+    }
     
     // Parse structure
     parseConstitutionStructure();
@@ -31,10 +44,31 @@ async function initConstitution() {
     setupSearch();
     setupScrollSpy();
     
-    // Check for hash in URL
+    // Check for hash in URL (site search links to #article-N and #article-N-section-NN)
     if (window.location.hash) {
-        scrollToSection(window.location.hash.slice(1));
+        scrollToSection(decodeURIComponent(window.location.hash.slice(1)), { replace: true, instant: true });
     }
+    window.addEventListener('hashchange', () => {
+        scrollToSection(decodeURIComponent(window.location.hash.slice(1)), { replace: true });
+    });
+}
+
+/**
+ * Publish the sticky header's height as --con-offset (used by css/constitution.css)
+ */
+function syncHeaderOffset() {
+    const nav = document.querySelector('.mobile-nav');
+    const main = document.querySelector('main.container-wide');
+    if (!nav || !main) return;
+    const sticky = getComputedStyle(nav).position === 'sticky' || getComputedStyle(nav).position === 'fixed';
+    main.style.setProperty('--con-offset', (sticky ? Math.ceil(nav.getBoundingClientRect().height) : 0) + 'px');
+}
+
+/**
+ * Strip Markdown emphasis markers and stray whitespace from a heading
+ */
+function cleanHeading(text) {
+    return text.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -75,7 +109,7 @@ function parseConstitutionStructure() {
     lines.forEach(line => {
         // Article headers (# **Article X**) - handle Roman numerals and numbers
         if (line.match(/^#\s*\*\*Article\s+[IVX\d]+:/)) {
-            const title = line.replace(/^# \*\*/, '').replace(/\*\*$/, '');
+            const title = cleanHeading(line.replace(/^#\s*/, ''));
             const numMatch = title.match(/Article ([IVX\d]+)/);
             const rawNum = numMatch ? numMatch[1] : '1';
             const articleNum = romanToNum[rawNum] || parseInt(rawNum) || rawNum;
@@ -94,7 +128,7 @@ function parseConstitutionStructure() {
         
         // Section headers (## **Section XX**)
         else if (line.match(/^## \*\*Section \d+:/)) {
-            const title = line.replace(/^## \*\*/, '').replace(/\*\*$/, '');
+            const title = cleanHeading(line.replace(/^##\s*/, ''));
             const sectionNum = title.match(/Section (\d+)/)[1];
             const sectionTitle = title.split(':')[1]?.trim() || '';
             
@@ -112,7 +146,7 @@ function parseConstitutionStructure() {
         
         // Subsection headers (### **Clause/Other**)
         else if (line.match(/^### \*\*/)) {
-            const title = line.replace(/^### \*\*/, '').replace(/\*\*$/, '').replace(/\*\*\*$/, '');
+            const title = cleanHeading(line.replace(/^###\s*/, ''));
             
             if (currentSection) {
                 const subsectionId = `${currentSection.id}-${slugify(title)}`;
@@ -137,7 +171,7 @@ function generateTableOfContents() {
     const tocHTML = CONSTITUTION_STATE.parsedStructure.map(article => {
         const sectionsHTML = article.sections.map(section => {
             const subsectionsHTML = section.subsections.map(sub => `
-                <a href="#${sub.id}" class="toc-section-link" data-section="${sub.id}">
+                <a href="#${sub.id}" class="toc-section-link toc-sub-link" data-section="${sub.id}">
                     ${sub.title}
                 </a>
             `).join('');
@@ -248,6 +282,16 @@ function renderConstitutionContent() {
         preambleText = preambleText.replace(/\*\*\*/g, '').replace(/\*\*/g, '');
         document.getElementById('preambleContent').innerHTML = marked.parse(preambleText);
     }
+
+    // The Overview sits between the Preamble and Article 1 in the document
+    const overviewEl = document.getElementById('overviewContent');
+    const overviewMatch = md.match(/### \*\*\*Overview:\*\*\*([\s\S]*?)(?=^#\s*\*\*Article\s)/m);
+    if (overviewEl && overviewMatch) {
+        const overviewText = overviewMatch[1].trim().replace(/\*\*\*/g, '').replace(/\*\*/g, '');
+        overviewEl.innerHTML = marked.parse(overviewText);
+        const overviewSection = document.getElementById('overview');
+        if (overviewSection) overviewSection.hidden = false;
+    }
     
     // Find start of articles (skip header content) - handle Roman numeral I or number 1
     // Use more lenient regex to handle whitespace variations
@@ -312,8 +356,8 @@ function renderConstitutionContent() {
             sectionsHtml += `
                 <div class="section" id="${sectionId}">
                     <h4 class="section-title">
-                        Section ${sectionNum}: ${sectionTitle}
-                        <button class="section-link-btn" onclick="copyLink('${sectionId}')" title="Copy link">
+                        <span><span class="section-num">Section ${sectionNum}</span>${sectionTitle}</span>
+                        <button class="section-link-btn" onclick="copyLink('${sectionId}')" title="Copy link to this section" aria-label="Copy link to Section ${sectionNum}">
                             <i class="fas fa-link"></i>
                         </button>
                     </h4>
@@ -327,8 +371,8 @@ function renderConstitutionContent() {
         html += `
             <div class="article" id="${articleId}">
                 <div class="article-header">
-                    <h3 class="article-title">Article ${articleNum}: ${articleTitle}</h3>
-                    <button class="article-link-btn" onclick="copyLink('${articleId}')" title="Copy link">
+                    <h3 class="article-title"><span class="article-kicker">Article ${articleNum}</span>${articleTitle}</h3>
+                    <button class="article-link-btn" onclick="copyLink('${articleId}')" title="Copy link to this article" aria-label="Copy link to Article ${articleNum}">
                         <i class="fas fa-link"></i>
                     </button>
                 </div>
@@ -340,6 +384,22 @@ function renderConstitutionContent() {
     });
     
     content.innerHTML = html;
+
+    // Clause headings get the ids the table of contents links to
+    content.querySelectorAll('.section').forEach(section => {
+        section.querySelectorAll('.section-content h3').forEach(h => {
+            h.id = `${section.id}-${slugify(cleanHeading(h.textContent))}`;
+        });
+    });
+
+    // Wide tables scroll inside their own box instead of pushing the page sideways
+    document.querySelectorAll('.constitution-content table').forEach(table => {
+        if (table.parentElement.classList.contains('table-scroll')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'table-scroll';
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(table);
+    });
 }
 
 /**
@@ -649,7 +709,7 @@ function setupScrollSpy() {
             }
         });
     }, {
-        rootMargin: '-100px 0px -80% 0px'
+        rootMargin: '-120px 0px -70% 0px'
     });
     
     // Observe all articles and sections
@@ -661,20 +721,23 @@ function setupScrollSpy() {
 /**
  * Scroll to section
  */
-function scrollToSection(sectionId) {
-    const element = document.getElementById(sectionId);
+function scrollToSection(sectionId, opts = {}) {
+    const element = sectionId ? document.getElementById(sectionId) : null;
     if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // scroll-margin-top in css/constitution.css keeps the heading below the sticky header
+        element.scrollIntoView({ behavior: opts.instant ? 'instant' : 'smooth', block: 'start' });
         
         // Update URL without reload
-        history.pushState(null, '', `#${sectionId}`);
+        if (window.location.hash !== `#${sectionId}`) {
+            if (opts.replace) history.replaceState(null, '', `#${sectionId}`);
+            else history.pushState(null, '', `#${sectionId}`);
+        }
         
-        // Flash highlight
-        element.style.transition = 'background-color 0.5s';
-        element.style.backgroundColor = 'rgba(255, 182, 18, 0.2)';
+        // Flash highlight (colour comes from the theme)
+        element.classList.add('is-target');
         setTimeout(() => {
-            element.style.backgroundColor = '';
-        }, 1000);
+            element.classList.remove('is-target');
+        }, 1200);
     }
 }
 
