@@ -48,6 +48,12 @@ async function initPlayerProfile() {
     // Setup tabs
     setupTabs();
 
+    // Phone: season tables keep year, level and the first two counts, offer
+    // one more stat to show, and open the rest under a tapped row.
+    if (window.FBPTableExpand) {
+        window.FBPTableExpand.table({ selector: '.stats-table', keep: 4, pick: true });
+    }
+
     // Setup manager edit hooks
     setupManagerPlayerProfileUpdateListener();
     
@@ -229,6 +235,8 @@ function displayPlayerHeader() {
     const photoUrl = player.photo_url || (window.getPlayerPhotoUrl && getPlayerPhotoUrl(player, 240));
     const photoEl = document.getElementById('playerPhoto');
     const placeholderEl = document.getElementById('photoPlaceholder');
+    placeholderEl.textContent = String(player.name || '')
+        .split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
     if (photoUrl) {
         photoEl.onerror = () => {
             photoEl.style.display = 'none';
@@ -690,7 +698,7 @@ function displayOwnershipTimeline() {
             <div class="ownership-period-header">
                 <div class="ownership-team">
                     ${period.owner}
-                    ${period.isCurrent ? '<i class="fas fa-check-circle" style="color: var(--success); margin-left: 8px;"></i>' : ''}
+                    ${period.isCurrent ? '<span class="ownership-current">Current</span>' : ''}
                 </div>
                 <div class="ownership-dates">
                     ${formatDate(period.start)}${period.end ? ` - ${formatDate(period.end)}` : ' - Present'}
@@ -741,7 +749,7 @@ function displayStats() {
         `).join('');
 
         document.getElementById('careerStats').innerHTML = `
-            <table class="stats-table">
+            <div class="stats-table-wrapper"><table class="stats-table">
                 <thead>
                     <tr>
                         <th>Year</th>
@@ -765,7 +773,7 @@ function displayStats() {
                 <tbody>
                     ${battingRows}
                 </tbody>
-            </table>
+            </table></div>
         `;
     } else {
         document.getElementById('careerStats').innerHTML = '<div class="empty-state"><i class="fas fa-chart-bar"></i><p>No batting stats available</p></div>';
@@ -791,7 +799,7 @@ function displayStats() {
         `).join('');
 
         document.getElementById('seasonStats').innerHTML = `
-            <table class="stats-table">
+            <div class="stats-table-wrapper"><table class="stats-table">
                 <thead>
                     <tr>
                         <th>Year</th>
@@ -811,7 +819,7 @@ function displayStats() {
                 <tbody>
                     ${pitchingRows}
                 </tbody>
-            </table>
+            </table></div>
         `;
     } else {
         document.getElementById('seasonStats').innerHTML = '<div class="empty-state"><i class="fas fa-calendar-alt"></i><p>No pitching stats available</p></div>';
@@ -838,7 +846,7 @@ function displayHistory() {
                     <div class="timeline-event">${entry.event}</div>
                     <div class="timeline-details">
                         <span class="transaction-type">${entry.update_type}</span>
-                        ${entry.owner ? `<span style="margin-left: var(--space-sm);">by ${entry.owner}</span>` : ''}
+                        ${entry.owner ? `<span class="timeline-by">by ${entry.owner}</span>` : ''}
                     </div>
                     ${entry.changes && Object.keys(entry.changes).length > 0 ? `
                         <div class="timeline-changes">
@@ -919,49 +927,38 @@ function formatDateTime(dateString) {
     });
 }
 
-// Apply team color scheme based on player owner
+// Dress the page in the owner's colours: a flat banner in the team's main
+// colour with text chosen for contrast, and the second colour as the rule
+// under it. Unowned players keep the site band from css/player-profile.css.
 function applyOwnerThemeForPlayer(player) {
-    // Prefer canonical FBP_Team abbreviation when available; fall back to manager
     const ownerAbbr = player.FBP_Team || player.manager || null;
     const root = document.documentElement;
+    const header = document.getElementById('playerHeader');
+    const colors = ownerAbbr && typeof FBPHub !== 'undefined'
+        ? FBPHub.data?.teamColors?.[ownerAbbr]
+        : null;
 
-    // If there is a clear owner and we have team colors, use them
-    if (ownerAbbr && typeof FBPHub !== 'undefined') {
-        const colors = FBPHub.data?.teamColors?.[ownerAbbr];
-        if (colors && colors.primary) {
-            const secondary = colors.secondary || '#FFB612';
-
-            // Drive page-wide CSS variables so the whole layout picks up the theme
-            root.style.setProperty('--team-primary', colors.primary);
-            root.style.setProperty('--team-secondary', secondary);
-            if (colors.accent1) root.style.setProperty('--team-accent-1', colors.accent1);
-            if (colors.accent2) root.style.setProperty('--team-accent-2', colors.accent2);
-            if (colors.accent3) root.style.setProperty('--team-accent-3', colors.accent3);
-
-            // Ownership badge (a bit more opinionated than the base CSS)
-            const ownershipBadge = document.getElementById('ownershipBadge');
-            if (ownershipBadge) {
-                ownershipBadge.style.backgroundColor = `rgba(${hexToRgb(colors.primary)}, 0.15)`;
-                ownershipBadge.style.borderColor = colors.primary;
-                ownershipBadge.style.color = colors.primary;
-            }
-
-            return; // themed successfully via CSS variables
+    if (colors && colors.primary) {
+        const primary = colors.primary;
+        // A second colour that matches the banner would vanish as a rule.
+        const secondary = colors.secondary && colors.secondary.toLowerCase() !== primary.toLowerCase()
+            ? colors.secondary
+            : '';
+        root.style.setProperty('--team-primary', primary);
+        if (secondary) root.style.setProperty('--team-secondary', secondary);
+        else root.style.removeProperty('--team-secondary');
+        if (header) {
+            header.style.background = primary;
+            header.style.color = typeof themeTextOn === 'function' ? themeTextOn(primary) : '';
         }
+        return;
     }
 
-    // If unowned or no colors, fall back to base CSS (clear overrides & vars)
     root.style.removeProperty('--team-primary');
     root.style.removeProperty('--team-secondary');
-    root.style.removeProperty('--team-accent-1');
-    root.style.removeProperty('--team-accent-2');
-    root.style.removeProperty('--team-accent-3');
-
-    const ownershipBadge = document.getElementById('ownershipBadge');
-    if (ownershipBadge) {
-        ownershipBadge.style.backgroundColor = '';
-        ownershipBadge.style.borderColor = '';
-        ownershipBadge.style.color = '';
+    if (header) {
+        header.style.background = '';
+        header.style.color = '';
     }
 }
 
@@ -973,26 +970,6 @@ function formatRate(value) {
     // Show 3 decimals for AVG/ERA-style stats, 3 for OPS by default
     if (num === 0) return '0.000';
     return num.toFixed(3);
-}
-
-// Helper function to convert hex color to RGB string
-function hexToRgb(hex) {
-    if (!hex || hex[0] !== '#' || (hex.length !== 7 && hex.length !== 4)) {
-        return '239, 62, 66'; // fallback to primary red
-    }
-
-    // Handle short form like #F00
-    if (hex.length === 4) {
-        const r = parseInt(hex[1] + hex[1], 16);
-        const g = parseInt(hex[2] + hex[2], 16);
-        const b = parseInt(hex[3] + hex[3], 16);
-        return `${r}, ${g}, ${b}`;
-    }
-
-    const r = parseInt(hex.substr(1, 2), 16);
-    const g = parseInt(hex.substr(3, 2), 16);
-    const b = parseInt(hex.substr(5, 2), 16);
-    return `${r}, ${g}, ${b}`;
 }
 
 /**

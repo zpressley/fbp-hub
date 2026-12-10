@@ -12,7 +12,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
     <link rel="stylesheet" href="css/styles.css?v=20261211">
-    <link rel="stylesheet" href="css/wizbucks.css?v=20260829161541">
+    <link rel="stylesheet" href="css/wizbucks.css?v=20261211">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261211">
     <script src="js/theme-boot.js?v=20261210"></script>
@@ -159,13 +159,13 @@
         <!-- Page Header -->
         <div class="page-header">
             <h2>WizBucks</h2>
-            <p class="page-subtitle">Transaction history and balance tracking</p>
+            <p class="page-subtitle">Every team's balance and the full ledger behind it</p>
         </div>
 
         <!-- Current Balances Summary -->
         <section class="balances-summary">
             <div class="summary-header">
-                <h3>CURRENT BALANCES</h3>
+                <h3>Current balances</h3>
                 <div class="total-wb">
                     Total: <span class="money-value" id="totalWB">$0</span>
                 </div>
@@ -182,51 +182,28 @@
         <section class="ledger-filters">
             <div class="filter-row">
                 <div class="filter-group">
-                    <label for="managerFilter">MANAGER</label>
+                    <label for="managerFilter">Team</label>
                     <select id="managerFilter" class="filter-select">
-                        <option value="">All Managers</option>
+                        <option value="">All teams</option>
                     </select>
                 </div>
-                
+
                 <div class="filter-group">
-                    <label for="actionFilter">ACTION TYPE</label>
+                    <label for="actionFilter">Action</label>
                     <select id="actionFilter" class="filter-select">
-                        <option value="">All Actions</option>
-                        <option value="PC">Purchase Contract</option>
-                        <option value="DC Slot">DC Slot</option>
-                        <option value="Trade">Trade</option>
-                        <option value="Waiver">Waiver</option>
-                        <option value="Refund">Refund</option>
-                        <option value="Buy-In RD">Buy-In Round</option>
-                        <option value="Admin Add">Admin Add</option>
+                        <option value="">All actions</option>
                     </select>
                 </div>
-            </div>
-            
-            <div class="filter-row">
-                <div class="search-bar-ledger">
-                    <i class="fas fa-search"></i>
-                    <input 
-                        type="text" 
-                        id="ledgerSearch" 
-                        placeholder="Search transactions..."
-                        autocomplete="off"
-                    >
-                    <button class="clear-search" id="clearSearch" style="display: none;">
-                        <i class="fas fa-times"></i>
-                    </button>
+
+                <div class="filter-group">
+                    <label for="ledgerSearch">Search</label>
+                    <input type="search" id="ledgerSearch" class="ledger-search-input" placeholder="Player, note or team" autocomplete="off">
                 </div>
             </div>
-            
+
             <div class="filter-actions">
-                <button class="btn-outline" id="clearFilters">
-                    <i class="fas fa-redo"></i>
-                    CLEAR FILTERS
-                </button>
-                <button class="btn-outline" id="exportLedger">
-                    <i class="fas fa-download"></i>
-                    EXPORT CSV
-                </button>
+                <button type="button" id="clearFilters">Clear filters</button>
+                <button type="button" id="exportLedger">Export CSV</button>
             </div>
         </section>
 
@@ -236,7 +213,7 @@
             <span class="sort-toggle">
                 <label>
                     <input type="checkbox" id="reverseOrder" checked>
-                    Newest First
+                    Newest first
                 </label>
             </span>
         </div>
@@ -247,18 +224,16 @@
                 <table class="ledger-table table-compact" id="ledgerTable">
                     <thead>
                         <tr>
-                            <th>Action</th>
+                            <th>Transaction</th>
+                            <th>Team</th>
+                            <th class="col-num">Amount</th>
+                            <th class="col-num">Balance</th>
                             <th>Note</th>
-                            <th>Date</th>
-                            <th>Credit</th>
-                            <th>Debit</th>
-                            <th>Manager</th>
-                            <th>Balance</th>
                         </tr>
                     </thead>
                     <tbody id="ledgerBody">
                         <tr>
-                            <td colspan="7" class="loading-row">
+                            <td colspan="5" class="loading-row">
                                 <div class="spinner"></div>
                                 Loading transactions...
                             </td>
@@ -270,9 +245,7 @@
 
         <!-- Load More -->
         <div class="load-more-container" id="loadMoreContainer" style="display: none;">
-            <button class="btn-outline btn-full" id="loadMoreBtn">
-                <i class="fas fa-chevron-down"></i>
-                LOAD MORE TRANSACTIONS
+            <button class="btn-outline btn-full" id="loadMoreBtn">Show more transactions
             </button>
         </div>
     </main>
@@ -310,7 +283,8 @@
     <script src="js/main.js?v=20261211"></script>
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
-    <script src="js/player-profile.js?v=20260829161541"></script>
-    <script src="js/wizbucks.js?v=20260829161541"></script>
+    <script src="js/player-profile.js?v=20261211"></script>
+    <script src="js/table-expand.js?v=20261209"></script>
+    <script src="js/wizbucks.js?v=20261211"></script>
 </body>
 </html>

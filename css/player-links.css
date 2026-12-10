@@ -1,76 +1,41 @@
 /* ================================================================
-   FBP Hub — External Player Link Badges
+   FBP Hub - external research links (BBRef, FanGraphs, MLB, Yahoo)
+   One quiet ruled style for all four; the label says where it goes.
    ================================================================ */
 
-/* Base badge */
 .ext-link {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 48px;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  font-family: var(--font-title, 'Barlow Condensed', sans-serif);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: opacity 0.15s, transform 0.1s;
   white-space: nowrap;
-  line-height: 1.7;
 }
 
-.ext-link:hover {
-  opacity: 0.85;
-  transform: translateY(-1px);
+.ext-link:hover,
+.ext-link:focus-visible {
+  background: var(--hover);
+  border-color: var(--ink);
+  color: var(--ink);
   text-decoration: none;
 }
 
-/* Baseball Reference — maroon */
-.ext-link--bbref {
-  background: #8b1a1a;
-  color: #fff;
-  border: 1px solid #6b1212;
-}
-
-/* FanGraphs — green */
-.ext-link--fg {
-  background: #1a6b2e;
-  color: #fff;
-  border: 1px solid #145424;
-}
-
-/* MLB.com — blue */
-.ext-link--mlb {
-  background: #002d72;
-  color: #fff;
-  border: 1px solid #001d4e;
-}
-
-/* Yahoo — purple */
-.ext-link--yahoo {
-  background: #6001d2;
-  color: #fff;
-  border: 1px solid #4a00a8;
-}
-
-/* ── Row container ─────────────────────────────────────────── */
+/* Row container */
 .ext-links-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
   align-items: center;
   margin-top: 4px;
-}
-
-/* Inside player-subtitle: tighten spacing */
-.player-subtitle .ext-links-row {
-  margin-top: 6px;
-}
-
-/* ── Responsive ────────────────────────────────────────────── */
-@media (max-width: 480px) {
-  .ext-link {
-    font-size: 0.68rem;
-    padding: 3px 8px;
-  }
 }

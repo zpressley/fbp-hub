@@ -61,9 +61,8 @@ async function loadTeamColors() {
     const data = await r.json();
     if (data && typeof data === 'object') {
       _teamColorData = data;
-      _badgeColorCache = {}; // clear memoization so new colors apply
     }
-  } catch { /* keep fallback red */ }
+  } catch { /* keep plain ink tags */ }
 }
 
 function toAbbr(raw) {
@@ -73,80 +72,34 @@ function toAbbr(raw) {
   return _nameToAbbr[s] || s;
 }
 
-// ─── Team badge colors ────────────────────────────────────────────────────────
-// Runtime color cache populated from team_colors.json.
-// Managers can change their colors via settings.html — this always reflects
-// the latest team_colors.json so badges update without a code deploy.
+// ─── Team badge ───────────────────────────────────────────────────────────────
+// Colours come from team_colors.json at run time, so a manager's change in
+// settings.html shows up without a deploy.
 let _teamColorData = {};
-let _badgeColorCache = {};  // memoize computed badge colors
 
 /**
- * Relative luminance (WCAG 2.1)
- */
-function _lum(hex) {
-  hex = hex.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map(i => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/**
- * WCAG contrast ratio against #1e1e1e card background.
- */
-function _contrast(hex) {
-  const bg = 0.0118; // luminance of #1e1e1e
-  const fg = _lum(hex);
-  return fg > bg ? (fg + 0.05) / (bg + 0.05) : (bg + 0.05) / (fg + 0.05);
-}
-
-/**
- * Pick the most readable color from a team's palette for use on dark cards.
- * Walks primary → secondary → accent1 → accent2 → accent3, returns the
- * first with contrast ≥ 3.5. Falls back to whichever has the highest contrast.
- */
-function _pickBadgeColor(teamColors) {
-  const candidates = [
-    teamColors.primary,
-    teamColors.secondary,
-    teamColors.accent1,
-    teamColors.accent2,
-    teamColors.accent3,
-  ].filter(Boolean);
-
-  const readable = candidates.find(c => _contrast(c) >= 3.5);
-  if (readable) return readable;
-
-  // Fallback: highest contrast available
-  return candidates.reduce((best, c) => _contrast(c) > _contrast(best) ? c : best, candidates[0]);
-}
-
-// ─── Team badge HTML ──────────────────────────────────────────────────────────
-/**
- * Render a team badge <span> dynamically colored from team_colors.json.
- * Uses memoized result so contrast math only runs once per team per page load.
- * Falls back to FBP red (#EF3E42) for teams not in team_colors.json.
+ * Team tag. A team with colours gets a solid tag in its main colour, with ink
+ * or cream text chosen by contrast (themeTextOn / themeContrast, js/main.js).
+ * A team without colours, or one whose colour cannot carry readable text,
+ * gets the plain ink tag from css/transactions-feed.css. League teams link
+ * to their team page.
  */
 function teamBadgeHTML(abbr) {
-  if (!_badgeColorCache[abbr]) {
-    const teamColors = _teamColorData[abbr];
-    const color = teamColors ? _pickBadgeColor(teamColors) : '#EF3E42';
-    _badgeColorCache[abbr] = color;
-  }
-  const color = _badgeColorCache[abbr];
-  // Hub 3.1: a solid tag in the team's main colour, with ink or cream text
-  // chosen by contrast (themeTextOn, js/main.js), so it reads on any theme.
-  const primary = _teamColorData[abbr]?.primary;
-  // Every team tag links to that team's page.
-  const linked = !!_teamColorData[abbr] && typeof window.teamHref === 'function';
+  const label = typeof window.fbpEscape === 'function' ? window.fbpEscape(abbr) : (abbr || '');
+  const isTeam = !!_teamColorData[abbr] || KNOWN_ABBRS.has(String(abbr || '').toUpperCase());
+  const linked = isTeam && typeof window.teamHref === 'function';
   const tag = linked ? `a href="${window.teamHref(abbr)}"` : 'span';
   const end = linked ? 'a' : 'span';
+
+  const primary = _teamColorData[abbr]?.primary;
   if (primary && /^#[0-9a-f]{6}$/i.test(primary) && typeof themeTextOn === 'function') {
     const text = themeTextOn(primary);
-    return `<${tag} class="txn-team-badge" style="color:${text};background:${primary};border-color:${text}55">${abbr}</${end}>`;
+    const readable = typeof themeContrast !== 'function' || themeContrast(primary, text) >= 4.5;
+    if (readable) {
+      return `<${tag} class="txn-team-badge" style="color:${text};background:${primary};border-color:${primary}">${label}</${end}>`;
+    }
   }
-  return `<${tag} class="txn-team-badge" style="color:${color};background:${color}24;border-color:${color}4D">${abbr}</${end}>`;
+  return `<${tag} class="txn-team-badge">${label}</${end}>`;
 }
 
 /** Player name as a link to the player page (helper lives in js/main.js). */
@@ -985,7 +938,7 @@ function renderAuction(ev, c) {
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
     </div>
-    <div class="txn-auction-body">${rows || '<p style="color:rgba(170,170,170,.4);padding:8px;">No winners</p>'}</div>
+    <div class="txn-auction-body">${rows || '<p class="txn-auction-none">No winners</p>'}</div>
     <div class="txn-pad-footer">
       <span class="txn-wb-delta neg">-$${total} WB total</span>
     </div>

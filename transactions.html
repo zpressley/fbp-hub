@@ -12,7 +12,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#862633">
   <link rel="stylesheet" href="css/styles.css?v=20261211">
-  <link rel="stylesheet" href="css/transactions-feed.css?v=20260829161541">
+  <link rel="stylesheet" href="css/transactions-feed.css?v=20261211">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261211">
     <script src="js/theme-boot.js?v=20261210"></script>
@@ -220,7 +220,7 @@
 <script src="js/site-search.js?v=20261209"></script>
 <script src="js/auth.js?v=20260829161541"></script>
 <script type="module">
-  import { loadTransactionFeed, renderFeedHTML, countByType } from './js/transactions.js';
+  import { loadTransactionFeed, renderFeedHTML, countByType } from './js/transactions.js?v=20261211';
 
   let allEvents = [];
   let activeFilter = 'all';
@@ -241,10 +241,33 @@
     if (kapEl) kapEl.textContent = counts.kap || 0;
   }
 
+  // The feed is shown a page at a time; "Show more" adds the next page.
+  const PAGE_SIZE = 25;
+  let shownCount = PAGE_SIZE;
+
   function renderFeed() {
-    document.getElementById('txnFeed').innerHTML =
-      renderFeedHTML(allEvents, { limit: 200, filter: activeFilter });
+    const total = activeFilter === 'all'
+      ? allEvents.length
+      : allEvents.filter(e => e.type === activeFilter).length;
+    const shown = Math.min(shownCount, total);
+    let html = renderFeedHTML(allEvents, { limit: shown, filter: activeFilter });
+    if (total > 0) {
+      const left = total - shown;
+      html += `<div class="txn-more">
+        <p class="txn-more-count">Showing ${shown} of ${total}</p>
+        ${left > 0 ? `<button type="button" id="txnMoreBtn">Show ${Math.min(PAGE_SIZE, left)} more</button>` : ''}
+      </div>`;
+    }
+    document.getElementById('txnFeed').innerHTML = html;
   }
+
+  document.getElementById('txnFeed').addEventListener('click', e => {
+    if (!e.target.closest('#txnMoreBtn')) return;
+    const y = window.scrollY;
+    shownCount += PAGE_SIZE;
+    renderFeed();
+    window.scrollTo(0, y);
+  });
 
   // Filter tab clicks
   document.getElementById('txnFilterBar').addEventListener('click', e => {
@@ -253,6 +276,8 @@
     document.querySelectorAll('.txn-filter-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     activeFilter = btn.dataset.filter;
+    shownCount = PAGE_SIZE;
+    btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     renderFeed();
   });
 
@@ -265,7 +290,7 @@
     } catch (err) {
       console.error('Transactions page load error:', err);
       document.getElementById('txnFeed').innerHTML =
-        '<div class="txn-empty"><i class="fas fa-exclamation-triangle"></i><p>Could not load transactions.</p></div>';
+        '<div class="txn-empty"><p>Could not load transactions.</p></div>';
     }
   })();
 </script>
