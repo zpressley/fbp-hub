@@ -55,7 +55,7 @@ function openDraftPlayerDetail(playerId) {
     panel.innerHTML = `
         <div class="player-detail-header">
             <button class="detail-close-btn" onclick="closeDraftPlayerDetail()">
-                <i class="fas fa-times"></i> CLOSE
+                Close
             </button>
             <div class="player-detail-name">${playerLinkHTML(player)}</div>
             <div class="player-detail-title">${player.position || '??'} — ${player.team || 'Free Agent'}</div>
@@ -132,7 +132,7 @@ function openDraftPlayerDetail(playerId) {
                     ${player.fypd ? `
                         <div class="info-item">
                             <div class="info-label">FYPD</div>
-                            <div class="info-value" style="color: #64B5F6;">Yes${player.fypd_rank ? ` (#${player.fypd_rank})` : ''}</div>
+                            <div class="info-value">Yes${player.fypd_rank ? ` (#${player.fypd_rank})` : ''}</div>
                         </div>
                     ` : ''}
                 </div>
@@ -372,7 +372,7 @@ function displayDraftBoard() {
             <div class="board-login-prompt">
                 <i class="fas fa-lock"></i>
                 <p>Log in to see your draft board</p>
-                <a href="login.html"><i class="fas fa-sign-in-alt"></i> Login with Discord</a>
+                <a href="login.html">Sign in with Discord</a>
             </div>
         `;
         return;
@@ -395,8 +395,8 @@ function displayDraftBoard() {
         container.innerHTML = `
             <div class="draft-board-inline">
                 <div class="board-inline-header">
-                    <h3><i class="fas fa-clipboard-list"></i> MY DRAFT BOARD</h3>
-                    <a href="draft-board.html" class="btn-secondary" style="font-size: var(--text-xs);">
+                    <h3>My Draft Board</h3>
+                    <a href="draft-board.html" class="btn-secondary board-inline-edit">
                         <i class="fas fa-external-link-alt"></i> Edit Board
                     </a>
                 </div>
@@ -404,7 +404,7 @@ function displayDraftBoard() {
                     <i class="fas fa-clipboard-list"></i>
                     <p>Your board is empty</p>
                     <p style="font-size: var(--text-sm); margin-top: var(--space-sm);">
-                        Use <a href="draft-board.html" style="color: var(--accent-yellow);">Draft Board</a>
+                        Use <a href="draft-board.html">Draft Board</a>
                         or Discord <code>/add</code> to add targets
                     </p>
                 </div>
@@ -426,10 +426,10 @@ function displayDraftBoard() {
     let html = `
         <div class="draft-board-inline">
             <div class="board-inline-header">
-                <h3><i class="fas fa-clipboard-list"></i> MY DRAFT BOARD</h3>
+                <h3>My Draft Board</h3>
                 <div>
                     <span class="board-inline-count">${available.length} available / ${board.length} total</span>
-                    <a href="draft-board.html" class="btn-secondary" style="font-size: var(--text-xs); margin-left: var(--space-sm);">
+                    <a href="draft-board.html" class="btn-secondary board-inline-edit">
                         <i class="fas fa-edit"></i> Edit
                     </a>
                 </div>
@@ -833,22 +833,7 @@ window.initDraft = async function () {
 
 function showDraftToast(message, type = 'success') {
     const toast = document.createElement('div');
-    const borderColor = type === 'success' ? '#4CAF50' : '#EF3E42';
-    toast.style.cssText = `
-        position: fixed;
-        bottom: 100px;
-        right: 20px;
-        background-color: var(--bg-charcoal, #1a1a1a);
-        border: 3px solid ${borderColor};
-        color: white;
-        padding: 15px 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-        z-index: 10000;
-        font-family: var(--font-body, sans-serif);
-        font-weight: 600;
-        max-width: 300px;
-    `;
+    toast.className = 'draft-toast' + (type === 'success' ? '' : ' is-error');
     toast.textContent = message;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 4000);
