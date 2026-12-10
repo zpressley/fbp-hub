@@ -12,7 +12,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#EF3E42">
     <link rel="stylesheet" href="css/styles.css?v=20260829161541">
-    <link rel="stylesheet" href="css/transactions.css?v=20260829161541">
+    <link rel="stylesheet" href="css/transactions.css?v=20261211">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261210">
     <script src="js/theme-boot.js?v=20261210"></script>
@@ -156,41 +156,41 @@
     <main class="container">
         <div class="page-header">
             <h2>Player Log</h2>
-            <p class="page-subtitle">Full transaction history across FBP seasons</p>
+            <p class="page-subtitle">Every contract, roster and ownership change across FBP seasons</p>
         </div>
 
         <section class="player-log-filters" id="playerLogFilters">
             <div class="filter-row">
                 <div class="filter-group">
                     <label for="logSeasonFilter">Season</label>
-                    <select id="logSeasonFilter" class="team-select">
+                    <select id="logSeasonFilter" >
                         <option value="">All</option>
                     </select>
                 </div>
                 <div class="filter-group">
                     <label for="logOwnerFilter">Owner</label>
-                    <select id="logOwnerFilter" class="team-select">
+                    <select id="logOwnerFilter" >
                         <option value="">All</option>
                     </select>
                 </div>
                 <div class="filter-group">
                     <label for="logTypeFilter">Update Type</label>
-                    <select id="logTypeFilter" class="team-select">
+                    <select id="logTypeFilter" >
                         <option value="">All</option>
                     </select>
                 </div>
             </div>
-            <div class="filter-row">
+            <div class="filter-row single">
                 <div class="filter-group full-width">
                     <label for="logSearch">Search (player, event, team)</label>
-                    <input id="logSearch" type="text" class="team-select" placeholder="Start typing to search..." />
+                    <input id="logSearch" type="text"  placeholder="Start typing to search..." />
                 </div>
             </div>
         </section>
 
         <section class="player-log-table-section">
             <div class="player-log-meta">
-                <span id="logCountLabel">0 transactions</span>
+                <span id="logCountLabel">Loading&hellip;</span>
             </div>
             <div class="player-log-table-wrapper" id="playerLogTableWrapper">
                 <div class="loading-message" id="playerLogLoading">
@@ -200,20 +200,23 @@
                 <table class="player-log-table" id="playerLogTable" style="display: none;">
                     <thead>
                         <tr>
-                            <th>UPID</th>
                             <th>Date</th>
                             <th>Player</th>
-                            <th>Team</th>
-                            <th>POS</th>
-                            <th>Player Type</th>
                             <th>Owner</th>
                             <th>Type</th>
+                            <th>MLB Team</th>
+                            <th>Pos</th>
+                            <th>Player Type</th>
                             <th>Contract / Years</th>
+                            <th>UPID</th>
                             <th>Event</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
+            </div>
+            <div class="player-log-more" id="playerLogMore" hidden>
+                <button type="button" id="playerLogMoreBtn">Show more</button>
             </div>
         </section>
     </main>
@@ -247,7 +250,8 @@
 
     <script src="js/main.js?v=20261210"></script>
     <script src="js/site-search.js?v=20261209"></script>
+    <script src="js/table-expand.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
-    <script src="js/player_log.js?v=20260829161541"></script>
+    <script src="js/player_log.js?v=20261211"></script>
 </body>
 </html>

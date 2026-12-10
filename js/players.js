@@ -283,8 +283,11 @@ function setupFilterToggle() {
     
     if (!filterToggle || !filtersPanel) return;
     
+    filterToggle.setAttribute('aria-expanded', 'false');
     filterToggle.addEventListener('click', () => {
-        filtersPanel.classList.toggle('active');
+        const open = filtersPanel.classList.toggle('active');
+        filterToggle.classList.toggle('is-open', open);
+        filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
 }
 
@@ -378,7 +381,7 @@ function displayPlayers() {
     if (filterCount) {
         if (activeFilters > 0) {
             filterCount.textContent = activeFilters;
-            filterCount.style.display = 'block';
+            filterCount.style.display = 'inline-block';
         } else {
             filterCount.style.display = 'none';
         }
@@ -446,16 +449,9 @@ function displayPlayersList(players, container) {
         
         return `
             <div class="player-list-item" data-player-id="${player.upid || player.name}">
-                ${createPlayerAvatarHTML(player, 44)}
                 <div class="player-list-main">
-                    <div class="player-list-name">${player.name}</div>
-                    <div class="player-list-meta">
-                        <span>${player.position || '??'}</span>
-                        <span>|</span>
-                        <span>${player.team || 'FA'}</span>
-                        <span>|</span>
-                        <span>${player.player_type === 'MLB' ? 'Keeper' : 'Prospect'}</span>
-                    </div>
+                    ${playerLinkHTML(player, 'player-list-name')}
+                    <div class="player-list-meta">${fbpEscape(player.position || '??')} &middot; ${fbpEscape(player.team || 'FA')} &middot; ${player.player_type === 'MLB' ? 'Keeper' : 'Prospect'}</div>
                 </div>
                 <div class="player-list-badges">
                     ${contractBadgeHTML}
@@ -469,7 +465,10 @@ function displayPlayersList(players, container) {
     
     // Add click handlers for detail panel
     document.querySelectorAll('.player-list-item').forEach(item => {
-        item.addEventListener('click', () => {
+        item.addEventListener('click', (e) => {
+            // The name is a link straight to the full profile; everywhere
+            // else on the row opens the quick-look drawer.
+            if (e.target.closest('a')) return;
             const playerId = item.dataset.playerId;
             openPlayerDetail(playerId);
             
@@ -499,21 +498,17 @@ function openPlayerDetail(playerId) {
     
     selectedPlayer = player;
 
-    // Apply owner-based theming for the slide-out panel so it always
-    // matches the current player's team colors.
-    applyOwnerThemeForPlayerDetail(player);
-    
     // Build detail panel content
     const profileLink = window.createPlayerLink ? createPlayerLink(player) : '#';
 
     panel.innerHTML = `
         <div class="player-detail-header">
-            <button class="detail-close-btn" onclick="closePlayerDetail()">
-                <i class="fas fa-times"></i> CLOSE
+            <button type="button" class="detail-close-btn" onclick="closePlayerDetail()">
+                <span aria-hidden="true">&larr;</span> Close
             </button>
-            ${createPlayerAvatarHTML(player, 120, 'player-photo')}
+            ${createPlayerAvatarHTML(player, 72, 'player-photo')}
             <div class="player-detail-name">${playerLinkHTML(player)}</div>
-            <div class="player-detail-title">${player.position} - ${player.team || 'Free Agent'}</div>
+            <div class="player-detail-title">${fbpEscape(player.position || '??')} &middot; ${fbpEscape(player.team || 'Free Agent')}</div>
             <div class="player-detail-badges">
                 ${player.years_simple ? createContractBadgeWithClass(player.years_simple) : ''}
                 ${player.FBP_Team ? createTeamBadge(player.FBP_Team) : ''}
@@ -522,18 +517,15 @@ function openPlayerDetail(playerId) {
                 ${typeof window.PlayerLinks?.renderBadges === 'function' ? window.PlayerLinks.renderBadges(player) : ''}
             </div>
             <div class="player-detail-actions">
+                <a href="${profileLink}" class="btn btn-profile-accent">View Full Profile</a>
                 ${getAddToTradeActionHTML(player)}
                 ${getEditPlayerActionHTML(player)}
-                <a href="${profileLink}" class="btn btn-profile-accent">
-                    <i class="fas fa-user"></i>
-                    View Full Profile
-                </a>
             </div>
         </div>
         
         <div class="player-detail-content">
             <div class="detail-section">
-                <h3>PLAYER INFORMATION</h3>
+                <h3>Player information</h3>
                 <div class="info-grid">
                     <div class="info-item">
                         <div class="info-label">Position</div>
@@ -674,10 +666,6 @@ function closePlayerDetail() {
         panel.classList.remove('active');
     }
     
-    // Optionally clear team-specific overrides when closing the panel.
-    // We leave them in place for now so the rest of the page stays themed
-    // to the last player viewed.
-    
     // Remove selection highlight
     document.querySelectorAll('.player-list-item').forEach(item => {
         item.classList.remove('selected');
@@ -699,32 +687,6 @@ function createContractBadgeWithClass(contractStr) {
     else if (contract.includes('DC')) badgeClass = 'dc';
     
     return `<span class="contract-badge ${badgeClass}">${contractStr}</span>`;
-}
-
-// Helper: apply owner-based theme for the players slide-out panel
-function applyOwnerThemeForPlayerDetail(player) {
-    const ownerAbbr = player.FBP_Team || player.manager || null;
-    const root = document.documentElement;
-
-    if (ownerAbbr && typeof FBPHub !== 'undefined') {
-        const colors = FBPHub.data?.teamColors?.[ownerAbbr];
-        if (colors && colors.primary) {
-            const secondary = colors.secondary || '#FFB612';
-            root.style.setProperty('--team-primary', colors.primary);
-            root.style.setProperty('--team-secondary', secondary);
-            if (colors.accent1) root.style.setProperty('--team-accent-1', colors.accent1);
-            if (colors.accent2) root.style.setProperty('--team-accent-2', colors.accent2);
-            if (colors.accent3) root.style.setProperty('--team-accent-3', colors.accent3);
-            return;
-        }
-    }
-
-    // Fallback: clear overrides so global theme is used.
-    root.style.removeProperty('--team-primary');
-    root.style.removeProperty('--team-secondary');
-    root.style.removeProperty('--team-accent-1');
-    root.style.removeProperty('--team-accent-2');
-    root.style.removeProperty('--team-accent-3');
 }
 
 // Expose functions globally

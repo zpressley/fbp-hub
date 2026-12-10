@@ -1,86 +1,84 @@
 /* ============================================================
-   FBP Hub – Transactions Feed CSS  v4
-   Shared by transactions.html AND homepage activity feed
-   
-   Font size scale — bumped ~15% across all white/primary text
-   for better mobile readability.
+   FBP Hub - transactions feed
+   Shared by transactions.html, the homepage activity feed and the
+   Front Office feed. Ruled rows on the page: no icon roundels, no
+   edge stripes, no tinted boxes. Colour comes only from tokens;
+   team tags are coloured in js/transactions.js.
    ============================================================ */
 
-/* ─── FILTER BAR ──────────────────────────────────────────────────────────── */
+/* --- Filter bar: one row that scrolls sideways on a phone --- */
 .txn-filter-bar {
   display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  gap: 2px;
   margin-bottom: 18px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--rule);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
+.txn-filter-bar::-webkit-scrollbar { display: none; }
 .txn-filter-tab {
-  padding: 7px 15px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
   background: transparent;
-  border: 1px solid var(--rule);
-  color: var(--text-gray);
+  border: 0;
+  color: var(--muted);
   font-family: var(--font-label);
-  font-weight: 600;
-  font-size: 0.85rem;
-  letter-spacing: 0.5px;
+  font-weight: 400;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: border-color .15s, color .15s, background .15s;
   white-space: nowrap;
 }
-.txn-filter-tab:hover  { border-color: var(--text-gray); color: var(--text-white); }
-.txn-filter-tab.active { background: var(--primary-red); border-color: var(--box); color: var(--text-white); }
+.txn-filter-tab:hover  { background: var(--hover); color: var(--ink); }
+.txn-filter-tab.active { background: var(--ink); color: var(--page); }
 .txn-filter-count {
   display: inline-block;
-  background: var(--hover);
-  padding: 1px 7px;
-  border-radius: var(--radius-sm);
-  font-size: 0.75rem;
-  margin-left: 5px;
+  margin-left: 6px;
+  font-size: 0.72rem;
+  opacity: 0.8;
 }
 
-/* ─── DATE SEPARATOR ──────────────────────────────────────────────────────── */
+/* --- Date separator --- */
 .txn-date-label {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 22px 0 10px;
+  margin: 22px 0 0;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
 }
 .txn-date-label span {
   font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.82rem;
-  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--kicker);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.06em;
   white-space: nowrap;
 }
-.txn-date-label::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--hover);
-}
 
-/* ─── CARD BASE ───────────────────────────────────────────────────────────── */
+/* --- Row --- */
 .txn-card {
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  border-left: 3px solid transparent;
-  margin-bottom: 8px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  margin: 0;
   overflow: hidden;
-  transition: border-color .15s, background .15s;
 }
-.txn-card:hover { background: var(--surface); }
 
 .txn-card-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding: 14px 16px 11px;
+  padding: 12px 12px 8px;
 }
 .txn-header-left {
   display: flex;
@@ -89,104 +87,76 @@
   min-width: 0;
 }
 
-/* Icon circles */
-.txn-icon-wrap {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-.txn-icon-wrap.trade      { background: var(--hover);   color: var(--primary-red); }
-.txn-icon-wrap.wb         { background: rgba(167,139,250,.18); color: #a78bfa; }
-.txn-icon-wrap.buyin      { background: var(--highlight-bg);  color: var(--accent-yellow); }
-.txn-icon-wrap.grad       { background: rgba(34,197,94,.15);   color: #22c55e; }
-.txn-icon-wrap.contract   { background: var(--highlight-bg);  color: var(--accent-yellow); }
-.txn-icon-wrap.drop       { background: var(--hover);   color: var(--primary-red); }
-.txn-icon-wrap.draft-pick { background: rgba(99,179,237,.15);  color: #63b3ed; }
+/* The label above each headline already says what kind of entry it is. */
+.txn-icon-wrap { display: none; }
 
 .txn-type-label {
   display: block;
   font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.78rem;
-  letter-spacing: 1px;
+  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
-  line-height: 1;
+  line-height: 1.2;
   margin-bottom: 4px;
 }
 .txn-headline {
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--text-white);
-  line-height: 1.25;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--ink);
+  line-height: 1.3;
   display: flex;
   align-items: center;
   gap: 7px;
   flex-wrap: wrap;
 }
 .txn-time {
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-size: 0.78rem;
   color: var(--muted);
   white-space: nowrap;
   flex-shrink: 0;
-  padding-top: 3px;
+  padding-top: 2px;
 }
 
-/* Left-border accent per type */
-.txn-trade          { border-left-color: var(--box); }
-.txn-wizbucks       { border-left-color: #a78bfa; }
-.txn-buyin          { border-left-color: var(--box-hover); }
-.txn-graduation     { border-left-color: #22c55e; }
-.txn-contract-event { border-left-color: var(--box-hover); }
-.txn-drop           { border-left-color: var(--rule); }
-.txn-draft-event    { border-left-color: #63b3ed; }
-
-/* ─── TEAM BADGE ─────────────────────────────────────────────────────────── */
-/* Base style — overridden by inline style from team_colors.json */
+/* --- Team tag ---
+   Teams with colours get them inline (text picked for contrast);
+   anything else is a plain ink tag. */
 .txn-team-badge {
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
-  background: var(--hover);
-  border: 1px solid var(--rule);
+  background: transparent;
+  border: 1px solid var(--ink);
   border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--primary-red);
-  letter-spacing: 0.5px;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: 0.05em;
 }
 
-/* ─── TRADE BODY ─────────────────────────────────────────────────────────── */
+/* --- Trade body --- */
 .txn-trade-body {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 10px;
-  padding: 0 16px 14px;
+  padding: 0 12px 12px;
   align-items: start;
-}
-@media (max-width: 540px) {
-  .txn-trade-body { grid-template-columns: 1fr; }
-  .txn-trade-arrow { display: none; }
 }
 .txn-trade-side-label {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .txn-receives-text {
   font-family: var(--font-label);
-  font-weight: 700;
+  font-weight: 400;
   font-size: 0.72rem;
-  letter-spacing: 1px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -200,10 +170,10 @@
   align-items: center;
   gap: 6px;
   padding: 4px 0;
-  font-family: var(--font-label);
-  font-weight: 600;
-  font-size: 1rem;        /* ↑ was 0.87rem */
-  color: var(--text-white);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.95rem;
+  color: var(--ink);
   border-bottom: 1px solid var(--rule);
   flex-wrap: wrap;
 }
@@ -213,134 +183,129 @@
   font-style: italic;
   font-size: 0.85rem;
 }
-.txn-asset-wb {
-  color: #a78bfa !important;
-  font-family: var(--font-mono) !important;
-  font-weight: 700 !important;
-  font-size: 0.95rem !important;
+.txn-asset-list li.txn-asset-wb {
+  color: var(--ink);
+  font-weight: 700;
 }
-.txn-pos         { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); min-width: 22px; }
+.txn-pos         { font-family: var(--font-label); font-size: 0.72rem; color: var(--muted); min-width: 22px; }
 .txn-mlb         { font-size: 0.8rem; color: var(--muted); }
-.txn-player-name { font-weight: 700; font-size: 1rem; }
+.txn-player-name { font-weight: 600; font-size: 0.95rem; color: var(--ink); }
 
 .txn-trade-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--primary-red);
+  color: var(--muted);
   font-size: 1rem;
   padding-top: 24px;
 }
+@media (max-width: 540px) {
+  .txn-trade-body { grid-template-columns: minmax(0, 1fr); }
+  .txn-trade-arrow { display: none; }
+}
 
-/* ─── CONTRACT BADGE ─────────────────────────────────────────────────────── */
+/* --- Contract tag: ink outline; purchased contracts are filled ink --- */
 .txn-contract {
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
+  border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.3px;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ink);
 }
-.contract-tc { color: var(--text-white);      border: 1px solid var(--rule); }
-.contract-vc { color: var(--accent-yellow);   border: 1px solid var(--box-hover); }
-.contract-fc { color: var(--primary-red);     border: 1px solid var(--box); }
-.contract-pc { color: #fff; background: var(--legacy-blue, #1E88C7); }
-.contract-dc { color: var(--primary-red);     border: 1px solid var(--rule); }
-.contract-bc { color: var(--accent-yellow);   background: var(--highlight-bg); border: 1px solid var(--box-hover); }
+.txn-contract.contract-tc,
+.txn-contract.contract-vc,
+.txn-contract.contract-fc,
+.txn-contract.contract-dc,
+.txn-contract.contract-bc { color: var(--ink); background: transparent; border-color: var(--ink); }
+.txn-contract.contract-pc { color: var(--page); background: var(--ink); border-color: var(--ink); }
 
-/* ─── META ROW (trade footer — ID only, no thread link) ─────────────────── */
+/* --- Meta row (trade id) --- */
 .txn-meta-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 7px 16px;
-  border-top: 1px solid var(--rule);
+  padding: 0 12px 10px;
 }
 .txn-id {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
   color: var(--muted);
-  letter-spacing: 0.5px;
+  overflow-wrap: anywhere;
 }
 
-/* ─── WIZBUCKS ────────────────────────────────────────────────────────────── */
+/* --- WizBucks --- */
 .txn-wb-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 5px;
-  padding: 2px 16px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px 12px;
+  padding: 2px 12px 12px;
 }
 .txn-wb-team {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: var(--hover);
-  border-radius: var(--radius-sm);
-  padding: 7px 10px;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  padding: 0;
 }
 .txn-wb-balance {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 700;
-  font-size: 1.05rem;    /* ↑ was 0.95rem */
-  color: #a78bfa;
+  font-size: 1rem;
+  color: var(--ink);
 }
-.txn-wb-delta          { font-family: var(--font-mono); font-weight: 700; font-size: 1rem; }   /* ↑ was 0.88rem */
-.txn-wb-delta.pos      { color: #22c55e; }
-.txn-wb-delta.neg      { color: var(--primary-red); }
+.txn-wb-delta     { font-family: var(--font-body); font-weight: 700; font-size: 1rem; }
+.txn-wb-delta.pos { color: var(--ok-text, var(--text-accent2)); }
+.txn-wb-delta.neg { color: var(--bad-text, var(--text-accent)); }
 .txn-wb-desc {
-  padding: 2px 16px 10px;
-  font-size: 0.9rem;     /* ↑ was 0.8rem */
-  color: var(--text-gray);
+  padding: 0 12px 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
   margin: 0;
 }
 
-/* ─── GRADUATION / CONTRACT / DROP / DRAFT DETAIL ────────────────────────── */
+/* --- Graduation / contract / drop / draft detail --- */
 .txn-graduation-detail {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 3px 16px 13px;
-  font-size: 0.9rem;     /* ↑ was 0.82rem */
+  padding: 0 12px 12px;
+  font-size: 0.9rem;
+  color: var(--ink);
 }
 .txn-grad-arrow { color: var(--muted); font-size: 0.75rem; }
 
-/* Draft pick slot label: "Rd 1, Pick 9" */
-.txn-draft-slot {
-  font-family: var(--font-mono);
+.txn-draft-slot,
+.txn-released-label {
+  font-family: var(--font-label);
   font-size: 0.78rem;
   color: var(--muted);
-  letter-spacing: 0.3px;
+  letter-spacing: 0.03em;
 }
 
-/* "→ Released" label on dropped player cards */
-.txn-released-label {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--primary-red);
-  letter-spacing: 0.3px;
-}
-
-/* ─── HEADER LINK ("Full Player Log") ────────────────────────────────────── */
+/* --- Header link ("Full Player Log") --- */
 .txn-header-link {
   color: var(--muted);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   font-size: inherit;
-  transition: color .15s;
 }
-.txn-header-link:hover { color: var(--text-white); }
+.txn-header-link:hover { color: var(--ink); }
 
-/* ─── EMPTY / LOADING ─────────────────────────────────────────────────────── */
+/* --- Empty / loading --- */
 .txn-empty {
-  text-align: center;
-  padding: 60px 20px;
+  text-align: left;
+  padding: 24px 0;
   color: var(--muted);
 }
-.txn-empty i { font-size: 2.4rem; margin-bottom: 14px; display: block; }
-.txn-empty p { font-size: 1rem; }
+.txn-empty i { display: none; }
+.txn-empty p { font-size: 1rem; margin: 0; }
 .txn-loading {
   display: flex;
   align-items: center;
@@ -348,157 +313,171 @@
   gap: 12px;
   padding: 60px;
   color: var(--muted);
-  font-family: var(--font-label);
-  font-size: 1rem;       /* ↑ was 0.88rem */
+  font-family: var(--font-body);
+  font-size: 1rem;
 }
 
-/* ─── PAD SUBMISSION CARD ────────────────────────────────────────────────── */
-.txn-pad             { border-left-color: #22c55e; }
-.txn-kap             { border-left-color: #f59e0b; }
-
-.txn-icon-wrap.pad   { background: rgba(34,197,94,.15);   color: #22c55e; }
-.txn-icon-wrap.kap   { background: rgba(245,158,11,.15);  color: #f59e0b; }
-
-/* Player sections inside PAD card */
+/* --- PAD / KAP / auction entries --- */
 .txn-pad-body {
-  padding: 0 16px 4px;
+  padding: 0 12px 4px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.txn-pad-section { display: flex; flex-direction: column; gap: 5px; }
+.txn-pad-section { display: flex; flex-direction: column; gap: 2px; }
 .txn-pad-section-label {
   font-family: var(--font-label);
-  font-weight: 700;
+  font-weight: 400;
   font-size: 0.72rem;
-  letter-spacing: 1px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  display: inline-block;
-  width: fit-content;
+  color: var(--kicker);
+  padding: 0;
+  display: block;
 }
-.txn-pad-section-label.bc         { color: var(--accent-yellow); background: var(--highlight-bg); border: 1px solid var(--box-hover); }
-.txn-pad-section-label.pc         { color: #fff; background: var(--legacy-blue, #1E88C7); }
-.txn-pad-section-label.dc         { color: var(--primary-red); border: 1px solid var(--rule); }
-.txn-pad-section-label.dropped    { color: var(--muted); border: 1px solid var(--rule); }
-.txn-pad-section-label.kap-keeper { color: #f59e0b; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); }
+.txn-pad-section-label.dropped { color: var(--muted); }
 
 .txn-pad-player-list {
   list-style: none;
-  padding: 0 0 0 4px;
+  padding: 0;
   margin: 0;
 }
 .txn-pad-player-list li {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 2px 0;
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-size: 0.92rem;
-  color: var(--text-white);
+  color: var(--ink);
 }
-.txn-pad-player-list.dropped-list li { color: var(--muted); font-size: 0.85rem; }
+.txn-pad-player-list.dropped-list li,
+.txn-pad-player-list.dropped-list .txn-player-name { color: var(--muted); font-weight: 400; }
 
-/* PAD / KAP shared footer */
 .txn-pad-footer {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 8px 16px 12px;
-  border-top: 1px solid var(--rule);
-  margin-top: 6px;
+  padding: 6px 12px 12px;
 }
-.txn-pad-slots {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--muted);
-  letter-spacing: 0.3px;
-}
+.txn-pad-slots,
 .txn-pad-remaining {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
   color: var(--muted);
-  margin-left: auto;
 }
+.txn-pad-remaining { margin-left: auto; }
 
-/* ─── KAP SUBMISSION CARD ────────────────────────────────────────────────── */
+/* KAP figures: label over value in a row, ruled between, no boxes */
 .txn-kap-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 6px;
-  padding: 4px 16px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  padding: 0 12px 10px;
 }
 .txn-kap-stat {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  background: var(--hover);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  gap: 1px;
+  background: transparent;
+  padding: 0 14px 0 0;
+  margin-right: 14px;
+  border-right: 1px solid var(--rule);
 }
+.txn-kap-stat:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
 .txn-kap-label {
   font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.68rem;
-  letter-spacing: 0.8px;
+  font-weight: 400;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .txn-kap-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 700;
   font-size: 1rem;
-  color: var(--text-white);
+  color: var(--ink);
 }
-.txn-kap-free   { color: #22c55e; }
-.txn-kap-taxed  { color: var(--primary-red); font-size: 0.88rem; }
-.txn-kap-safe   { color: var(--muted); }
+.txn-kap-value.txn-kap-taxed { color: var(--bad-text, var(--text-accent)); }
+.txn-kap-value.txn-kap-safe  { color: var(--muted); font-weight: 400; }
 .txn-kap-tag {
   font-family: var(--font-label);
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: rgba(34,197,94,.7);
-  letter-spacing: 0.5px;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   margin-left: 4px;
 }
-.txn-kap-tax { grid-column: 1 / -1; } /* Pick Tax spans full width */
 
-/* ─── COMPACT VARIANT (homepage feed) ────────────────────────────────────── */
-.txn-compact .txn-card-header        { padding: 11px 13px 8px; }
-.txn-compact .txn-trade-body         { padding: 0 13px 10px; gap: 7px; }
-.txn-compact .txn-wb-grid            { padding: 2px 13px 9px; }
-.txn-compact .txn-graduation-detail  { padding: 2px 13px 9px; }
-.txn-compact .txn-wb-desc            { padding: 2px 13px 9px; }
-.txn-compact .txn-meta-row           { padding: 6px 13px; }
-.txn-compact .txn-icon-wrap          { width: 32px; height: 32px; font-size: 0.82rem; }
+.txn-auction-body { padding: 0 12px 4px; }
+.txn-auction-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.txn-auction-row:last-child { border-bottom: 0; }
+.txn-auction-row .txn-wb-delta { margin-left: auto; }
+.txn-auction-none { color: var(--muted); margin: 0; padding: 4px 0; }
+
+/* --- "Show more" under the feed (transactions.html) --- */
+.txn-more { padding: 16px 0 24px; }
+.txn-more-count {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.txn-more button {
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.txn-more button:hover { background: var(--hover); }
+
+/* --- Compact variant (homepage feed) --- */
+.txn-compact .txn-card-header        { padding: 10px 10px 6px; }
+.txn-compact .txn-trade-body         { padding: 0 10px 10px; gap: 7px; }
+.txn-compact .txn-wb-grid            { padding: 2px 10px 9px; }
+.txn-compact .txn-graduation-detail  { padding: 0 10px 9px; }
+.txn-compact .txn-wb-desc            { padding: 0 10px 9px; }
+.txn-compact .txn-meta-row           { padding: 0 10px 8px; }
 .txn-compact .txn-headline           { font-size: 1rem; }
-.txn-compact .txn-asset-list li      { font-size: 0.95rem; }
-.txn-compact .txn-date-label         { margin: 16px 0 7px; }
+.txn-compact .txn-asset-list li      { font-size: 0.92rem; }
 
-/* ─── VIEW ALL LINK (homepage activity feed footer) ──────────────────────── */
+/* --- View-all link (homepage activity feed footer) --- */
 .txn-view-all-link {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 11px;
+  min-height: 44px;
+  padding: 0 12px;
   margin-top: 14px;
   background: transparent;
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  color: var(--text-gray);
   font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 0.88rem;    /* ↑ was 0.8rem */
-  letter-spacing: 0.5px;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
   text-decoration: none;
   text-transform: uppercase;
-  transition: border-color .15s, color .15s;
 }
 .txn-view-all-link:hover {
-  border-color: var(--box);
-  color: var(--text-white);
+  border-color: var(--ink);
+  color: var(--ink);
 }

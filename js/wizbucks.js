@@ -18,7 +18,6 @@ const LOAD_INCREMENT = 50;
  * Initialize WizBucks page
  */
 function initWizBucksPage() {
-    console.log('💰 Initializing WizBucks ledger...');
     
     // Load transactions
     loadTransactions();
@@ -54,9 +53,15 @@ async function loadTransactions() {
             allTransactions = generateSampleTransactions();
         }
         
-        console.log(`✅ Loaded ${allTransactions.length} transactions`);
+        populateActionFilter();
         displayLedger();
-        
+
+        // Phone: keep the transaction, team, amount and balance columns;
+        // tapping a row opens the note.
+        if (window.FBPTableExpand) {
+            window.FBPTableExpand.table({ selector: '#ledgerTable', keep: 4, pick: false });
+        }
+
     } catch (error) {
         console.error('Error loading transactions:', error);
         // Use sample data as fallback
@@ -178,47 +183,72 @@ function displayBalances() {
         })
         .sort((a, b) => b.balance - a.balance);
     
-    // Create balance cards
+    // One cell per team, each a link to that team's page.
     const cards = sorted.map(({ name, abbr, balance }) => {
         // Count PCs for this team using abbreviation
-        const pcCount = FBPHub.data.players.filter(p => 
-            p.FBP_Team === abbr && 
-            p.player_type === 'Farm' && 
+        const pcCount = FBPHub.data.players.filter(p =>
+            p.FBP_Team === abbr &&
+            p.player_type === 'Farm' &&
             (p.years_simple?.includes('PC') || p.contract_type?.includes('Purchased'))
         ).length;
-        
+
         return `
-            <div class="balance-card" data-team="${abbr}">
-                <div class="balance-team">${abbr}</div>
+            <a class="balance-card" data-team="${fbpEscape(abbr)}" href="${teamHref(abbr)}" title="${fbpEscape(name)}">
+                <div class="balance-team">${fbpEscape(abbr)}</div>
                 <div class="balance-amount">$${balance}</div>
-                <div class="balance-pc-count">${pcCount} PCs</div>
-            </div>
+                <div class="balance-pc-count">${pcCount} ${pcCount === 1 ? 'PC' : 'PCs'}</div>
+            </a>
         `;
     }).join('');
-    
+
     grid.innerHTML = cards;
-    
-    // Add click handlers to filter by team (using abbreviation)
-    document.querySelectorAll('.balance-card').forEach(card => {
-        card.addEventListener('click', () => {
-            const team = card.dataset.team;
-            const managerFilter = document.getElementById('managerFilter');
-            
-            if (managerFilter) {
-                managerFilter.value = team;
-                currentFilters.manager = team;
-                
-                // Highlight selected card
-                document.querySelectorAll('.balance-card').forEach(c => 
-                    c.classList.remove('selected')
-                );
-                card.classList.add('selected');
-                
-                displayCount = LOAD_INCREMENT;
-                displayLedger();
-            }
-        });
-    });
+}
+
+/**
+ * Plain-English label for a ledger action. The data carries enum-style
+ * values ("contract_purchase", "PAD_optional_rollover").
+ */
+const WB_ACTION_LABELS = {
+    auction_winner: 'Auction win',
+    auction_correction: 'Auction correction',
+    contract_purchase: 'Contract purchase',
+    admin_adjustment: 'Admin adjustment',
+    manual_adjustment_refund: 'Refund',
+    trade_wizbucks_debit: 'Trade: sent',
+    trade_wizbucks_credit: 'Trade: received',
+    buyin_purchase: 'Draft buy-in',
+    PAD_allotment: 'PAD allotment',
+    PAD_spend: 'PAD spend',
+    PAD_optional_rollover: 'PAD rollover',
+    PAD_finish_reward: 'PAD finish reward',
+    KAP_allotment: 'KAP allotment',
+    KAP_submission: 'KAP submission',
+    KAP_rollover: 'KAP rollover',
+    KAP_finish_reward: 'KAP finish reward',
+    PC: 'Purchased contract',
+    WB: 'WizBucks',
+};
+
+function wbActionLabel(action) {
+    const raw = String(action || '');
+    if (WB_ACTION_LABELS[raw]) return WB_ACTION_LABELS[raw];
+    if (!/_/.test(raw)) return raw;
+    const words = raw.split('_').filter(Boolean)
+        .map(w => (/^(PAD|KAP|WB|PC|DC|BC)$/i.test(w) ? w.toUpperCase() : w.toLowerCase()));
+    const text = words.join(' ');
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Fill the action filter from the actions that are actually in the ledger. */
+function populateActionFilter() {
+    const actionFilter = document.getElementById('actionFilter');
+    if (!actionFilter) return;
+    const actions = Array.from(new Set(allTransactions.map(t => t.action).filter(Boolean)))
+        .map(a => ({ value: a, label: wbActionLabel(a) }))
+        .sort((a, b) => a.label.localeCompare(b.label));
+    actionFilter.innerHTML = '<option value="">All actions</option>' +
+        actions.map(a => `<option value="${fbpEscape(a.value)}">${fbpEscape(a.label)}</option>`).join('');
+    actionFilter.value = currentFilters.action || '';
 }
 
 /**
@@ -369,10 +399,14 @@ function displayLedger() {
     
     if (currentFilters.search) {
         const search = currentFilters.search.toLowerCase();
-        filtered = filtered.filter(t => 
-            t.note.toLowerCase().includes(search) ||
-            t.action.toLowerCase().includes(search)
-        );
+        filtered = filtered.filter(t => [
+            t.note,
+            t.action,
+            wbActionLabel(t.action),
+            t.manager,
+            (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[t.manager]) || '',
+            t.related_player?.name || ''
+        ].join(' ').toLowerCase().includes(search));
     }
     
     // Sort by date
@@ -404,70 +438,42 @@ function displayLedger() {
     if (toShow.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="7" class="empty-ledger">
-                    <i class="fas fa-search"></i>
-                    <p>No transactions found</p>
-                </td>
+                <td colspan="5" class="empty-ledger">No transactions match these filters.</td>
             </tr>
         `;
         return;
     }
     
     const rows = toShow.map(t => {
-        const actionClass = getActionClass(t.action);
-        const creditDisplay = t.credit > 0 ? `$${t.credit}` : '—';
-        const debitDisplay = t.debit > 0 ? `$${t.debit}` : '—';
-        
+        // One signed amount: money in is a plus, money out a minus.
+        let amountHTML = '&mdash;';
+        let amountClass = '';
+        if (t.credit > 0) { amountHTML = `+$${t.credit}`; amountClass = 'credit-amount'; }
+        else if (t.debit > 0) { amountHTML = `&minus;$${t.debit}`; amountClass = 'debit-amount'; }
+
         let playerHTML = '';
-        if (t.related_player && window.createPlayerLink) {
-            const link = createPlayerLink(t.related_player);
-            const name = t.related_player.name || t.related_player.player_name || '';
-            if (name) {
-                playerHTML = `<div class="transaction-player">Player: <a href="${link}" class="player-link">${name}</a></div>`;
-            }
+        if (t.related_player && (t.related_player.name || t.related_player.player_name)) {
+            playerHTML = `<div class="transaction-player">Player: ${playerLinkHTML(t.related_player)}</div>`;
         }
 
         return `
             <tr>
                 <td class="col-action">
-                    <span class="action-badge ${actionClass}">${t.action}</span>
+                    <span class="ledger-action">${fbpEscape(wbActionLabel(t.action))}</span>
+                    <span class="ledger-date">${fbpEscape(formatDate(t.date))}</span>
                 </td>
+                <td class="col-manager">${createTeamBadge(t.manager)}</td>
+                <td class="col-amount col-num ${amountClass}">${amountHTML}</td>
+                <td class="col-balance col-num">$${t.balance}</td>
                 <td class="col-note">
-                    <span class="transaction-note">${t.note}</span>
+                    <span class="transaction-note">${fbpEscape(t.note)}</span>
                     ${playerHTML}
                 </td>
-                <td class="col-date">${formatDate(t.date)}</td>
-                <td class="col-credit ${t.credit > 0 ? 'credit-amount' : ''}">${creditDisplay}</td>
-                <td class="col-debit ${t.debit > 0 ? 'debit-amount' : ''}">${debitDisplay}</td>
-                <td class="col-manager">${createTeamBadge(t.manager)}</td>
-                <td class="col-balance balance-amount-cell">$${t.balance}</td>
             </tr>
         `;
     }).join('');
-    
-    tbody.innerHTML = rows;
-}
 
-/**
- * Get CSS class for action type
- */
-function getActionClass(action) {
-    const classes = {
-        'PC': 'action-pc',
-        'DC Slot': 'action-dc',
-        'Trade': 'action-trade',
-        'Waiver': 'action-waiver',
-        'Refund': 'action-refund',
-        'Buy-In RD': 'action-buy-in',
-        'Admin Add': 'action-admin'
-    };
-    
-    // Check for partial matches
-    for (const [key, value] of Object.entries(classes)) {
-        if (action.includes(key)) return value;
-    }
-    
-    return 'action-badge';
+    tbody.innerHTML = rows;
 }
 
 /**
@@ -476,7 +482,7 @@ function getActionClass(action) {
 function exportToCSV() {
     const headers = ['Action', 'Note', 'Date', 'Credit', 'Debit', 'Manager', 'Balance'];
     const rows = displayedTransactions.map(t => [
-        t.action,
+        wbActionLabel(t.action),
         t.note,
         t.date,
         t.credit || 0,
@@ -487,7 +493,7 @@ function exportToCSV() {
     
     const csv = [
         headers.join(','),
-        ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+        ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
     ].join('\n');
     
     const blob = new Blob([csv], { type: 'text/csv' });
