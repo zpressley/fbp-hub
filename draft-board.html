@@ -12,7 +12,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#EF3E42">
     <link rel="stylesheet" href="css/styles.css?v=20260829161541">
-    <link rel="stylesheet" href="css/draft.css?v=20260829161541">
+    <link rel="stylesheet" href="css/draft.css?v=20261211">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261210">
     <script src="js/theme-boot.js?v=20261210"></script>
@@ -156,9 +156,8 @@
     <main class="container">
         <!-- Auth Required -->
         <div class="auth-required" id="authRequired" style="display: none;">
-            <i class="fas fa-lock"></i>
-            <p>Please log in to access your draft board</p>
-            <a href="login.html" class="btn-primary">Login</a>
+            <p>Sign in to see your draft board.</p>
+            <a href="login.html" class="board-btn board-btn-primary">Sign in</a>
         </div>
 
         <!-- Draft Board Content -->
@@ -168,51 +167,22 @@
                 <p class="page-subtitle">Plan your picks and track targets</p>
             </div>
 
-            <!-- Board Controls -->
-            <div class="board-controls">
-                <div class="control-group">
-                    <button class="btn-primary" onclick="addPlayerToBoard()">
-                        <i class="fas fa-plus"></i> Add Player
-                    </button>
-                    <button class="btn-secondary" onclick="clearBoard()">
-                        <i class="fas fa-trash"></i> Clear Board
-                    </button>
-                    <button class="btn-secondary" onclick="saveBoard()">
-                        <i class="fas fa-save"></i> Save Board
-                    </button>
-                </div>
-                
-                <div class="filter-group">
-                    <select id="positionFilter" class="filter-select">
-                        <option value="">All Positions</option>
-                        <option value="C">C</option>
-                        <option value="1B">1B</option>
-                        <option value="2B">2B</option>
-                        <option value="SS">SS</option>
-                        <option value="3B">3B</option>
-                        <option value="CF">CF</option>
-                        <option value="OF">OF</option>
-                        <option value="DH">DH</option>
-                        <option value="SP">SP</option>
-                        <option value="RP">RP</option>
-                        <option value="P">P</option>
-                    </select>
-                    
-                    <div class="toggle-group">
-                        <label class="toggle-label">
-                            <input type="checkbox" id="hidePickedToggle" checked>
-                            <span>Hide Picked</span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
+            <!-- Which draft, and where it stands -->
             <div class="board-meta">
-                <div class="draft-type-toggle">
-                    <button class="draft-type-btn" data-type="keeper">Keeper Draft</button>
-                    <button class="draft-type-btn" data-type="prospect">Prospect Draft</button>
+                <div class="draft-type-toggle" role="group" aria-label="Draft">
+                    <button class="draft-type-btn" type="button" data-type="keeper">Keeper Draft</button>
+                    <button class="draft-type-btn" type="button" data-type="prospect">Prospect Draft</button>
                 </div>
                 <div class="draft-phase-status" id="draftPhaseStatus">Pre-Draft</div>
+            </div>
+
+            <!-- Board actions -->
+            <div class="board-controls">
+                <div class="control-group">
+                    <button class="board-btn board-btn-primary" type="button" onclick="addPlayerToBoard()">Add Player</button>
+                    <button class="board-btn" type="button" onclick="saveBoard()">Save Board</button>
+                    <button class="board-btn board-btn-quiet" type="button" onclick="clearBoard()">Clear Board</button>
+                </div>
             </div>
 
             <!-- Draft Board Grid -->
@@ -220,38 +190,13 @@
                 <!-- Left: Your Rankings -->
                 <div class="board-section">
                     <div class="board-section-header">
-                        <h3><i class="fas fa-star"></i> MY TARGETS</h3>
+                        <h3>My Targets</h3>
                         <span class="target-count" id="targetCount">0 players</span>
                     </div>
-                    
+
                     <div class="board-list" id="targetsList">
                         <div class="empty-board">
-                            <i class="fas fa-clipboard-list"></i>
-                            <p>Add players to your draft board</p>
-                            <button class="btn-primary" onclick="addPlayerToBoard()">
-                                <i class="fas fa-plus"></i> Add Player
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Discord board helpers -->
-                    <div class="board-help">
-                        <p style="font-size: 13px; color: var(--text-gray); margin-top: 12px;">
-                            Changes you make here are saved locally as you edit. When you click
-                            <strong>Save Board</strong>, your list is pushed to the bot repo so
-                            Discord <code>/board</code> and this page stay in sync. That sync may
-                            take a short delay (Git commit + deploy) before it shows up everywhere.
-                        </p>
-                        <div style="margin-top: 8px; font-size: 13px;">
-                            <strong>Discord commands for managing your board:</strong>
-                            <ul style="margin: 6px 0 0 18px; padding: 0; list-style: disc;">
-                                <li><code>/board</code> – View your current draft board (DM the bot).</li>
-                                <li><code>/add &lt;player&gt;</code> – Add a single prospect to your board (with fuzzy matching).</li>
-                                <li><code>/addmany &lt;players&gt;</code> – Bulk add prospects (comma‑separated list).</li>
-                                <li><code>/remove &lt;player&gt;</code> – Remove a player from your board.</li>
-                                <li><code>/move &lt;player&gt; &lt;position&gt;</code> – Move a player to a specific rank.</li>
-                                <li><code>/clear</code> – Clear your entire board.</li>
-                            </ul>
+                            <p>Your board is empty. Add players from the list of available players, or with Add Player.</p>
                         </div>
                     </div>
                 </div>
@@ -259,23 +204,63 @@
                 <!-- Right: Available Players -->
                 <div class="board-section">
                     <div class="board-section-header">
-                        <h3><i class="fas fa-users"></i> AVAILABLE PLAYERS</h3>
-                        <div class="search-bar-small">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="availableSearch" placeholder="Search available players...">
-                        </div>
+                        <h3>Available Players</h3>
                     </div>
-                    
+                    <div class="board-filters">
+                        <div class="search-bar-small">
+                            <input type="text" id="availableSearch" placeholder="Search available players..." aria-label="Search available players">
+                        </div>
+                        <select id="positionFilter" class="filter-select" aria-label="Position">
+                            <option value="">All Positions</option>
+                            <option value="C">C</option>
+                            <option value="1B">1B</option>
+                            <option value="2B">2B</option>
+                            <option value="SS">SS</option>
+                            <option value="3B">3B</option>
+                            <option value="CF">CF</option>
+                            <option value="OF">OF</option>
+                            <option value="DH">DH</option>
+                            <option value="SP">SP</option>
+                            <option value="RP">RP</option>
+                            <option value="P">P</option>
+                        </select>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="hidePickedToggle" checked>
+                            <span>Hide Picked</span>
+                        </label>
+                    </div>
+
                     <div class="available-list" id="availableList"></div>
                 </div>
             </div>
 
             <!-- Watch List -->
             <div class="watch-list-section">
-                <h3><i class="fas fa-eye"></i> WATCH LIST</h3>
+                <h3>Watch List</h3>
                 <p class="section-subtitle">Players you're monitoring but haven't ranked yet</p>
                 <div class="watch-list" id="watchList"></div>
             </div>
+
+            <!-- Discord board helpers -->
+            <details class="board-help">
+                <summary>How saving works, and Discord commands</summary>
+                <div class="board-help-body">
+                    <p>
+                        Changes you make here are saved on this device as you edit. When you press
+                        <strong>Save Board</strong>, your list is sent to the bot so Discord
+                        <code>/board</code> and this page stay in sync. That can take a short while
+                        to show up everywhere.
+                    </p>
+                    <ul>
+                        <li><code>/board</code> View your current draft board (DM the bot).</li>
+                        <li><code>/add &lt;player&gt;</code> Add one prospect to your board (close spellings are matched).</li>
+                        <li><code>/addmany &lt;players&gt;</code> Add several prospects (comma-separated list).</li>
+                        <li><code>/remove &lt;player&gt;</code> Remove a player from your board.</li>
+                        <li><code>/move &lt;player&gt; &lt;position&gt;</code> Move a player to a specific rank.</li>
+                        <li><code>/clear</code> Clear your entire board.</li>
+                    </ul>
+                </div>
+            </details>
         </div>
     </main>
 
@@ -284,9 +269,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Add Player to Draft Board</h3>
-                <button class="modal-close" onclick="closeAddPlayerModal()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <button class="modal-close" type="button" onclick="closeAddPlayerModal()" aria-label="Close">&times;</button>
             </div>
             
             <div class="modal-body">
@@ -312,10 +295,8 @@
             </div>
             
             <div class="modal-actions">
-                <button class="btn-secondary" onclick="closeAddPlayerModal()">Cancel</button>
-                <button class="btn-primary" onclick="confirmAddPlayer()" id="confirmAddBtn" disabled>
-                    <i class="fas fa-plus"></i> Add to Board
-                </button>
+                <button class="board-btn" type="button" onclick="closeAddPlayerModal()">Cancel</button>
+                <button class="board-btn board-btn-primary" type="button" onclick="confirmAddPlayer()" id="confirmAddBtn" disabled>Add to Board</button>
             </div>
         </div>
     </div>
@@ -351,6 +332,6 @@
     <script src="js/main.js?v=20261210"></script>
     <script src="js/site-search.js?v=20261209"></script>
     <script src="js/auth.js?v=20260829161541"></script>
-    <script src="js/draft-board.js?v=20260829161541"></script>
+    <script src="js/draft-board.js?v=20261211"></script>
 </body>
 </html>
