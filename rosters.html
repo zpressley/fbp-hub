@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/styles.css?v=20261211c">
     <link rel="stylesheet" href="css/rosters.css?v=20261211c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261212b">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212c">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
@@ -141,21 +141,15 @@
 
         <!-- Roster Type Toggle -->
         <div class="roster-type-toggle">
-            <button class="roster-type-btn active" data-type="keepers">
-                <i class="fas fa-baseball-ball"></i>
-                KEEPERS
-            </button>
-            <button class="roster-type-btn" data-type="prospects">
-                <i class="fas fa-seedling"></i>
-                PROSPECTS
-            </button>
+            <button class="roster-type-btn active" data-type="keepers" type="button">Keepers</button>
+            <button class="roster-type-btn" data-type="prospects" type="button">Prospects</button>
         </div>
 
         <!-- Team Selector -->
         <div class="team-selector">
-            <label for="teamSelect">SELECT TEAM:</label>
+            <label for="teamSelect">Team</label>
             <select id="teamSelect" class="team-select">
-                <option value="">All Teams</option>
+                <option value="">All twelve teams</option>
                 <!-- Populated by JS -->
             </select>
         </div>
@@ -170,8 +164,7 @@
 
         <!-- Empty State -->
         <div class="empty-state" id="emptyState" style="display: none;">
-            <i class="fas fa-hand-pointer"></i>
-            <p>Select a team above to view roster</p>
+            <p>Pick a team above to see its roster.</p>
         </div>
     </main>
 
@@ -206,9 +199,9 @@
 
     <!-- Scripts -->
     <script src="js/main.js?v=20261212"></script>
-    <script src="js/site-search.js?v=20261211c"></script>
+    <script src="js/site-search.js?v=20261212"></script>
     <script src="js/auth.js?v=20261212"></script>
-    <script src="js/player-profile.js?v=20261211e"></script>
-    <script src="js/rosters.js?v=20261211c"></script>
+    <script src="js/player-profile.js?v=20261212"></script>
+    <script src="js/rosters.js?v=20261212"></script>
 </body>
 </html>

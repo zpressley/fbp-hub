@@ -106,7 +106,7 @@ function setupTeamSelector() {
     Object.entries(TEAM_NAMES).forEach(([abbr, name]) => {
         const option = document.createElement('option');
         option.value = abbr;
-        option.textContent = `${abbr} - ${name}`;
+        option.textContent = `${name} (${abbr})`;
         if (selectedTeam === abbr) {
             option.selected = true;
         }
@@ -205,12 +205,9 @@ function createTeamRosterCard(teamAbbr, detailed = false) {
         return `
             <div class="team-roster-card">
                 <div class="team-roster-header">
-                    <div class="team-name">${teamAbbr} - ${teamName}</div>
+                    <div class="team-name">${teamName} <span class="team-tag">${teamAbbr}</span></div>
                 </div>
-                <div class="empty-roster">
-                    <i class="fas fa-inbox"></i>
-                    <p>No ${currentRosterType} on this roster</p>
-                </div>
+                <p class="empty-roster">No ${currentRosterType} on this roster yet.</p>
             </div>
         `;
     }
@@ -232,15 +229,15 @@ function createTeamRosterCard(teamAbbr, detailed = false) {
                 
                 return `
                     <div class="position-group">
-                        <div class="position-group-header">${groupName}</div>
+                        <h3 class="position-group-header">${groupName}</h3>
                         <table class="roster-depth-table">
                             <thead>
                                 <tr>
-                                    <th>STATUS</th>
-                                    <th>PLAYER</th>
-                                    <th>TEAM</th>
-                                    <th>POS</th>
-                                    <th>AGE</th>
+                                    <th class="rc-status" scope="col">Contract</th>
+                                    <th class="rc-name" scope="col">Player</th>
+                                    <th class="rc-team" scope="col">MLB</th>
+                                    <th class="rc-pos" scope="col">Pos</th>
+                                    <th class="rc-age" scope="col">Age</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -259,15 +256,15 @@ function createTeamRosterCard(teamAbbr, detailed = false) {
                 
                 return `
                     <div class="position-group">
-                        <div class="position-group-header">${groupName}</div>
+                        <h3 class="position-group-header">${groupName}</h3>
                         <table class="roster-depth-table">
                             <thead>
                                 <tr>
-                                    <th>STATUS</th>
-                                    <th>PLAYER</th>
-                                    <th>TEAM</th>
-                                    <th>POS</th>
-                                    <th>AGE</th>
+                                    <th class="rc-status" scope="col">Contract</th>
+                                    <th class="rc-name" scope="col">Player</th>
+                                    <th class="rc-team" scope="col">MLB</th>
+                                    <th class="rc-pos" scope="col">Pos</th>
+                                    <th class="rc-age" scope="col">Age</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -281,10 +278,10 @@ function createTeamRosterCard(teamAbbr, detailed = false) {
         // Create position groups HTML with 2-column layout
         groupsHTML = `
             <div class="position-groups-column">
-                ${batterGroupsHTML || '<div style="color: var(--text-gray); text-align: center; padding: var(--space-lg);">No batters</div>'}
+                ${batterGroupsHTML || '<p class="empty-roster">No batters kept.</p>'}
             </div>
             <div class="position-groups-column">
-                ${pitcherGroupsHTML || '<div style="color: var(--text-gray); text-align: center; padding: var(--space-lg);">No pitchers</div>'}
+                ${pitcherGroupsHTML || '<p class="empty-roster">No pitchers kept.</p>'}
             </div>
         `;
     }
@@ -308,13 +305,29 @@ function createTeamRosterCard(teamAbbr, detailed = false) {
         }
     }
 
+    // A team page carries its record on the board under the banner, the
+    // numbers its manager checks first. The league view stays quiet.
+    let boardHTML = '';
+    if (detailed && typeof scoreboardHTML === 'function') {
+        const row = ((FBPHub.data.standings || {}).standings || []).find(s => s.team === teamAbbr || s.manager === teamAbbr);
+        if (row) {
+            const cols = [];
+            if (row.live_record) cols.push({ label: 'This week', plates: recordPlates(row.live_record), keys: ['W', 'L', 'T'], href: 'standings.html' });
+            if (row.record) cols.push({ label: 'Season', plates: recordPlates(row.record), keys: ['W', 'L', 'T'], href: 'standings.html' });
+            if (row.rank != null) cols.push({ label: 'Place', plates: [String(row.rank)], href: 'standings.html' });
+            if (cols.length) boardHTML = scoreboardHTML(cols, { label: `${teamName} record`, cls: 'sb-under' });
+        }
+    }
+    const noun = currentRosterType === 'keepers' ? 'keepers' : 'prospects';
+
     return `
         <div class="team-roster-card${detailed ? ' is-team-page' : ''}">
             <div class="team-roster-header"${bannerStyle}>
-                ${detailed && typeof teamLogoHTML === 'function' ? teamLogoHTML(teamAbbr, 56) : ''}
-                <div class="team-name">${detailed ? `${teamAbbr} - ${teamName}` : `<a class="team-link" href="${teamHref(teamAbbr)}">${teamAbbr} - ${teamName}</a>`}</div>
-                <div class="team-count">${rosterPlayers.length} players</div>
+                ${detailed && typeof teamLogoHTML === 'function' ? teamLogoHTML(teamAbbr, 48) : ''}
+                <div class="team-name">${detailed ? `${teamName}` : `<a class="team-link" href="${teamHref(teamAbbr)}">${teamName}</a> <span class="team-tag">${teamAbbr}</span>`}</div>
+                <div class="team-count">${rosterPlayers.length} ${noun}</div>
             </div>
+            ${boardHTML}
             <div class="position-groups">
                 ${groupsHTML}
             </div>
@@ -366,15 +379,15 @@ function createProspectContractGroupsHTML(players) {
             
             return `
                 <div class="position-group contract-group">
-                    <div class="position-group-header">${groupName} <span class="group-count">(${players.length})</span></div>
+                    <h3 class="position-group-header">${groupName} <span class="group-count">${players.length}</span></h3>
                     <table class="roster-depth-table prospect-contract-table">
                         <thead>
                             <tr>
-                                <th>TOP 100</th>
-                                <th>PLAYER</th>
-                                <th>ORG</th>
-                                <th>POS</th>
-                                <th>AGE</th>
+                                <th class="rc-status" scope="col">Top 100</th>
+                                <th class="rc-name" scope="col">Player</th>
+                                <th class="rc-team" scope="col">Org</th>
+                                <th class="rc-pos" scope="col">Pos</th>
+                                <th class="rc-age" scope="col">Age</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -388,7 +401,7 @@ function createProspectContractGroupsHTML(players) {
     // Return as a single column for prospects (contract type view)
     return `
         <div class="position-groups-column prospect-contracts-layout">
-            ${sectionsHTML || '<div style="color: var(--text-gray); text-align: center; padding: var(--space-lg);">No prospects</div>'}
+            ${sectionsHTML || '<p class="empty-roster">No prospects in the system.</p>'}
         </div>
     `;
 }
@@ -402,7 +415,7 @@ function createProspectTableRow(player) {
     const rankDisplay = top100Rank ? `<span class="top100-rank">#${top100Rank}</span>` : '<span class="no-rank">-</span>';
     
     const org = player.team || 'FA';
-    const pos = player.position || '';
+    const pos = String(player.position || '').replace(/,/g, ',<wbr>');  // break between positions, never inside one
     const age = player.age || '--';
     
     const profileLink = window.createPlayerLink ? createPlayerLink(player) : '#';
@@ -490,7 +503,7 @@ function createDepthTableRow(player) {
     }
 
     const team = player.team || 'FA';
-    const pos = player.position || '';
+    const pos = String(player.position || '').replace(/,/g, ',<wbr>');  // break between positions, never inside one
     const age = player.age || '--';
     
     // Determine contract tier for color coding
@@ -550,39 +563,12 @@ function createRosterSummary(players) {
         });
     }
     
-    return `
-        <div class="roster-summary">
-            <div class="roster-summary-title">Roster Summary</div>
-            <div class="roster-summary-grid">
-                <div class="summary-stat">
-                    <span class="summary-stat-label">Total</span>
-                    <span class="summary-stat-value">${players.length}</span>
-                </div>
-                <div class="summary-stat">
-                    <span class="summary-stat-label">Batters</span>
-                    <span class="summary-stat-value">${batterCount}</span>
-                </div>
-                <div class="summary-stat">
-                    <span class="summary-stat-label">Pitchers</span>
-                    <span class="summary-stat-value">${pitcherCount}</span>
-                </div>
-                ${currentRosterType === 'prospects' ? `
-                    <div class="summary-stat">
-                        <span class="summary-stat-label">Base (BC)</span>
-                        <span class="summary-stat-value">${contractCounts.BC}</span>
-                    </div>
-                    <div class="summary-stat">
-                        <span class="summary-stat-label">Purchased (PC)</span>
-                        <span class="summary-stat-value">${contractCounts.PC}</span>
-                    </div>
-                    <div class="summary-stat">
-                        <span class="summary-stat-label">Development (DC)</span>
-                        <span class="summary-stat-value">${contractCounts.DC}</span>
-                    </div>
-                ` : ''}
-            </div>
-        </div>
-    `;
+    // One sentence, not a row of label-and-number tiles.
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const sentence = currentRosterType === 'prospects'
+        ? `${plural(players.length, 'prospect', 'prospects')}: ${contractCounts.BC} on Blue Chip (BC), ${contractCounts.PC} Purchased (PC) and ${contractCounts.DC} Development (DC) contracts.`
+        : `${plural(players.length, 'keeper', 'keepers')}: ${plural(batterCount, 'batter', 'batters')} and ${plural(pitcherCount, 'pitcher', 'pitchers')}.`;
+    return `<p class="roster-summary">${sentence}</p>`;
 }
 
 // Make function available globally

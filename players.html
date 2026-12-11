@@ -12,10 +12,10 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
     <link rel="stylesheet" href="css/styles.css?v=20261211c">
-    <link rel="stylesheet" href="css/players.css?v=20261211c">
+    <link rel="stylesheet" href="css/players.css?v=20261212">
     <link rel="stylesheet" href="css/player-links.css?v=20261211c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261212b">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212c">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
@@ -156,20 +156,16 @@
 
         <!-- Quick Filters -->
         <div class="quick-filters">
-            <button class="filter-chip active" data-filter="all">ALL</button>
-            <button class="filter-chip" data-filter="keepers">KEEPERS</button>
-            <button class="filter-chip" data-filter="prospects">PROSPECTS</button>
-            <button class="filter-chip" data-filter="my-team" id="myTeamFilter">MY TEAM</button>
-            <button class="filter-chip filter-action hidden" id="addPlayerBtn" type="button">
-                <i class="fas fa-user-plus"></i>
-                ADD PLAYER
-            </button>
+            <button class="filter-chip active" data-filter="all" type="button">All</button>
+            <button class="filter-chip" data-filter="keepers" type="button">Keepers</button>
+            <button class="filter-chip" data-filter="prospects" type="button">Prospects</button>
+            <button class="filter-chip" data-filter="my-team" id="myTeamFilter" type="button">My team</button>
+            <button class="filter-chip filter-action hidden" id="addPlayerBtn" type="button">Add player</button>
         </div>
 
         <!-- Advanced Filters Toggle -->
         <button class="filter-toggle-btn" id="filterToggle">
-            <i class="fas fa-sliders-h"></i>
-            <span>Advanced Filters</span>
+            <span>More filters</span>
             <span class="filter-count" id="filterCount" style="display: none;">0</span>
         </button>
 
@@ -178,36 +174,33 @@
             <div class="filter-group">
                 <label>Position</label>
                 <select id="positionFilter" class="filter-select">
-                    <option value="">All Positions</option>
+                    <option value="">Any position</option>
                 </select>
             </div>
             
             <div class="filter-group">
-                <label>MLB Team</label>
+                <label>MLB club</label>
                 <select id="teamFilter" class="filter-select">
-                    <option value="">All Teams</option>
+                    <option value="">Any club</option>
                 </select>
             </div>
             
             <div class="filter-group">
                 <label>Contract</label>
                 <select id="contractFilter" class="filter-select">
-                    <option value="">All Contracts</option>
+                    <option value="">Any contract</option>
                 </select>
             </div>
             
             <div class="filter-group">
-                <label>FBP Manager</label>
+                <label>FBP team</label>
                 <select id="managerFilter" class="filter-select">
-                    <option value="">All Managers</option>
+                    <option value="">Any team</option>
                 </select>
             </div>
             
             <div class="filter-actions">
-                <button class="btn-outline btn-full" id="clearFilters">
-                    <i class="fas fa-redo"></i>
-                    CLEAR FILTERS
-                </button>
+                <button class="btn-outline btn-full" id="clearFilters" type="button">Clear filters</button>
             </div>
         </div>
 
@@ -228,10 +221,7 @@
 
         <!-- Load More -->
         <div class="load-more-container" id="loadMoreContainer" style="display: none;">
-            <button class="btn-outline btn-full" id="loadMoreBtn">
-                <i class="fas fa-chevron-down"></i>
-                LOAD MORE PLAYERS
-            </button>
+            <button class="btn-outline btn-full" id="loadMoreBtn" type="button">Show more players</button>
         </div>
     </main>
 
@@ -274,11 +264,11 @@
 
     <!-- Scripts -->
     <script src="js/main.js?v=20261212"></script>
-    <script src="js/site-search.js?v=20261211c"></script>
+    <script src="js/site-search.js?v=20261212"></script>
     <script src="js/auth.js?v=20261212"></script>
     <script src="js/player-links.js?v=20261211e"></script>
-    <script src="js/player-profile.js?v=20261211e"></script>
+    <script src="js/player-profile.js?v=20261212"></script>
     <script src="js/manager-player-tools.js?v=20260829161541"></script>
-    <script src="js/players.js?v=20261211c"></script>
+    <script src="js/players.js?v=20261212"></script>
 </body>
 </html>

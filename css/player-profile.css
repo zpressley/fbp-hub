@@ -59,14 +59,12 @@
 .btn-back {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     min-height: 40px;
     padding: 0 12px 0 0;
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .btn-back:hover,
@@ -133,10 +131,16 @@
     flex-wrap: wrap;
     gap: 2px 0;
     margin: 0 0 6px;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+}
+
+/* Positions and the MLB club are codes; the age is words. */
+#playerPosition,
+#playerTeam {
     font-family: var(--font-label);
     font-size: 0.85rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .player-subtitle > span + span::before {
@@ -150,11 +154,7 @@
 }
 
 .ownership-badge .owner-label {
-    font-family: var(--font-label);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-right: 6px;
+    margin-right: 5px;
 }
 
 .ownership-badge #playerOwner {
@@ -260,11 +260,11 @@
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--ink);
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
     text-decoration: none;
     cursor: pointer;
 }
@@ -355,7 +355,7 @@
     letter-spacing: 0;
     margin: 0 0 4px;
     padding-bottom: 6px;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
 }
 
 .overview-section h3 i,
@@ -473,11 +473,10 @@
 }
 
 .timeline-date {
-    font-family: var(--font-label);
-    font-size: 0.72rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--kicker);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
     margin-bottom: 2px;
 }
 
@@ -497,14 +496,12 @@
 }
 
 .timeline-details .timeline-by {
-    margin-left: 8px;
+    margin-left: 4px;
 }
 
 .transaction-type {
-    font-family: var(--font-label);
-    font-size: 0.72rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
     color: var(--muted);
 }
 
@@ -563,16 +560,6 @@
 
 .ownership-team a {
     color: inherit;
-}
-
-.ownership-current {
-    margin-left: 8px;
-    font-family: var(--font-label);
-    font-size: 0.72rem;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ok-text, var(--text-accent2));
 }
 
 .ownership-dates,
@@ -751,3 +738,80 @@
         overflow-x: visible;
     }
 }
+
+/* ---------- Hub 3.1: contract, tabs and the back of the card ---------- */
+.player-photo-container[hidden] { display: none; }
+.player-header .player-photo { border-width: 0; }
+
+/* Tabs read as words, like the rest of the page. */
+.profile-tabs .profile-tab {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Contract: ruled label / value lines. */
+.pp-terms { margin: 0 0 12px; }
+.pp-terms dt, .pp-terms dd { margin: 0; }
+.pp-code {
+    font-family: var(--font-label);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+}
+
+/* Season by season: the back of a baseball card. One line per season, a
+   heavy rule over the column heads, figures right-aligned. */
+.stats-section[hidden] { display: none; }
+.stats-table.card-back { border-top: 0; }
+.stats-table.card-back thead { background: transparent; }
+body .stats-table.card-back thead th {
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: right;
+    padding: 7px 8px 5px;
+    border-bottom: 1px solid var(--ink);
+}
+.stats-table.card-back th:first-child,
+.stats-table.card-back td.cb-lvl,
+body .stats-table.card-back thead th:nth-child(2) { text-align: left; }
+.stats-table.card-back td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    padding: 8px;
+}
+.stats-table.card-back tbody th {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink);
+    padding: 8px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+}
+.stats-table.card-back td.cb-lvl {
+    font-family: var(--font-label);
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+.stats-table.card-back td:first-child { font-weight: 400; }
+.stats-table.card-back tbody tr:hover { background: transparent; }
+.stats-table.card-back tbody tr:hover > * { background-color: var(--hover); }
+
+/* Phone: year and level stay, and so do the figures a manager reads first
+   (HR, AVG, OPS; K, ERA, QS). The "Show" picker adds one more. */
+@media (max-width: 768px) {
+    #careerStats table.card-back[data-tx-keep] > * > tr:not(.tx-detail) > :is(:nth-child(7), :nth-child(13), :nth-child(16)),
+    #seasonStats table.card-back[data-tx-keep] > * > tr:not(.tx-detail) > :is(:nth-child(6), :nth-child(8), :nth-child(12)) {
+        display: table-cell;
+    }
+}
+.stats-grid[hidden] { display: none; }
+body .stats-table.card-back tbody th { background: transparent; }
+body .stats-table.card-back tbody tr.tx-open > * { background-color: var(--hover); }
+.player-header + .stats-grid[hidden] + .player-actions { margin-top: 16px; }

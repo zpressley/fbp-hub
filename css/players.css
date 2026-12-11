@@ -13,9 +13,7 @@
     display: flex;
     gap: var(--space-sm);
     margin-bottom: var(--space-md);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: var(--space-xs);
+    flex-wrap: wrap;
 }
 
 .filter-chip {
@@ -55,11 +53,11 @@
     align-items: center;
     gap: var(--space-sm);
     cursor: pointer;
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
     text-align: left;
     margin-bottom: var(--space-md);
 }
@@ -118,12 +116,10 @@
 }
 
 .filter-group label {
-    font-family: var(--font-label);
-    font-size: var(--text-xs);
-    color: var(--kicker);
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--ink);
+    font-weight: 600;
 }
 
 .filter-select {
@@ -286,10 +282,11 @@ div.player-detail-panel {
     border: 1px solid var(--ink);
     border-radius: var(--radius-sm);
     color: var(--ink);
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
     cursor: pointer;
 }
 
@@ -321,8 +318,7 @@ div.player-detail-panel {
 .player-detail-title {
     font-family: var(--font-label);
     font-size: 0.85rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--muted);
     margin-bottom: 10px;
 }
@@ -360,11 +356,11 @@ div.player-detail-panel {
     color: var(--ink);
     border: 2px solid var(--ink);
     border-radius: var(--radius-sm);
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
     text-decoration: none;
     cursor: pointer;
 }
@@ -406,15 +402,15 @@ div.player-detail-panel {
 }
 
 .detail-section h3 {
-    font-family: var(--font-label);
+    font-family: var(--font-title);
     font-weight: 400;
-    font-size: 0.78rem;
-    color: var(--kicker);
+    font-size: 1.1rem;
+    color: var(--ink);
     margin: 0 0 4px;
     padding-bottom: 6px;
-    border-bottom: 1px solid var(--ink);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    border-bottom: 3px solid var(--ink);
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .info-grid {
@@ -433,13 +429,26 @@ div.player-detail-panel {
 }
 
 .info-item .info-label {
-    font-family: var(--font-label);
-    font-size: 0.72rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     font-weight: 400;
 }
+
+/* The quick look's facts: ruled label / value lines. */
+.detail-terms { margin: 0; }
+.detail-terms > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rule);
+}
+.detail-terms dt { margin: 0; font-family: var(--font-body); color: var(--muted); }
+.detail-terms dd { margin: 0; font-family: var(--font-body); font-weight: 700; color: var(--ink); text-align: right; }
+.detail-terms dd a { color: var(--ink); }
+.detail-code { font-family: var(--font-label); font-weight: 400; letter-spacing: 0.04em; margin-left: 4px; }
 
 .info-item .info-value {
     font-family: var(--font-body);
@@ -477,3 +486,24 @@ div.player-detail-panel {
         flex: 1 1 auto;
     }
 }
+
+/* Chips are words (the chip shape comes from css/hub31.css). */
+.quick-filters .filter-chip {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Buttons on this page say what they do in the body face. */
+body #clearFilters:not([hidden]),
+body #loadMoreBtn:not([hidden]),
+body .empty-state .btn-secondary:not([hidden]) {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.search-bar #playerSearch { min-height: 40px; }

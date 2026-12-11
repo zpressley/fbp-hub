@@ -27,7 +27,7 @@ async function initConstitution() {
     if (typeof marked === 'undefined' || typeof marked.parse !== 'function') {
         console.error('Markdown library (marked) did not load');
         document.getElementById('constitutionContent').innerHTML =
-            '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>The Constitution could not be displayed. Check your connection and reload the page.</p></div>';
+            '<div class="empty-state"><p>The Constitution could not be displayed. Check your connection and reload the page.</p></div>';
         return;
     }
     
@@ -90,7 +90,7 @@ async function loadConstitutionMarkdown() {
     } catch (e) {
         console.error('Error loading constitution:', e);
         document.getElementById('constitutionContent').innerHTML = 
-            '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Could not load constitution</p></div>';
+            '<div class="empty-state"><p>The Constitution did not load. Reload the page to try again.</p></div>';
     }
 }
 
@@ -187,9 +187,7 @@ function generateTableOfContents() {
         return `
             <div class="toc-article">
                 <div class="toc-article-link" data-article="${article.id}">
-                    <button class="toc-navigate-btn" data-goto="${article.id}" title="Go to article">
-                        <i class="fas fa-arrow-right"></i>
-                    </button>
+                    <button class="toc-navigate-btn" type="button" data-goto="${article.id}" aria-label="Read Article ${article.number}">Read</button>
                     <span class="toc-article-title">Article ${article.number}: ${article.title}</span>
                     <i class="fas fa-chevron-right toc-expand-icon"></i>
                 </div>
@@ -297,7 +295,7 @@ function renderConstitutionContent() {
     // Use more lenient regex to handle whitespace variations
     const articleStartMatch = md.match(/#\s*\*\*Article\s+(I|1):/);
     if (!articleStartMatch) {
-        content.innerHTML = '<p>Could not parse constitution content</p>';
+        content.innerHTML = '<p>The Constitution file could not be read. Tell the commissioner.</p>';
         return;
     }
     
@@ -762,7 +760,7 @@ function copyLink(sectionId) {
     const url = `${window.location.origin}${window.location.pathname}#${sectionId}`;
     
     navigator.clipboard.writeText(url).then(() => {
-        showToast('Link copied to clipboard!');
+        showToast('Link copied.');
     }).catch(() => {
         // Fallback
         const input = document.createElement('input');
@@ -771,7 +769,7 @@ function copyLink(sectionId) {
         input.select();
         document.execCommand('copy');
         document.body.removeChild(input);
-        showToast('Link copied to clipboard!');
+        showToast('Link copied.');
     });
 }
 

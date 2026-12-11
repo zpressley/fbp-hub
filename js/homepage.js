@@ -38,14 +38,14 @@ async function initActivityFeed() {
         feed.innerHTML  = renderFeedHTML(events, { limit: 8, compact: true });
     } catch (err) {
         console.error('Failed to load activity feed:', err);
-        feed.innerHTML = '<div class="txn-empty"><p>Could not load recent activity.</p></div>';
+        feed.innerHTML = '<div class="txn-empty"><p>Recent moves did not load. Refresh the page, or open <a href="transactions.html">all transactions</a>.</p></div>';
     }
 
     // Point the section "view all" link at transactions.html
     const viewAllLink = document.getElementById('activityViewAll');
     if (viewAllLink) {
         viewAllLink.href = 'transactions.html';
-        viewAllLink.textContent = 'View All Transactions';
+        viewAllLink.textContent = 'All transactions';
     }
 }
 
@@ -121,7 +121,14 @@ function updateLiveRankTile(standings) {
             ? authManager.getTeam?.()?.abbreviation : null;
         if (!team || !standings?.standings) { el.textContent = '—'; return; }
         const entry = standings.standings.find(s => String(s.team).toUpperCase() === team.toUpperCase());
-        el.textContent = entry?.live_rank ? `#${entry.live_rank}` : '—';
+        el.textContent = entry?.live_rank ? String(entry.live_rank) : '—';
+        // In words for the league index: "You are 10th, live".
+        const fact = document.getElementById('liveRankFact');
+        if (fact && entry?.live_rank) {
+            const n = Number(entry.live_rank);
+            const sfx = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+            fact.innerHTML = `You are <span class="num">${n}${sfx}</span>, live`;
+        }
     } catch { el.textContent = '—'; }
 }
 
@@ -233,24 +240,24 @@ async function displayUpcomingDeadline() {
     if (config) {
         const auction   = config.auction || {};
         const rawEvents = [
-            { key: 'pad_open_date',        label: 'PAD Opens' },
+            { key: 'pad_open_date',        label: 'PAD opens' },
             { key: 'pad_date',             label: 'Prospect Assignment Day' },
-            { key: 'prospect_draft',        label: 'Prospect Draft' },
-            { key: 'franchise_tag_date',    label: 'Franchise Tag Deadline' },
-            { key: 'trade_window_start',    label: 'Trade Window Opens' },
-            { key: 'trade_window_end',      label: 'Trade Window Closes' },
-            { key: 'kap_open_date',         label: 'KAP Opens' },
-            { key: 'keeper_deadline',       label: 'Keeper Deadline' },
-            { key: 'kap_end_date',          label: 'KAP Deadline' },
-            { key: 'keeper_draft',          label: 'Keeper Draft' },
-            { key: 'division_draft',        label: 'Division Draft' },
-            { key: 'week_1_start',          label: 'Week 1 Starts' },
-            { key: 'regular_season_end',    label: 'Final Day of Regular Season' },
-            { key: 'playoffs_end',          label: 'Playoffs End' },
-            { key: 'start',                 label: 'Prospect Auction Start',             from: 'auction' },
-            { key: 'all_star_break_start',  label: 'Auction Pauses – All-Star Break',    from: 'auction' },
-            { key: 'restart',               label: 'Prospect Auction Restart',           from: 'auction' },
-            { key: 'playoffs_start',        label: 'Auctions End for Playoffs',          from: 'auction' },
+            { key: 'prospect_draft',        label: 'Prospect draft' },
+            { key: 'franchise_tag_date',    label: 'Franchise tag deadline' },
+            { key: 'trade_window_start',    label: 'Trade window opens' },
+            { key: 'trade_window_end',      label: 'Trade window closes' },
+            { key: 'kap_open_date',         label: 'KAP opens' },
+            { key: 'keeper_deadline',       label: 'Keeper deadline' },
+            { key: 'kap_end_date',          label: 'KAP deadline' },
+            { key: 'keeper_draft',          label: 'Keeper draft' },
+            { key: 'division_draft',        label: 'Division draft' },
+            { key: 'week_1_start',          label: 'Week 1 starts' },
+            { key: 'regular_season_end',    label: 'Last day of the regular season' },
+            { key: 'playoffs_end',          label: 'Playoffs end' },
+            { key: 'start',                 label: 'Prospect auction opens',             from: 'auction' },
+            { key: 'all_star_break_start',  label: 'Auction pauses for the All-Star break',    from: 'auction' },
+            { key: 'restart',               label: 'Prospect auction reopens',           from: 'auction' },
+            { key: 'playoffs_start',        label: 'Auctions close for the playoffs',          from: 'auction' },
         ];
 
         const deadlines = rawEvents
@@ -268,8 +275,12 @@ async function displayUpcomingDeadline() {
 
         if (upcoming.length) {
             const listEl = document.getElementById('deadlineList');
-            deadlineName.textContent = 'Upcoming League Events';
-            deadlineDate.textContent = formatDate(upcoming[0].date);
+            // The next deadline as a sentence, its day count on a small plate.
+            const daysTo = Math.ceil((upcoming[0].date - now) / 86400000);
+            deadlineName.textContent = 'Coming up';
+            deadlineDate.innerHTML = daysTo <= 0
+                ? `${upcoming[0].name} is today.`
+                : `${upcoming[0].name} in ${typeof slotHTML === 'function' ? slotHTML(String(daysTo), 'slot-sm') : daysTo} ${daysTo === 1 ? 'day' : 'days'}, ${formatDate(upcoming[0].date)}.`;
 
             if (listEl) {
                 listEl.innerHTML = upcoming.slice(0, 4).map(d => {
@@ -279,44 +290,41 @@ async function displayUpcomingDeadline() {
                     return `<li><span class="deadline-list-name">${d.name}</span> <span class="deadline-list-date">${dateLabel}</span></li>`;
                 }).join('');
             }
-            if (Math.ceil((upcoming[0].date - now) / 86400000) <= 3 && deadlineBanner)
-                deadlineBanner.style.background = 'var(--bg-charcoal)';
+            if (deadlineBanner) deadlineBanner.classList.toggle('is-soon', daysTo <= 3);
             return;
         }
 
-        deadlineName.textContent = 'Off-Season';
-        deadlineDate.textContent = `Season ${config.season_year || ''} complete`;
+        deadlineName.textContent = 'Off-season';
+        deadlineDate.textContent = `The ${config.season_year || ''} season is in the books. Next season's dates go up when the commissioner sets them.`.replace('The  season', 'The season');
         const listEl = document.getElementById('deadlineList');
         if (listEl) listEl.innerHTML = '';
-        if (deadlineBanner) deadlineBanner.style.background = 'var(--bg-charcoal)';
         return;
     }
 
     // Hard-coded 2025 fallback
     const deadlines = [
         { name: 'Prospect Assignment Day',    date: new Date('2025-02-10') },
-        { name: 'Prospect Draft',             date: new Date('2025-02-17') },
-        { name: 'Franchise Tag Deadline',     date: new Date('2025-02-19') },
-        { name: 'Trade Window Opens',         date: new Date('2025-02-20') },
-        { name: 'Trade Window Closes',        date: new Date('2025-02-27') },
-        { name: 'Keeper Deadline',            date: new Date('2025-02-28') },
-        { name: 'Keeper Draft',               date: new Date('2025-03-08') },
-        { name: 'Division Draft',             date: new Date('2025-03-10') },
-        { name: 'Week 1 Starts',              date: new Date('2025-03-17') },
-        { name: '30-Team Opening Day',        date: new Date('2025-03-27') },
-        { name: 'FBP Trade Deadline',         date: new Date('2025-07-31') },
-        { name: 'Final Day of Regular Season',date: new Date('2025-08-31') },
+        { name: 'Prospect draft',             date: new Date('2025-02-17') },
+        { name: 'Franchise tag deadline',     date: new Date('2025-02-19') },
+        { name: 'Trade window opens',         date: new Date('2025-02-20') },
+        { name: 'Trade window closes',        date: new Date('2025-02-27') },
+        { name: 'Keeper deadline',            date: new Date('2025-02-28') },
+        { name: 'Keeper draft',               date: new Date('2025-03-08') },
+        { name: 'Division draft',             date: new Date('2025-03-10') },
+        { name: 'Week 1 starts',              date: new Date('2025-03-17') },
+        { name: 'MLB Opening Day',        date: new Date('2025-03-27') },
+        { name: 'FBP trade deadline',         date: new Date('2025-07-31') },
+        { name: 'Last day of the regular season',date: new Date('2025-08-31') },
     ];
     const upcoming = deadlines.find(d => d.date >= today);
     if (upcoming) {
         deadlineName.textContent = upcoming.name;
         const days = Math.ceil((upcoming.date - now) / 86400000);
         deadlineDate.textContent = days === 0 ? 'Today!' : days === 1 ? 'Tomorrow' : days < 7 ? `In ${days} days` : formatDate(upcoming.date);
-        if (days <= 3 && deadlineBanner) deadlineBanner.style.background = 'linear-gradient(135deg, #F44336, #E53935)';
+        if (deadlineBanner) deadlineBanner.classList.toggle('is-soon', days <= 3);
     } else {
-        deadlineName.textContent = 'Off-Season';
-        deadlineDate.textContent = 'Check back for upcoming season dates';
-        if (deadlineBanner) deadlineBanner.style.background = 'var(--bg-charcoal)';
+        deadlineName.textContent = 'Off-season';
+        deadlineDate.textContent = "Next season's dates go up when the commissioner sets them.";
     }
 }
 

@@ -155,7 +155,7 @@
         const groups = search(input.value);
         active = -1;
         if (!groups.length) {
-            list.innerHTML = '<p class="ss-empty">Nothing in the league records matches that.</p>';
+            list.innerHTML = '<p class="ss-empty">Nothing in the league records matches that. Try a last name, a team or a word from the rules.</p>';
             return;
         }
         list.innerHTML = groups.map((g) =>
