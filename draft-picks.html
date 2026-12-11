@@ -12,12 +12,12 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
     <link rel="stylesheet" href="css/styles.css?v=20261211c">
-    <link rel="stylesheet" href="css/draft-picks.css?v=20261211c">
+    <link rel="stylesheet" href="css/draft-picks.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261211f">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
-<body>
+<body class="fbp-money">
     <nav class="mobile-nav">
         <div class="nav-container">
             <button class="nav-toggle" id="navToggle">
@@ -166,7 +166,7 @@
             </div>
             <button class="dp-text-btn" type="button" id="dpToggleAll" hidden>Open all rounds</button>
         </div>
-        <p class="dp-summary" id="dpSummary"></p>
+        <div class="dp-summary" id="dpSummary"></div>
 
         <section class="draft-grid-view" id="gridView">
             <div id="draftGridContainer">
@@ -231,17 +231,17 @@
     <div class="modal" id="buyinModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Confirm buy-in</h3>
+                <h3>Pay a buy-in</h3>
             </div>
             <div class="modal-body" id="buyinModalBody">
                 <!-- Dynamic content -->
             </div>
             <div class="modal-actions">
                 <button class="btn-secondary" onclick="closeBuyinModal()">
-                    <i class="fas fa-times"></i> Cancel
+                    Cancel
                 </button>
                 <button class="btn-danger" id="confirmBuyinBtn">
-                    <i class="fas fa-check"></i> Confirm Purchase
+                    Pay
                 </button>
             </div>
         </div>
@@ -258,10 +258,10 @@
             </div>
             <div class="modal-actions">
                 <button class="btn-secondary" onclick="closeRefundModal()">
-                    <i class="fas fa-times"></i> Cancel
+                    Cancel
                 </button>
                 <button class="btn-danger" id="confirmRefundBtn">
-                    <i class="fas fa-undo"></i> Confirm Refund
+                    Refund
                 </button>
             </div>
         </div>
@@ -270,6 +270,6 @@
     <script src="js/main.js?v=20261211e"></script>
     <script src="js/site-search.js?v=20261211c"></script>
     <script src="js/auth.js?v=20261211c"></script>
-    <script src="js/draft-picks.js?v=20261211c"></script>
+    <script src="js/draft-picks.js?v=20261212"></script>
 </body>
 </html>

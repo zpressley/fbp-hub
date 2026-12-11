@@ -1357,3 +1357,75 @@ body .toast::after { content: 'Dismiss'; flex: 0 0 auto; margin-left: 12px; font
 body .toast.error::after { color: var(--on-band); }
 .confirmation-content { max-height: calc(100vh - 32px); overflow-y: auto; }
 main .nav-buttons .btn-submit, main .nav-buttons-top .btn-submit { font-size: 0.8rem; padding: 8px 18px; min-height: 44px; white-space: nowrap; }
+
+/* ============================================
+   Hub 3.1: the PAD money hangs on the scoreboard, pinned while you assign;
+   counts read as a line; every label and button is sentence case in the
+   body face. Graduate stays on the DC/PC/BC codes.
+   ============================================ */
+main .wizbucks-sticky-bar { padding: 6px 0 10px; border-bottom: 0; }
+main .wizbucks-sticky-bar .scoreboard { margin-top: 0; }
+.pad-board .sb-col { min-width: 0; }
+@media (min-width: 600px) { main .pad-board { width: fit-content; max-width: 100%; } }
+@media (max-width: 420px) { .pad-board { gap: 8px 12px; } .pad-board .sb-label { font-size: .68rem; letter-spacing: .03em; } }
+
+main .prospect-status-bar.pad-count-line {
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 4px 18px;
+    padding: 8px 0;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    color: var(--muted);
+}
+.pad-count-line strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+main .step-label {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+main .progress-step.active .step-label { font-weight: 700; }
+
+main .contract-badge.unassigned {
+    border: 0;
+    padding: 3px 0;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+main .btn-contract, main .btn-contract.dc, main .btn-contract.pc, main .btn-contract.bc,
+main .btn-remove-contract, main .btn-remove-bc, main .btn-add-slot, main .btn-primary.btn-add-slot,
+main .nav-buttons button, main .nav-buttons-top button, main .nav-buttons .btn-submit, main .nav-buttons-top .btn-submit,
+.confirmation-actions button {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+main .btn-remove-contract, main .btn-remove-bc { font-weight: 400; }
+/* Three contract choices sit side by side instead of three stacked boxes. */
+main .prospect-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+main .prospect-actions .btn-remove-contract, main .prospect-actions .prospect-auto-note { grid-column: 1 / -1; }
+main .btn-contract { padding: 6px 8px; line-height: 1.2; }
+
+.prospect-auto-note, main .submitted-date,
+.confirmation-section h4, .confirmation-warning strong {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.confirmation-section h4 { color: var(--ink); }
+main .slot-cost strong, main .counter-value, main .summary-table td:last-child { font-variant-numeric: tabular-nums; }
+body.fbp-money .toast::after { font-family: var(--font-body); font-size: 0.85rem; letter-spacing: 0; text-transform: none; }
+main .pad-board .slot, main .pad-board #barContractsCount { color: var(--chalk); }
+main .prospect-status-bar.pad-count-line { grid-template-columns: none; grid-auto-columns: auto; flex-wrap: wrap; }
+.pad-count-line > span { white-space: nowrap; }
+main .wizbucks-sticky-bar { margin-bottom: 0; }
+main .prospect-actions { max-width: 560px; }

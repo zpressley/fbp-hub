@@ -15,10 +15,10 @@
     background: transparent;
     border: 0;
     color: var(--ink);
-    font-family: var(--font-label);
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    text-transform: none;
     text-decoration: underline;
     text-underline-offset: 3px;
     min-height: 44px;
@@ -35,6 +35,10 @@
     font-size: 0.9rem;
 }
 .dp-summary strong { color: var(--ink); font-weight: 700; }
+.dp-summary .scoreboard { margin-top: 0; }
+.dp-summary-note { margin: 8px 0 0; }
+.dp-modal-pick { margin: 0 0 4px; }
+.dp-modal-board { margin: 6px 0 12px; }
 
 /* ---------- Rounds ---------- */
 .dp-list { border-top: 3px solid var(--ink); }
@@ -64,20 +68,17 @@
 .dp-round-meta {
     margin-left: auto;
     text-align: right;
-    font-family: var(--font-label);
-    font-size: 0.72rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
     color: var(--muted);
 }
 .dp-round-meta .dp-mine { color: var(--ink); }
 
 .dp-flat-title {
-    font-family: var(--font-label);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--kicker);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--ink);
     padding: 10px 2px 8px;
     margin: 0;
     border-bottom: 1px solid var(--rule);
@@ -100,12 +101,12 @@
 .dp-num { font-family: var(--font-title); font-size: 1rem; line-height: 1.1; color: var(--ink); white-space: nowrap; }
 .dp-num small {
     display: block;
-    font-family: var(--font-label);
-    font-size: 0.7rem;
-    letter-spacing: 0.04em;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
 }
-.dp-team .team-badge { display: block; width: 100%; box-sizing: border-box; padding: 5px 0; text-align: center; text-decoration: none; font-size: 0.78rem; letter-spacing: 0.04em; line-height: 1.2; }
+.dp-team .team-badge { display: block; width: 100%; box-sizing: border-box; min-height: 40px; padding: 11px 0; text-align: center; text-decoration: none; font-size: 0.78rem; letter-spacing: 0.04em; line-height: 1.2; }
 .dp-who { min-width: 0; }
 .dp-owner { display: block; font-family: var(--font-body); font-weight: 600; font-size: 0.92rem; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
 .dp-sub { display: block; font-family: var(--font-body); font-size: 0.78rem; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
@@ -113,10 +114,9 @@
 .dp-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; text-align: right; }
 
 .dp-status {
-    font-family: var(--font-label);
-    font-size: 0.7rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.82rem;
     white-space: nowrap;
     color: var(--muted);
 }
@@ -132,10 +132,9 @@
     color: var(--on-band);
     border: 2px solid var(--band);
     border-radius: 0;
-    font-family: var(--font-label);
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.9rem;
     min-height: 40px;
     padding: 6px 12px;
     cursor: pointer;
@@ -172,10 +171,8 @@
     justify-content: space-between;
     min-height: 48px;
     padding: 10px 2px;
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-title);
+    font-size: 1.15rem;
     color: var(--ink);
     cursor: pointer;
     list-style: none;
@@ -225,11 +222,9 @@
 }
 .modal-warning strong {
     display: block;
-    font-family: var(--font-label);
-    font-weight: 400;
-    font-size: 0.75rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.92rem;
     color: var(--bad-text, var(--text-accent));
     margin-bottom: 4px;
 }
@@ -244,10 +239,9 @@
     min-height: 44px;
     padding: 10px 12px;
     border-radius: 0;
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
     cursor: pointer;
 }
 .modal-actions .btn-secondary { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
@@ -261,3 +255,4 @@
     body .toast.show { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
 body .toast { background-color: var(--ink); color: var(--page); }
+@media (min-width: 600px) { .dp-summary .dp-board { width: fit-content; max-width: 100%; } }

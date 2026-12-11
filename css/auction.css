@@ -886,3 +886,77 @@ input[type="number"].auc-amount-input {
     .auc-modal { max-width: none; border-width: 3px 0 0; max-height: 92vh; }
     .auc-modal-body { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ============================================
+   Hub 3.1 (auction.html only, scoped by .auction-page and #bidModal so the
+   Front Office auction tab keeps its own look). The clock and the team's
+   money hang on the scoreboard; each lot's high bid is a plate; every other
+   word is sentence case in the body face. Graduate stays on team tags,
+   positions, the OB/CB codes and the priority numbers.
+   ============================================ */
+.auction-page .auc-phase-banner { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.auction-page .auc-phase-countdown { text-align: left; }
+.auction-page .auc-countdown-label {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    color: var(--muted);
+    margin-top: 0;
+    white-space: normal;
+}
+.auction-page .auc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.auction-page .auc-board-slot:empty { display: none; }
+.auction-page .auc-board-slot .scoreboard { margin-top: 0; }
+.auction-page .auc-board .sb-col { min-height: 40px; }
+
+.auction-page .auc-sched-label,
+.auction-page .auc-rules-summary,
+.auction-page .auc-rule strong,
+.auction-page .auc-lot-status,
+.auction-page .auc-lot-lead,
+.auction-page .auc-table tfoot .td-total-label {
+    font-family: var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+}
+.auction-page .auc-sched-label { font-weight: 700; font-size: 0.85rem; }
+.auction-page .auc-rules-summary { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; }
+.auction-page .auc-rule strong { font-weight: 700; color: var(--ink); }
+.auction-page .auc-lot-status { font-size: 0.92rem; border: 0; border-left: 0; padding: 6px 0; }
+.auction-page .auc-lot-status.lead { background: transparent; color: var(--ok-text, var(--ink)); font-weight: 700; }
+.auction-page .auc-lot-status.outbid { color: var(--bad-text, var(--ink)); font-weight: 700; }
+.auction-page .auc-lot-lead { font-size: 0.88rem; font-weight: 700; }
+.auction-page .auc-table tfoot .td-total-label { font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+
+/* High bid: a plate, with a plain label */
+.auction-page .auc-lot-high { gap: 3px; }
+.auction-page .auc-lot-high-label {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+}
+
+/* Buttons say what they do in the body face */
+.auction-page .auc-add-ob-btn, .auction-page .auc-lot-btn, .auction-page .auc-match-btn,
+.auction-page .auc-forfeit-btn, .auction-page .auc-cell-btn, .auction-page .auc-login-btn,
+#bidModal .auc-submit-btn {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Bid window */
+#bidModal .auc-modal-title {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+}
+#bidModal .auc-modal-label { font-family: var(--font-body); font-weight: 700; font-size: 0.92rem; letter-spacing: 0; }
+.auc-bid-amount, .auc-table .td-total { font-variant-numeric: tabular-nums; }
+@media (min-width: 600px) { .auction-page .auc-board { width: fit-content; max-width: 100%; } }

@@ -1634,3 +1634,56 @@ main .il-tag-slot.used .il-tag-label { color: var(--ink); }
 .picks-summary-footer { text-align: left; }
 main .nav-buttons .btn-submit, main .nav-buttons-top .btn-submit { font-size: 0.8rem; padding: 8px 14px; min-width: 0; white-space: nowrap; }
 .modal-overlay .buyin-effects h4 { font-family: var(--font-label); font-weight: 400; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kicker); margin: 0; }
+
+/* ============================================
+   Hub 3.1: KAP money and keepers hang on the scoreboard, pinned while you
+   work; the tax bracket reads as a sentence under it. Labels, statuses and
+   buttons are sentence case in the body face; Graduate stays on the
+   contract codes (TC-1, VC-2, FC).
+   ============================================ */
+main .kap-sticky-bar { padding: 6px 0 10px; }
+main .kap-sticky-bar .scoreboard { margin-top: 0; }
+.kap-board .sb-col { min-width: 0; }
+main .kap-board .slot { color: var(--chalk); }
+@media (min-width: 600px) { main .kap-board { width: fit-content; max-width: 100%; } }
+@media (max-width: 420px) { .kap-board { gap: 8px 12px; } .kap-board .sb-label { font-size: .68rem; letter-spacing: .03em; } }
+.kap-tax-line { margin: 8px 0 0; font-family: var(--font-body); font-size: 0.9rem; color: var(--muted); }
+.kap-tax-line span { color: var(--ink); font-weight: 700; }
+.kap-note { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+main p.rat-info { display: block; font-family: var(--font-body); font-size: 0.92rem; color: var(--muted); }
+main p.rat-info strong { font-family: var(--font-body); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+main .step-label {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+main .progress-step.active .step-label { font-weight: 700; }
+
+main .il-tag-label, main .buyin-status, .summary-flag, main .validation-warnings h4,
+.picks-section h5, .picks-section.removed h5, .picks-section.taxed h5, .picks-section.final h5,
+.pick-summary-status, main .submitted-date, .confirmation-section h4,
+.confirmation-warning strong, .modal-overlay .modal-warning strong, .modal-overlay .modal-error strong,
+.pick-status.purchased, .modal-overlay .buyin-effects h4 {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.picks-section h5, .modal-overlay .buyin-effects h4, .confirmation-section h4, main .il-tag-label { color: var(--ink); }
+.pick-summary-status { font-weight: 400; }
+
+main .btn-rat, main .btn-buyin,
+main .nav-buttons button, main .nav-buttons-top button,
+.confirmation-actions button, .modal-overlay .modal-actions button, .modal-overlay .btn-sm {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.kap-modal-pick { margin: 0 0 4px; }
+.modal-overlay .kap-modal-board { margin: 6px 0 12px; }
+main .buyin-cost, main .salary-amount, main .summary-table td:last-child { font-variant-numeric: tabular-nums; }

@@ -294,11 +294,43 @@
     const ms  = end ? msUntilET(end.dow, end.hour) : null;
     // A window never has more than five days to run; anything longer means the
     // published phase and the clock disagree, so show the closing time alone.
+    renderBoard();
     if (!end) { el.textContent = ''; el.hidden = true; return; }
     el.hidden = false;
+    // The clock itself hangs on the board; this line says when the window shuts.
     el.innerHTML = ms !== null && ms <= 5 * 86400000
-      ? `<span class="auc-countdown-time">${esc(fmtCountdown(ms))}</span><span class="auc-countdown-label">${esc(end.label)}</span>`
+      ? `<span class="auc-countdown-label">${esc(end.label)}</span><span class="auc-sr"> (${esc(fmtCountdown(ms))})</span>`
       : `<span class="auc-countdown-label">${esc(end.label)}</span>`;
+  }
+
+  /**
+   * The auction's scoreboard: time left in the open window, then the signed-in
+   * team's balance (from the wallet), what its leading bids commit, and what is
+   * left to bid with. Presentation only; the figures are the ones renderWBBar used.
+   */
+  function renderBoard() {
+    const el = document.getElementById('aucBoard');
+    if (!el || typeof window.scoreboardHTML !== 'function') return;
+    const cols = [];
+    const end = _loadError ? null : PHASE_ENDS[_phase];
+    const ms  = end ? msUntilET(end.dow, end.hour) : null;
+    if (ms !== null && ms <= 5 * 86400000) {
+      const mins = Math.max(0, Math.floor(ms / 60000));
+      const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+      cols.push(d > 0
+        ? { label: 'Closes in', plates: [String(d), String(h)], keys: ['Days', 'Hrs'] }
+        : { label: 'Closes in', plates: [String(h), String(m).padStart(2, '0')], keys: ['Hrs', 'Min'] });
+    }
+    if (_myTeam) {
+      const balance   = getWalletBalance(_myTeam);
+      const committed = computeCommitted(_myTeam, _state?.bids || []);
+      cols.push({ label: 'Balance', plates: [balance === null ? '—' : `$${balance}`], href: 'wizbucks.html' });
+      cols.push({ label: 'Committed', plates: [`$${committed}`] });
+      cols.push({ label: 'Available', plates: [balance === null ? '—' : `$${Math.max(0, balance - committed)}`] });
+    }
+    el.innerHTML = cols.length
+      ? window.scoreboardHTML(cols, { label: _myTeam ? `${_myTeam} auction scoreboard` : 'Auction clock', cls: 'auc-board' })
+      : '';
   }
 
   function renderPhase() {
@@ -308,12 +340,12 @@
     if (!banner) return;
 
     const cfgs = {
-      ob_window:  { cls:'phase-ob',    title:'Originating Bid Window Open', sub:'Min $10 · 1 OB per team per week' },
-      cb_window:  { cls:'phase-cb',    title:'Challenge Bid Window Open',   sub:'Min current high +$5 · 1 CB per prospect per day' },
-      ob_final:   { cls:'phase-match', title:'Match / Forfeit Window',      sub:'OB managers: match the high challenge bid or forfeit' },
-      processing: { cls:'phase-proc',  title:'Processing Results',          sub:'Results are being finalized and will post to Transactions' },
-      off_week:   { cls:'phase-off',   title:'No Auction This Week',        sub:'The portal opens Monday at 3pm ET during the regular season' },
-      error:      { cls:'phase-off',   title:'Auction Status Unavailable',  sub:'The auction data could not be loaded' },
+      ob_window:  { cls:'phase-ob',    title:'Opening bids are open',       sub:'$10 minimum, one opening bid per team this week' },
+      cb_window:  { cls:'phase-cb',    title:'Challenges are open',         sub:'Raise the high bid by $5 or more, one challenge per prospect a day' },
+      ob_final:   { cls:'phase-match', title:'Match or forfeit',            sub:'Opening bidders: match the high challenge or let the prospect go' },
+      processing: { cls:'phase-proc',  title:'Results are being processed', sub:'Winners post to Transactions once the commissioner signs off' },
+      off_week:   { cls:'phase-off',   title:'No auction this week',        sub:'The portal opens Monday at 3pm ET during the regular season' },
+      error:      { cls:'phase-off',   title:'Auction status unavailable',  sub:'The auction data could not be loaded. Refresh to try again.' },
     };
     const key = _loadError ? 'error' : (cfgs[_phase] ? _phase : 'off_week');
     const cfg = cfgs[key];
@@ -345,6 +377,7 @@
       const teamEl    = document.getElementById('wbTeamLabel');
       if (teamEl) teamEl.innerHTML = teamTag(_myTeam);
       setText('wbCommitted', `$${committed}`);
+      renderBoard();
       if (balance === null) {
         // No wallet entry: say so instead of showing a balance of $0.
         setText('wbTotal', '—');
@@ -356,6 +389,7 @@
     } else {
       if (loginPrompt) loginPrompt.style.display = '';
       ['wbTeamLabel','wbTotal','wbCommitted','wbAvailable'].forEach(id => setText(id, '—'));
+      renderBoard();
     }
   }
 
@@ -413,7 +447,7 @@
       const bidsHTML = lot.teamBids.map(b => {
         const lead = lot.winner?.team === b.team;
         return `<li class="auc-lot-bid${lead ? ' winning' : ''}${b.team === _myTeam ? ' mine' : ''}">
-          ${teamTag(b.team)}<span class="auc-bid-amount">$${esc(b.amount)}</span><span class="auc-bid-marker">${esc(b.bid_type)}</span>${lead ? '<span class="auc-lot-lead">Leads</span>' : ''}
+          ${teamTag(b.team)}<span class="auc-bid-amount">$${esc(b.amount)}</span><span class="auc-bid-marker">${esc(b.bid_type)}</span>${lead ? '<span class="auc-lot-lead">leads</span>' : ''}
         </li>`;
       }).join('');
 
@@ -427,7 +461,7 @@
       return `<article class="auc-lot${lot.isMine ? ' my-row' : ''}">
         <div class="auc-lot-head">
           <div class="auc-lot-name">${pos}${prospectLink(lot.pid)}</div>
-          <div class="auc-lot-high"><span class="auc-lot-high-label">High bid</span><span class="auc-lot-high-amt">${lot.winner ? '$' + esc(lot.winner.amount) : '–'}</span></div>
+          <div class="auc-lot-high"><span class="auc-lot-high-label">High bid</span>${typeof window.slotHTML === 'function' ? window.slotHTML(lot.winner ? '$' + lot.winner.amount : '–') : `<span class="auc-lot-high-amt">${lot.winner ? '$' + esc(lot.winner.amount) : '–'}</span>`}</div>
         </div>
         <div class="auc-lot-meta">Opened by ${teamTag(lot.obTeam)}<span class="auc-lot-time">${lot.ob?.timestamp ? esc(fmtTime(lot.ob.timestamp)) : ''}</span></div>
         ${lot.status ? `<div class="auc-lot-status ${lot.status.kind}">${esc(lot.status.text)}</div>` : ''}
@@ -517,7 +551,7 @@
           <input type="hidden" id="newProspectUpid">
           <div class="auc-prospect-results" id="prospectResults"></div>
         </div>
-        <button type="button" class="auc-add-ob-btn" id="placeNewOB"><i class="fas fa-gavel"></i> Place OB</button>
+        <button type="button" class="auc-add-ob-btn" id="placeNewOB">Place bid</button>
       </div>
     </div>`;
   }
@@ -800,7 +834,7 @@
     if (!token) { window.location.href = 'login.html'; return; }
 
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting\u2026';
+    btn.textContent = 'Placing\u2026';
 
     try {
       const res = await fetch(`${API}/api/auction/bid`, {
@@ -814,7 +848,7 @@
       }
       document.getElementById('bidModal').style.display = 'none';
       if (typeof window.showToast === 'function')
-        window.showToast(`${bidType} of $${amount} placed on ${_modal.prospectName}`);
+        window.showToast(`Bid placed: $${amount} ${bidType} on ${_modal.prospectName}`);
       await refresh();
     } catch (err) {
       // A network failure arrives as a bare TypeError; tell the manager what it means.
@@ -823,7 +857,7 @@
         : String(err.message || err));
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-gavel"></i> Submit Bid';
+      btn.textContent = 'Place bid';
     }
   }
 
@@ -831,8 +865,8 @@
   async function handleMatchForfeit(prospectId, action) {
     if (!_myTeam) return;
     const name = resolveName(prospectId);
-    const label = action === 'match' ? 'MATCH' : 'FORFEIT';
-    if (!confirm(`Confirm ${label} for ${name}?\nThis cannot be undone.`)) return;
+    const label = action === 'match' ? 'Match the high bid' : 'Forfeit';
+    if (!confirm(`${label} for ${name}?\nThis cannot be undone.`)) return;
 
     const session = typeof authManager !== 'undefined' ? authManager.getSession?.() : null;
     const token   = session?.token;

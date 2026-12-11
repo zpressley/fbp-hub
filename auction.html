@@ -11,12 +11,12 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#862633">
   <link rel="stylesheet" href="css/styles.css?v=20261211c">
-  <link rel="stylesheet" href="css/auction.css?v=20261211c">
+  <link rel="stylesheet" href="css/auction.css?v=20261212">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261211f">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
-<body>
+<body class="fbp-money">
 
 <!-- ── Navigation ─────────────────────────────────────────────────────────── -->
 <nav class="mobile-nav">
@@ -161,67 +161,51 @@
 
   <!-- Page Header -->
   <div class="page-header">
-    <h2><i class="fas fa-gavel"></i> Prospect Auction</h2>
+    <h2>Prospect auction</h2>
     <p class="page-subtitle">Weekly bidding on unowned prospects. Updates every 30 seconds.</p>
   </div>
 
   <!-- Phase Banner -->
   <div class="auc-phase-banner" id="phaseBanner">
     <div class="auc-phase-content">
-      <div class="auc-phase-kicker">This week</div>
       <div class="auc-phase-title" id="phaseTitle">Loading auction status&hellip;</div>
       <div class="auc-phase-sub"   id="phaseSub"></div>
     </div>
     <div class="auc-phase-countdown" id="phaseCountdown" aria-live="polite" hidden></div>
+    <!-- The board: the clock on this window and your money. js/auction.js fills it. -->
+    <div class="auc-board-slot" id="aucBoard"></div>
     <div class="auc-phase-schedule">
       <div class="auc-sched-item" data-phase="ob_window">
-        <span class="auc-sched-label">OB Window</span>
+        <span class="auc-sched-label">Opening bids</span>
         <span class="auc-sched-val">Mon 3pm – end of day Tue ET</span>
       </div>
       <div class="auc-sched-item" data-phase="cb_window">
-        <span class="auc-sched-label">CB Window</span>
+        <span class="auc-sched-label">Challenges</span>
         <span class="auc-sched-val">Wed 12:00am – Fri 9:00pm ET</span>
       </div>
       <div class="auc-sched-item" data-phase="ob_final">
-        <span class="auc-sched-label">OB Match</span>
+        <span class="auc-sched-label">Match or forfeit</span>
         <span class="auc-sched-val">Sat – Sun 10:00am ET</span>
       </div>
       <div class="auc-sched-item" data-phase="processing">
-        <span class="auc-sched-label">Process</span>
+        <span class="auc-sched-label">Results</span>
         <span class="auc-sched-val">Sunday</span>
       </div>
     </div>
   </div>
 
-  <!-- WizBucks Bar -->
+  <!-- WizBucks: balance, committed and available hang on the board above;
+       a guest gets the way in. -->
   <div class="auc-wb-bar" id="wbBar" style="display:none">
-    <div class="auc-wb-item">
-      <span class="auc-wb-label">Team</span>
-      <span class="auc-wb-val" id="wbTeamLabel">–</span>
-    </div>
-    <div class="auc-wb-item">
-      <span class="auc-wb-label">Balance</span>
-      <span class="auc-wb-val money" id="wbTotal">–</span>
-    </div>
-    <div class="auc-wb-item">
-      <span class="auc-wb-label">Committed</span>
-      <span class="auc-wb-val neg" id="wbCommitted">–</span>
-    </div>
-    <div class="auc-wb-item">
-      <span class="auc-wb-label">Available</span>
-      <span class="auc-wb-val pos" id="wbAvailable">–</span>
-    </div>
     <div class="auc-wb-item auc-wb-login" id="wbLoginPrompt">
-      <a href="login.html" class="auc-login-btn">
-        <i class="fas fa-sign-in-alt"></i> Login to Bid
-      </a>
+      <a href="login.html" class="auc-login-btn">Sign in to bid</a>
     </div>
   </div>
 
   <!-- Rules (collapsed) -->
   <details class="auc-rules-details">
     <summary class="auc-rules-summary">
-      <i class="fas fa-info-circle"></i> Auction Rules
+      Auction rules
     </summary>
     <div class="auc-rules-grid">
       <div class="auc-rule">
@@ -233,7 +217,7 @@
         1 CB per prospect per calendar day · Wed 12:00am – Fri 9:00pm ET · No weekly CB limit.
       </div>
       <div class="auc-rule">
-        <strong>Saturday Match Window</strong> — OB manager may match the high challenge
+        <strong>Saturday match window</strong> — OB manager may match the high challenge
         bid amount, or forfeit, from Saturday until Sunday 10:00am ET.
       </div>
       <div class="auc-rule">
@@ -267,9 +251,8 @@
     <button type="button" class="auc-modal-close" id="bidModalClose" aria-label="Close">✕</button>
 
     <div class="auc-modal-header">
-      <span class="auc-modal-icon"><i class="fas fa-gavel"></i></span>
       <div>
-        <div class="auc-modal-title" id="bidModalTitle">Place Bid</div>
+        <div class="auc-modal-title" id="bidModalTitle">Place a bid</div>
         <div class="auc-modal-prospect" id="bidModalProspect"></div>
       </div>
     </div>
@@ -277,7 +260,7 @@
     <div class="auc-modal-body">
 
       <div class="auc-modal-row">
-        <label class="auc-modal-label">Bid Type</label>
+        <label class="auc-modal-label">Bid type</label>
         <div class="auc-bid-type-toggle">
           <button class="auc-type-btn active" data-type="OB" id="typeOB">
             <span class="auc-type-label">OB</span>
@@ -292,7 +275,7 @@
 
       <div class="auc-modal-row">
         <label class="auc-modal-label" for="bidAmount">
-          Amount (WB)
+          Amount in WizBucks
           <span class="auc-modal-hint" id="bidAmountHint">$5 increments · min $10</span>
         </label>
         <div class="auc-amount-row">
@@ -313,7 +296,7 @@
       <div class="auc-modal-error" id="bidModalError" style="display:none" role="alert"></div>
 
       <button class="auc-submit-btn" id="bidSubmitBtn">
-        <i class="fas fa-gavel"></i> Submit Bid
+        Place bid
       </button>
 
     </div>
@@ -352,7 +335,7 @@
 <script src="js/main.js?v=20261211e"></script>
 <script src="js/site-search.js?v=20261211c"></script>
 <script src="js/auth.js?v=20261211c"></script>
-<script src="js/auction.js?v=20261211c"></script>
+<script src="js/auction.js?v=20261212"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof window.initAuctionPage === 'function') {

@@ -32,82 +32,44 @@
 }
 
 .total-wb {
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
     color: var(--muted);
 }
 
 .total-wb .money-value {
-    font-family: var(--font-body);
-    font-size: 1rem;
     font-weight: 700;
-    letter-spacing: 0;
     color: var(--ink);
+    font-variant-numeric: tabular-nums;
 }
 
-.balances-grid {
-    border-top: 2px solid var(--ink);
+/* The twelve balances are the page's scoreboard (js/main.js scoreboardHTML):
+   four columns a row on a phone, six on a tablet, all twelve on a desktop. */
+#balancesGrid {
+    display: block;
+    border: 0;
+}
+.balances-grid .loading-message { border-top: 3px solid var(--ink); padding: 16px 0; }
+
+.scoreboard.wb-board {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-    border-left: 1px solid var(--rule);
+    gap: 12px 8px;
+    margin-top: 6px;
 }
-
-/* Each balance is a link to that team's page. Cells share ruled edges. */
-a.balance-card,
-.balance-card {
-    display: block;
-    min-height: 44px;
-    padding: 10px 10px;
-    background: transparent;
-    border: 0;
-    border-right: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    border-radius: 0;
-    color: var(--ink);
-    text-align: left;
-    text-decoration: none;
-}
-
-a.balance-card:hover,
-a.balance-card:focus-visible {
-    background-color: var(--hover);
-    color: var(--ink);
-}
-
-a.balance-card:hover .balance-team,
-a.balance-card:focus-visible .balance-team {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.balance-card.selected {
-    background-color: var(--hover);
-}
-
-.balance-team {
-    font-family: var(--font-label);
-    font-weight: 400;
-    font-size: 0.8rem;
-    color: var(--kicker);
-    letter-spacing: 0.06em;
-}
-
-.balance-amount {
-    font-family: var(--font-title);
-    font-size: 1.35rem;
-    font-weight: 400;
-    line-height: 1.15;
-    color: var(--ink);
-}
-
-.balance-pc-count {
-    font-family: var(--font-body);
-    font-size: var(--text-xs);
-    color: var(--muted);
-}
+.wb-board .sb-col { align-items: flex-start; min-height: 44px; }
+/* The columns carry .balance-card for the team filter; they keep the board's look. */
+.wb-board .sb-col.balance-card,
+.wb-board a.sb-col.balance-card:hover,
+.wb-board a.sb-col.balance-card:focus-visible,
+.wb-board .sb-col.balance-card.selected { border: 0; background: transparent; padding: 0; color: var(--chalk); }
+.wb-board .sb-plates, .wb-board .sb-plate { align-items: flex-start; }
+.wb-board .slot { min-width: 3.1em; }
+.wb-board .sb-key { letter-spacing: .04em; }
+/* Picked in the team filter: the lamp comes on over that column. */
+.wb-board .sb-col.selected .sb-label { color: var(--lamp); text-decoration: underline; text-underline-offset: 3px; }
+.wb-board .sb-col.selected .slot { box-shadow: inset 0 -2px 0 var(--lamp); }
 
 /* ---------- Filters ---------- */
 .ledger-filters {
@@ -133,12 +95,12 @@ a.balance-card:focus-visible .balance-team {
 }
 
 .ledger-filters .filter-group label {
-    font-family: var(--font-label);
-    font-size: var(--text-xs);
-    color: var(--kicker);
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--ink);
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 .ledger-filters .filter-select,
@@ -175,11 +137,11 @@ a.balance-card:focus-visible .balance-team {
     border: 2px solid var(--ink);
     border-radius: var(--radius-sm);
     color: var(--ink);
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
     cursor: pointer;
 }
 
@@ -309,17 +271,23 @@ a.balance-card:focus-visible .balance-team {
     min-height: 44px;
 }
 
+.ledger-table td.col-num { font-variant-numeric: tabular-nums; }
+
 /* ============================================
    RESPONSIVE
    ============================================ */
+@media (min-width: 600px) {
+    .scoreboard.wb-board { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
 @media (min-width: 768px) {
     .ledger-filters .filter-row {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+}
 
-    .balances-grid {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
+@media (min-width: 1100px) {
+    .scoreboard.wb-board { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px) {

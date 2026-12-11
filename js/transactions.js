@@ -513,7 +513,7 @@ export function renderFeedHTML(events, { limit = 100, filter = 'all', compact = 
   const shown = list.slice(0, limit);
 
   if (!shown.length) {
-    return `<div class="txn-empty"><i class="fas fa-exchange-alt"></i><p>No transactions found</p></div>`;
+    return `<div class="txn-empty"><p>Nothing of this kind has gone through yet.</p></div>`;
   }
 
   const byDate = {};
@@ -554,7 +554,7 @@ function renderTrade(ev, c) {
   const sides = (ev.teams || []).map(abbr => {
     const assets = ev.teamAssets?.[abbr] || [];
     const items  = assets.map(p => {
-      if (p.isWB) return `<li class="txn-asset-wb"><i class="fas fa-coins"></i> $${p.amount} WB</li>`;
+      if (p.isWB) return `<li class="txn-asset-wb">$${p.amount} WB</li>`;
       return `<li>
         ${p.pos  ? `<span class="txn-pos">${p.pos}</span>` : ''}
         <span class="txn-player-name">${playerNameHTML(p.name)}</span>
@@ -565,18 +565,13 @@ function renderTrade(ev, c) {
     return `<div class="txn-trade-side">
       <div class="txn-trade-side-label">
         ${teamBadgeHTML(abbr)}
-        <span class="txn-receives-text">RECEIVES</span>
+        <span class="txn-receives-text">receives</span>
       </div>
       <ul class="txn-asset-list">${items || '<li class="txn-empty-side">Nothing</li>'}</ul>
     </div>`;
   });
 
-  let body = '';
-  for (let i = 0; i < sides.length; i++) {
-    body += sides[i];
-    if (i < sides.length - 1)
-      body += `<div class="txn-trade-arrow"><i class="fas fa-exchange-alt"></i></div>`;
-  }
+  const body = sides.join('');
 
   // Only show trade ID — no thread link (private)
   const metaRow = ev.tradeId
@@ -586,9 +581,8 @@ function renderTrade(ev, c) {
   return `<div class="txn-card txn-trade${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap trade"><i class="fas fa-exchange-alt"></i></span>
         <div>
-          <span class="txn-type-label">Trade Approved</span>
+          <span class="txn-type-label">Trade approved</span>
           <span class="txn-headline">${(ev.teams || []).map(teamBadgeHTML).join(' ↔ ')}</span>
         </div>
       </div>
@@ -610,9 +604,8 @@ function renderWizBucks(ev, c) {
     return `<div class="txn-card txn-wizbucks${c}">
       <div class="txn-card-header">
         <div class="txn-header-left">
-          <span class="txn-icon-wrap wb"><i class="fas fa-coins"></i></span>
           <div>
-            <span class="txn-type-label">${ev.installment} Allotment</span>
+            <span class="txn-type-label">${ev.installment} allotment</span>
             <span class="txn-headline">${ev.label}</span>
           </div>
         </div>
@@ -625,12 +618,11 @@ function renderWizBucks(ev, c) {
   const delta = ev.amount || 0;
   const sign  = delta >= 0 ? '+' : '';
   const cls   = delta >= 0 ? 'pos' : 'neg';
-  const label = ev.subtype === 'spend' ? 'WB Spend' : 'WB Adjustment';
+  const label = ev.subtype === 'spend' ? 'WizBucks spent' : 'WizBucks adjustment';
 
   return `<div class="txn-card txn-wizbucks${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap wb"><i class="fas fa-coins"></i></span>
         <div>
           <span class="txn-type-label">${label}</span>
           <span class="txn-headline">
@@ -650,9 +642,8 @@ function renderBuyin(ev, c) {
   return `<div class="txn-card txn-buyin${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap buyin"><i class="fas fa-ticket-alt"></i></span>
         <div>
-          <span class="txn-type-label">Round Buy-In</span>
+          <span class="txn-type-label">Round buy-in</span>
           <span class="txn-headline">
             ${teamBadgeHTML(ev.team)}
             &nbsp;Round ${ev.round}${ev.pick ? ` · Pick ${ev.pick}` : ''}
@@ -672,9 +663,8 @@ function renderGraduation(ev, c) {
   return `<div class="txn-card txn-graduation${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap grad"><i class="fas fa-graduation-cap"></i></span>
         <div>
-          <span class="txn-type-label">Prospect Graduated</span>
+          <span class="txn-type-label">Prospect graduated</span>
           <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
@@ -685,7 +675,7 @@ function renderGraduation(ev, c) {
       ${ev.pos     ? `<span class="txn-pos">${ev.pos}</span>` : ''}
       ${ev.mlbTeam ? `<span class="txn-mlb">[${ev.mlbTeam}]</span>` : ''}
       <span class="txn-contract contract-${contractClass(ev.fromContract)}">${ev.fromContract || 'PC'}</span>
-      <i class="fas fa-arrow-right txn-grad-arrow"></i>
+      <span class="txn-grad-arrow" aria-label="to">→</span>
       <span class="txn-contract contract-tc">${ev.toContract || 'TC R'}</span>
     </div>
   </div>`;
@@ -696,7 +686,6 @@ function renderContract(ev, c) {
   return `<div class="txn-card txn-contract-event${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap contract"><i class="fas fa-file-contract"></i></span>
         <div>
           <span class="txn-type-label">${ev.event || 'Contract'}</span>
           <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
@@ -718,9 +707,8 @@ function renderDrop(ev, c) {
   return `<div class="txn-card txn-drop${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap drop"><i class="fas fa-minus-circle"></i></span>
         <div>
-          <span class="txn-type-label">Player Dropped</span>
+          <span class="txn-type-label">Player dropped</span>
           <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
@@ -730,7 +718,7 @@ function renderDrop(ev, c) {
       ${ev.manager ? teamBadgeHTML(ev.manager) : ''}
       ${ev.pos     ? `<span class="txn-pos">${ev.pos}</span>` : ''}
       ${ev.mlbTeam ? `<span class="txn-mlb">[${ev.mlbTeam}]</span>` : ''}
-      <span class="txn-released-label">→ Released</span>
+      <span class="txn-released-label">released</span>
     </div>
   </div>`;
 }
@@ -741,7 +729,6 @@ function renderDraft(ev, c) {
   return `<div class="txn-card txn-draft-event${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap draft-pick"><i class="fas fa-list-ol"></i></span>
         <div>
           <span class="txn-type-label">${ev.draftLabel} · ${ev.roundType}</span>
           <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
@@ -766,7 +753,7 @@ function renderPAD(ev, c) {
 
   if (ev.bc?.length) {
     rows.push(`<div class="txn-pad-section">
-      <span class="txn-pad-section-label bc">Blue Chip</span>
+      <span class="txn-pad-section-label bc">Blue chip (BC)</span>
       <ul class="txn-pad-player-list">${ev.bc.map(p =>
         `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
       ).join('')}</ul>
@@ -813,9 +800,8 @@ function renderPAD(ev, c) {
   return `<div class="txn-card txn-pad${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap pad"><i class="fas fa-seedling"></i></span>
         <div>
-          <span class="txn-type-label">PAD Submission</span>
+          <span class="txn-type-label">PAD submission</span>
           <span class="txn-headline">${teamBadgeHTML(ev.team)}</span>
         </div>
       </div>
@@ -831,45 +817,17 @@ function renderPAD(ev, c) {
 //   Keepers Selected / Keeper Salaries / RaT (if any) / Buy-Ins (if any)
 //   Taxable Spend / Draft Pick Tax / WB spent + remaining
 function renderKAP(ev, c) {
+  // The figures read as one line, like the bottom of a box score, not a row
+  // of small-label/big-number tiles.
   const stats = [];
-
-  stats.push(`<div class="txn-kap-stat">
-    <span class="txn-kap-label">Keepers</span>
-    <span class="txn-kap-value">${ev.keeperCount}</span>
-  </div>`);
-
-  stats.push(`<div class="txn-kap-stat">
-    <span class="txn-kap-label">Salaries</span>
-    <span class="txn-kap-value">$${ev.keeperSalary}</span>
-  </div>`);
-
-  if (ev.ratCost > 0) {
-    stats.push(`<div class="txn-kap-stat">
-      <span class="txn-kap-label">RaT</span>
-      <span class="txn-kap-value txn-kap-free">$${ev.ratCost} <span class="txn-kap-tag">tax-free</span></span>
-    </div>`);
-  }
-
-  if (ev.buyinCost > 0) {
-    stats.push(`<div class="txn-kap-stat">
-      <span class="txn-kap-label">Buy-Ins</span>
-      <span class="txn-kap-value">$${ev.buyinCost}</span>
-    </div>`);
-  }
-
-  stats.push(`<div class="txn-kap-stat">
-    <span class="txn-kap-label">Taxable</span>
-    <span class="txn-kap-value">$${ev.taxableSpend}</span>
-  </div>`);
-
-  const taxLine = ev.taxedRounds?.length
-    ? `Rounds ${ev.taxedRounds.join(', ')}`
-    : 'None';
-
-  stats.push(`<div class="txn-kap-stat txn-kap-tax">
-    <span class="txn-kap-label">Pick Tax</span>
-    <span class="txn-kap-value ${ev.taxedRounds?.length ? 'txn-kap-taxed' : 'txn-kap-safe'}">${taxLine}</span>
-  </div>`);
+  stats.push(`<span>${ev.keeperCount} keeper${ev.keeperCount === 1 ? '' : 's'}</span>`);
+  stats.push(`<span>$${ev.keeperSalary} in salaries</span>`);
+  if (ev.ratCost > 0) stats.push(`<span>$${ev.ratCost} RaT, tax-free</span>`);
+  if (ev.buyinCost > 0) stats.push(`<span>$${ev.buyinCost} in buy-ins</span>`);
+  stats.push(`<span>$${ev.taxableSpend} taxable</span>`);
+  stats.push(ev.taxedRounds?.length
+    ? `<span class="txn-kap-taxed">pick tax: rounds ${ev.taxedRounds.join(', ')}</span>`
+    : `<span>no pick tax</span>`);
 
   // Player lists (populated from player_log entries)
   const playerSections = [];
@@ -900,15 +858,14 @@ function renderKAP(ev, c) {
   return `<div class="txn-card txn-kap${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap kap"><i class="fas fa-file-signature"></i></span>
         <div>
-          <span class="txn-type-label">KAP Submission</span>
+          <span class="txn-type-label">KAP submission</span>
           <span class="txn-headline">${teamBadgeHTML(ev.team)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
     </div>
-    <div class="txn-kap-grid">${stats.join('')}</div>
+    <p class="txn-kap-line">${stats.join('<span class="txn-sep" aria-hidden="true"> · </span>')}</p>
     ${playerSections.length ? `<div class="txn-pad-body">${playerSections.join('')}</div>` : ''}
     ${footer}
   </div>`;
@@ -925,14 +882,13 @@ function renderAuction(ev, c) {
   ).join('');
 
   const total = (ev.winners || []).reduce((s, w) => s + w.amount, 0);
-  const weekLabel = ev.weekStart ? `Week of ${ev.weekStart}` : 'Weekly Results';
+  const weekLabel = ev.weekStart ? `Week of ${ev.weekStart}` : 'Weekly results';
 
   return `<div class="txn-card txn-auction${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap auction"><i class="fas fa-gavel"></i></span>
         <div>
-          <span class="txn-type-label">Prospect Auction</span>
+          <span class="txn-type-label">Prospect auction</span>
           <span class="txn-headline">${weekLabel} · ${ev.winners?.length || 0} winner${ev.winners?.length !== 1 ? 's' : ''}</span>
         </div>
       </div>

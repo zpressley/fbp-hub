@@ -531,3 +531,72 @@
     opacity: 0.6;
     cursor: wait;
 }
+
+/* ============================================
+   Hub 3.1: the wallet balance hangs as a scoreboard plate (the same plate as
+   slotHTML() in js/main.js, drawn here because the sheet's markup comes from
+   js/player-profile.js and js/dashboard.js); the upgrade choices are ruled
+   rows, not tinted boxes; headings and buttons are sentence case in the body
+   face.
+   ============================================ */
+.balance-display { align-items: baseline; }
+.balance-display .balance-value {
+    display: inline-block;
+    min-width: 2.6em;
+    padding: .14em .36em .1em;
+    background: var(--plate);
+    color: var(--chalk);
+    font-family: 'Graduate', var(--font-label);
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.15;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    border-radius: 2px;
+    box-shadow: 0 0 0 3px var(--board);
+}
+.contract-info-box { border-radius: 0; padding: 4px 0; }
+.info-value, .upgrade-cost { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.upgrade-list { gap: 0; border-top: 1px solid var(--rule); }
+.upgrade-option,
+.upgrade-option:hover,
+.upgrade-option.insufficient-funds,
+.upgrade-option.insufficient-funds:hover {
+    background-color: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 12px 2px;
+    min-height: 48px;
+}
+.upgrade-option:hover:not(.insufficient-funds) { background-color: var(--hover); }
+.upgrade-option.insufficient-funds { opacity: 1; }
+.upgrade-option.insufficient-funds .upgrade-player-name { color: var(--muted); }
+.insufficient-badge { background: transparent; padding: 0; border-radius: 0; font-family: var(--font-body); font-weight: 400; font-size: 0.85rem; }
+.upgrade-options h4,
+.contract-confirm-modal .confirmation-section h4 {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+}
+.contract-confirm-modal .confirmation-content { border-radius: 0; }
+.contract-purchase-actions button,
+.contract-confirm-modal .confirmation-actions button {
+    border-radius: 0;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.contract-purchase-actions button i, .contract-confirm-modal .confirmation-actions button i { display: none; }
+body .contract-purchase-actions button:not([hidden]),
+body .contract-confirm-modal .confirmation-actions button:not([hidden]) {
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
