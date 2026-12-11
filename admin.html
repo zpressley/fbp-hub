@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/admin.css?v=20260829161541">
     <link rel="stylesheet" href="css/admin-enhanced.css?v=20260829161541">
     <link rel="stylesheet" href="css/admin-query.css?v=20260829161541">
+    <link rel="stylesheet" href="css/league.css?v=20260829161541">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -195,6 +196,14 @@
                 <button class="admin-tab" data-tab="upid">
                     <i class="fas fa-fingerprint"></i>
                     <span>UPID Database</span>
+                </button>
+                <button class="admin-tab" data-tab="calendar">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>League Calendar</span>
+                </button>
+                <button class="admin-tab" data-tab="rules">
+                    <i class="fas fa-scale-balanced"></i>
+                    <span>League Rules</span>
                 </button>
             </div>
 
@@ -862,6 +871,36 @@
                     <div class="upid-results" id="upidResults"></div>
                 </div>
             </div>
+
+            <!-- Tab: League Calendar (js/admin-league.js) -->
+            <div class="admin-tab-content" id="calendar-tab">
+                <div class="league-admin-section">
+                    <h3><i class="fas fa-calendar-alt"></i> League Calendar <span id="leagueCalendarSeason"></span></h3>
+                    <p class="league-admin-note">
+                        The dates the system acts on. All times are league time (Eastern). Saving an entry
+                        takes effect right away: windows open and close, and installments are paid, on these dates.
+                    </p>
+                    <div id="leagueCalendarRows"></div>
+                    <div id="leagueCalendarStatus"></div>
+                </div>
+            </div>
+
+            <!-- Tab: League Rules (js/admin-league.js) -->
+            <div class="admin-tab-content" id="rules-tab">
+                <div class="league-admin-section">
+                    <h3><i class="fas fa-scale-balanced"></i> League Rules</h3>
+                    <p class="league-admin-note">
+                        A rule changes only when one admin proposes it and a different admin approves it.
+                        Approval takes effect at once, sends every manager a Discord DM, and puts a banner
+                        on the home page for a week.
+                    </p>
+                    <div id="leagueRulesStatus"></div>
+                    <h4>Open proposals</h4>
+                    <div id="leagueProposals"></div>
+                    <h4>Current rules</h4>
+                    <div id="leagueRules"></div>
+                </div>
+            </div>
         </div>
     </main>
 
@@ -1273,5 +1312,7 @@
     <script src="js/admin-query.js?v=20260829161541"></script>
     <script src="js/admin-upid.js?v=20260829161541"></script>
     <script src="js/admin-auction.js?v=20260829161541"></script>
+    <script src="js/league-api.js?v=20260829161541"></script>
+    <script src="js/admin-league.js?v=20260829161541"></script>
 </body>
 </html>

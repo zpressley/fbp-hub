@@ -99,6 +99,9 @@
 
   // ── Persistence ────────────────────────────────────────────────
   function saveAssignments(teamAbbr) {
+    // A team past its roster deadline can't change its lineup (js/roster-legality.js shows why).
+    if (window.RosterLegality && !window.RosterLegality.allow('change your lineup')) return;
+
     const data = {
       assignments: _assignments,
       season: _selectedSeason,
