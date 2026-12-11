@@ -223,7 +223,7 @@ function keeperRowHtml(k) {
         <td class="c"><button class="tool-btn ${k.il ? 'on' : ''}" ${il ? '' : 'disabled'} onclick="toggleIL('${k.upid}')" title="IL Tag">IL</button></td>
         <td class="c"><button class="tool-btn ${k.rat ? 'on rat' : ''}" ${rat ? '' : 'disabled'} onclick="toggleRat('${k.upid}')" title="Reduce a Tier">RaT</button></td>
         <td class="c">${k.dropped
-            ? `<span class="link-x" onclick="toggleDrop('${k.upid}')" title="Undo"><i class="fas fa-rotate-left"></i></span>`
+            ? `<span class="link-x" onclick="toggleDrop('${k.upid}')" title="Undo">Undo</span>`
             : `<span class="link-x" onclick="toggleDrop('${k.upid}')" title="Drop"><i class="fas fa-xmark"></i></span>`}</td>
     </tr>`;
 }
@@ -276,7 +276,7 @@ function prospectRowHtml(p) {
         <td><span class="badge ${badgeClass(p.tier)}">${p.tier}</span>${isFree ? ' <span class="badge free-badge" title="Top 100 on Nov 1 — free keep">FREE KEEP</span>' : ''}</td>
         <td class="cost">${isFree ? '<span class="free-cost">FREE</span>' : '$' + prospectCost(p)}</td>
         <td class="c">${top100Btn}${p.dropped
-            ? `<span class="link-x" onclick="toggleProspectDrop('${p.upid}')" title="Undo"><i class="fas fa-rotate-left"></i></span>`
+            ? `<span class="link-x" onclick="toggleProspectDrop('${p.upid}')" title="Undo">Undo</span>`
             : `<span class="link-x" onclick="toggleProspectDrop('${p.upid}')" title="Drop"><i class="fas fa-xmark"></i></span>`}</td>
     </tr>`;
 }
@@ -337,14 +337,14 @@ function renderPicks() {
         const fromLabel = pk.added ? `hypothetically via ${pk.originalOwner}` : 'your pick';
         return `<div class="pick-chip ${taxed ? 'taxed' : ''} ${pk.added ? 'new' : ''} ${pk.dropped ? 'dropped' : ''}">
             <div class="rd">RD${pk.round}</div>
-            ${taxed ? '<div class="taxflag">TAXED</div>' : ''}
+            ${taxed ? '<div class="taxflag">Taxed</div>' : ''}
             <div class="from-tag">${pk.dropped ? 'traded away' : fromLabel}</div>
             ${buyinHtml}
             ${pk.added
-                ? `<span class="link-x" onclick="removeAddedPick(${i})" title="Remove"><i class="fas fa-xmark"></i></span>`
+                ? `<span class="link-x" onclick="removeAddedPick(${i})" title="Remove" aria-label="Remove">&times;</span>`
                 : (pk.dropped
-                    ? `<span class="link-x" onclick="togglePickDrop(${i})" title="Undo"><i class="fas fa-rotate-left"></i></span>`
-                    : `<span class="link-x" onclick="togglePickDrop(${i})" title="Model trading this away"><i class="fas fa-xmark"></i></span>`)}
+                    ? `<span class="link-x" onclick="togglePickDrop(${i})" title="Undo">Undo</span>`
+                    : `<span class="link-x" onclick="togglePickDrop(${i})" title="Model trading this away" aria-label="Model trading this away">&times;</span>`)}
         </div>`;
     }).join('');
 }
@@ -371,12 +371,12 @@ function renderSummary() {
     if (card && val) {
         card.classList.remove('warn', 'danger', 'ok');
         if (taxable > MAX_TAXABLE_SPEND) {
-            val.textContent = 'Over max ($435)';
+            val.textContent = 'over the $435 maximum';
             card.classList.add('danger');
         } else {
             const b = getBracket(taxable);
-            if (!b.rounds.length) { val.textContent = 'None'; card.classList.add('ok'); }
-            else { val.textContent = 'RD ' + b.rounds[0] + '–' + b.rounds[b.rounds.length - 1]; card.classList.add('warn'); }
+            if (!b.rounds.length) { val.textContent = 'none'; card.classList.add('ok'); }
+            else { val.textContent = 'rounds ' + b.rounds[0] + '–' + b.rounds[b.rounds.length - 1] + ' taxed'; card.classList.add('warn'); }
         }
     }
     const wb = getWizbucksBalance(TP_STATE.team);
@@ -856,7 +856,7 @@ function initTeamPlannerPage() {
         if (noLoginHint) noLoginHint.hidden = loggedIn;
 
         if (teamSelect) {
-            teamSelect.innerHTML = '<option value="">— Select Team —</option>' +
+            teamSelect.innerHTML = '<option value="">Choose a team</option>' +
                 getTeamOptions().map(t => `<option value="${t.abbr}">${t.name} (${t.abbr})</option>`).join('');
             teamSelect.addEventListener('change', (e) => onTeamSelect(e.target.value));
             if (defaultTeam) teamSelect.value = defaultTeam;

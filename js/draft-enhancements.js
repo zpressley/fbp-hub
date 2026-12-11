@@ -68,30 +68,30 @@ function openDraftPlayerDetail(playerId) {
             </div>
             <div class="player-detail-actions">
                 <a href="${profileLink}" class="btn btn-profile-accent">
-                    <i class="fas fa-user"></i> View Full Profile
+View Full Profile
                 </a>
                 ${isAvailable && isMyTurn ? `
                     <button class="btn-draft-player-header" data-draft-player="${encodeURIComponent(player.name)}">
-                        <i class="fas fa-gavel"></i> Draft
+Draft
                     </button>
                 ` : isAvailable && !isMyTurn ? `
                     <button class="btn-draft-player-header" disabled>
-                        <i class="fas fa-clock"></i> Not Your Turn
+Not Your Turn
                     </button>
                 ` : `
                     <button class="btn-draft-player-header" disabled>
-                        <i class="fas fa-lock"></i> Not Available
+Not Available
                     </button>
                 `}
                 <button class="btn-add-to-board-header" data-add-to-board="${encodeURIComponent(player.name)}">
-                    <i class="fas fa-clipboard-list"></i> Add to Draft Board
+Add to Draft Board
                 </button>
             </div>
         </div>
 
         <div class="player-detail-content">
             <div class="detail-section">
-                <h3>PLAYER INFORMATION</h3>
+                <h3>Player information</h3>
                 <div class="info-grid">
                     <div class="info-item">
                         <div class="info-label">Position</div>
@@ -370,8 +370,7 @@ function displayDraftBoard() {
     if (!team) {
         container.innerHTML = `
             <div class="board-login-prompt">
-                <i class="fas fa-lock"></i>
-                <p>Log in to see your draft board</p>
+<p>Log in to see your draft board</p>
                 <a href="login.html">Sign in with Discord</a>
             </div>
         `;
@@ -381,8 +380,7 @@ function displayDraftBoard() {
     if (!DRAFT_BOARD_STATE.loaded) {
         container.innerHTML = `
             <div class="board-inline-empty">
-                <i class="fas fa-spinner fa-spin"></i>
-                <p>Loading your board...</p>
+<p>Loading your board...</p>
             </div>
         `;
         loadDraftBoard().then(displayDraftBoard);
@@ -397,12 +395,11 @@ function displayDraftBoard() {
                 <div class="board-inline-header">
                     <h3>My Draft Board</h3>
                     <a href="draft-board.html" class="btn-secondary board-inline-edit">
-                        <i class="fas fa-external-link-alt"></i> Edit Board
+Edit Board
                     </a>
                 </div>
                 <div class="board-inline-empty">
-                    <i class="fas fa-clipboard-list"></i>
-                    <p>Your board is empty</p>
+<p>Your board is empty</p>
                     <p style="font-size: var(--text-sm); margin-top: var(--space-sm);">
                         Use <a href="draft-board.html">Draft Board</a>
                         or Discord <code>/add</code> to add targets
@@ -430,7 +427,7 @@ function displayDraftBoard() {
                 <div>
                     <span class="board-inline-count">${available.length} available / ${board.length} total</span>
                     <a href="draft-board.html" class="btn-secondary board-inline-edit">
-                        <i class="fas fa-edit"></i> Edit
+Edit
                     </a>
                 </div>
             </div>
@@ -617,7 +614,7 @@ function showPickSuggestions(errorMsg) {
     let html = `
         <div class="pick-suggestions-box">
             <div class="pick-suggestions-error">
-                <i class="fas fa-exclamation-circle"></i> ${mainError}
+${mainError}
             </div>
             <div class="pick-suggestions-label">Did you mean:</div>
             <div class="pick-suggestions-list">
@@ -634,7 +631,7 @@ function showPickSuggestions(errorMsg) {
     html += `
             </div>
             <button class="pick-suggestions-dismiss" onclick="hidePickSuggestions()">
-                <i class="fas fa-times"></i> Dismiss
+Dismiss
             </button>
         </div>
     `;
@@ -653,10 +650,10 @@ function showPickError(errorMsg) {
     container.innerHTML = `
         <div class="pick-suggestions-box pick-error-box">
             <div class="pick-suggestions-error">
-                <i class="fas fa-exclamation-circle"></i> ${errorMsg}
+${errorMsg}
             </div>
             <button class="pick-suggestions-dismiss" onclick="hidePickSuggestions()">
-                <i class="fas fa-times"></i> Dismiss
+Dismiss
             </button>
         </div>
     `;
@@ -724,7 +721,7 @@ function showDraftConfirmModal(player, pickInfo, team) {
     const confirmBtn = document.getElementById('confirmPickBtn');
     confirmBtn.disabled = false;
     confirmBtn.classList.remove('loading');
-    confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Pick';
+    confirmBtn.innerHTML = 'Confirm pick';
 
     // Show modal
     modal.classList.add('active');
@@ -760,7 +757,7 @@ async function confirmDraftPick() {
     const confirmBtn = document.getElementById('confirmPickBtn');
     confirmBtn.disabled = true;
     confirmBtn.classList.add('loading');
-    confirmBtn.innerHTML = '<i class="fas fa-spinner"></i> Confirming...';
+    confirmBtn.innerHTML = 'Confirming...';
 
     try {
         const res = await fetch(`${apiBase}/api/draft/prospect/pick-confirm`, {
@@ -785,7 +782,7 @@ async function confirmDraftPick() {
             // Reset button
             confirmBtn.disabled = false;
             confirmBtn.classList.remove('loading');
-            confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Pick';
+            confirmBtn.innerHTML = 'Confirm pick';
             
             alert(data.detail || data.error || 'Pick confirmation failed');
         }
@@ -793,7 +790,7 @@ async function confirmDraftPick() {
         // Reset button
         confirmBtn.disabled = false;
         confirmBtn.classList.remove('loading');
-        confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Pick';
+        confirmBtn.innerHTML = 'Confirm pick';
         
         alert('Network error: ' + e.message);
     }
@@ -811,7 +808,7 @@ window.setupViewToggle = function () {
 
     const orderBtn = document.querySelector('.view-btn[data-view="order"]');
     if (orderBtn) {
-        orderBtn.innerHTML = '<i class="fas fa-clipboard-list"></i> My Board';
+        orderBtn.textContent = 'My board';
         orderBtn.dataset.view = 'order';
         orderBtn.addEventListener('click', () => {
             displayDraftBoard();

@@ -423,51 +423,70 @@ function updateDraftHeader() {
 }
 
 /**
+ * The on-the-clock board: round, overall pick and the clock hang as plates
+ * on the scoreboard (slotHTML/scoreboardHTML in js/main.js). timeLabel is
+ * "m:ss" or null before the clock runs.
+ */
+function renderClockBoard(draft, timeLabel, remaining) {
+    const boardEl = document.getElementById('clockBoard');
+    if (!boardEl || typeof scoreboardHTML !== 'function') return;
+    const live = !!draft && draft.status === 'active_draft' && !!draft.current_team;
+    const overall = live ? getCurrentOverallPickNumber(draft) : null;
+    const round = live && draft.current_round != null ? String(draft.current_round) : '–';
+    let clockPlates = ['–', '––'];
+    if (timeLabel && timeLabel.indexOf(':') > 0) clockPlates = timeLabel.split(':');
+    const paused = live && draft.raw_status === 'paused';
+    const cols = [
+        { label: 'Round', plates: [round] },
+        { label: 'Pick', plates: [overall != null ? String(overall) : '–'] },
+        { label: paused ? 'Clock (paused)' : 'Clock', plates: clockPlates, keys: ['Min', 'Sec'] }
+    ];
+    const hurry = live && remaining != null && remaining < 60;
+    boardEl.innerHTML = scoreboardHTML(cols, {
+        label: 'Draft scoreboard',
+        cls: 'otc-scoreboard' + (hurry ? ' is-hurry' : '')
+    });
+}
+
+/**
  * Update on-the-clock display
  */
 function updateOnTheClock() {
     const draft = DRAFT_STATE.draftData;
-    const teamEl = document.getElementById('clockTeam');
     const nameEl = document.getElementById('clockTeamName');
+    const markEl = document.getElementById('clockMark');
     const quickPickSection = document.getElementById('quickPickSection');
-    const timerDisplay = document.getElementById('timerDisplay');
     const timerBar = document.getElementById('timerBar');
-    const clockRoundEl = document.getElementById('clockRound');
-    const clockPickEl = document.getElementById('clockPickOverall');
     const clockNextEl = document.getElementById('clockNext');
+    const banner = document.getElementById('clockBanner');
 
     if (!draft || draft.status !== 'active_draft' || !draft.current_team) {
         // No active draft or no current team: clear clock state
-        if (teamEl) teamEl.textContent = '--';
         if (nameEl) nameEl.textContent = 'No team on the clock';
+        if (markEl) markEl.innerHTML = '';
+        if (banner) {
+            banner.classList.remove('is-live');
+            banner.style.background = '';
+            banner.style.borderColor = '';
+            banner.style.color = '';
+        }
         if (quickPickSection) quickPickSection.style.display = 'none';
         if (DRAFT_STATE.timerInterval) {
             clearInterval(DRAFT_STATE.timerInterval);
             DRAFT_STATE.timerInterval = null;
         }
-        if (timerDisplay) timerDisplay.textContent = '--:--';
         if (timerBar) timerBar.style.width = '0%';
-        if (clockRoundEl) clockRoundEl.textContent = '-';
-        if (clockPickEl) clockPickEl.textContent = '-';
-        if (clockNextEl) clockNextEl.textContent = 'Next Pick: —';
+        if (clockNextEl) clockNextEl.textContent = '';
+        renderClockBoard(null, null);
         return;
     }
 
     const clockTeam = draft.current_team;
     const teamName = TEAM_NAMES[clockTeam] || clockTeam;
 
-    // Desktop: abbrev still available via #clockTeam; on mobile we hide it via CSS
-    if (teamEl) teamEl.textContent = clockTeam;
-    // Show full name + abbreviation on a single line
-    if (nameEl) nameEl.textContent = `${teamName} (${clockTeam})`;
-    // Compact single-line OTC format (timer updates live via startPickTimer)
-    const overall = getCurrentOverallPickNumber(draft);
-    if (clockRoundEl) clockRoundEl.textContent = '';
-    if (clockPickEl) {
-        const pk = overall != null ? `P${overall}` : '-';
-        const displayName = window.innerWidth <= 767 ? clockTeam : `${teamName} (${clockTeam})`;
-        clockPickEl.textContent = `OTC: ${displayName} - R${draft.current_round || '-'} - ${pk} - --:--`;
-    }
+    if (nameEl) nameEl.textContent = teamName;
+    if (markEl) markEl.innerHTML = typeof teamLogoHTML === 'function' ? teamLogoHTML(clockTeam, 44) : '';
+    renderClockBoard(draft, null);
 
     // Compute next pick
     if (clockNextEl && Array.isArray(draft.draft_order)) {
@@ -478,32 +497,24 @@ function updateOnTheClock() {
         if (nextIndex != null && nextIndex >= 0 && nextIndex < order.length) {
             const nextTeam = order[nextIndex];
             const nextName = TEAM_NAMES[nextTeam] || nextTeam;
-            clockNextEl.textContent = window.innerWidth <= 767
-                ? `Next Pick: ${nextTeam}`
-                : `Next Pick: ${nextName} (P${nextIndex + 1})`;
+            clockNextEl.textContent = `Up next: ${nextName}, pick ${nextIndex + 1}`;
         } else {
-            clockNextEl.textContent = 'Next Pick: —';
+            clockNextEl.textContent = 'Last pick of the draft';
         }
     }
 
-    // Apply solid team colors to the on-the-clock banner
-    const banner = document.getElementById('clockBanner');
+    // The banner takes the team's colour, with text that reads on it; the
+    // board below keeps its own colours.
     if (banner && FBPHub && FBPHub.data) {
         const tc = (FBPHub.data.teamColors && FBPHub.data.teamColors[clockTeam]) || null;
         const background = tc && tc.primary ? tc.primary : getTeamColor(clockTeam);
-        const border = tc && tc.secondary ? tc.secondary : background;
+        banner.classList.add('is-live');
         banner.style.background = background;
-        banner.style.borderColor = border;
-        
-        // Auto-adjust text color based on background luminance
-        if (typeof getContrastTextColor === 'function') {
-            const textColor = getContrastTextColor(background);
-            banner.style.color = textColor;
-            // Also update all text elements within the banner
-            const textElements = banner.querySelectorAll('.clock-label, .clock-team-name, .clock-team, .clock-center-labels, .clock-center-values span, .clock-time-value, .clock-next');
-            textElements.forEach(el => {
-                el.style.color = textColor;
-            });
+        banner.style.borderColor = background;
+        if (typeof teamChipColours === 'function') {
+            banner.style.color = teamChipColours(clockTeam).text;
+        } else if (typeof getContrastTextColor === 'function') {
+            banner.style.color = getContrastTextColor(background);
         }
     }
 
@@ -532,10 +543,9 @@ function startPickTimer() {
     // Only run countdown when the draft is truly active (not paused).
     if (!draft || !draft.clock_started_at || draft.status !== 'active_draft' || draft.raw_status !== 'active') {
         // No active timer - show placeholder
-        const timerEl = document.getElementById('timerDisplay');
         const timerBar = document.getElementById('timerBar');
-        if (timerEl) timerEl.textContent = '--:--';
         if (timerBar) timerBar.style.width = '0%';
+        renderClockBoard(draft, null);
         return;
     }
     let clockStarted = new Date(draft.clock_started_at);
@@ -548,16 +558,7 @@ function startPickTimer() {
         clockStarted = now;
     }
     
-    // Debug logging
-    console.log('⏱️ Timer starting:', {
-        clock_started_at: draft.clock_started_at,
-        clockStarted: clockStarted,
-        pick_clock_seconds: draft.pick_clock_seconds,
-        timeLimit: timeLimit,
-        now: now
-    });
-    
-    DRAFT_STATE.timerInterval = setInterval(() => {
+    const tick = () => {
         const now = new Date();
         let elapsed = Math.floor((now - clockStarted) / 1000);
         
@@ -569,39 +570,24 @@ function startPickTimer() {
             remaining = timeLimit;
         }
         
-        // Update timer display
         const minutes = Math.floor(remaining / 60);
         const seconds = remaining % 60;
         const timeLabel = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-        const timerEl = document.getElementById('timerDisplay');
-        if (timerEl) timerEl.textContent = timeLabel;
-
-        // Update compact OTC line with live timer (all screen sizes)
-        const clockRoundEl = document.getElementById('clockRound');
-        const clockPickEl = document.getElementById('clockPickOverall');
-        if (clockRoundEl && clockPickEl && draft?.current_round != null && draft.current_pick != null) {
-            clockRoundEl.textContent = '';
-            const overall = getCurrentOverallPickNumber(draft);
-            const overallLabel = overall != null ? `P ${overall}` : `P ${draft.current_pick}`;
-            const draftTeamName = TEAM_NAMES[draft.current_team] || draft.current_team;
-            const displayName = window.innerWidth <= 767 ? draft.current_team : `${draftTeamName} (${draft.current_team})`;
-            clockPickEl.textContent = `OTC: ${displayName} - R${draft.current_round} - ${overallLabel} - ${timeLabel}`;
-        }
+        renderClockBoard(draft, timeLabel, remaining);
         
-        // Update timer bar
-        const percentage = (remaining / timeLimit) * 100;
-        document.getElementById('timerBar').style.width = `${percentage}%`;
-        
-        // Color based on time remaining
+        // The bar under the board runs down with the clock.
         const timerBar = document.getElementById('timerBar');
-        // The bar keeps the theme's accent fill and turns to the banner's
-        // own text colour for the last minute.
-        timerBar.style.backgroundColor = remaining < 60 ? 'currentColor' : '';
+        if (timerBar) {
+            timerBar.style.width = `${(remaining / timeLimit) * 100}%`;
+            timerBar.classList.toggle('is-hurry', remaining < 60);
+        }
         
         if (remaining === 0) {
             clearInterval(DRAFT_STATE.timerInterval);
         }
-    }, 1000);
+    };
+    tick();
+    DRAFT_STATE.timerInterval = setInterval(tick, 1000);
 }
 
 /**
@@ -625,7 +611,6 @@ function renderAllPicks() {
     if (!draft || !Array.isArray(draft.picks) || draft.picks.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-hourglass-start"></i>
                 <p>No picks have been made yet</p>
             </div>
         `;
@@ -696,7 +681,6 @@ function renderMyPicks() {
     if (!draft || !Array.isArray(draft.picks)) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-hourglass-start"></i>
                 <p>No active draft data available</p>
             </div>
         `;
@@ -707,7 +691,6 @@ function renderMyPicks() {
     if (!myTeam) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-user-circle"></i>
                 <p>Log in to see your picks</p>
             </div>
         `;
@@ -719,7 +702,6 @@ function renderMyPicks() {
     if (myPicks.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-clipboard"></i>
                 <p>${myTeam} hasn't made any picks yet</p>
             </div>
         `;

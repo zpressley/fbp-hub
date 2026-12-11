@@ -441,3 +441,18 @@
 
   .lb-farm-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
 }
+
+/* ── Hub 3.1 design rules (DESIGN.md) ───────────────────────────────
+   Labels in sentence case; the chosen season is marked with ink, not a
+   gold block; farm groups are headings over a ruled list, and their
+   counts are small plates. */
+#dashboardApp .lb-season-label { font-family: var(--font-body); font-size: .9rem; letter-spacing: 0; text-transform: none; color: var(--muted); }
+#dashboardApp .lb-season-btn { font-family: var(--font-body); font-weight: 600; font-size: .95rem; border-color: var(--rule); border-width: 1px; }
+#dashboardApp .lb-season-btn.active { background: var(--ink); border-color: var(--ink); color: var(--page); }
+#dashboardApp .lb-save-indicator { font-family: var(--font-body); }
+#dashboardApp .lb-farm-hdr, #dashboardApp .lb-farm-hdr.bc, #dashboardApp .lb-farm-hdr.pc, #dashboardApp .lb-farm-hdr.dc {
+  font-family: var(--font-body); font-weight: 700; font-size: .95rem; letter-spacing: 0; text-transform: none;
+  background: transparent; color: var(--ink); padding: 8px 0 6px; border-bottom: 3px solid var(--ink);
+}
+#dashboardApp .lb-farm-count.slot { font-family: 'Graduate', var(--font-label); color: var(--chalk); opacity: 1; }
+#dashboardApp .lb-section-hdr { font-size: 1.2rem; }

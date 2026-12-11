@@ -757,53 +757,26 @@ function updateUserMenuForAuth() {
     
     if (!user || !team) return;
     
-    // Update toggle button
+    // Update toggle button: the Discord avatar, or the team mark when the
+    // avatar can't load (see swapBrokenAvatar below).
     userMenuToggle.innerHTML = `
-        <img src="${authManager.getAvatarUrl(32)}" alt="${user.username}" class="user-avatar-small">
-        <span class="user-team-abbr">${team.abbreviation}</span>
-        <i class="fas fa-chevron-down"></i>
+        <img src="${authManager.getAvatarUrl(32)}" alt="" class="user-avatar-small" data-team="${fbpEscape(team.abbreviation)}">
+        <span class="user-team-abbr">${fbpEscape(team.abbreviation)}</span>
     `;
-    
-    // Update dropdown menu (only visible when logged in)
+    userMenuToggle.setAttribute('aria-label', `${team.abbreviation} menu`);
+    watchUserAvatar(userMenuToggle);
+
+    // Update dropdown menu (only visible when logged in). Words only.
     userMenuDropdown.innerHTML = `
-        <a href="dashboard.html">
-            <i class="fas fa-tachometer-alt"></i>
-            Front Office
-        </a>
-        <a href="rosters.html?team=${team.abbreviation}">
-            <i class="fas fa-baseball-ball"></i>
-            My Roster
-        </a>
-        <a href="trade.html">
-            <i class="fas fa-handshake"></i>
-            Trade Portal
-        </a>
-        <a href="draft-board.html">
-            <i class="fas fa-clipboard-list"></i>
-            Draft Board
-        </a>
-        <a href="pad.html">
-            <i class="fas fa-receipt"></i>
-            PAD
-        </a>
-        <a href="kap.html">
-            <i class="fas fa-trophy"></i>
-            KAP
-        </a>
-        ${authManager.isAdmin && authManager.isAdmin() ? `
-            <a href="admin.html">
-                <i class="fas fa-shield-alt"></i>
-                Admin Portal
-            </a>
-        ` : ''}
-        <a href="settings.html">
-            <i class="fas fa-cog"></i>
-            Settings
-        </a>
-        <a href="#" id="headerLogout">
-            <i class="fas fa-sign-out-alt"></i>
-            Logout
-        </a>
+        <a href="dashboard.html">Front Office</a>
+        <a href="rosters.html?team=${team.abbreviation}">My roster</a>
+        <a href="trade.html">Trade Portal</a>
+        <a href="draft-board.html">Draft board</a>
+        <a href="pad.html">PAD</a>
+        <a href="kap.html">KAP</a>
+        ${authManager.isAdmin && authManager.isAdmin() ? `<a href="admin.html">Admin Portal</a>` : ''}
+        <a href="settings.html">Settings</a>
+        <a href="#" id="headerLogout">Log out</a>
     `;
 
     const headerLogout = document.getElementById('headerLogout');
@@ -814,6 +787,36 @@ function updateUserMenuForAuth() {
         });
     }
 }
+
+/**
+ * The user menu shows the manager's Discord avatar. When that image can't
+ * load (blocked host, deleted avatar) it becomes the team mark instead of a
+ * broken-image icon. Also covers the copy of the menu that js/auth.js draws.
+ */
+function swapBrokenAvatar(img) {
+    if (!img || !img.classList || !img.classList.contains('user-avatar-small') || !img.parentNode) return;
+    let abbr = img.getAttribute('data-team') || '';
+    if (!abbr) {
+        const label = img.parentNode.querySelector('.user-team-abbr');
+        abbr = label ? label.textContent.trim() : '';
+    }
+    if (!abbr && typeof authManager !== 'undefined' && authManager.getTeam) abbr = authManager.getTeam()?.abbreviation || '';
+    if (!abbr || typeof teamLogoHTML !== 'function') { img.style.display = 'none'; return; }
+    const holder = document.createElement('span');
+    holder.innerHTML = teamLogoHTML(abbr, 28);
+    const mark = holder.firstElementChild;
+    if (mark) { mark.classList.add('user-mark'); mark.setAttribute('aria-hidden', 'true'); img.replaceWith(mark); }
+}
+function watchUserAvatar(root) {
+    (root || document).querySelectorAll('img.user-avatar-small').forEach((img) => {
+        if (img.complete && img.naturalWidth === 0) swapBrokenAvatar(img);
+    });
+}
+document.addEventListener('error', (e) => {
+    const t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList.contains('user-avatar-small')) swapBrokenAvatar(t);
+}, true);
+window.addEventListener('load', () => watchUserAvatar(document));
 
 /**
  * Setup draft dropdown navigation

@@ -234,8 +234,7 @@ function checkAddPlayerDuplicates() {
     // Show duplicates warning
     dupesContainer.innerHTML = `
         <div class="duplicate-warning">
-            <i class="fas fa-exclamation-triangle"></i>
-            <strong>Potential Duplicates Found</strong>
+                        <strong>Potential Duplicates Found</strong>
             ${duplicates.map(d => `
                 <div class="duplicate-entry">
                     <strong>${d.name}</strong> (UPID: ${d.upid})
@@ -350,7 +349,7 @@ async function enrichPlayerData() {
 
     const enrichContainer = document.getElementById('addPlayerEnrichment');
     enrichContainer.style.display = 'block';
-    enrichContainer.innerHTML = `<div class="enrichment-loading"><i class="fas fa-spinner fa-spin"></i> ${mlbId ? 'Looking up MLB ID ' + mlbId + '...' : 'Fetching data from APIs...'}</div>`;
+    enrichContainer.innerHTML = `<div class="enrichment-loading">${mlbId ? 'Looking up MLB ID ' + mlbId + '...' : 'Fetching data from APIs...'}</div>`;
 
     const session = authManager?.getSession();
     const token = session?.token;
@@ -418,8 +417,7 @@ async function enrichPlayerData() {
         console.error('Enrichment error:', err);
         enrichContainer.innerHTML = `
             <div class="enrichment-error">
-                <i class="fas fa-exclamation-circle"></i>
-                Could not fetch data: ${err.message}
+                                Could not fetch data: ${err.message}
             </div>
         `;
     }
@@ -460,14 +458,12 @@ function displayEnrichedData(data) {
     container.innerHTML = `
         <div class="enrichment-success">
             <div class="enrichment-header">
-                <i class="fas fa-check-circle"></i>
-                <strong>Found ${foundData.length} field${foundData.length !== 1 ? 's' : ''} from APIs</strong>
+                                <strong>Found ${foundData.length} field${foundData.length !== 1 ? 's' : ''} from APIs</strong>
             </div>
             <div class="enrichment-grid">
                 ${foundData.map(f => `
                     <div class="enrichment-field">
-                        <i class="fas ${f.icon}"></i>
-                        <span class="enrichment-label">${f.label}:</span>
+                                                <span class="enrichment-label">${f.label}:</span>
                         <span class="enrichment-value">${f.value}</span>
                     </div>
                 `).join('')}
@@ -525,7 +521,7 @@ async function submitAddPlayer() {
     
     const btn = document.querySelector('#addPlayerForm button[type="submit"]');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding Player...';
+    btn.innerHTML = 'Adding Player...';
     
     try {
         const res = await fetch(`${AUTH_CONFIG.workerUrl}/api/admin/add-player`, {
@@ -558,7 +554,7 @@ async function submitAddPlayer() {
         showToast(`Failed to add player: ${err.message}`, 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-plus"></i> Add Player';
+        btn.innerHTML = 'Add Player';
     }
 }
 
@@ -752,7 +748,7 @@ async function confirmBulkGraduation() {
     
     const btn = document.getElementById('confirmBulkGraduationBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+    btn.innerHTML = 'Processing...';
     
     try {
         const res = await fetch(`${AUTH_CONFIG.workerUrl}/api/admin/bulk-graduate`, {
@@ -787,7 +783,7 @@ async function confirmBulkGraduation() {
         showToast(`Bulk graduation failed: ${err.message}`, 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-check"></i> Confirm';
+        btn.innerHTML = 'Confirm';
     }
 }
 
@@ -844,7 +840,7 @@ async function confirmBulkContract() {
     
     const btn = document.getElementById('confirmBulkContractBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+    btn.innerHTML = 'Updating...';
     
     try {
         const res = await fetch(`${AUTH_CONFIG.workerUrl}/api/admin/bulk-update-contracts`, {
@@ -878,7 +874,7 @@ async function confirmBulkContract() {
         showToast(`Bulk update failed: ${err.message}`, 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-check"></i> Confirm';
+        btn.innerHTML = 'Confirm';
     }
 }
 
@@ -939,7 +935,7 @@ async function confirmBulkRelease() {
     
     const btn = document.getElementById('confirmBulkReleaseBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Releasing...';
+    btn.innerHTML = 'Releasing...';
     
     try {
         const res = await fetch(`${AUTH_CONFIG.workerUrl}/api/admin/bulk-release`, {
@@ -973,7 +969,7 @@ async function confirmBulkRelease() {
         showToast(`Bulk release failed: ${err.message}`, 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-check"></i> Confirm';
+        btn.innerHTML = 'Confirm';
     }
 }
 
@@ -1007,7 +1003,7 @@ function displaySearchResults() {
     }
     
     if (count === 0) {
-        container.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><p>No players match your search</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>No players match your search</p></div>';
         return;
     }
     
@@ -1018,12 +1014,13 @@ function displaySearchResults() {
         
         return `
             <div class="player-result-card">
-                <div class="player-result-checkbox">
+                <label class="player-result-checkbox">
                     <input type="checkbox" 
                            class="bulk-checkbox" 
+                           aria-label="Select ${p.name}"
                            ${isSelected ? 'checked' : ''}
                            onchange="toggleBulkSelect('${p.upid}', this)">
-                </div>
+                </label>
                 <div class="player-result-info" onclick="selectPlayerForEdit('${p.upid}')">
                     <div class="player-result-name">${p.name}</div>
                     <div class="player-result-meta">
@@ -1038,7 +1035,7 @@ function displaySearchResults() {
                 </div>
                 <div class="player-result-actions">
                     <button class="btn-edit" onclick="selectPlayerForEdit('${p.upid}'); event.stopPropagation();">
-                        <i class="fas fa-edit"></i> Edit
+                        Edit
                     </button>
                 </div>
             </div>
@@ -1319,7 +1316,7 @@ async function loadRecentLogs() {
     }
 
     if (!logs.length) {
-        container.innerHTML = '<div class="empty-state"><i class="fas fa-clipboard-list"></i><p>No activity logs</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>No activity logs</p></div>';
         return;
     }
 
@@ -1332,8 +1329,8 @@ async function loadRecentLogs() {
             <div class="log-entry-event">${log.event}</div>
             <div class="log-entry-meta">
                 <span class="type-badge">${log.update_type}</span>
-                ${log.owner ? `<span><i class="fas fa-user"></i> ${log.owner}</span>` : ''}
-                ${log.admin ? `<span><i class="fas fa-shield-alt"></i> ${log.admin}</span>` : ''}
+                ${log.owner ? `<span>Owner ${log.owner}</span>` : ''}
+                ${log.admin ? `<span>By ${log.admin}</span>` : ''}
             </div>
         </div>
     `).join('');

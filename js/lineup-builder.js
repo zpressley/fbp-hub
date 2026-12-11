@@ -254,12 +254,12 @@
     const c25 = _selectedSeason === 2025 ? ' active' : '';
     const c26 = _selectedSeason === 2026 ? ' active' : '';
     return `<div class="lb-season-picker">
-      <span class="lb-season-label">MLB Stats</span>
+      <span class="lb-season-label">MLB stats</span>
       <button class="lb-season-btn${c24}" data-season="2024">2024</button>
       <button class="lb-season-btn${c25}" data-season="2025">2025</button>
       <button class="lb-season-btn${c26}" data-season="2026">2026</button>
       <span class="lb-save-indicator" id="lbSaveIndicator" style="opacity:0;">
-        <i class="fas fa-check-circle"></i> Saved
+        Saved
       </span>
     </div>`;
   }
@@ -267,7 +267,7 @@
   // ── Batters section ────────────────────────────────────────────
   function renderBattersSection(batters, allAssigned) {
 
-    let html = '<div class="lb-section-hdr"><i class="fas fa-baseball-ball"></i> Batters</div>';
+    let html = '<div class="lb-section-hdr">Batters</div>';
     html += '<div class="lb-scroll-container" data-section="batters">';
     
     // Header row
@@ -338,7 +338,7 @@
   // ── Pitchers section
   function renderPitchersSection(pitchers, allAssigned) {
 
-    let html = '<div class="lb-section-hdr lb-section-pitch"><i class="fas fa-baseball"></i> Pitchers</div>';
+    let html = '<div class="lb-section-hdr lb-section-pitch">Pitchers</div>';
     html += '<div class="lb-scroll-container" data-section="pitchers">';
     
     // Header row
@@ -419,13 +419,13 @@
   // ── Bench section ───────────────────────────────────────────────
   function renderBenchSection(benchPlayers) {
     if (!benchPlayers || benchPlayers.length === 0) {
-      return '<div class="lb-section-hdr lb-section-bench"><i class="fas fa-chair"></i> Bench</div><div class="lb-empty-bench">All players assigned to positions</div>';
+      return '<div class="lb-section-hdr lb-section-bench">Bench</div><div class="lb-empty-bench">All players assigned to positions</div>';
     }
 
     const benchBatters  = benchPlayers.filter(p => !isPitcher(p));
     const benchPitchers = benchPlayers.filter(p => isPitcher(p));
 
-    let html = '<div class="lb-section-hdr lb-section-bench"><i class="fas fa-chair"></i> Bench</div>';
+    let html = '<div class="lb-section-hdr lb-section-bench">Bench</div>';
 
     if (benchBatters.length) {
       html += '<div class="lb-scroll-container" data-section="bench-bat">';
@@ -580,13 +580,13 @@
       dc: prospects.filter(p => (p.contract_type || '').toLowerCase().includes('development')),
     };
 
-    let html = '<div class="lb-section-hdr lb-section-farm"><i class="fas fa-seedling"></i> Farm System</div>';
+    let html = '<div class="lb-section-hdr lb-section-farm">Farm system</div>';
     html += '<div class="lb-farm-groups">';
 
     for (const [type, list] of Object.entries(groups)) {
       if (list.length === 0) continue;
       html += `<div class="lb-farm-group">`;
-      html += `  <div class="lb-farm-hdr ${type}">${{ bc: 'Blue Chip', pc: 'Purchased', dc: 'Development' }[type]} (${type.toUpperCase()}) <span class="lb-farm-count">${list.length}</span></div>`;
+      html += `  <div class="lb-farm-hdr ${type}">${{ bc: 'Blue chip', pc: 'Purchased', dc: 'Development' }[type]} (${type.toUpperCase()}) <span class="lb-farm-count slot slot-sm">${list.length}</span></div>`;
       html += `  <div class="lb-farm-players">`;
       for (const p of list) {
         html += `<div class="lb-farm-row">`;

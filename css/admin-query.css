@@ -456,3 +456,32 @@
 .team-balance-amount { font-family: var(--font-body); color: var(--ink); }
 .confirmation-warning { background: transparent; border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); border-radius: 0; }
 .position-chip, .checkbox-label, .upid-id, .log-entry-meta .type-badge { border-radius: 0; }
+
+/* ── Hub 3.1 design rules (DESIGN.md) ───────────────────────────────
+   Admin keeps its density; the generic tells go. Counts are a sentence,
+   tabs are words with an ink underline, buttons and labels are sentence
+   case in the body face. Tracked capitals stay on table heads. */
+.admin-summary { margin: 0 0 16px; font-size: .95rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.admin-summary strong { font-weight: 700; }
+#adminContent .admin-tabs { border-bottom: 1px solid var(--rule); gap: 0 2px; }
+#adminContent .admin-tab {
+  font-family: var(--font-body); font-weight: 600; font-size: .95rem; letter-spacing: 0; text-transform: none;
+  background: transparent; color: var(--muted); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0 10px;
+}
+#adminContent .admin-tab.active { background: transparent; color: var(--ink); border-bottom-color: var(--ink); font-weight: 700; }
+#adminContent .admin-tab:hover:not(.active) { background: var(--hover); color: var(--ink); }
+#adminContent .admin-tab i { display: none; }
+#adminContent .btn-primary, #adminContent .btn-secondary, #adminContent .btn-danger, #adminContent .btn-warning,
+#adminContent .btn-sm, #adminContent button {
+  font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none;
+}
+#adminContent .bulk-selection-info, #adminContent .form-group label, #adminContent .section-subtitle,
+#adminContent .checkbox-label, #adminContent .search-results-meta, #adminContent .query-line-count {
+  font-family: var(--font-body); letter-spacing: 0; text-transform: none;
+}
+#adminContent .form-group label { color: var(--muted); font-size: .88rem; }
+#adminContent .empty-state i, #adminContent .no-player-selected i { display: none; }
+#adminContent .search-header h3 { text-align: left; margin-right: auto; }
+/* Row checkboxes: the whole 44px square is the tap target. */
+#adminContent .player-result-checkbox { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; }
+#adminContent .position-chip { min-height: 40px; display: inline-flex; align-items: center; }

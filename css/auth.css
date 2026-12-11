@@ -61,11 +61,11 @@
 }
 
 .auth-subtitle {
-    font-family: var(--font-label);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--kicker);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
     margin: 0;
 }
 
@@ -103,23 +103,23 @@
     justify-content: center;
     gap: 10px;
     border-radius: 0;
-    font-family: var(--font-label);
-    font-size: 0.9rem;
-    font-weight: 400;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
     text-decoration: none;
     cursor: pointer;
     box-shadow: none;
     transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
-/* Discord blurple, taken a step darker than #5865F2 so white reads at 4.5:1. */
+/* The league's own primary button; the Discord mark says which sign-in it is. */
 .btn-discord {
-    background: #4752C4;
-    color: #FFFFFF;
-    border: 2px solid #4752C4;
+    background: var(--band);
+    color: var(--on-band);
+    border: 2px solid var(--band);
 }
-.btn-discord:hover { background: #3C45A5; border-color: #3C45A5; box-shadow: none; }
+.btn-discord:hover { background: var(--ink); border-color: var(--ink); color: var(--page); box-shadow: none; }
 .btn-discord i { font-size: 1.25rem; }
 .btn-discord:focus-visible,
 .auth-form .auth-guest:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -136,10 +136,10 @@
     align-items: center;
     gap: 12px;
     margin: 16px 0;
-    font-family: var(--font-label);
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--muted);
 }
 .auth-divider::before,

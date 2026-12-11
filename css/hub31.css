@@ -117,52 +117,76 @@ html:not([data-theme]) .nav-brand::after {
     padding: 3px 6px 2px;
     margin-left: 4px;
 }
+/* The links read like the contents line of a ballpark programme: words in
+   the body face, no icons, and a quiet ink underline under the page you
+   are on. Icons stay in the markup for older themes; they are hidden here. */
 .nav-link, .nav-dropdown-toggle {
     border: 0;
     border-radius: 0;
     background: transparent;
     color: var(--ink);
-    font-family: var(--font-label);
-    font-weight: 400;
-    font-size: 0.8rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
     white-space: nowrap;
     gap: 6px;
 }
-.nav-link i, .nav-dropdown-toggle i { font-size: 0.8rem; width: auto; }
+.nav-link > i, .nav-dropdown-toggle > span > i,
+.nav-dropdown-item > i, .user-menu-dropdown a > i, .user-menu-dropdown button > i,
+.user-menu-toggle > i { display: none !important; }
 .nav-dropdown-toggle > span { display: inline-flex; align-items: center; gap: 6px; }
 .nav-link:hover, .nav-dropdown-toggle:hover {
-    background-color: var(--hover);
+    background-color: transparent;
     border-color: transparent;
     transform: none;
     color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
 }
 .nav-link.active, .nav-dropdown-toggle.active {
-    background-color: var(--fill-accent);
-    color: var(--on-fill-accent);
+    background-color: transparent;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
 }
+.nav-link.active { font-weight: 700; }
 .nav-dropdown-item {
     border: 0;
     border-radius: 0;
+    background: transparent;
     color: var(--ink);
     font-family: var(--font-body);
     font-weight: 600;
+    transform: none;
 }
-.nav-dropdown-item:hover { background-color: var(--hover); border-color: transparent; color: var(--ink); }
-.nav-dropdown-item.active { background-color: var(--fill-accent); color: var(--on-fill-accent); }
-.nav-dropdown-item i, .user-menu-dropdown i { color: var(--text-accent); }
+.nav-dropdown-item:hover { background-color: var(--hover); border-color: transparent; color: var(--ink); transform: none; }
+.nav-dropdown-item.active { background-color: transparent; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .user-menu-toggle {
-    border: 2px solid var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
     border-radius: 0;
+    background: transparent;
     color: var(--ink);
-    font-family: var(--font-label);
-    font-weight: 400;
-    padding: 5px 10px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 4px 6px;
+    min-height: 40px;
 }
-.user-menu-toggle:hover { background-color: var(--hover); border-color: var(--ink); }
+.user-menu-toggle:hover { background-color: var(--hover); border-color: transparent; }
+.user-menu-toggle .team-mark { flex: none; }
 .user-avatar-small { border-color: var(--ink); }
-.user-team-abbr { font-family: var(--font-label); font-weight: 400; color: var(--ink); }
+.user-team-abbr { font-family: var(--font-label); font-weight: 400; color: var(--ink); letter-spacing: 0.04em; }
 .user-menu-dropdown {
     background-color: var(--surface);
     border: 2px solid var(--ink);
@@ -171,9 +195,14 @@ html:not([data-theme]) .nav-brand::after {
 }
 .user-menu-dropdown a, .user-menu-dropdown button {
     color: var(--ink);
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
     border-bottom: 1px solid var(--rule);
 }
 .user-menu-dropdown a:hover, .user-menu-dropdown button:hover { background-color: var(--hover); }
+.user-menu-dropdown a, .user-menu-dropdown button { padding: 10px 16px; min-height: 44px; display: flex; align-items: center; gap: 0; }
 
 @media (max-width: 767px) {
     .nav-container { grid-template-columns: 1fr auto; padding: 10px var(--gutter); gap: 8px; }
@@ -182,21 +211,34 @@ html:not([data-theme]) .nav-brand::after {
     .nav-brand h1 { font-size: 1.05rem; }
     .user-menu { grid-column: 2; grid-row: 1; }
     .nav-brand .season-year { display: none; }
-    .nav-menu { background-color: var(--page); border-top: 1px solid var(--rule); }
-    .nav-link, .nav-dropdown-toggle { padding: 12px; font-size: 0.9rem; }
-    .nav-dropdown-menu { background: transparent; }
+    .nav-menu { background-color: var(--page); border-top: 1px solid var(--rule); gap: 0; }
+    .nav-link, .nav-dropdown-toggle { padding: 12px 4px; font-size: 1.05rem; min-height: 44px; border-bottom: 1px solid var(--rule); }
+    .nav-link.active, .nav-dropdown-toggle.active { text-underline-offset: 5px; }
+    /* The accordion keeps a small caret: it is the only sign the row opens. */
+    .nav-dropdown-toggle > i.fa-chevron-down { font-size: 0.7rem; color: var(--muted); }
+    .nav-dropdown-menu { background: transparent; padding-left: 16px; gap: 0; margin-top: 0; }
+    .nav-dropdown-item { min-height: 44px; padding: 10px 4px; border-bottom: 1px solid var(--rule); font-weight: 400; }
+    .nav-link, .nav-link.active, .nav-dropdown-toggle, .nav-dropdown-toggle.active, .nav-dropdown-toggle.open,
+    .nav-dropdown-item, .nav-dropdown-item.active { border-color: var(--rule); }
 }
 @media (min-width: 768px) {
     .nav-container { padding-top: 10px; padding-bottom: 6px; max-width: var(--width); }
-    .nav-menu { gap: 2px; flex-wrap: wrap; padding-bottom: 8px; }
-    .nav-link, .nav-dropdown-toggle { padding: 7px 10px; }
+    .nav-menu { gap: 2px 4px; flex-wrap: wrap; padding-bottom: 8px; }
+    .nav-link, .nav-dropdown-toggle { padding: 8px 9px; }
+    /* Desktop menus open on hover and focus; the words are enough. */
+    .nav-dropdown-toggle > i.fa-chevron-down { display: none !important; }
     .nav-dropdown-menu {
         background-color: var(--surface);
         border: 2px solid var(--ink);
         border-radius: 0;
         box-shadow: none;
+        padding: 4px 0;
+        gap: 0;
     }
-    .nav-item-dropdown:hover .nav-dropdown-toggle { background-color: var(--hover); border-color: transparent; }
+    .nav-item-dropdown:focus-within .nav-dropdown-menu { display: flex; }
+    .nav-dropdown-item { padding: 9px 14px; border-bottom: 1px solid var(--rule); }
+    .nav-dropdown-item:last-child { border-bottom: 0; }
+    .nav-item-dropdown:hover .nav-dropdown-toggle { background-color: transparent; border-color: transparent; }
 }
 @media (min-width: 1180px) {
     /* One row: brand, links, user menu */
@@ -211,6 +253,9 @@ html:not([data-theme]) .nav-brand::after {
     .nav-brand { order: 1; }
     .nav-menu { order: 2; flex: 1; justify-content: flex-start; flex-wrap: nowrap; padding: 0; align-items: center; }
     .user-menu { order: 3; }
+}
+@media (min-width: 1180px) and (max-width: 1339px) {
+    .nav-link, .nav-dropdown-toggle { padding: 8px 6px; font-size: 0.9rem; }
 }
 
 /* ---------- Phone tab bar ---------- */
@@ -2117,3 +2162,81 @@ td, dd, .slot, .num, .stat-value { font-variant-numeric: tabular-nums; }
 body .ext-links-row { display: flex !important; flex-wrap: wrap; gap: 0 18px; grid-template-columns: none !important; }
 #dashboardApp .dash-header { margin-bottom: 0 !important; }
 #dashboardApp .dash-board { margin-bottom: 18px; }
+
+/* === Rollout: draft, tools and shell === */
+
+/* ---- Draft room: on the clock ----
+   The team on the clock gets its colour, mark and name; round, pick and the
+   clock hang on the board beside it (below it on a phone). Before the draft
+   the banner is a quiet ruled strip and the board shows blank plates. */
+.on-clock-section.otc { background: transparent; color: var(--ink); margin-bottom: 18px; }
+.on-clock-section.otc * { color: inherit; }
+.otc-banner.clock-banner {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+  margin: 0; padding: 12px 14px; width: auto;
+  background: var(--surface); color: var(--ink);
+  border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule);
+  border-radius: 0; box-shadow: none; text-align: left;
+}
+.otc-banner.is-live { border-top-color: transparent; border-bottom-color: transparent; }
+.otc-who { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; min-width: 0; }
+.otc-mark:empty { display: none; }
+.otc-mark .team-mark { flex: none; }
+.otc-mark .team-mark:not(.has-logo) { box-shadow: inset 0 0 0 2px currentColor; }
+.otc-text { min-width: 0; }
+.otc-label { margin: 0; font-family: var(--font-body); font-size: .9rem; line-height: 1.2; }
+.otc-team { margin: 2px 0 0; font-family: var(--font-title); font-size: clamp(1.3rem, 5vw, 1.9rem); line-height: 1.05; overflow-wrap: anywhere; }
+.otc-banner:not(.is-live) .otc-label { display: none; }
+.otc-banner:not(.is-live) .otc-team { font-size: 1.15rem; color: var(--muted); }
+.otc-board { flex: 0 0 auto; }
+.otc-board .scoreboard { margin: 0; }
+.on-clock-section.otc .scoreboard, .on-clock-section.otc .scoreboard * { color: var(--chalk); }
+.on-clock-section.otc .scoreboard .sb-key { color: var(--chalk-dim); }
+.on-clock-section.otc .scoreboard.is-hurry .sb-col:last-child .slot { color: var(--lamp); box-shadow: inset 0 -2px 0 var(--lamp); }
+.otc .timer-bar-container { display: block; flex: 1 0 100%; width: 100%; height: 3px; margin: 0; border: 0; border-radius: 0; background: color-mix(in srgb, currentColor 22%, transparent); }
+.otc-banner:not(.is-live) .timer-bar-container { display: none; }
+.otc .timer-bar { height: 3px; background: currentColor; border-radius: 0; opacity: .8; }
+.otc .timer-bar.is-hurry { background: var(--lamp); opacity: 1; }
+.otc .clock-next { flex: 1 0 100%; margin: -4px 0 0; font-family: var(--font-body); font-size: .9rem; letter-spacing: 0; text-transform: none; text-align: left; opacity: 1; }
+.otc .clock-next:empty { display: none; }
+@media (max-width: 767px) {
+  .otc-banner.clock-banner { padding: 10px 12px; gap: 8px 12px; }
+  .otc-who { flex-basis: 100%; }
+  .otc-board { flex: 1 1 100%; }
+  .otc-board .scoreboard { gap: 8px 16px; }
+}
+/* Your pick: a plain ruled strip, not a box. */
+.quick-pick-section h4 { font-family: var(--font-title); font-weight: 400; font-size: 1.2rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.btn-draft-pick { font-family: var(--font-label); }
+
+/* Draft room, preview and board: tabs and toggles are words in the body
+   face; the on-state is an ink underline, not a filled block. */
+.mode-btn, .view-btn, .picks-tab-btn, .draft-type-btn {
+  font-family: var(--font-body) !important; font-weight: 600; font-size: .95rem !important;
+  letter-spacing: 0 !important; text-transform: none !important;
+  color: var(--muted) !important; background: transparent !important;
+  border: 0 !important; border-bottom: 3px solid transparent !important; border-radius: 0 !important;
+  min-height: 44px; box-shadow: none !important;
+}
+.mode-btn:hover, .view-btn:hover, .picks-tab-btn:hover, .draft-type-btn:hover { color: var(--ink) !important; background: var(--hover) !important; }
+.mode-btn.active, .view-btn.active, .picks-tab-btn.active, .draft-type-btn.active, .draft-type-btn[aria-pressed="true"] {
+  color: var(--ink) !important; background: transparent !important; border-bottom-color: var(--ink) !important; font-weight: 700;
+}
+.view-toggle, .draft-mode-toggle { border-bottom: 1px solid var(--rule) !important; }
+.view-btn > i, .mode-btn > i, .picks-tab-btn > i { display: none !important; }
+
+/* Short labels read as sentences (DESIGN.md, Capitals). */
+.draft-status-badge, .filters-title, .picks-count, .draft-pool-count,
+.prospect-filters-section label, .keeper-filters-section label, .filter-group label,
+.draft-phase-status, .target-count, .board-inline-count, .toggle-label, .heat-toggle-label,
+.round-label, .pick-label {
+  font-family: var(--font-body) !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+.draft-status-badge { color: var(--muted) !important; font-size: .95rem !important; }
+.filters-title { color: var(--ink) !important; font-weight: 700; font-size: 1rem !important; }
+.prospect-filters-section label, .keeper-filters-section label, .filter-group label { color: var(--muted) !important; font-size: .85rem !important; }
+.picks-count, .draft-pool-count, .target-count, .board-inline-count { color: var(--muted) !important; font-size: .9rem !important; }
+/* Unsorted columns carry no arrow; the sorted one shows its direction. */
+th.sortable .fa-sort { display: none; }
+.empty-state > i, .board-inline-empty > i, .board-login-prompt > i { display: none; }
+.container-draft .heat-switch-label { font-family: var(--font-body); letter-spacing: 0; text-transform: none; font-size: .9rem; }

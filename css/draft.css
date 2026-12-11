@@ -3361,3 +3361,28 @@ body.draft-preview-page .view-picks-btn { padding: 8px 14px; font-size: 0.75rem;
 .player-search-results { display: block; max-height: 240px; }
 .search-result-item { box-sizing: border-box; }
 .modal-search-input { margin-bottom: 8px; }
+
+/* === Hub 3.1 design rules (DESIGN.md): buttons and labels in the draft
+   pages are sentence case in the body face; tracked capitals stay on table
+   heads, team tags and position codes. The draft dates read as one line. */
+.board-btn, main .board-btn, .btn-icon, .view-picks-btn, .btn-grid-control,
+.container-draft .btn-draft-pick, .container-draft .btn-secondary, .container-draft .btn-primary,
+.btn-add-to-board-header, .btn-draft-player-header, .btn-profile-accent, .detail-close-btn,
+.pick-suggestions-dismiss, .board-inline-edit, .prospect-load-more .btn-secondary {
+    font-family: var(--font-body) !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+.btn-icon-add { min-height: 40px; min-width: 48px; }
+.draft-phase-status { color: var(--muted) !important; font-family: var(--font-body); letter-spacing: 0; text-transform: none; }
+.draft-round-info { display: block; border-top: 0; margin-top: 6px; }
+.draft-round-info .round-display, .draft-round-info .pick-display {
+    display: inline-flex; flex-direction: row; align-items: baseline; gap: 0.35em;
+    padding: 0; margin-right: 18px; border: 0;
+}
+.draft-round-info .round-label, .draft-round-info .pick-label { color: var(--muted); font-size: 0.95rem; }
+.draft-round-info .round-number, .draft-round-info .pick-number { font-family: var(--font-body) !important; font-weight: 700 !important; font-size: 0.95rem !important; color: var(--ink) !important; }
+.detail-section h3 { font-family: var(--font-title); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.search-bar-inline input { min-height: 40px; }

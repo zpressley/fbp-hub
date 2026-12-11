@@ -107,10 +107,10 @@ function renderAuctionAdminRows() {
                 <td>${date}</td>
                 <td class="auction-admin-actions">
                     <button class="btn-sm btn-warning" onclick="promptAuctionBidAmountUpdate('${bidId}', ${amount})">
-                        <i class="fas fa-pen"></i> Amount
+                        Amount
                     </button>
                     <button class="btn-sm btn-danger" onclick="removeAuctionBidById('${bidId}')">
-                        <i class="fas fa-trash"></i> Remove
+                        Remove
                     </button>
                 </td>
             </tr>

@@ -628,7 +628,7 @@ async function updateDraftPhaseStatus() {
     // Without an API base (e.g., pure file view), default to pre-draft so we
     // never show "active" based on stale static files.
     if (!apiBase) {
-        statusEl.textContent = 'Pre-Draft';
+        statusEl.textContent = 'Pre-draft';
         return;
     }
 
@@ -637,26 +637,26 @@ async function updateDraftPhaseStatus() {
         url.searchParams.set('draft_type', 'prospect');
         const resp = await fetch(url.toString(), { cache: 'no-store' });
         if (!resp.ok) {
-            statusEl.textContent = 'Pre-Draft';
+            statusEl.textContent = 'Pre-draft';
             return;
         }
         const data = await resp.json();
-        let label = 'Pre-Draft';
+        let label = 'Pre-draft';
         switch (data.status) {
             case 'active_draft':
             case 'draft_day':
-                label = 'Active Draft';
+                label = 'Draft in progress';
                 break;
             case 'post_draft':
-                label = 'Post-Draft';
+                label = 'Draft complete';
                 break;
             case 'pre_draft':
             default:
-                label = 'Pre-Draft';
+                label = 'Pre-draft';
         }
         statusEl.textContent = label;
     } catch (e) {
-        statusEl.textContent = 'Pre-Draft';
+        statusEl.textContent = 'Pre-draft';
     }
 }
 

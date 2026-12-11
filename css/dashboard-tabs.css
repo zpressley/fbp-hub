@@ -748,3 +748,39 @@
 @media (max-width: 767px) {
   #dashboardApp .dash-header { padding: 14px 16px; }
 }
+
+/* ── Hub 3.1 design rules (DESIGN.md) ───────────────────────────────
+   The Front Office tabs are words in the body face with an ink underline
+   for the open tab; the auction money hangs on the scoreboard; links and
+   buttons are sentence case with no icons. */
+#dashboardApp #dashTabBar { border-bottom: 1px solid var(--rule); gap: 0; }
+#dashboardApp #dashTabBar .dash-tab {
+  font-family: var(--font-body); font-weight: 600; font-size: .95rem; letter-spacing: 0; text-transform: none;
+  color: var(--muted); background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; min-height: 44px;
+}
+#dashboardApp #dashTabBar .dash-tab.active { color: var(--ink); background: transparent; border-bottom-color: var(--ink); font-weight: 700; }
+#dashboardApp #dashTabBar .dash-tab:hover:not(.active) { color: var(--ink); background: var(--hover); }
+#dashboardApp #dashTabBar .dash-tab i { display: none; }
+#dashboardApp .dash-wb-board.scoreboard { margin: 14px 0 6px; }
+#dashboardApp .dash-wb-board .slot { min-width: 2.4em; }
+#dashboardApp .dash-section-hdr { font-family: var(--font-title); font-weight: 400; font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+#dashboardApp .dash-link-btn {
+  font-family: var(--font-body); font-weight: 700; font-size: .95rem; letter-spacing: 0; text-transform: none;
+  background: transparent; border: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; justify-content: flex-start; padding-left: 0; min-height: 44px;
+}
+#dashboardApp .dash-link-btn:hover { background: transparent; color: var(--text-accent); }
+#dashboardApp .dash-link-btn i { display: none; }
+#dashboardApp .dash-txn-chip, #dashboardApp .dash-board-type-btn, #dashboardApp .dash-board-save-btn, #dashboardApp .dash-notes-save {
+  font-family: var(--font-body); font-weight: 600; font-size: .95rem; letter-spacing: 0; text-transform: none;
+}
+#dashboardApp .dash-txn-chip.active, #dashboardApp .dash-board-type-btn.active { background: var(--ink); border-color: var(--ink); color: var(--page); }
+#dashboardApp .dash-board-col-hdr { font-family: var(--font-body); font-weight: 700; font-size: .95rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+#dashboardApp .dash-board-count.slot { font-family: 'Graduate', var(--font-label); color: var(--chalk); background-color: var(--plate); }
+#dashboardApp .dash-count-plain { font-family: var(--font-body); color: var(--muted); font-weight: 400; background: none; padding: 0; }
+#dashboardApp .dash-notes-label { font-family: var(--font-title); font-weight: 400; font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+#dashboardApp .dash-notes-label i, #dashboardApp .dash-notes-private i { display: none; }
+#dashboardApp .dash-notes-private { font-family: var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+#dashboardApp .dash-empty { font-family: var(--font-body); letter-spacing: 0; text-transform: none; }
+#dashboardApp .dash-empty i { display: none; }
+#dashboardApp .dash-board-name, #dashboardApp .dash-board-name a { font-family: var(--font-body); font-weight: 600; font-size: .95rem; letter-spacing: 0; text-transform: none; }
+#dashboardApp #dashPanel1 .dash-section-hdr { font-family: var(--font-title); color: var(--ink); letter-spacing: 0; text-transform: none; }

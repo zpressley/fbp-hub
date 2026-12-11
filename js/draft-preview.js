@@ -221,11 +221,9 @@ function updateDraftStatus() {
     if (today === keeperDate || today === prospectDate) {
         status = 'Draft day';
         statusClass = 'draft-day';
-        statusBadge.querySelector('i').className = 'fas fa-gavel';
     } else if (today > keeperDate) {
         status = 'Draft complete';
         statusClass = 'post-draft';
-        statusBadge.querySelector('i').className = 'fas fa-check-circle';
     } else if (today > prospectDate && today < keeperDate) {
         status = 'Between drafts';
         statusClass = 'pre-draft';

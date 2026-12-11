@@ -386,3 +386,39 @@
     background: var(--page); justify-content: space-between;
   }
 }
+
+/* ── Hub 3.1 design rules (DESIGN.md) ─────────────────────────────────────
+   The plan's money hangs on the scoreboard; the draft tax it triggers is a
+   sentence under it. Labels and buttons are sentence case in the body face. */
+.tp-board-wrap { margin: 0 0 8px; }
+.tp-board.scoreboard { margin-top: 0; }
+.tp-board .slot { min-width: 2.6em; }
+.tp-bracket { margin: 8px 0 0; font-size: 0.95rem; color: var(--ink); }
+.tp-bracket strong { font-weight: 700; }
+.tp-bracket.warn strong { color: var(--warn-text, var(--kicker)); }
+.tp-bracket.danger strong { color: var(--bad-text, var(--text-accent)); }
+.tp-bracket.ok strong { color: var(--ok-text, var(--text-accent2)); }
+.tp-board-pad { margin: 0 0 10px; display: inline-flex; }
+.section-hdr .tp-note { font-family: var(--font-body); font-size: 0.9rem; color: var(--muted); letter-spacing: 0; }
+.section-hdr .slot-sm { align-self: center; }
+.ctrl-label { font-family: var(--font-body); font-size: 0.9rem; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.app button.m-tab {
+  font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; letter-spacing: 0; text-transform: none;
+  border-bottom: 3px solid transparent; min-height: 44px;
+}
+.m-tab.active { background: transparent; color: var(--ink); border-bottom-color: var(--ink); font-weight: 700; }
+.mode-tabs { border-bottom: 1px solid var(--rule); }
+.app .btn-save, .app button.btn-add, .app .tp-modal-submit, .app .bracket-btn {
+  font-family: var(--font-body); font-weight: 700; font-size: 0.95rem; letter-spacing: 0; text-transform: none;
+}
+.app button.btn-add { min-height: 44px; }
+.taxflag { font-family: var(--font-body); letter-spacing: 0; text-transform: none; }
+@media (max-width: 767px) {
+  .tp-board .sb-label { font-size: .66rem; }
+}
+body .app .btn-save:not([hidden]), body .app .tp-modal-submit {
+  font-family: var(--font-body); font-weight: 700; font-size: 0.95rem; letter-spacing: 0; text-transform: none;
+}
+.app .mode-tabs .m-tab.active { background: transparent; color: var(--ink); border-bottom-color: var(--ink); }
+.app .mode-tabs .m-tab:not(.active) { color: var(--muted); background: transparent; }
+.app .mode-tabs .m-tab:hover:not(.active) { color: var(--ink); background: var(--hover); }

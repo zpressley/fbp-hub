@@ -154,7 +154,7 @@ async function executeUpidSearch() {
 
     const resultsEl = document.getElementById('upidResults');
     const countEl = document.getElementById('upidResultsCount');
-    resultsEl.innerHTML = '<div style="text-align:center; padding: var(--space-lg);"><i class="fas fa-spinner fa-spin"></i> Searching...</div>';
+    resultsEl.innerHTML = '<div style="text-align:center; padding: var(--space-lg);">Searching...</div>';
 
     try {
         const params = new URLSearchParams({ q: query });
@@ -236,7 +236,7 @@ function renderUpidCard(rec) {
                     <div class="upid-alt-add">
                         <input type="text" id="upid-alt-input-${upid}" class="form-input" placeholder="Add alternate name..." style="flex:1;">
                         <button class="btn-sm btn-secondary" onclick="addUpidAltNameInline('${upid}')">
-                            <i class="fas fa-plus"></i> Add
+                            Add
                         </button>
                     </div>
                 </div>
@@ -249,13 +249,13 @@ function renderUpidCard(rec) {
                 </div>
                 <div class="upid-card-actions" id="upid-actions-${upid}">
                     <button class="btn-sm btn-secondary" onclick="startUpidEdit('${upid}', '${eName}', '${eTeam}', '${ePos}')">
-                        <i class="fas fa-edit"></i> Edit
+                        Edit
                     </button>
                     <button class="btn-sm btn-warning" onclick="startUpidMerge('${upid}', '${eName}')">
-                        <i class="fas fa-compress-arrows-alt"></i> Merge
+                        Merge
                     </button>
                     <button class="btn-sm btn-danger" onclick="confirmUpidDelete('${upid}', '${eName}')">
-                        <i class="fas fa-trash"></i> Delete
+                        Delete
                     </button>
                 </div>
                 <!-- Inline edit form (hidden) -->
@@ -277,10 +277,10 @@ function renderUpidCard(rec) {
                     </div>
                     <div class="upid-edit-actions">
                         <button class="btn-sm btn-secondary" onclick="cancelUpidEdit('${upid}')">
-                            <i class="fas fa-times"></i> Cancel
+                            Cancel
                         </button>
                         <button class="btn-sm btn-primary" onclick="saveUpidEdit('${upid}')">
-                            <i class="fas fa-save"></i> Save
+                            Save
                         </button>
                     </div>
                 </div>
@@ -299,7 +299,7 @@ function renderUpidCard(rec) {
                     <div class="upid-merge-results" id="upid-merge-results-${upid}"></div>
                     <div class="upid-edit-actions">
                         <button class="btn-sm btn-secondary" onclick="cancelUpidMerge('${upid}')">
-                            <i class="fas fa-times"></i> Cancel
+                            Cancel
                         </button>
                     </div>
                 </div>
@@ -646,7 +646,7 @@ async function searchUpidMergeTarget(sourceUpid) {
     const token = _getToken();
     if (!token) { showToast('Session expired', 'error'); return; }
 
-    resultsEl.innerHTML = '<div style="padding: var(--space-sm); color: var(--text-gray);"><i class="fas fa-spinner fa-spin"></i> Searching...</div>';
+    resultsEl.innerHTML = '<div style="padding: var(--space-sm); color: var(--text-gray);">Searching...</div>';
 
     try {
         const res = await fetch(`${AUTH_CONFIG.workerUrl}/api/upid/search?q=${encodeURIComponent(query)}`, {

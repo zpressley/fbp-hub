@@ -255,10 +255,10 @@ function renderBudget() {
   document.getElementById('bKapSpentSub').textContent = `${getActiveKeepers().length} keepers${yr === 0 && state.budget.ratBudget > 0 ? ` · $${state.budget.ratBudget * 75} RaT (tax-free)` : ''}`;
 
   const leftEl = document.getElementById('bKapLeft');
-  leftEl.textContent = `$${kapLeft}`;
-  leftEl.className = `b-val ${kapLeft < 0 ? 'red' : kapLeft < 50 ? 'amber' : 'green'}`;
+  leftEl.textContent = kapLeft < 0 ? `-$${-kapLeft}` : `$${kapLeft}`;
+  leftEl.className = `slot${kapLeft < 0 ? ' is-over' : ''}`;
   const leftSubEl = document.getElementById('bKapLeftSub');
-  leftSubEl.textContent = kapLeft < 0 ? 'Over budget' : `rolls up to $100 to APA`;
+  leftSubEl.textContent = kapLeft < 0 ? 'over budget' : `up to $100 rolls to APA`;
   leftSubEl.classList.toggle('is-over', kapLeft < 0);
 
   document.getElementById('bPadBudget').textContent = `$${padBudget}`;
@@ -294,8 +294,9 @@ function renderBudget() {
 }
 
 function renderOverviewCards() {
+  // Four seasons as a ruled table; tap a row to view that season.
   const el = document.getElementById('overviewCards');
-  el.innerHTML = [0,1,2,3].map(yr => {
+  const rows = [0,1,2,3].map(yr => {
     const kap = getKAPSpend(yr);
     const pad = getPADSpend(yr);
     const budget = getKAPBudget(yr);
@@ -304,16 +305,18 @@ function renderOverviewCards() {
     const tax = getKAPTaxBrackets(taxable);
     const keeperCount = getActiveKeepers().length + getActiveProspects().filter(p => parseInt(p.gradYear) < yr).length;
     const isActive = yr === state.viewYear;
-    const taxStr = tax.length ? `Tax: RD ${tax.join(',')}` : 'No tax';
+    const taxStr = tax.length ? `Rounds ${tax[0]}–${tax[tax.length - 1]}` : 'None';
     const taxCls = tax.length ? 'red' : 'green';
-    return `<div class="ov-card ${isActive ? 'active' : ''}" data-yr="${yr}" onclick="setViewYear(${yr})">
-      <span class="ov-year">${BASE_YEAR + yr}</span>
-      <span class="ov-kap">$${kap} KAP</span>
-      <span class="ov-meta">$${left >= 0 ? left : 0} remaining · $${pad} PAD</span>
-      <span class="ov-tax ${taxCls}">${taxStr}</span>
-      <span class="ov-roster">${keeperCount} keepers</span>
-    </div>`;
+    return `<tr class="ov-row ${isActive ? 'active' : ''}" data-yr="${yr}" onclick="setViewYear(${yr})" tabindex="0" onkeydown="if(event.key==='Enter'){setViewYear(${yr})}"${isActive ? ' aria-current="true"' : ''}>
+      <td class="ov-year">${BASE_YEAR + yr}</td>
+      <td class="r">$${kap}</td>
+      <td class="r">$${left >= 0 ? left : 0}</td>
+      <td class="r">$${pad}</td>
+      <td class="ov-tax ${taxCls}">${taxStr}</td>
+      <td class="r">${keeperCount}</td>
+    </tr>`;
   }).join('');
+  el.innerHTML = `<table class="ov-table"><thead><tr><th>Season</th><th class="r">KAP</th><th class="r">Left</th><th class="r">PAD</th><th>Tax</th><th class="r">Keepers</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderKeepers() {

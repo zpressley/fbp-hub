@@ -404,7 +404,7 @@ function displaySearchResults() {
     document.getElementById('searchResultsCount').textContent = `${count} player${count !== 1 ? 's' : ''} found`;
     
     if (count === 0) {
-        container.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><p>No players match your search</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>No players match your search</p></div>';
         return;
     }
     
@@ -426,7 +426,7 @@ function displaySearchResults() {
             </div>
             <div class="player-result-actions">
                 <button class="btn-edit" onclick="selectPlayerForEdit('${p.upid}'); event.stopPropagation();">
-                    <i class="fas fa-edit"></i> Edit
+                    Edit
                 </button>
             </div>
         </div>
@@ -598,7 +598,7 @@ function buildCurrentPlayerInfo(player) {
     ];
     
     return `
-        <h4><i class="fas fa-database"></i> Current Version</h4>
+        <h4>Current Version</h4>
         <div class="current-info-grid">
             ${fields.map(f => `
                 <div class="current-info-item">
@@ -761,7 +761,7 @@ function detectChanges() {
     };
     
     const changesHTML = `
-        <h4><i class="fas fa-exchange-alt"></i> Pending Changes</h4>
+        <h4>Pending Changes</h4>
         <div class="changes-list">
             ${Object.entries(changes).map(([field, change]) => `
                 <div class="change-item">
@@ -850,7 +850,7 @@ function setAdminSubmitting(isSubmitting) {
             btn.dataset.originalHtml = btn.innerHTML;
         }
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        btn.innerHTML = 'Updating...';
     } else {
         btn.disabled = false;
         if (btn.dataset.originalHtml) {
@@ -1098,7 +1098,7 @@ async function loadRecentLogs() {
     if (!container) return;
 
     if (!logs.length) {
-        container.innerHTML = '<div class="empty-state"><i class="fas fa-clipboard-list"></i><p>No activity logs</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>No activity logs</p></div>';
         return;
     }
 
@@ -1114,9 +1114,9 @@ async function loadRecentLogs() {
                 <div class="log-entry-event">${log.event}</div>
                 <div class="log-entry-meta">
                     <span class="type-badge">${log.update_type}</span>
-                    ${log.owner ? `<span><i class="fas fa-user"></i> ${log.owner}</span>` : ''}
-                    ${log.admin ? `<span><i class="fas fa-shield-alt"></i> ${log.admin}</span>` : ''}
-                    ${log.source ? `<span><i class="fas fa-code"></i> ${log.source}</span>` : ''}
+                    ${log.owner ? `<span>Owner ${log.owner}</span>` : ''}
+                    ${log.admin ? `<span>By ${log.admin}</span>` : ''}
+                    ${log.source ? `<span>Source ${log.source}</span>` : ''}
                 </div>
                 ${log.changes && Object.keys(log.changes).length > 0 ? `
                     <div class="log-entry-changes">
@@ -1402,7 +1402,7 @@ async function confirmPlayerDelete() {
     
     const btn = document.getElementById('confirmDeleteBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+    btn.innerHTML = 'Deleting...';
     
     const payload = {
         upid: ADMIN_STATE.selectedPlayer.upid,
@@ -1430,7 +1430,7 @@ async function confirmPlayerDelete() {
             const fullMsg = detail ? `${baseMsg}: ${detail}` : baseMsg;
             showToast(fullMsg, 'error');
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-trash"></i> Delete Forever';
+            btn.innerHTML = 'Delete Forever';
             return;
         }
         
@@ -1457,7 +1457,7 @@ async function confirmPlayerDelete() {
         showToast(`Delete failed: ${err.message || 'Network error'}`, 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-trash"></i> Delete Forever';
+        btn.innerHTML = 'Delete Forever';
     }
 }
 
@@ -1651,7 +1651,7 @@ async function confirmMerge() {
     
     const btn = document.getElementById('confirmMergeBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Merging...';
+    btn.innerHTML = 'Merging...';
     
     const payload = {
         source_upid: mergeState.sourcePlayer.upid,
@@ -1679,7 +1679,7 @@ async function confirmMerge() {
             const fullMsg = detail ? `${baseMsg}: ${detail}` : baseMsg;
             showToast(fullMsg, 'error');
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> Confirm Merge';
+            btn.innerHTML = 'Confirm Merge';
             return;
         }
         
@@ -1720,7 +1720,7 @@ async function confirmMerge() {
         showToast(`Merge failed: ${err.message || 'Network error'}`, 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> Confirm Merge';
+        btn.innerHTML = 'Confirm Merge';
         mergeState.sourcePlayer = null;
         mergeState.targetPlayer = null;
     }

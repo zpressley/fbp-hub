@@ -21,11 +21,11 @@
   <!-- Transaction feed cards (existing) -->
   <link rel="stylesheet" href="css/transactions-feed.css?v=20261211c">
   <!-- Tab bar, panels, quick actions, notes -->
-  <link rel="stylesheet" href="css/dashboard-tabs.css?v=20261211c">
+  <link rel="stylesheet" href="css/dashboard-tabs.css?v=20261212">
   <!-- Advanced lineup builder with real stats -->
-  <link rel="stylesheet" href="css/lineup-builder.css?v=20261211c">
+  <link rel="stylesheet" href="css/lineup-builder.css?v=20261212">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261211f">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
@@ -42,99 +42,80 @@
         </div>
         <div class="user-menu" id="userMenu">
             <button class="user-menu-toggle" id="userMenuToggle">
-                <i class="fas fa-user-circle"></i>
                 <span>Menu</span>
                 <i class="fas fa-chevron-down"></i>
             </button>
             <div class="user-menu-dropdown" id="userMenuDropdown">
                 <a href="login.html">
-                    <i class="fas fa-sign-in-alt"></i>
-                    Login
+                    Log in
                 </a>
             </div>
         </div>
     </div>
     <div class="nav-menu" id="navMenu">
         <a href="index.html" class="nav-link">
-            <i class="fas fa-home"></i>
             <span>Home</span>
         </a>
         <div class="nav-item-dropdown" id="leagueDropdown">
             <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
                 <span>
-                    <i class="fas fa-landmark"></i>
                     <span>League</span>
                 </span>
                 <i class="fas fa-chevron-down"></i>
             </button>
             <div class="nav-dropdown-menu" id="leagueDropdownMenu">
                 <a href="standings.html" class="nav-dropdown-item">
-                    <i class="fas fa-chart-line"></i>
                     <span>Standings</span>
                 </a>
                 <a href="league-office.html" class="nav-dropdown-item">
-                    <i class="fas fa-bullhorn"></i>
                     <span>League Office</span>
                 </a>
                 <a href="constitution.html" class="nav-dropdown-item">
-                    <i class="fas fa-scroll"></i>
                     <span>Constitution</span>
                 </a>
                 <a href="season-dates.html" class="nav-dropdown-item">
-                    <i class="fas fa-calendar-alt"></i>
                     <span>Season Calendar</span>
                 </a>
                 <a href="history.html" class="nav-dropdown-item">
-                    <i class="fas fa-book"></i>
                     <span>History</span>
                 </a>
             </div>
         </div>
         <a href="players.html" class="nav-link">
-            <i class="fas fa-users"></i>
             <span>Players</span>
         </a>
         <a href="rosters.html" class="nav-link">
-            <i class="fas fa-baseball-ball"></i>
             <span>Rosters</span>
         </a>
-        <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+        <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
         <div class="nav-item-dropdown" id="frontOfficeDropdown">
             <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                 <span>
-                    <i class="fas fa-briefcase"></i>
                     <span>Front Office</span>
                 </span>
                 <i class="fas fa-chevron-down"></i>
             </button>
             <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
                 <a href="dashboard.html" class="nav-dropdown-item">
-                    <i class="fas fa-briefcase"></i>
                     <span>My Front Office</span>
                 </a>
                 <a href="trade.html" class="nav-dropdown-item">
-                    <i class="fas fa-handshake"></i>
                     <span>Trade Portal</span>
                 </a>
                 <a href="auction.html" class="nav-dropdown-item">
-                    <i class="fas fa-gavel"></i>
                     <span>Auction</span>
                 </a>
                 <a href="team-planner.html" class="nav-dropdown-item">
-                    <i class="fas fa-drafting-compass"></i>
                     <span>Team Planner</span>
                 </a>
                 <a href="wizbucks.html" class="nav-dropdown-item">
-                    <i class="fas fa-coins"></i>
                     <span>WizBucks</span>
                 </a>
                 <a href="pad.html" class="nav-dropdown-item">
-                    <i class="fas fa-receipt"></i>
                     <span>PAD</span>
                 </a>
                 <a href="kap.html" class="nav-dropdown-item">
-                    <i class="fas fa-trophy"></i>
                     <span>KAP</span>
                 </a>
             </div>
@@ -142,22 +123,18 @@
         <div class="nav-item-dropdown">
             <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                 <span>
-                    <i class="fas fa-table-list"></i>
                     <span>Draft</span>
                 </span>
                 <i class="fas fa-chevron-down"></i>
             </button>
             <div class="nav-dropdown-menu" id="draftDropdownMenu">
                 <a href="draft.html" class="nav-dropdown-item">
-                    <i class="fas fa-list-ol"></i>
                     <span>Live Draft</span>
                 </a>
                 <a href="draft-preview.html" class="nav-dropdown-item">
-                    <i class="fas fa-eye"></i>
                     <span>Draft Preview</span>
                 </a>
                 <a href="draft-picks.html" class="nav-dropdown-item">
-                    <i class="fas fa-shopping-cart"></i>
                     <span>Draft Picks</span>
                 </a>
             </div>
@@ -186,10 +163,10 @@
 
   <!-- Tab bar -->
   <div class="dash-tabs" id="dashTabBar">
-    <button class="dash-tab active" data-tab="0"><i class="fas fa-baseball-ball"></i>Roster</button>
-    <button class="dash-tab" data-tab="1"><i class="fas fa-gavel"></i>Auction</button>
-    <button class="dash-tab" data-tab="2"><i class="fas fa-exchange-alt"></i>Transactions</button>
-    <button class="dash-tab" data-tab="3"><i class="fas fa-star"></i>Watch List</button>
+    <button class="dash-tab active" data-tab="0">Roster</button>
+    <button class="dash-tab" data-tab="1">Auction</button>
+    <button class="dash-tab" data-tab="2">Transactions</button>
+    <button class="dash-tab" data-tab="3">Watch list</button>
   </div>
 
   <!-- Swipeable panels -->
@@ -206,17 +183,12 @@
       <!-- PANEL 1: AUCTION -->
       <div class="dash-panel" id="dashPanel1">
         <div class="auc-phase-banner phase-off" id="dashAucPhaseBanner">
-          <div class="auc-phase-icon"><i class="fas fa-clock"></i></div>
           <div class="auc-phase-content">
             <div class="auc-phase-title" id="dashAucPhaseTitle">Loading…</div>
             <div class="auc-phase-sub"   id="dashAucPhaseSub"></div>
           </div>
         </div>
-        <div class="dash-wb-row">
-          <div class="dash-wb-cell"><span class="dash-wb-label">Balance</span><span class="dash-wb-val purple" id="dashAucWBTotal">—</span></div>
-          <div class="dash-wb-cell"><span class="dash-wb-label">Committed</span><span class="dash-wb-val red" id="dashAucWBCommitted">—</span></div>
-          <div class="dash-wb-cell"><span class="dash-wb-label">Available</span><span class="dash-wb-val green" id="dashAucWBAvailable">—</span></div>
-        </div>
+        <div class="scoreboard dash-wb-board" role="group" aria-label="WizBucks for the auction"><span class="sb-col"><span class="sb-label">Balance</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="dashAucWBTotal">–</span></span></span></span><span class="sb-col"><span class="sb-label">Committed</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="dashAucWBCommitted">–</span></span></span></span><span class="sb-col"><span class="sb-label">Available</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="dashAucWBAvailable">–</span></span></span></span></div>
         <div>
           <div class="dash-section-hdr">Your bids this week</div>
           <div id="dashMyBids"><div class="dash-loading"><div class="spinner"></div><span>Loading…</span></div></div>
@@ -225,46 +197,46 @@
           <div class="dash-section-hdr">Active auction</div>
           <div id="dashAllBids"><div class="dash-loading"><div class="spinner"></div><span>Loading…</span></div></div>
         </div>
-        <a href="auction.html" class="dash-link-btn"><i class="fas fa-arrow-right"></i> Full Auction Portal</a>
+        <a href="auction.html" class="dash-link-btn">Open the auction portal</a>
       </div>
 
       <!-- PANEL 2: TRANSACTIONS (filtered to your team) -->
       <div class="dash-panel" id="dashPanel2">
         <div class="dash-txn-filter-bar" id="dashTxnFilters">
-          <button class="dash-txn-chip active" data-filter="my-team">My Team</button>
-          <button class="dash-txn-chip" data-filter="all">All League</button>
+          <button class="dash-txn-chip active" data-filter="my-team">My team</button>
+          <button class="dash-txn-chip" data-filter="all">All league</button>
         </div>
         <div id="dashTxnFeed">
           <div class="dash-loading"><div class="spinner"></div><span>Loading transactions…</span></div>
         </div>
-        <a href="transactions.html" class="dash-link-btn"><i class="fas fa-arrow-right"></i> All Transactions</a>
+        <a href="transactions.html" class="dash-link-btn">All transactions</a>
       </div>
 
       <!-- PANEL 3: WATCH LIST -->
       <div class="dash-panel" id="dashPanel3">
         <div class="dash-board-type-toggle" id="dashBoardTypeToggle">
-          <button class="dash-board-type-btn active" data-type="keeper">Keeper Draft</button>
-          <button class="dash-board-type-btn" data-type="prospect">Prospect Draft</button>
+          <button class="dash-board-type-btn active" data-type="keeper">Keeper draft</button>
+          <button class="dash-board-type-btn" data-type="prospect">Prospect draft</button>
         </div>
         <div class="dash-board-controls">
           <input type="text" class="dash-board-search" id="dashBoardSearch" placeholder="Search available players…">
-          <button class="dash-board-save-btn" id="dashBoardSaveBtn"><i class="fas fa-save"></i> Save</button>
+          <button class="dash-board-save-btn" id="dashBoardSaveBtn">Save</button>
         </div>
         <div class="dash-board-split">
           <div>
-            <div class="dash-board-col-hdr">My Watch List <span class="dash-board-count" id="dashBoardCount">0</span></div>
+            <div class="dash-board-col-hdr">My watch list <span class="slot slot-sm dash-board-count" id="dashBoardCount">0</span></div>
             <div class="dash-targets-list" id="dashBoardTargets">
-              <div class="dash-empty"><i class="fas fa-star"></i>Add players to track</div>
+              <div class="dash-empty">Add players from the list to track them.</div>
             </div>
           </div>
           <div>
-            <div class="dash-board-col-hdr">Available <span class="dash-board-count" id="dashAvailCount">0</span></div>
+            <div class="dash-board-col-hdr">Available <span class="dash-board-count dash-count-plain" id="dashAvailCount">0</span></div>
             <div class="dash-avail-list" id="dashBoardAvail">
               <div class="dash-empty"><div class="spinner"></div></div>
             </div>
           </div>
         </div>
-        <a href="draft-board.html" class="dash-link-btn"><i class="fas fa-arrow-right"></i> Full Draft Board</a>
+        <a href="draft-board.html" class="dash-link-btn">Open the full draft board</a>
       </div>
 
     </div><!-- /dash-panels -->
@@ -275,15 +247,15 @@
     <div class="dash-qa-section">
       <div class="dash-notes-section">
         <div class="dash-notes-header">
-          <span class="dash-notes-label"><i class="fas fa-sticky-note"></i> Manager Notes</span>
-          <span class="dash-notes-private"><i class="fas fa-eye-slash"></i> Private notes</span>
+          <span class="dash-notes-label">Manager notes</span>
+          <span class="dash-notes-private">Only you see these</span>
         </div>
         <textarea class="dash-notes-textarea" id="dashNotesTextarea"
           maxlength="500"
           placeholder="Private strategy notes — only stored locally on this device…"></textarea>
         <div class="dash-notes-footer">
           <span class="dash-notes-count" id="dashNotesCount">0/500</span>
-          <button class="dash-notes-save" id="dashNotesSaveBtn"><i class="fas fa-save"></i> Save</button>
+          <button class="dash-notes-save" id="dashNotesSaveBtn">Save notes</button>
         </div>
       </div>
     </div>
@@ -321,17 +293,17 @@
 </footer>
 
 <!-- Scripts -->
-<script src="js/main.js?v=20261211e"></script>
+<script src="js/main.js?v=20261212"></script>
 <script src="js/site-search.js?v=20261211c"></script>
 <script src="js/table-expand.js?v=20261211c"></script>
 <script src="js/auth.js?v=20261211c"></script>
 <script src="js/dashboard.js?v=20261211c"></script>
 <!-- Advanced lineup builder -->
-<script src="js/lineup-builder.js?v=20261211c"></script>
+<script src="js/lineup-builder.js?v=20261212"></script>
 <!-- Tab system -->
 <script src="js/home-manager.js?v=20261211e"></script>
 <script src="js/front-office.js?v=20261211e"></script>
-<script src="js/dashboard-tabs.js?v=20261211e"></script>
+<script src="js/dashboard-tabs.js?v=20261212"></script>
 <!-- Module bridge for transactions -->
 <script type="module">
   import { loadTransactionFeed, renderFeedHTML } from './js/transactions.js?v=20261211c';

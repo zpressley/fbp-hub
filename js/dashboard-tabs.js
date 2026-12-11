@@ -197,10 +197,10 @@
           window.LineupBuilder.wireEvents(preview, _team);
         }
       } else {
-        setHTML(preview, '<div class="dash-empty"><i class="fas fa-exclamation-circle"></i>Could not load roster</div>');
+        setHTML(preview, '<div class="dash-empty">The roster did not load. Reload the page.</div>');
       }
     } else {
-      setHTML(preview, '<div class="dash-empty"><i class="fas fa-exclamation-circle"></i>Roster builder not available</div>');
+      setHTML(preview, '<div class="dash-empty">The roster could not be drawn. Reload the page.</div>');
     }
     requestAnimationFrame(updatePanelHeight);
   }
@@ -246,7 +246,7 @@
 
     if (!myBids.length) {
       if (myBidsEl) myBidsEl.className = 'dash-bids-empty';
-      setHTML(myBidsEl, '<div class="dash-empty"><i class="fas fa-gavel"></i>No bids this week</div>');
+      setHTML(myBidsEl, '<div class="dash-empty">No bids this week. Bid on the auction portal.</div>');
     } else {
       setHTML(myBidsEl, myBids.map(b => {
         const typeCls = b.bid_type === 'OB' ? 'ob' : 'cb';
@@ -265,7 +265,7 @@
     )];
 
     if (phase === 'off_week' || !activeProspects.length) {
-      setHTML(allBidsEl, '<div class="dash-empty"><i class="fas fa-moon"></i>No active auction</div>');
+      setHTML(allBidsEl, '<div class="dash-empty">No auction is running this week.</div>');
     } else {
       setHTML(allBidsEl, activeProspects.map(pid => {
         const highest = bids
@@ -301,7 +301,7 @@
     }
 
     if (!window._dashLoadTxn) {
-      setHTML(feedEl, '<div class="dash-empty"><i class="fas fa-exclamation-circle"></i>Transactions unavailable</div>');
+      setHTML(feedEl, '<div class="dash-empty">Transactions unavailable</div>');
       return;
     }
 
@@ -312,7 +312,7 @@
       _txnEvents = await window._dashLoadTxn();
       renderTxnFeed();
     } catch (e) {
-      setHTML(feedEl, '<div class="dash-empty"><i class="fas fa-exclamation-circle"></i>Could not load transactions</div>');
+      setHTML(feedEl, '<div class="dash-empty">Could not load transactions</div>');
     }
     requestAnimationFrame(updatePanelHeight);
   }
@@ -433,14 +433,14 @@
 
     if (targetsEl) {
       if (!_board.length) {
-        setHTML(targetsEl, '<div class="dash-empty"><i class="fas fa-clipboard-list"></i>Add players to your board</div>');
+        setHTML(targetsEl, '<div class="dash-empty">Add players from the list to track them.</div>');
       } else {
         setHTML(targetsEl, _board.map(p => `
           <div class="dash-board-item" data-upid="${esc(p.upid)}">
             <span class="dash-board-rank">${p.rank}</span>
             <span class="dash-board-name">${playerLinkHTML(p)}</span>
             <span class="dash-board-pos">${esc(p.pos)}</span>
-            <button class="dash-avail-add dash-board-remove" title="Remove" data-upid="${esc(p.upid)}">
+            <button class="dash-avail-add dash-board-remove" title="Remove" aria-label="Remove from watch list" data-upid="${esc(p.upid)}">
               <i class="fas fa-times"></i>
             </button>
           </div>
@@ -461,11 +461,11 @@
 
     if (availEl) {
       if (!displayed.length) {
-        setHTML(availEl, '<div class="dash-empty"><i class="fas fa-search"></i>No players found</div>');
+        setHTML(availEl, '<div class="dash-empty">No players found</div>');
       } else {
         setHTML(availEl, displayed.slice(0, 60).map(p => `
           <div class="dash-avail-item">
-            <button class="dash-avail-add" title="Add to board" data-upid="${esc(String(p.upid || ''))}">
+            <button class="dash-avail-add" title="Add to board" aria-label="Add to watch list" data-upid="${esc(String(p.upid || ''))}">
               <i class="fas fa-plus"></i>
             </button>
             <span class="dash-board-name">${playerLinkHTML(p)}</span>

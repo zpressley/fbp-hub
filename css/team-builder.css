@@ -363,3 +363,43 @@
   .tb-table tfoot td.tot-label { flex: 1 1 100%; }
   .empty-row td { flex: 1 1 100%; padding: 20px 0; }
 }
+
+/* ── Hub 3.1 design rules (DESIGN.md) ─────────────────────────────────────
+   The budget hangs on the scoreboard; what makes it up is a sentence under
+   it. The four seasons are a ruled table. Labels and buttons are sentence
+   case in the body face. */
+.budget-top { display: block; border-bottom: 0; }
+.tb-board.scoreboard { margin-top: 0; }
+.tb-board .slot { min-width: 2.6em; }
+.tb-board .slot.is-over { color: var(--lamp); box-shadow: inset 0 -2px 0 var(--lamp); }
+.tb-board-notes { margin: 8px 0 0; font-size: 0.9rem; color: var(--muted); }
+.tb-board-notes span { color: var(--ink); }
+.tb-board-notes .is-over { color: var(--bad-text, var(--text-accent)); font-weight: 700; }
+.app .budget-settings-btn { padding: 0; margin-top: 4px; min-height: 40px; font-family: var(--font-body); font-weight: 700; font-size: 0.95rem; letter-spacing: 0; text-transform: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.b-label, .bs-label, .meter-title, .ctrl-label, .tax-label {
+  font-family: var(--font-body); font-size: 0.9rem; letter-spacing: 0; text-transform: none; color: var(--muted);
+}
+.meter-title span:first-child { color: var(--ink); font-weight: 600; }
+.tax-none { color: var(--ok-text, var(--green)); }
+.tax-badge.hit { background: transparent; border-color: var(--ink); color: var(--ink); }
+.app .s-tab, .app .modal-tab {
+  font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; letter-spacing: 0; text-transform: none;
+  background: transparent; border-bottom: 3px solid transparent; min-height: 44px;
+}
+.app .s-tab.active, .app .modal-tab.active { background: transparent; color: var(--ink); border-bottom-color: var(--ink); font-weight: 700; }
+.season-tabs { border-bottom: 1px solid var(--rule) !important; }
+.app .btn-reset, .app .btn-add { font-family: var(--font-body); font-weight: 700; font-size: 0.95rem; letter-spacing: 0; text-transform: none; min-height: 44px; }
+.overview-cards { display: block; border: 0; margin: 14px 0 8px; }
+.ov-table { width: 100%; border-collapse: collapse; }
+.ov-table th, .ov-table td { padding: 8px 8px; text-align: left; }
+.ov-table .r { text-align: right; }
+.ov-table td { background: transparent; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.ov-row { cursor: pointer; }
+.ov-row:hover td { background: var(--hover); }
+.ov-row.active td { font-weight: 700; }
+.ov-row.active .ov-year { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.ov-tax.red { color: var(--bad-text, var(--text-accent)); }
+.ov-tax.green { color: var(--ok-text, var(--text-accent2)); }
+@media (max-width: 767px) {
+  .ov-table th, .ov-table td { padding: 8px 5px; font-size: .88rem; }
+}

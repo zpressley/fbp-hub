@@ -298,22 +298,18 @@ function renderQuerySummary(allResults) {
     
     container.innerHTML = `
         <div class="query-summary-stat total">
-            <i class="fas fa-list"></i>
-            <span>${total} queried</span>
+                        <span>${total} queried</span>
         </div>
         <div class="query-summary-stat matched">
-            <i class="fas fa-check"></i>
-            <span>${exact} exact</span>
+                        <span>${exact} exact</span>
         </div>
         ${fuzzy > 0 ? `
         <div class="query-summary-stat fuzzy">
-            <i class="fas fa-question-circle"></i>
-            <span>${fuzzy} fuzzy</span>
+                        <span>${fuzzy} fuzzy</span>
         </div>` : ''}
         ${unmatched > 0 ? `
         <div class="query-summary-stat unmatched">
-            <i class="fas fa-times"></i>
-            <span>${unmatched} not found</span>
+                        <span>${unmatched} not found</span>
         </div>` : ''}
     `;
 }
@@ -352,7 +348,7 @@ function renderQueryTable() {
             return `
                 <tr class="${rowClass}">
                     <td class="col-checkbox"></td>
-                    <td class="col-status"><span class="match-status none"><i class="fas fa-times"></i> None</span></td>
+                    <td class="col-status"><span class="match-status none">None</span></td>
                     <td class="col-input">${escapeHtml(r.input)}</td>
                     <td class="col-name">—</td>
                     <td class="col-upid">—</td>
@@ -373,8 +369,8 @@ function renderQueryTable() {
         
         // Matched row
         const statusBadge = r.matchType === 'exact'
-            ? '<span class="match-status exact"><i class="fas fa-check"></i> Exact</span>'
-            : `<span class="match-status fuzzy"><i class="fas fa-question"></i> ${Math.round(r.score * 100)}%</span>`;
+            ? '<span class="match-status exact">Exact</span>'
+            : `<span class="match-status fuzzy">${Math.round(r.score * 100)}%</span>`;
         
         const ownerBadge = p.manager 
             ? `<span class="owner-badge">${p.manager}</span>`
@@ -639,7 +635,7 @@ async function confirmBulkOwnerChange() {
     const confirmBtn = document.getElementById('confirmBulkOwnerBtn');
     if (confirmBtn) {
         confirmBtn.disabled = true;
-        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        confirmBtn.innerHTML = 'Processing...';
     }
     
     try {
@@ -684,7 +680,7 @@ async function confirmBulkOwnerChange() {
     } finally {
         if (confirmBtn) {
             confirmBtn.disabled = false;
-            confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Change';
+            confirmBtn.innerHTML = 'Confirm Change';
         }
     }
 }
