@@ -339,9 +339,10 @@ body .btn-primary:not([hidden]), body .btn-submit:not([hidden]), body .btn-buyin
     color: var(--on-band);
     border: 2px solid var(--band);
     border-radius: 0;
-    font-family: var(--font-label);
-    font-weight: 400;
-    letter-spacing: 0.04em;
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
     box-shadow: none;
     opacity: 1;
     cursor: pointer;
@@ -358,9 +359,10 @@ body .btn-secondary:not([hidden]), body .btn-outline:not([hidden]) {
     color: var(--ink);
     border: 2px solid var(--ink);
     border-radius: 0;
-    font-family: var(--font-label);
-    font-weight: 400;
-    letter-spacing: 0.04em;
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
     box-shadow: none;
     cursor: pointer;
 }
@@ -901,11 +903,11 @@ main h3.hm-h { font-family: var(--font-title); font-weight: 400; font-size: 1.35
 .hm-need-text strong { font-weight: 700; }
 .hm-need-text span { color: var(--muted); font-size: 0.9rem; }
 .hm-need.is-urgent .hm-need-text span { color: var(--text-accent); font-weight: 600; }
-.hm-need-cta { font-family: var(--font-label); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; background: var(--band); color: var(--on-band); padding: 8px 12px; white-space: nowrap; flex: none; }
+.hm-need-cta { font-family: var(--font-body); font-weight: 700; font-size: 0.92rem; letter-spacing: 0; text-transform: none; background: var(--band); color: var(--on-band); padding: 8px 12px; white-space: nowrap; flex: none; }
 .hm-clear { color: var(--muted); margin: 8px 0 0; padding: 10px 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); max-width: none; }
 .hm-roster { padding: 18px 0 4px; }
 .hm-roster-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.hm-link { font-family: var(--font-label); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-accent); white-space: nowrap; }
+.hm-link { font-family: var(--font-body); font-size: 0.92rem; letter-spacing: 0; text-transform: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .hm-roster-cols { display: grid; grid-template-columns: 1fr; gap: 18px; }
 @media (min-width: 860px) { .hm-roster-cols { grid-template-columns: 1fr 1fr; gap: 28px; } }
 .hm-roster-col { min-width: 0; }
