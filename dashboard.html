@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/dashboard-tabs.css?v=20261212">
   <!-- Advanced lineup builder with real stats -->
   <link rel="stylesheet" href="css/lineup-builder.css?v=20261212">
+  <link rel="stylesheet" href="css/league.css?v=20261212">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/hub31.css?v=20261212f">
     <script src="js/theme-boot.js?v=20261211c"></script>
@@ -144,6 +145,11 @@
 
 <!-- Dashboard -->
 <main class="container-generous" id="dashboardApp">
+
+  <!-- Roster over a limit: who to drop and by when (js/roster-legality.js) -->
+  <div id="rosterLegality"></div>
+  <!-- Preseason: carry last season's leftover WizBucks (js/season-rollover.js) -->
+  <div id="seasonRollover"></div>
 
   <!-- Team header (rendered by dashboard-tabs.js) -->
   <div class="dash-header hm-banner" id="dashHeader">
@@ -298,8 +304,11 @@
 <script src="js/table-expand.js?v=20261211c"></script>
 <script src="js/auth.js?v=20261212"></script>
 <script src="js/dashboard.js?v=20261211c"></script>
+<script src="js/league-api.js?v=20261212"></script>
+<script src="js/roster-legality.js?v=20261212"></script>
+<script src="js/season-rollover.js?v=20261212"></script>
 <!-- Advanced lineup builder -->
-<script src="js/lineup-builder.js?v=20261212"></script>
+<script src="js/lineup-builder.js?v=20261212m"></script>
 <!-- Tab system -->
 <script src="js/home-manager.js?v=20261212"></script>
 <script src="js/front-office.js?v=20261211e"></script>

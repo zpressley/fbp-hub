@@ -2,9 +2,35 @@
  * Season dates page - renders config/season_dates.json (synced into data/).
  */
 
+/**
+ * The dates the admins set in the admin portal's League Calendar. Shown above the
+ * season_dates.json list once the league database is switched on; hidden until then.
+ */
+async function renderLeagueCalendar() {
+    const card = document.getElementById('leagueCalendarCard');
+    if (!card || typeof LeagueAPI === 'undefined') return;
+    let data;
+    try {
+        data = await LeagueAPI.get('/calendar');
+    } catch (err) {
+        return;
+    }
+    const set = data.entries.filter(e => e.opens_at);
+    if (!set.length) return;
+    document.getElementById('leagueCalendarContainer').innerHTML = set.map(e => `
+        <div class="season-date-row">
+            <div class="season-date-name">${LeagueAPI.esc(e.label)}</div>
+            <div class="season-date-date">${LeagueAPI.esc(LeagueAPI.formatET(e.opens_at))} to ${LeagueAPI.esc(LeagueAPI.formatET(e.closes_at))}</div>
+        </div>
+    `).join('');
+    card.hidden = false;
+}
+
 async function initSeasonDatesPage() {
     const container = document.getElementById('seasonDatesContainer');
     if (!container) return;
+
+    renderLeagueCalendar();
 
     try {
         if (typeof loadJSON !== 'function') {

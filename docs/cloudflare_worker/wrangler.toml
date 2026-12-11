@@ -1,0 +1,15 @@
+# Deploys the fbp-auth Worker:  npx wrangler deploy   (run from this folder)
+# Needs CLOUDFLARE_API_TOKEN with the "Edit Cloudflare Workers" permissions.
+#
+# The Worker's five settings (BOT_API_URL, BOT_API_KEY, DISCORD_CLIENT_ID_ENV,
+# DISCORD_CLIENT_SECRET_ENV, REDIRECT_URI_ENV) are secrets set in Cloudflare. A deploy
+# does not touch secrets, and keep_vars stops it from removing anything else set there.
+name = "fbp-auth"
+main = "worker.js"
+account_id = "252a6293fd97c140883c2fdd9759ef85"
+compatibility_date = "2025-12-27"
+workers_dev = true
+keep_vars = true
+
+[observability]
+enabled = true

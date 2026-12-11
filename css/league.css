@@ -1,0 +1,399 @@
+/* 2027 league pages: rule-change banner, roster-legality notice, season rollover,
+   and the admin calendar and rules tabs. */
+
+.league-msg {
+    margin-top: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+    border-left: var(--border-width-thick) solid var(--success);
+    background-color: var(--row-bg);
+    color: var(--text-white);
+}
+
+.league-msg.error {
+    border-left-color: var(--primary-red);
+}
+
+.league-empty {
+    color: var(--text-gray);
+}
+
+/* Buttons and inputs for manager pages, which don't load the admin stylesheet. */
+.league-btn {
+    padding: var(--space-sm) var(--space-md);
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-yellow);
+    color: #1C1C1C;
+    font-family: var(--font-title);
+    font-size: var(--text-base);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.league-btn.danger {
+    background-color: var(--primary-red);
+    color: var(--text-white);
+}
+
+.league-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.league-input {
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--bg-page);
+    border: var(--border-width-thin) solid var(--text-gray);
+    border-radius: var(--radius-sm);
+    color: var(--text-white);
+    font-family: var(--font-mono);
+    font-size: var(--text-base);
+    width: 100%;
+}
+
+/* ---------------------------------------------------------- home banner */
+
+.rule-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    background-color: var(--bg-charcoal);
+    border: var(--border-width) solid var(--accent-yellow);
+    border-radius: var(--radius-md);
+}
+
+.rule-banner-icon {
+    color: var(--accent-yellow);
+    font-size: var(--text-xl);
+    line-height: 1.2;
+}
+
+.rule-banner-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.rule-banner-title {
+    font-family: var(--font-title);
+    font-size: var(--text-lg);
+    color: var(--text-white);
+}
+
+.rule-banner-title strong {
+    color: var(--accent-yellow);
+}
+
+.rule-banner-was,
+.rule-banner-meta {
+    color: var(--text-gray);
+    font-size: var(--text-sm);
+}
+
+.rule-banner-reason {
+    color: var(--text-white);
+    margin: var(--space-xs) 0;
+    overflow-wrap: anywhere;
+}
+
+.rule-banner-close {
+    background: none;
+    border: none;
+    color: var(--text-gray);
+    font-size: var(--text-xl);
+    line-height: 1;
+    cursor: pointer;
+    padding: var(--space-xs) var(--space-sm);
+}
+
+.rule-banner-close:hover {
+    color: var(--text-white);
+}
+
+/* --------------------------------------------------- roster legality */
+
+.roster-legal-card,
+.rollover-card {
+    margin-bottom: var(--space-lg);
+    padding: var(--space-lg);
+    background-color: var(--bg-charcoal);
+    border: var(--border-width) solid var(--accent-yellow);
+    border-radius: var(--radius-md);
+}
+
+.roster-legal-card.locked {
+    border-color: var(--primary-red);
+}
+
+#rosterLegality {
+    scroll-margin-top: 180px;   /* clear the sticky site header when an error scrolls it into view */
+}
+
+.roster-legal-title,
+.rollover-title {
+    font-family: var(--font-title);
+    font-size: var(--text-xl);
+    color: var(--accent-yellow);
+}
+
+.roster-legal-card.locked .roster-legal-title {
+    color: var(--primary-red);
+}
+
+.roster-legal-rule,
+.rollover-text {
+    color: var(--text-white);
+    margin: var(--space-sm) 0 var(--space-md);
+}
+
+.roster-legal-detail span,
+.roster-legal-pick {
+    color: var(--text-gray);
+}
+
+.roster-legal-pick {
+    margin-top: var(--space-sm);
+}
+
+.roster-legal-list {
+    list-style: none;
+    margin: var(--space-sm) 0 0;
+    padding: 0;
+}
+
+.roster-legal-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--row-bg);
+}
+
+.roster-legal-list li:nth-child(even) {
+    background-color: var(--row-alt-bg);
+}
+
+.roster-legal-name {
+    flex: 1;
+    color: var(--text-white);
+}
+
+.roster-legal-pos {
+    color: var(--text-gray);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+}
+
+/* ----------------------------------------------------------- rollover */
+
+.rollover-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-md);
+}
+
+.rollover-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    width: 120px;
+    color: var(--text-white);
+}
+
+.rollover-field small {
+    color: var(--text-gray);
+}
+
+.rollover-summary {
+    margin-top: var(--space-md);
+    color: var(--text-gray);
+}
+
+.rollover-summary.over {
+    color: var(--primary-red);
+}
+
+/* ------------------------------------------------- admin: calendar */
+
+.league-admin-section {
+    background-color: var(--bg-charcoal);
+    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+}
+
+.league-admin-section h3 {
+    font-family: var(--font-title);
+    font-weight: 700;
+    color: var(--text-white);
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-md);
+    letter-spacing: 1px;
+}
+
+.league-admin-section h4 {
+    font-family: var(--font-title);
+    color: var(--text-white);
+    font-size: var(--text-lg);
+    margin: var(--space-lg) 0 var(--space-sm);
+}
+
+.league-admin-note {
+    color: var(--text-gray);
+    margin-bottom: var(--space-lg);
+}
+
+.league-cal-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) 1fr 1fr auto;
+    gap: var(--space-md);
+    align-items: end;
+    padding: var(--space-md);
+    background-color: var(--row-bg);
+    border-bottom: var(--border-width-thin) solid var(--bg-page);
+}
+
+.league-cal-row label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    color: var(--text-gray);
+    font-size: var(--text-sm);
+}
+
+.league-cal-label {
+    font-family: var(--font-title);
+    font-size: var(--text-lg);
+    color: var(--text-white);
+}
+
+.league-cal-effect,
+.league-cal-setby {
+    color: var(--text-gray);
+    font-size: var(--text-sm);
+}
+
+.league-cal-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+/* ---------------------------------------------------- admin: rules */
+
+.league-proposal {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    margin-bottom: var(--space-sm);
+    background-color: var(--row-bg);
+    border-left: var(--border-width-thick) solid var(--accent-yellow);
+}
+
+.league-proposal-what {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-white);
+}
+
+.league-proposal-reason {
+    overflow-wrap: anywhere;
+}
+
+.league-proposal-meta,
+.league-proposal-note {
+    color: var(--text-gray);
+    font-size: var(--text-sm);
+}
+
+.league-proposal-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.league-rule-group {
+    margin-bottom: var(--space-md);
+    background-color: var(--row-bg);
+    border-radius: var(--radius-sm);
+}
+
+.league-rule-group summary {
+    padding: var(--space-md);
+    cursor: pointer;
+    font-family: var(--font-title);
+    font-size: var(--text-lg);
+    color: var(--text-white);
+}
+
+.league-rule-group summary span {
+    color: var(--text-gray);
+    font-size: var(--text-sm);
+}
+
+.league-rule {
+    padding: var(--space-sm) var(--space-md);
+    border-top: var(--border-width-thin) solid var(--bg-page);
+}
+
+.league-rule-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.league-rule-label {
+    flex: 1;
+    color: var(--text-white);
+}
+
+.league-rule-value {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--accent-yellow);
+}
+
+.league-rule-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-md);
+    padding: var(--space-md) 0 var(--space-sm);
+}
+
+.league-rule-form[hidden] {
+    display: none;
+}
+
+.league-rule-form label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    color: var(--text-gray);
+    font-size: var(--text-sm);
+}
+
+.league-rule-reason {
+    flex: 1;
+    min-width: 220px;
+}
+
+/* ------------------------------------------- public season calendar */
+
+.league-calendar-public {
+    margin-bottom: var(--space-lg);
+}
+
+@media (max-width: 760px) {
+    .league-cal-row {
+        grid-template-columns: 1fr;
+    }
+
+    .league-proposal,
+    .league-rule-line {
+        flex-wrap: wrap;
+    }
+}
