@@ -468,50 +468,33 @@ function displayOverview() {
 
         let html = '';
 
+        // The back of a baseball card: one stat line per season, column heads
+        // over figures, five across so it reads on a phone without scrolling.
+        const statLine = (title, cells) => `
+                <section class="card-line">
+                    <h4 class="card-line-title">${title}</h4>
+                    <dl class="card-line-grid">${cells.map(([k, v]) => `<div><dt>${k}</dt><dd>${v == null || v === '' ? '–' : v}</dd></div>`).join('')}</dl>
+                </section>`;
+
         if (latestBatting) {
-            html += `
-                <div class="info-card">
-                    <div class="info-row header-row">
-                        <span class="info-label">Batting (${latestSeason})</span>
-                    </div>
-                    <div class="info-row"><span class="info-label">R</span><span class="info-value">${latestBatting.runs ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">H</span><span class="info-value">${latestBatting.hits ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">HR</span><span class="info-value">${latestBatting.homeRuns ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">RBI</span><span class="info-value">${latestBatting.rbi ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">SB</span><span class="info-value">${latestBatting.stolenBases ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">BB</span><span class="info-value">${latestBatting.baseOnBalls ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">K</span><span class="info-value">${latestBatting.strikeOuts ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">TB</span><span class="info-value">${latestBatting.totalBases ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">AVG</span><span class="info-value">${formatRate(latestBatting.avg)}</span></div>
-                    <div class="info-row"><span class="info-label">OPS</span><span class="info-value">${formatRate(latestBatting.ops)}</span></div>
-                </div>
-            `;
+            const b = latestBatting;
+            html += statLine(`${latestSeason} batting`, [
+                ['R', b.runs], ['H', b.hits], ['HR', b.homeRuns], ['RBI', b.rbi], ['SB', b.stolenBases],
+                ['BB', b.baseOnBalls], ['K', b.strikeOuts], ['TB', b.totalBases], ['AVG', formatRate(b.avg)], ['OPS', formatRate(b.ops)],
+            ]);
         }
 
         if (latestPitching) {
             const p = latestPitching;
-            html += `
-                <div class="info-card">
-                    <div class="info-row header-row">
-                        <span class="info-label">Pitching (${latestSeason})</span>
-                    </div>
-                    <div class="info-row"><span class="info-label">PAPP</span><span class="info-value">${p.papp ?? p.games ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">ER</span><span class="info-value">${p.er ?? p.earnedRuns ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">HR</span><span class="info-value">${p.hrAllowed ?? p.homeRuns ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">K</span><span class="info-value">${p.strikeOuts ?? p.k ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">TB</span><span class="info-value">${p.totalBases ?? '-'}</span></div>
-                    <div class="info-row"><span class="info-label">ERA</span><span class="info-value">${formatRate(p.era)}</span></div>
-                    <div class="info-row"><span class="info-label">H/9</span><span class="info-value">${formatRate(p.h9 || p.hitsPer9)}</span></div>
-                    <div class="info-row"><span class="info-label">BB/9</span><span class="info-value">${formatRate(p.bb9 || p.walksPer9)}</span></div>
-                    <div class="info-row"><span class="info-label">K/9</span><span class="info-value">${formatRate(p.k9 || p.strikeoutsPer9)}</span></div>
-                    <div class="info-row"><span class="info-label">QS</span><span class="info-value">${p.qs ?? p.qualityStarts ?? '-'}</span></div>
-                </div>
-            `;
+            html += statLine(`${latestSeason} pitching`, [
+                ['APP', p.papp ?? p.games], ['ER', p.er ?? p.earnedRuns], ['HR', p.hrAllowed ?? p.homeRuns], ['K', p.strikeOuts ?? p.k], ['TB', p.totalBases],
+                ['ERA', formatRate(p.era)], ['H/9', formatRate(p.h9 || p.hitsPer9)], ['BB/9', formatRate(p.bb9 || p.walksPer9)], ['K/9', formatRate(p.k9 || p.strikeoutsPer9)], ['QS', p.qs ?? p.qualityStarts],
+            ]);
         }
 
-        currentStatsContainer.innerHTML = html || '<div class="empty-state"><i class="fas fa-chart-line"></i><p>No stats available</p></div>';
+        currentStatsContainer.innerHTML = html || '<p class="card-line-empty">No major-league stats yet.</p>';
     } else {
-        currentStatsContainer.innerHTML = '<div class="empty-state"><i class="fas fa-chart-line"></i><p>No stats available</p></div>';
+        currentStatsContainer.innerHTML = '<p class="card-line-empty">No major-league stats yet.</p>';
     }
 
     // Contract details - only show Keeper Salary for MLB players (not Farm/prospects)

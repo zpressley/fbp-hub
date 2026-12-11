@@ -142,7 +142,7 @@
                 '</tr>';
         }).join('');
         return '<div class="hm-roster-col"><table class="hm-roster-table">' +
-            '<thead><tr><th>Pos</th><th>' + esc(title) + ' <span>' + players.length + '</span></th><th>MLB</th><th>Contract</th></tr></thead>' +
+            '<thead><tr><th>Pos</th><th>' + esc(title) + ' (' + players.length + ')</th><th>MLB</th><th>Contract</th></tr></thead>' +
             '<tbody>' + rows + '</tbody></table></div>';
     }
 
@@ -155,15 +155,16 @@
         // CRITICAL: WizBucks balance comes from the wallet (see CRITICAL_RULES.md)
         const wb = FBPHub.data.wizbucks ? FBPHub.data.wizbucks[team.name] : undefined;
 
-        const facts = [];
+        // The scoreboard: this week and the season as W-L-T plates, then the
+        // standing and the wallet. Keepers and prospects are counted below,
+        // where the roster is.
+        const board = [];
         if (row) {
-            facts.push(['Rank', '#' + row.rank]);
-            if (row.live_record) facts.push(['This week', row.live_record]);
-            facts.push(['Season', row.record]);
+            if (row.live_record) board.push({ label: 'This week', plates: recordPlates(row.live_record), keys: ['W', 'L', 'T'], href: 'standings.html' });
+            board.push({ label: 'Season', plates: recordPlates(row.record), keys: ['W', 'L', 'T'], href: 'standings.html' });
+            board.push({ label: 'Place', plates: [String(row.rank)], href: 'standings.html' });
         }
-        if (typeof wb === 'number') facts.push(['WizBucks', '$' + wb]);
-        facts.push(['Keepers', String(ctx.keepers.length)]);
-        facts.push(['Prospects', String(ctx.prospects.length)]);
+        if (typeof wb === 'number') board.push({ label: 'WizBucks', plates: ['$' + wb], href: 'wizbucks.html' });
 
         const needs = ctx.needs;
         const needsHtml = needs.length
@@ -179,13 +180,13 @@
         root.innerHTML =
             '<div class="hm-banner"' + (primary ? ' style="background:' + primary + ';color:' + onPrimary + '"' : '') + '>' +
                 '<div class="hm-banner-main">' +
-                    '<div class="hm-kicker">' + esc(team.abbreviation) + ' front office</div>' +
+                    (typeof teamLogoHTML === 'function' ? teamLogoHTML(team.abbreviation, 48) : '') +
                     '<h2 class="hm-team">' + esc(team.name) + '</h2>' +
                 '</div>' +
-                '<dl class="hm-facts">' + facts.map((f) => '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>').join('') + '</dl>' +
             '</div>' +
+            (board.length ? scoreboardHTML(board, { label: team.name + ' scoreboard', cls: 'sb-under' }) : '') +
             '<div class="hm-needs">' +
-                '<h3 class="hm-h">Needs you' + (needs.length ? ' <span class="hm-count">' + needs.length + '</span>' : '') + '</h3>' +
+                '<h3 class="hm-h">Needs you' + (needs.length ? ' ' + slotHTML(String(needs.length), 'slot-sm') : '') + '</h3>' +
                 needsHtml +
             '</div>' +
             '<div class="hm-roster">' +
@@ -195,7 +196,7 @@
                     ? '<div class="hm-roster-cols">' + rosterTable('Hitters', hitters) + rosterTable('Pitchers', pitchers) + '</div>'
                     : '<p class="hm-clear">No keepers on this roster yet.</p>') +
                 (ctx.prospects.length
-                    ? '<p class="hm-prospects"><a class="hm-link" href="dashboard.html">' + ctx.prospects.length + ' prospects in the system</a></p>'
+                    ? '<p class="hm-prospects"><a href="dashboard.html">' + ctx.prospects.length + ' prospects in the farm system</a></p>'
                     : '') +
             '</div>';
         root.hidden = false;

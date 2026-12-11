@@ -206,10 +206,9 @@
 
     function itemHTML(item) {
         const inner =
-            `<span class="fo-icon"><i class="fas ${esc(item.icon)}"></i></span>` +
             `<span class="fo-text"><span class="fo-name">${esc(item.label)}${item.tag ? ` <span class="fo-tag">${esc(item.tag)}</span>` : ''}</span>` +
             `<span class="fo-status">${esc(item.status)}</span></span>` +
-            (item.cta ? `<span class="fo-cta">${esc(item.cta)}</span>` : '<span class="fo-go" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>');
+            (item.cta ? `<span class="fo-cta">${esc(item.cta)}</span>` : '');
         const cls = 'fo-item' + (item.urgent ? ' is-urgent' : '');
         if (item.action) {
             return `<li><button type="button" class="${cls}" data-action="${esc(item.action)}">${inner}</button></li>`;

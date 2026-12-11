@@ -312,7 +312,7 @@
             .mu-cats td { font-size: .74rem; }
         }
     </style>
-    <link rel="stylesheet" href="css/hub31.css?v=20261211c">
+    <link rel="stylesheet" href="css/hub31.css?v=20261211f">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
@@ -400,7 +400,7 @@
 
     <main class="container">
         <div class="standings-header">
-            <h2><i class="fas fa-chart-line"></i> Standings</h2>
+            <h2>Standings</h2>
             <div class="standings-meta" id="standingsMeta">Loading…</div>
             <div class="standings-controls">
                 <div class="standings-view-toggle" id="viewToggle">
@@ -414,7 +414,7 @@
 
         <section class="matchups-section" id="matchupsSection" hidden>
             <div class="matchups-header">
-                <h3><i class="fas fa-trophy"></i> Matchups</h3>
+                <h3>Matchups</h3>
                 <div class="matchups-meta" id="matchupsMeta"></div>
             </div>
             <div class="matchups-brackets" id="matchupsBrackets"></div>
@@ -456,7 +456,7 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261211d"></script>
+    <script src="js/main.js?v=20261211e"></script>
     <script src="js/site-search.js?v=20261211c"></script>
     <script src="js/table-expand.js?v=20261211c"></script>
     <script src="js/heat-map.js?v=20261211c"></script>
@@ -811,11 +811,7 @@
                 <div class="mu-head">
                     ${muTeam(t1.team, r1?.live_record, '')}
                     <button class="mu-toggle" type="button" aria-expanded="${mine ? 'true' : 'false'}" aria-label="Category detail, ${esc(t1.team)} against ${esc(t2.team)}">
-                        <span class="mu-score">
-                            <span class="${s1 > s2 ? 'lead' : ''}">${s1}</span>
-                            <span class="mu-dash">–</span>
-                            <span class="${s2 > s1 ? 'lead' : ''}">${s2}</span>
-                        </span>
+                        <span class="mu-score" aria-label="${esc(t1.team)} ${s1}, ${esc(t2.team)} ${s2}">${slotHTML(s1, s1 > s2 ? 'is-lead' : 'is-trail')}${slotHTML(s2, s2 > s1 ? 'is-lead' : 'is-trail')}</span>
                         <i class="fas fa-chevron-down mu-caret" aria-hidden="true"></i>
                     </button>
                     ${muTeam(t2.team, r2?.live_record, ' right')}

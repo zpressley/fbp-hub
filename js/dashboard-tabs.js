@@ -732,11 +732,9 @@
     const abbr = _team?.abbreviation;
     const nameEl = document.getElementById('dashTeamName');
     const metaEl = document.getElementById('dashTeamMeta');
-    const recEl  = document.getElementById('dashMatchupRec');
     const vsEl   = document.getElementById('dashMatchupVs');
 
     if (nameEl) nameEl.textContent = _team?.name || _team?.abbreviation || '—';
-    if (metaEl) metaEl.textContent = `${abbr || ''} · FBP 2026`;
 
     // A manager's own space wears the team's colours: a flat banner in the
     // team's main colour, text picked for contrast, and the team mark.
@@ -751,29 +749,23 @@
 
     // CRITICAL: WizBucks balance comes from the wallet (see CRITICAL_RULES.md)
     const wallet = window.FBPHub?.data?.wizbucks;
-    const wbEl = document.getElementById('dashWbFact');
-    if (wbEl) wbEl.textContent = (wallet && typeof wallet[_team?.name] === 'number') ? `$${wallet[_team.name]}` : `$${getWBBalance(abbr)}`;
-
+    const wb = (wallet && typeof wallet[_team?.name] === 'number') ? wallet[_team.name] : getWBBalance(abbr);
+    const boardEl = document.getElementById('dashBoard');
+    const board = [];
     try {
       const standings = await fetchJ('standings.json');
-      if (standings?.standings) {
-        const entry = standings.standings.find(s => String(s.team).toUpperCase() === (abbr || '').toUpperCase());
-        if (entry) {
-          // This week's W-L-T and the season record, both labelled, both
-          // linking to the standings.
-          if (recEl) {
-            recEl.innerHTML = `<a href="standings.html">${esc(entry.live_record || '—')}</a>`;
-          }
-          const seasonEl = document.getElementById('dashSeasonRec');
-          if (seasonEl) {
-            seasonEl.innerHTML = `<a href="standings.html">${esc(entry.record || '—')}</a>`;
-          }
-          if (vsEl) {
-            vsEl.textContent = entry.opponent ? `This week vs ${entry.opponent} · ${entry.score}-${entry.opponent_score}` : '';
-          }
+      const entry = standings?.standings?.find(s => String(s.team).toUpperCase() === (abbr || '').toUpperCase());
+      if (entry) {
+        // This week's W-L-T and the season record, on the scoreboard.
+        if (entry.live_record) board.push({ label: 'This week', plates: recordPlates(entry.live_record), keys: ['W', 'L', 'T'], href: 'standings.html' });
+        board.push({ label: 'Season', plates: recordPlates(entry.record), keys: ['W', 'L', 'T'], href: 'standings.html' });
+        if (vsEl) {
+          vsEl.textContent = entry.opponent ? `This week vs ${entry.opponent} · ${entry.score}-${entry.opponent_score}` : '';
         }
       }
     } catch {}
+    board.push({ label: 'WizBucks', plates: ['$' + wb], href: 'wizbucks.html' });
+    if (boardEl && typeof scoreboardHTML === 'function') boardEl.innerHTML = scoreboardHTML(board, { label: (_team?.name || '') + ' scoreboard', cls: 'sb-under' });
   }
 
   // ── Utility ────────────────────────────────────────────────────

@@ -25,7 +25,7 @@
   <!-- Advanced lineup builder with real stats -->
   <link rel="stylesheet" href="css/lineup-builder.css?v=20261211c">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261211c">
+    <link rel="stylesheet" href="css/hub31.css?v=20261211f">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
@@ -172,17 +172,13 @@
   <div class="dash-header hm-banner" id="dashHeader">
     <span class="dash-team-mark" id="dashTeamMark"></span>
     <div class="dash-team-info hm-banner-main">
-      <div class="dash-kicker hm-kicker">Front Office</div>
       <h2 class="dash-team-name hm-team" id="dashTeamName">Loading…</h2>
-      <div class="dash-team-meta" id="dashTeamMeta">FBP Hub 3.1</div>
+      <div class="dash-team-meta" id="dashTeamMeta" hidden></div>
     </div>
-    <dl class="hm-facts dash-facts">
-      <div><dt>This week</dt><dd id="dashMatchupRec">—</dd></div>
-      <div><dt>Season</dt><dd id="dashSeasonRec">—</dd></div>
-      <div><dt>WizBucks</dt><dd id="dashWbFact">—</dd></div>
-    </dl>
     <div class="dash-matchup-vs" id="dashMatchupVs"></div>
   </div>
+
+  <div class="dash-board" id="dashBoard"></div>
 
   <!-- Front Office desk: every tool, ordered by the season calendar
        (rendered by js/front-office.js) -->
@@ -325,7 +321,7 @@
 </footer>
 
 <!-- Scripts -->
-<script src="js/main.js?v=20261211d"></script>
+<script src="js/main.js?v=20261211e"></script>
 <script src="js/site-search.js?v=20261211c"></script>
 <script src="js/table-expand.js?v=20261211c"></script>
 <script src="js/auth.js?v=20261211c"></script>
@@ -333,9 +329,9 @@
 <!-- Advanced lineup builder -->
 <script src="js/lineup-builder.js?v=20261211c"></script>
 <!-- Tab system -->
-<script src="js/home-manager.js?v=20261211c"></script>
-<script src="js/front-office.js?v=20261211c"></script>
-<script src="js/dashboard-tabs.js?v=20261211c"></script>
+<script src="js/home-manager.js?v=20261211e"></script>
+<script src="js/front-office.js?v=20261211e"></script>
+<script src="js/dashboard-tabs.js?v=20261211e"></script>
 <!-- Module bridge for transactions -->
 <script type="module">
   import { loadTransactionFeed, renderFeedHTML } from './js/transactions.js?v=20261211c';

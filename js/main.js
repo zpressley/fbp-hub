@@ -1449,6 +1449,34 @@ function teamLogoHTML(teamAbbr, size) {
 window.teamLogoHTML = teamLogoHTML;
 
 /**
+ * The league's signature: the hand-operated scoreboard. Numbers that matter
+ * (records, scores, WizBucks) hang in slots, one plate per figure.
+ *   slotHTML('165')                      -> one plate
+ *   scoreboardHTML([{label:'Season', plates:['165','234','21'], keys:['W','L','T']}, ...])
+ */
+function slotHTML(value, cls) {
+    return `<span class="slot${cls ? ' ' + cls : ''}">${fbpEscape(value == null || value === '' ? '–' : value)}</span>`;
+}
+function scoreboardHTML(cols, opts) {
+    const o = opts || {};
+    const body = cols.map((c) => {
+        const plates = (c.plates || []).map((v, i) =>
+            `<span class="sb-plate">${slotHTML(v)}${c.keys && c.keys[i] ? `<span class="sb-key">${fbpEscape(c.keys[i])}</span>` : ''}</span>`).join('');
+        const inner = `<span class="sb-label">${fbpEscape(c.label)}</span><span class="sb-plates">${plates}</span>`;
+        return c.href ? `<a class="sb-col" href="${fbpEscape(c.href)}">${inner}</a>` : `<span class="sb-col">${inner}</span>`;
+    }).join('');
+    return `<div class="scoreboard${o.cls ? ' ' + o.cls : ''}"${o.label ? ` role="group" aria-label="${fbpEscape(o.label)}"` : ''}>${body}</div>`;
+}
+/** "165-234-21" -> ['165','234','21'] */
+function recordPlates(rec) {
+    const parts = String(rec || '').split('-').map((x) => x.trim()).filter(Boolean);
+    return parts.length ? parts : ['–'];
+}
+window.slotHTML = slotHTML;
+window.scoreboardHTML = scoreboardHTML;
+window.recordPlates = recordPlates;
+
+/**
  * Get fallback team color when no custom colors are configured
  */
 function getTeamColor(teamAbbr) {

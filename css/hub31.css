@@ -1984,3 +1984,136 @@ body .draft-type-btn.active, body .team-count-btn.active { background: var(--ink
 body .contract-badge.tc { background-color: transparent; color: var(--ink); border: 1px solid var(--ink); }
 body .contract-badge.vc { background-color: var(--surface); color: var(--ink); border: 1px solid var(--rule); }
 body .contract-badge.fc { background-color: var(--band); color: var(--on-band); border: 1px solid var(--band); }
+
+/* === Scoreboard (the signature) ===
+   The hand-operated outfield board: a dark green panel, painted labels, and
+   numbers hung in slots, one plate per figure. Used for the numbers a manager
+   checks first (records, scores, WizBucks) and nowhere decorative. The board
+   is an object, so it keeps its own colours in every theme. */
+:root {
+  --board: #173B2C;        /* Grasshoppers forest, deepened for the panel */
+  --board-edge: #0E271C;
+  --plate: #0B1C14;
+  --chalk: #F3EFE2;
+  --chalk-dim: #BFC9BE;    /* 9.6:1 on --plate */
+  --lamp: #FEB200;         /* Mud Hens gold: the lit lamp, used sparingly */
+}
+.slot {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: .14em .32em .1em;
+  background: var(--plate);
+  color: var(--chalk);
+  font-family: 'Graduate', var(--font-label);
+  font-size: 1.15rem;
+  line-height: 1.15;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  border-radius: 2px;
+  /* the hinge across the middle of a hanging number plate */
+  background-image: linear-gradient(to bottom, transparent calc(50% - .5px), rgba(255,255,255,.07) calc(50% - .5px), rgba(255,255,255,.07) calc(50% + .5px), transparent calc(50% + .5px));
+  white-space: nowrap;
+}
+.slot-sm { font-size: .8rem; min-width: 1.6em; padding: .1em .28em; vertical-align: .15em; }
+.slot.is-trail { color: var(--chalk-dim); }
+.slot.is-lead { color: var(--chalk); box-shadow: inset 0 -2px 0 var(--lamp); }
+
+.scoreboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 14px;
+  padding: 10px 12px 12px;
+  background: var(--board);
+  color: var(--chalk);
+  border: 3px solid var(--board-edge);
+  border-radius: 2px;
+}
+.sb-col { display: flex; flex-direction: column; gap: 5px; color: var(--chalk); text-decoration: none; min-width: 0; }
+a.sb-col:hover .sb-label, a.sb-col:focus-visible .sb-label { text-decoration: underline; }
+a.sb-col:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+.sb-label { font-family: 'Graduate', var(--font-label); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--chalk); }
+.sb-plates { display: flex; gap: 4px; }
+.sb-plate { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sb-key { font-family: 'Graduate', var(--font-label); font-size: .66rem; color: var(--chalk-dim); line-height: 1; }
+@media (max-width: 420px) {
+  .scoreboard { gap: 10px 14px; padding: 9px 10px 11px; }
+  .slot { font-size: 1.02rem; }
+}
+
+/* Home and Front Office banners: the team's colour, its mark, its name, then
+   the board. No kicker line, no small-label/big-number fact row. */
+.hm-banner-main { display: flex; align-items: center; gap: 12px; }
+.hm-banner-main .team-mark { flex: none; }
+#dashHeader .dash-team-meta { font-family: var(--font-body); font-size: .9rem; letter-spacing: 0; text-transform: none; }
+.dash-board .scoreboard { margin-top: 12px; }
+.hm-h .slot-sm { margin-left: 4px; }
+.hm-prospects a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Front Office desk: a plain ruled list. Section names are headings in the
+   body face, not tracked capitals; no icon tiles, no arrows on every row. */
+.fo-icon, .fo-go { display: none !important; }
+.fo-heading {
+  font-family: var(--font-title) !important;
+  font-size: 1.15rem !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ink) !important;
+}
+.fo-closed > summary.fo-heading { font-size: 1.05rem !important; }
+.fo-name { font-family: var(--font-body) !important; font-weight: 700 !important; font-size: 1rem !important; letter-spacing: 0 !important; text-transform: none !important; }
+.fo-item { gap: 12px; }
+
+/* Matchups: scores hang on the board. */
+.mu-score { gap: 4px !important; }
+.mu-score .slot { font-size: 1.05rem; }
+
+/* Player page: plain-language labels over the contract facts, a card-back
+   stat line, and the research sites as ordinary links. */
+.stats-grid .stat-label {
+  font-family: var(--font-body) !important;
+  font-size: .82rem !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--muted) !important;
+}
+.card-line { margin: 0 0 18px; }
+.card-line-title { font-family: var(--font-body); font-weight: 700; font-size: .95rem; margin: 0 0 6px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.card-line-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-top: 3px solid var(--ink); }
+.card-line-grid > div { padding: 6px 4px 8px; border-bottom: 1px solid var(--rule); text-align: right; min-width: 0; }
+.card-line-grid dt { font-family: var(--font-label); font-size: .72rem; color: var(--muted); }
+.card-line-grid dd { margin: 2px 0 0; font-family: var(--font-body); font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+.card-line-empty { color: var(--muted); }
+body .ext-links, body .player-ext-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+body a.ext-link { flex: 0 0 auto !important; width: auto !important;
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0;
+  background: none !important; border: 0 !important; border-radius: 0 !important;
+  color: var(--ink) !important; font-family: var(--font-body) !important; font-size: .95rem !important;
+  letter-spacing: 0 !important; text-transform: none !important;
+  text-decoration: underline; text-underline-offset: 3px; box-shadow: none !important;
+}
+
+/* Headings name the page; the icon beside them said the same thing again. */
+main h1 > i[class*="fa-"], main h2 > i[class*="fa-"], main h3 > i[class*="fa-"],
+.page-header h1 > i[class*="fa-"], .page-header h2 > i[class*="fa-"],
+.nav-dropdown-menu .nav-dropdown-item > i[class*="fa-"] { display: none !important; }
+
+/* Numbers line up. */
+td, dd, .slot, .num, .stat-value { font-variant-numeric: tabular-nums; }
+/* The board hangs directly under the team banner, same width, no gap. */
+.scoreboard.sb-under { margin-top: 0; border-top: 0; }
+.hm-banner + .scoreboard.sb-under, #dashHeader + .dash-board .scoreboard { margin-top: 0; }
+.hm-banner-main .team-mark:not(.has-logo) { box-shadow: inset 0 0 0 2px currentColor; }
+
+/* Short instructions read as sentences, not tracked capitals. */
+.tx-hint, .heat-legend, .tx-pick-label {
+  font-family: var(--font-body) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-size: .82rem !important;
+}
+.matchups-header h3 { font-family: var(--font-title) !important; font-size: 1.35rem !important; letter-spacing: 0 !important; text-transform: none !important; }
+body .ext-links-row { display: flex !important; flex-wrap: wrap; gap: 0 18px; grid-template-columns: none !important; }
+#dashboardApp .dash-header { margin-bottom: 0 !important; }
+#dashboardApp .dash-board { margin-bottom: 18px; }
