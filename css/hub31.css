@@ -2549,3 +2549,7 @@ body .auc-lot-name { font-size: 1.18rem; }
     /* The home feed's names already use a 40px box of their own. */
     #activityFeed a.player-link::after { content: none; }
 }
+/* League notices and admin sub-headings: no stripe, no tracked capitals. */
+body .league-msg { border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink); padding: 10px 0; }
+body .league-msg.error { color: var(--bad-text, var(--text-accent)); font-weight: 600; }
+body .league-admin-section h4 { font-family: var(--font-title); font-size: 1.15rem; letter-spacing: 0; text-transform: none; border-bottom: 3px solid var(--ink); padding-bottom: 4px; }
