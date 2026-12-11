@@ -130,14 +130,6 @@ async function initKAPPage() {
         KAP_STATE.kapEndDate = new Date(KAP_STATE.seasonDates.kap_end_date + 'T23:59:59');
     }
     
-    // Check if already submitted
-    await checkSubmissionStatus();
-    
-    if (KAP_STATE.submitted) {
-        showSubmittedView();
-        return;
-    }
-    
     // Load KAP data
     await loadKAPData();
     
@@ -164,26 +156,6 @@ async function initKAPPage() {
     
     // Setup sticky bar
     setupStickyBar();
-}
-
-/**
- * Check if team already submitted
- */
-async function checkSubmissionStatus() {
-    try {
-        const response = await fetch('./data/kap_submissions.json');
-        if (response.ok) {
-            const submissions = await response.json();
-            const teamSubmission = submissions[KAP_STATE.team];
-            
-            if (teamSubmission) {
-                KAP_STATE.submitted = true;
-                KAP_STATE.submittedAt = teamSubmission.timestamp;
-            }
-        }
-    } catch (e) {
-        // No submissions file yet: nobody has submitted.
-    }
 }
 
 /**
