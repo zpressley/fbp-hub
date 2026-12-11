@@ -275,8 +275,15 @@ const THEME_WEBFONTS = {
     'Ultra': 'Ultra',
     'Acme': 'Acme',
     'Arvo': 'Arvo:wght@400;700',
-    'Roboto Slab': 'Roboto+Slab:wght@400;600;700'
+    'Roboto Slab': 'Roboto+Slab:wght@400;600;700',
+    // The Hub 3.0 faces, used only by the 2026 throwback and the retired
+    // palettes, so Pennant pages no longer download them.
+    'Montserrat': 'Montserrat:wght@900',
+    'Barlow Condensed': 'Barlow+Condensed:wght@400;600;700;800',
+    'Roboto Mono': 'Roboto+Mono:wght@400;700'
 };
+const LEGACY_FONT_HREF = 'https://fonts.googleapis.com/css2?family=' + THEME_WEBFONTS['Montserrat']
+    + '&family=' + THEME_WEBFONTS['Barlow Condensed'] + '&family=' + THEME_WEBFONTS['Roboto Mono'] + '&display=swap';
 const THEME_SCRIPT_FACES = ['Pacifico'];
 
 const THROWBACK_THEMES = [
@@ -528,10 +535,11 @@ function applyTheme(themeId) {
     Object.keys(attrs).forEach((name) => {
         if (attrs[name] == null) root.removeAttribute(name); else root.setAttribute(name, attrs[name]);
     });
-    loadThemeFonts(theme.fontHref || null);
+    const fontHref = theme.fontHref || (theme.fonts ? null : LEGACY_FONT_HREF);
+    loadThemeFonts(fontHref);
 
     FBPHub._currentTheme = resolvedId;
-    FBPHub._themeBoot = { id: resolvedId, vars, attrs, fontHref: theme.fontHref || null };
+    FBPHub._themeBoot = { id: resolvedId, vars, attrs, fontHref: fontHref };
     return resolvedId;
 }
 
