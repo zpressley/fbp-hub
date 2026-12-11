@@ -287,6 +287,12 @@ function displayAvailablePlayers() {
     const hideFilter = document.getElementById('hidePickedToggle')?.checked;
     const searchQuery = document.getElementById('availableSearch')?.value.toLowerCase() || '';
     const posFilter = document.getElementById('positionFilter')?.value || '';
+
+    // A finished draft has no picks left to make, so there is nobody to list.
+    if (BOARD_STATE.draftStatus === 'post') {
+        container.innerHTML = '<div class="empty-board"><p>This draft is finished, so there are no players left to pick.</p></div>';
+        return;
+    }
     
     let players = BOARD_STATE.availablePlayers.filter(p => p.available);
     
@@ -604,9 +610,11 @@ function setupDraftTypeToggle() {
             const type = btn.dataset.type;
             if (!type || type === BOARD_STATE.draftType) return;
             BOARD_STATE.draftType = type;
+            BOARD_STATE.draftStatus = 'pre'; // until this draft's status is checked below
             applyActive();
             await loadAvailablePlayers();
             displayAvailablePlayers();
+            updateDraftPhaseStatus();
         });
     });
 }
@@ -634,7 +642,7 @@ async function updateDraftPhaseStatus() {
 
     try {
         const url = new URL('/api/draft/active', apiBase);
-        url.searchParams.set('draft_type', 'prospect');
+        url.searchParams.set('draft_type', BOARD_STATE.draftType);
         const resp = await fetch(url.toString(), { cache: 'no-store' });
         if (!resp.ok) {
             statusEl.textContent = 'Pre-draft';
@@ -655,6 +663,9 @@ async function updateDraftPhaseStatus() {
                 label = 'Pre-draft';
         }
         statusEl.textContent = label;
+        const wasPost = BOARD_STATE.draftStatus === 'post';
+        BOARD_STATE.draftStatus = data.status === 'post_draft' ? 'post' : 'pre';
+        if (wasPost !== (BOARD_STATE.draftStatus === 'post')) displayAvailablePlayers();
     } catch (e) {
         statusEl.textContent = 'Pre-draft';
     }

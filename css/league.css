@@ -397,3 +397,13 @@
         flex-wrap: wrap;
     }
 }
+
+/* A form that is closed: same shape as a rule-change banner, said more firmly. */
+.league-closed {
+    margin-bottom: var(--space-lg);
+    border-color: var(--danger);
+}
+
+.league-closed .rule-banner-icon {
+    color: var(--danger);
+}

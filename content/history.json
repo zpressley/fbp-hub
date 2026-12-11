@@ -10,165 +10,179 @@
     },
     {
       "year": 2025,
-      "champion": null,
-      "runner_up": null,
-      "note": ""
+      "champion": "Whiz Kids",
+      "runner_up": "La Flama Blanca",
+      "note": "",
+      "champion_abbr": "WIZ"
     },
     {
       "year": 2024,
-      "champion": null,
-      "runner_up": null,
+      "champion": "not much of a donkey",
+      "runner_up": "Omens In The Outfield",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/league/moneyball_est2012/2024"
         }
-      ]
+      ],
+      "champion_abbr": "SAD"
     },
     {
       "year": 2023,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Country Fried Lamb",
+      "runner_up": "Playa Haters Ball",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/league/moneyball_est2012/2023"
         }
-      ]
+      ],
+      "champion_abbr": "CFL"
     },
     {
       "year": 2022,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Andromedans",
+      "runner_up": "Country Fried Lamb",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/2022/b1/46724?pspid=782201796&activity=league"
         }
-      ]
+      ],
+      "champion_abbr": "DRO"
     },
     {
       "year": 2021,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Angel Dust",
+      "runner_up": "Weekend Warriors",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/league/moneyball_est2012/2021"
         }
-      ]
+      ],
+      "champion_abbr": "TBB"
     },
     {
       "year": 2020,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Weekend Warriors",
+      "runner_up": "COVID & Dunn With",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://tinyurl.com/2020leaguepage"
         }
-      ]
+      ],
+      "champion_abbr": "WAR"
     },
     {
       "year": 2019,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Andromedans",
+      "runner_up": "Chipper’s Dippers",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/2019/b1/4517"
         }
-      ]
+      ],
+      "champion_abbr": "DRO"
     },
     {
       "year": 2018,
-      "champion": null,
-      "runner_up": null,
+      "champion": "The Ice Cream Man",
+      "runner_up": "Whiz Kids",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/2018/b1/70077"
         }
-      ]
+      ],
+      "champion_abbr": "WAR"
     },
     {
       "year": 2017,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Andromedans",
+      "runner_up": "Bryzzo's Hizzos",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/2017/b1/15081"
         }
-      ]
+      ],
+      "champion_abbr": "DRO"
     },
     {
       "year": 2016,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Jepordizers",
+      "runner_up": "Rizzo's Hizzos",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/2016/b1/9042"
         }
-      ]
+      ],
+      "champion_abbr": "JEP"
     },
     {
       "year": 2015,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Whiz Kids",
+      "runner_up": "Rizzo's Hizzos",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/2015/b1/25115"
         }
-      ]
+      ],
+      "champion_abbr": "WIZ"
     },
     {
       "year": 2014,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Whiz Kids",
+      "runner_up": "Dee's %|**€£s",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/2014/b1/49387"
         }
-      ]
+      ],
+      "champion_abbr": "WIZ"
     },
     {
       "year": 2013,
-      "champion": null,
-      "runner_up": null,
+      "champion": "Crush Davis & Co.",
+      "runner_up": "Panda Man 2.0",
       "note": "",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/2013/b1/35612"
         }
-      ]
+      ],
+      "champion_abbr": "WIZ"
     },
     {
       "year": 2012,
-      "champion": null,
-      "runner_up": null,
+      "champion": "The Ice Cream Man",
+      "runner_up": "The Boston Bombers",
       "note": "The first season.",
       "links": [
         {
           "label": "Yahoo League Page",
           "url": "https://baseball.fantasysports.yahoo.com/2012/b1/83712"
         }
-      ]
+      ],
+      "champion_abbr": "WAR"
     }
   ],
   "records": [],

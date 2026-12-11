@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
-    <link rel="stylesheet" href="css/styles.css?v=20261211031500">
+    <link rel="stylesheet" href="css/styles.css?v=20261211101330">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .standings-header {
@@ -483,15 +483,17 @@
         }
 
         // Load standings + manager/division data
-        let data, managersData;
+        let data, managersData, seasonDates;
         try {
-            const [sr, mr] = await Promise.all([
+            const [sr, mr, dr] = await Promise.all([
                 fetch(DATA + 'standings.json', { cache: 'no-store' }),
                 fetch('./config/managers.json', { cache: 'no-store' }),
+                fetch(DATA + 'season_dates.json', { cache: 'no-store' }),
             ]);
             data = sr.ok ? await sr.json() : null;
             managersData = mr.ok ? await mr.json() : null;
-        } catch { data = null; managersData = null; }
+            seasonDates = dr.ok ? await dr.json() : null;
+        } catch { data = null; managersData = null; seasonDates = null; }
 
         if (!data || !data.standings) {
             document.getElementById('standingsMeta').textContent = 'No standings data available.';
@@ -513,9 +515,12 @@
             TEAM_DIVISIONS[div].push(abbr);
         });
 
-        // Meta
-        document.getElementById('standingsMeta').textContent =
-            `Week ${data.week || '?'} · Updated ${data.date || '?'}`;
+        // Meta. The data job stamps today's date on the file every day, so
+        // once the playoffs have ended say the standings are final instead.
+        const seasonOver = !!(seasonDates?.playoffs_end && data.date && data.date > seasonDates.playoffs_end);
+        document.getElementById('standingsMeta').textContent = seasonOver
+            ? `Final ${seasonDates.season_year || ''} standings`.replace('  ', ' ')
+            : `Week ${data.week || '?'} · Updated ${data.date || '?'}`;
 
         // Get user team for highlighting
         let myTeam = null;

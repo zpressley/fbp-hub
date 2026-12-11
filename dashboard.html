@@ -11,17 +11,17 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#862633">
   <!-- Site-wide base -->
-  <link rel="stylesheet" href="css/styles.css?v=20261211031500">
+  <link rel="stylesheet" href="css/styles.css?v=20261211101330">
   <!-- Dashboard depth-chart styles (existing) -->
-  <link rel="stylesheet" href="css/dashboard.css?v=20261211031500">
+  <link rel="stylesheet" href="css/dashboard.css?v=20261211101330">
   <!-- Contract purchase modal (existing) -->
-  <link rel="stylesheet" href="css/contract-purchase.css?v=20261211031500">
+  <link rel="stylesheet" href="css/contract-purchase.css?v=20261211101330">
   <!-- Auction phase banner + bid cells (existing) -->
-  <link rel="stylesheet" href="css/auction.css?v=20261211031500">
+  <link rel="stylesheet" href="css/auction.css?v=20261211101330">
   <!-- Transaction feed cards (existing) -->
-  <link rel="stylesheet" href="css/transactions-feed.css?v=20261211031500">
+  <link rel="stylesheet" href="css/transactions-feed.css?v=20261211101330">
   <!-- Tab bar, panels, quick actions, notes -->
-  <link rel="stylesheet" href="css/dashboard-tabs.css?v=20261211031500">
+  <link rel="stylesheet" href="css/dashboard-tabs.css?v=20261211101330">
   <!-- Advanced lineup builder with real stats -->
   <link rel="stylesheet" href="css/lineup-builder.css?v=20261213">
   <link rel="stylesheet" href="css/league.css?v=20261211031500">
@@ -258,7 +258,7 @@
         </div>
         <textarea class="dash-notes-textarea" id="dashNotesTextarea"
           maxlength="500"
-          placeholder="Private strategy notes. They save to your manager account, with a copy kept on this device…"></textarea>
+          placeholder="Private strategy notes. Saved to your account, with a copy kept on this device."></textarea>
         <div class="dash-notes-footer">
           <span class="dash-notes-count" id="dashNotesCount">0/500</span>
           <button class="dash-notes-save" id="dashNotesSaveBtn">Save notes</button>
@@ -308,11 +308,11 @@
 <script src="js/roster-legality.js?v=20261211031500"></script>
 <script src="js/season-rollover.js?v=20261211031500"></script>
 <!-- Advanced lineup builder -->
-<script src="js/lineup-builder.js?v=20261211031500"></script>
+<script src="js/lineup-builder.js?v=20261211101330"></script>
 <!-- Tab system -->
-<script src="js/home-manager.js?v=20261211031500"></script>
-<script src="js/front-office.js?v=20261211031500"></script>
-<script src="js/dashboard-tabs.js?v=20261211031500"></script>
+<script src="js/home-manager.js?v=20261211101330"></script>
+<script src="js/front-office.js?v=20261211101330"></script>
+<script src="js/dashboard-tabs.js?v=20261211101330"></script>
 <!-- Module bridge for transactions -->
 <script type="module">
   import { loadTransactionFeed, renderFeedHTML } from './js/transactions.js?v=20261212e';
@@ -320,5 +320,6 @@
   window._dashRenderFeed = renderFeedHTML;
 </script>
 
+<script src="js/league-closed.js?v=20261211101330"></script>
 </body>
 </html>

@@ -61,7 +61,7 @@ async function initSeasonDatesPage() {
         const events = [
             { key: 'pad_open_date', label: 'PAD opens' },
             { key: 'pad_date', label: 'Prospect Assignment Day' },
-            { key: 'ppd_date', label: 'Prospect draft' },
+            { key: 'prospect_draft', label: 'Prospect draft' },
             { key: 'franchise_tag_date', label: 'Franchise tag deadline' },
             { key: 'trade_window_start', label: 'Trade window opens' },
             { key: 'trade_window_end', label: 'Trade window closes' },

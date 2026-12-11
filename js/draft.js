@@ -250,23 +250,21 @@ async function loadDraftConfig() {
         const el = document.getElementById('draftSchedule');
         if (!el) return;
 
-        // A date-only string ("2026-03-08") is a calendar date, not midnight
-        // UTC: read it as a local date so it does not slip back a day when
-        // printed in Eastern time (Draft Preview and the Season Calendar do
-        // the same). A full timestamp is printed in Eastern.
-        function fmt(raw) {
-            if (!raw) return 'TBD';
-            const s = String(raw);
-            const opts = { month: 'short', day: 'numeric', year: 'numeric' };
-            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
-                return new Date(s + 'T00:00:00').toLocaleDateString('en-US', opts);
-            }
-            const d = new Date(s);
-            if (isNaN(d)) return 'TBD';
-            return d.toLocaleDateString('en-US', { ...opts, timeZone: ET_TZ });
+        // A date with no time ("2026-03-08") names a calendar day. Read it at
+        // noon UTC so showing it in Eastern time cannot slip to the day before.
+        function parseDay(s) {
+            return new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + 'T12:00:00Z' : s);
         }
 
-        el.textContent = `Keeper Draft: ${fmt(cfg?.keeper?.scheduled_date)}  •  Prospect Draft: ${fmt(cfg?.prospect?.scheduled_date)}`;
+        const keeperDate = cfg?.keeper?.scheduled_date ? parseDay(cfg.keeper.scheduled_date) : null;
+        const prospectDate = cfg?.prospect?.scheduled_date ? parseDay(cfg.prospect.scheduled_date) : null;
+
+        function fmt(d) {
+            if (!d) return 'TBD';
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: ET_TZ });
+        }
+
+        el.textContent = `Keeper Draft: ${fmt(keeperDate)}  •  Prospect Draft: ${fmt(prospectDate)}`;
     } catch (e) {
         console.error('Error loading draft config', e);
     }
@@ -1543,6 +1541,13 @@ async function displayDraftPool() {
     const countEl = document.getElementById('draftPoolCount');
 
     if (!poolList || !countEl) return;
+
+    // A finished draft has no picks left to make, so there is no pool to show.
+    if (draft && draft.status === 'post_draft') {
+        countEl.textContent = '';
+        poolList.innerHTML = '<div class="empty-state">This draft is finished, so there are no players left to pick. See Recent picks or Full grid for the results.</div>';
+        return;
+    }
 
     if (!FBPHub?.data?.players) return;
 

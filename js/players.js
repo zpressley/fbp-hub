@@ -447,7 +447,7 @@ function displayPlayersList(players, container) {
             <div class="player-list-item" data-player-id="${player.upid || player.name}">
                 <div class="player-list-main">
                     ${playerLinkHTML(player, 'player-list-name')}
-                    <div class="player-list-meta">${fbpEscape(player.position || '??')} &middot; ${fbpEscape(player.team || 'FA')} &middot; ${player.player_type === 'MLB' ? 'Keeper' : 'Prospect'}</div>
+                    <div class="player-list-meta">${fbpEscape(player.position || '??')} &middot; ${fbpEscape(player.team || 'FA')} &middot; ${player.player_type === 'MLB' ? (player.FBP_Team ? 'Keeper' : 'Free agent') : 'Prospect'}</div>
                 </div>
                 <div class="player-list-badges">
                     ${contractBadgeHTML}
@@ -518,7 +518,7 @@ function openPlayerDetail(playerId) {
         <div class="player-detail-content">
             <dl class="detail-terms">
                 <div><dt>Contract</dt><dd>${fbpEscape(player.contract_type || 'None')}${player.years_simple ? ` <span class="detail-code">${fbpEscape(player.years_simple)}</span>` : ''}</dd></div>
-                <div><dt>Roster</dt><dd>${player.player_type === 'MLB' ? 'Keeper' : 'Prospect'}</dd></div>
+                <div><dt>Roster</dt><dd>${player.player_type === 'MLB' ? (player.FBP_Team ? 'Keeper' : 'Free agent') : 'Prospect'}</dd></div>
                 <div><dt>Owner</dt><dd>${player.FBP_Team && typeof teamLinkHTML === 'function' ? teamLinkHTML(String(player.FBP_Team).toUpperCase(), player.manager || player.FBP_Team) : fbpEscape(player.manager || 'Free agent')}</dd></div>
             </dl>
         </div>

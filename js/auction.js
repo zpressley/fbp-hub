@@ -572,8 +572,7 @@
     const bids = _state?.bids || [];
 
     if (_phase === 'off_week') {
-      // The phase banner above already says there is no auction this week.
-      wrapper.innerHTML = '';
+      wrapper.innerHTML = ''; // the banner above already says there is no auction this week
       return;
     }
 
