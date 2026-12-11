@@ -547,7 +547,6 @@ function displayProspects() {
     if (!PAD_STATE.myProspects || PAD_STATE.myProspects.length === 0) {
         container.innerHTML = `
             <div class="empty-message">
-                <i class="fas fa-inbox"></i>
                 <p>No prospects from 2025</p>
             </div>
         `;
@@ -566,12 +565,12 @@ function displayProspects() {
     container.innerHTML = sortedProspects.map(p => {
         const hasContract = p.contract_type !== null;
         const contractClass = p.contract_type ? p.contract_type.toLowerCase() : 'unassigned';
-        const contractLabel = p.contract_type || 'Unassigned';
+        const contractLabel = p.contract_type || 'No contract';
         const profileLink = window.createPlayerLink ? createPlayerLink(p) : '#';
         
         // 2026 transition: DC/PC/BC are FREE for legacy DC prospects
-        const dcLabel = p.legacy_dc ? 'DC (FREE)' : 'DC ($5)';
-        const pcLabel = p.legacy_dc ? 'PC (FREE)' : 'PC ($10)';
+        const dcLabel = p.legacy_dc ? 'DC, free' : 'DC $5';
+        const pcLabel = p.legacy_dc ? 'PC, free' : 'PC $10';
         const hasGlobalFreeBC = PAD_SEASON === 2026 && !PAD_STATE.freeBCUsed;
         // BC is free if:
         // - the prospect is a legacy DC (2026 transition), OR
@@ -581,11 +580,11 @@ function displayProspects() {
         const bcCost = isFreeBC ? 0 : 20;
         let bcLabel;
         if (bcCost === 0 && !p.legacy_dc && !p.free_bc_special && hasGlobalFreeBC) {
-            bcLabel = 'BC (FREE - 2026 First BC)';
+            bcLabel = 'BC, free';
         } else if (bcCost === 0) {
-            bcLabel = 'BC (FREE)';
+            bcLabel = 'BC, free';
         } else {
-            bcLabel = 'BC ($20)';
+            bcLabel = 'BC $20';
         }
         
         return `
@@ -611,35 +610,35 @@ function displayProspects() {
                         p.debuted
                             ? `
                                 <button class="btn-contract dc" disabled aria-disabled="true">
-                                    <i class="fas fa-ban"></i> Debuted \u2013 DC not available
+                                    Debuted \u2013 DC not available
                                 </button>
                                 <button class="btn-contract pc" onclick="assignContract('${p.upid}', 'PC')">
-                                    <i class="fas fa-star"></i> ${pcLabel}
+                                    ${pcLabel}
                                 </button>
                                 <button class="btn-contract bc" onclick="assignContract('${p.upid}', 'BC')">
-                                    <i class="fas fa-crown"></i> ${bcLabel}
+                                    ${bcLabel}
                                 </button>
                               `
                             : `
                                 <button class="btn-contract dc" onclick="assignContract('${p.upid}', 'DC')">
-                                    <i class="fas fa-user-plus"></i> ${dcLabel}
+                                    ${dcLabel}
                                 </button>
                                 <button class="btn-contract pc" onclick="assignContract('${p.upid}', 'PC')">
-                                    <i class="fas fa-star"></i> ${pcLabel}
+                                    ${pcLabel}
                                 </button>
                                 <button class="btn-contract bc" onclick="assignContract('${p.upid}', 'BC')">
-                                    <i class="fas fa-crown"></i> ${bcLabel}
+                                    ${bcLabel}
                                 </button>
                               `
                     ) : ''}
                     ${hasContract ? `
                         <button class="btn-remove-contract" onclick="removeContract('${p.upid}')">
-                            <i class="fas fa-times"></i> Remove
+                            Remove
                         </button>
                     ` : ''}
                     ${hasContract && p.contract_type === 'BC' && p.top_100_rank ? `
                         <div class="prospect-auto-note">
-                            <i class="fas fa-check-circle"></i> ${p.legacy_dc ? 'FREE BC UPGRADE' : 'BC ASSIGNED'} (Top 100 #${p.top_100_rank})
+                            ${p.legacy_dc ? 'Free BC upgrade' : 'BC assigned'} (Top 100 #${p.top_100_rank})
                         </div>
                     ` : ''}
                 </div>
@@ -679,7 +678,7 @@ function assignContract(upid, contractType) {
     const remaining = PAD_STATE.totalAvailable - calculateTotalSpend();
     
     if (remaining < cost) {
-        showToast(`Insufficient PAD balance ($${cost} required)`, 'error');
+        showToast(`Not enough PAD money left: this needs $${cost}.`, 'error');
         return;
     }
     
@@ -692,9 +691,9 @@ function assignContract(upid, contractType) {
     let costMsg = '';
     if (cost === 0) {
         if (prospect.legacy_dc) {
-            costMsg = ' (FREE - Legacy DC 2026 Transition)';
+            costMsg = ' (free: legacy DC, 2026 transition)';
         } else if (prospect.free_bc_special && contractType === 'BC') {
-            costMsg = ' (FREE - 2026 One-Time BC)';
+            costMsg = ' (free: first BC of 2026)';
         }
     } else {
         costMsg = ` ($${cost})`;
@@ -729,7 +728,7 @@ function upgradeContract(upid, targetContract) {
     const remaining = PAD_STATE.totalAvailable - calculateTotalSpend();
     
     if (remaining < cost) {
-        showToast(`Insufficient PAD balance ($${cost} required)`, 'error');
+        showToast(`Not enough PAD money left: this needs $${cost}.`, 'error');
         return;
     }
     
@@ -789,7 +788,7 @@ function adjustDCSlots(delta) {
     if (delta > 0) {
         const remaining = PAD_STATE.totalAvailable - calculateTotalSpend();
         if (remaining < 5) {
-            showToast('Insufficient PAD balance ($5 required)', 'error');
+            showToast('Not enough PAD money left: a DC slot needs $5.', 'error');
             return;
         }
     }
@@ -816,7 +815,7 @@ function addBCSlot() {
     const remaining = PAD_STATE.totalAvailable - calculateTotalSpend();
     
     if (remaining < 20) {
-        showToast('Insufficient PAD balance ($20 required)', 'error');
+        showToast('Not enough PAD money left: a BC slot needs $20.', 'error');
         return;
     }
     
@@ -866,13 +865,12 @@ function displayBCSlots() {
     container.innerHTML = PAD_STATE.bcSlots.map(slot => `
         <div class="bc-slot-item">
             <div class="bc-slot-label">
-                <i class="fas fa-star"></i>
                 BC Slot #${slot.number}
             </div>
             <div class="bc-slot-right">
                 <span class="bc-slot-cost">$20</span>
                 <button class="btn-remove-bc" onclick="removeBCSlot('${slot.id}')">
-                    <i class="fas fa-times"></i> Remove
+                    Remove
                 </button>
             </div>
         </div>

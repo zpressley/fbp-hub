@@ -12,12 +12,12 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
     <link rel="stylesheet" href="css/styles.css?v=20261211c">
-    <link rel="stylesheet" href="css/pad.css?v=20261211c">
+    <link rel="stylesheet" href="css/pad.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261212d">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212e">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
-<body>
+<body class="fbp-money">
     <nav class="mobile-nav">
         <div class="nav-container">
             <button class="nav-toggle" id="navToggle">
@@ -145,25 +145,14 @@
                 <p class="pad-note">2026 special: your first non-legacy BC contract is free.</p>
             </div>
 
-            <!-- Sticky WizBucks Bar -->
+            <!-- The board: PAD money and contracts, pinned while you work.
+                 Same markup as scoreboardHTML() in js/main.js; js/pad.js fills the plates. -->
             <div class="wizbucks-sticky-bar" id="wizBucksStickyBar">
-                <div class="wb-bar-grid">
-                    <div class="wb-bar-item">
-                        <span class="wb-bar-label">Spending</span>
-                        <span class="wb-bar-value spent" id="barCurrentSpend">$0</span>
-                    </div>
-                    <div class="wb-bar-item">
-                        <span class="wb-bar-label">Remaining</span>
-                        <span class="wb-bar-value remaining" id="barRemainingBalance">$165</span>
-                    </div>
-                    <div class="wb-bar-item">
-                        <span class="wb-bar-label">To KAP</span>
-                        <span class="wb-bar-value rollover" id="barRolloverToKAP">$30</span>
-                    </div>
-                    <div class="wb-bar-item">
-                        <span class="wb-bar-label">Contracts</span>
-                        <span class="wb-bar-value total" id="barContractsCount">0</span>
-                    </div>
+                <div class="scoreboard pad-board" role="group" aria-label="PAD scoreboard">
+                    <span class="sb-col"><span class="sb-label">Spending</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="barCurrentSpend">$0</span></span></span></span>
+                    <span class="sb-col"><span class="sb-label">Left</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="barRemainingBalance">$0</span></span></span></span>
+                    <span class="sb-col"><span class="sb-label">To KAP</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="barRolloverToKAP">$0</span></span></span></span>
+                    <span class="sb-col"><span class="sb-label">Contracts</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="barContractsCount">0</span></span></span></span>
                 </div>
             </div>
 
@@ -176,7 +165,7 @@
                 <div class="progress-line"></div>
                 <div class="progress-step" data-step="1">
                     <div class="step-circle">2</div>
-                    <div class="step-label">Draft Slots</div>
+                    <div class="step-label">Draft slots</div>
                 </div>
                 <div class="progress-line"></div>
                 <div class="progress-step" data-step="2">
@@ -186,23 +175,12 @@
             </div>
 
             <!-- Prospect Contract Status Summary -->
-            <div class="prospect-status-bar" id="prospectStatusBar">
-                <div class="prospect-status-item">
-                    <span class="prospect-status-label">Unassigned</span>
-                    <span class="prospect-status-value" id="statusUnassigned">0</span>
-                </div>
-                <div class="prospect-status-item">
-                    <span class="prospect-status-label">DC</span>
-                    <span class="prospect-status-value" id="statusDC">0</span>
-                </div>
-                <div class="prospect-status-item">
-                    <span class="prospect-status-label">PC</span>
-                    <span class="prospect-status-value" id="statusPC">0</span>
-                </div>
-                <div class="prospect-status-item">
-                    <span class="prospect-status-label">BC</span>
-                    <span class="prospect-status-value" id="statusBC">0</span>
-                </div>
+            <!-- Contract counts as one plain line -->
+            <div class="prospect-status-bar pad-count-line" id="prospectStatusBar">
+                <span><strong id="statusUnassigned">0</strong> without a contract</span>
+                <span><strong id="statusDC">0</strong> DC</span>
+                <span><strong id="statusPC">0</strong> PC</span>
+                <span><strong id="statusBC">0</strong> BC</span>
             </div>
 
             <!-- Step 1: Prospects -->
@@ -210,14 +188,14 @@
                 <div class="nav-buttons-top">
                     <div></div>
                     <button class="btn-primary" onclick="nextStep()">
-                        Next <i class="fas fa-arrow-right"></i>
+                        Next
                     </button>
                 </div>
                 <div id="prospectList"></div>
                 <div class="nav-buttons">
                     <div></div>
                     <button class="btn-primary" onclick="nextStep()">
-                        Next <i class="fas fa-arrow-right"></i>
+                        Next
                     </button>
                 </div>
             </div>
@@ -225,23 +203,22 @@
             <!-- Step 2: Draft Slots -->
             <div class="pad-step" id="step-1">
                 <div class="step-header">
-                    <h3>Draft Slot Allocation</h3>
-                    <p>Purchase slots to participate in Prospect Draft</p>
+                    <h3>Draft slots</h3>
+                    <p>Buy the slots you want to use in the prospect draft.</p>
                 </div>
 
                 <div class="nav-buttons-top">
-                    <button class="btn-secondary" onclick="prevStep()">
-                        <i class="fas fa-arrow-left"></i> Back
+                    <button class="btn-secondary" onclick="prevStep()"> Back
                     </button>
                     <button class="btn-primary" onclick="nextStep()">
-                        Next <i class="fas fa-arrow-right"></i>
+                        Next
                     </button>
                 </div>
 
                 <div class="slot-section">
                     <div class="slot-header">
-                        <h4>DC Slots <span class="slot-subtitle">(Rounds 3+)</span></h4>
-                        <p>$5 per slot • Maximum 15 slots</p>
+                        <h4>DC slots <span class="slot-subtitle">(rounds 3 and later)</span></h4>
+                        <p>$5 a slot, up to 15</p>
                     </div>
                     <div class="counter-controls">
                         <button class="counter-btn" type="button" onclick="adjustDCSlots(-1)" aria-label="One fewer DC slot">&minus;</button>
@@ -255,23 +232,21 @@
 
                 <div class="slot-section bc-section">
                     <div class="slot-header">
-                        <h4>BC Slots <span class="slot-subtitle">(Rounds 1-2 FYPD)</span></h4>
-                        <p>$20 per slot • For first-year player draft prospects</p>
+                        <h4>BC slots <span class="slot-subtitle">(rounds 1 and 2, first-year players)</span></h4>
+                        <p>$20 a slot</p>
                     </div>
                     <div class="bc-slots-list" id="bcSlotsList">
                         <div class="bc-slots-empty">No BC slots purchased yet</div>
                     </div>
-                    <button class="btn-primary btn-add-slot" onclick="addBCSlot()">
-                        <i class="fas fa-plus"></i> Add BC Slot ($20)
+                    <button class="btn-primary btn-add-slot" onclick="addBCSlot()"> Add a BC slot ($20)
                     </button>
                 </div>
 
                 <div class="nav-buttons">
-                    <button class="btn-secondary" onclick="prevStep()">
-                        <i class="fas fa-arrow-left"></i> Back
+                    <button class="btn-secondary" onclick="prevStep()"> Back
                     </button>
                     <button class="btn-primary" onclick="nextStep()">
-                        Next <i class="fas fa-arrow-right"></i>
+                        Next
                     </button>
                 </div>
             </div>
@@ -279,44 +254,35 @@
             <!-- Step 3: Summary -->
             <div class="pad-step" id="step-2">
                 <div class="step-header">
-                    <h3>Review & Submit</h3>
-                    <p>Review your allocations before submitting</p>
+                    <h3>Review and submit</h3>
+                    <p>Check every contract and slot. You can still go back.</p>
                 </div>
 
                 <div class="nav-buttons-top">
-                    <button class="btn-secondary" onclick="prevStep()">
-                        <i class="fas fa-arrow-left"></i> Back
+                    <button class="btn-secondary" onclick="prevStep()"> Back
                     </button>
-                    <button class="btn-submit" onclick="showConfirmation()">
-                        <i class="fas fa-paper-plane"></i> Submit PAD
+                    <button class="btn-submit" onclick="showConfirmation()"> Submit PAD
                     </button>
                 </div>
 
-                <div class="info-banner">
-                    <i class="fas fa-info-circle"></i>
-                    <div>
-                        <strong>Final Review</strong>
-                        <p>You can go back to make changes before submitting</p>
-                    </div>
-                </div>
 
                 <div class="summary-section">
-                    <h4><i class="fas fa-users"></i> Prospect Contracts</h4>
+                    <h4> Prospect contracts</h4>
                     <div id="summaryProspects"></div>
                 </div>
 
                 <div class="summary-section">
-                    <h4><i class="fas fa-list-ol"></i> Draft Slots</h4>
+                    <h4> Draft slots</h4>
                     <div id="summarySlots"></div>
                 </div>
 
                 <div class="summary-section">
-                    <h4><i class="fas fa-coins"></i> WizBucks Summary</h4>
+                    <h4> WizBucks</h4>
                     <table class="summary-table">
                         <tbody id="summaryWBTable"></tbody>
                         <tfoot>
                             <tr class="total-row">
-                                <td>Total Spend</td>
+                                <td>Total spend</td>
                                 <td id="summaryTotal">$0</td>
                             </tr>
                             <tr>
@@ -324,7 +290,7 @@
                                 <td id="summaryRemaining">$165</td>
                             </tr>
                             <tr class="rollover-row">
-                                <td>Rollover to KAP</td>
+                                <td>Rolls over to KAP</td>
                                 <td id="summaryRollover">$30</td>
                             </tr>
                         </tfoot>
@@ -332,11 +298,9 @@
                 </div>
 
                 <div class="nav-buttons">
-                    <button class="btn-secondary" onclick="prevStep()">
-                        <i class="fas fa-arrow-left"></i> Back
+                    <button class="btn-secondary" onclick="prevStep()"> Back
                     </button>
-                    <button class="btn-submit" onclick="showConfirmation()">
-                        <i class="fas fa-paper-plane"></i> Submit PAD
+                    <button class="btn-submit" onclick="showConfirmation()"> Submit PAD
                     </button>
                 </div>
             </div>
@@ -346,28 +310,26 @@
         <div id="submittedView" style="display: none;">
             <div class="page-header">
                 <h2>Prospect Allocation Day</h2>
-                <p class="page-subtitle">2026 PAD Submission</p>
+                <p class="page-subtitle">Your 2026 PAD is in</p>
             </div>
 
             <div class="submitted-banner">
                 <div class="submitted-icon">
-                    <i class="fas fa-check-circle"></i>
                 </div>
                 <div class="submitted-content">
-                    <h3>PAD Submitted</h3>
-                    <p>Your 2026 PAD has been successfully submitted and locked</p>
+                    <h3>PAD submitted</h3>
+                    <p>Your 2026 PAD is submitted and locked.</p>
                     <p class="submitted-date">Submitted: <span id="submittedDate"></span></p>
                 </div>
             </div>
 
             <div class="summary-section">
-                <h4><i class="fas fa-clipboard-check"></i> Your Allocations</h4>
+                <h4> Your contracts and slots</h4>
                 <div id="submittedSummary"></div>
             </div>
 
             <div class="pad-return">
-                <a href="index.html" class="btn-primary">
-                    <i class="fas fa-home"></i> Return to Home
+                <a href="index.html" class="btn-primary"> Back to Home
                 </a>
             </div>
         </div>
@@ -432,6 +394,6 @@
     <script src="js/site-search.js?v=20261212"></script>
     <script src="js/auth.js?v=20261212"></script>
     <script src="js/player-profile.js?v=20261212"></script>
-    <script src="js/pad.js?v=20261211c"></script>
+    <script src="js/pad.js?v=20261212"></script>
 </body>
 </html>

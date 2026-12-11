@@ -1557,3 +1557,62 @@ body .toast.error { background-color: var(--band); border-color: var(--band); co
     .confirmation-modal .confirmation-actions button { flex: 1 1 0; height: auto; }
     main .section-header { flex-direction: row; text-align: left; }
 }
+
+/* ---------- Hub 3.1: the scoreboard, and sentence case everywhere else ----------
+   The money a manager can spend and the offers they have out hang on the
+   board; the window and processing day read as a sentence. Graduate stays on
+   team tags and codes only. */
+main .trade-sticky-bar { padding: 0 0 10px; }
+main .trade-sticky-bar .scoreboard { margin-top: 0; }
+.trade-board .sb-col { min-height: 40px; }
+.trade-window-line { margin: 8px 0 0; font-family: var(--font-body); font-size: 0.9rem; color: var(--muted); }
+.trade-window-line span { color: var(--ink); font-weight: 700; }
+
+main .btn-view-inbox,
+main .team-count-btn,
+main .btn-add-asset,
+main .btn-remove-asset,
+main .trade-retry-btn,
+main .trade-card-actions .btn-danger,
+.modal .btn-full, .modal .btn-primary,
+.confirmation-modal .confirmation-actions button {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+main .trade-actions .btn-lg, main .section-header .btn-sm, main .trade-card-actions .btn-sm, main .trade-card-actions a.btn-sm { font-size: 0.92rem; text-transform: none; }
+main .btn-remove-asset { font-weight: 400; font-size: 0.85rem; }
+
+main .trade-section-title, main .trade-section-title.get, main .trade-section-title.give,
+main .trade-card-team h4,
+.trade-preview-section h5, .trade-preview-section.give h5, .trade-preview-section.get h5,
+.confirmation-modal .confirmation-warning strong,
+.modal .form-group label, .confirmation-modal .form-group label {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+}
+main .trade-section-title.get, main .trade-section-title.give { border-left: 0; }
+main .trade-card-status, main .trade-card-status.pending, main .trade-card-status.accepted, main .trade-card-status.rejected, main .trade-card-status.expired {
+    border: 0;
+    padding: 0;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    text-transform: capitalize;
+}
+
+/* Count plates beside the inbox and offers headings */
+main .inbox-count-badge, main .queue-count-badge { padding: 0 0 8px; font-family: var(--font-body); letter-spacing: 0; text-transform: none; }
+main .inbox-count-badge:empty, main .queue-count-badge:empty { display: none; }
+
+/* Review step: the board spans the preview, then each side's list */
+.trade-review-board { grid-column: 1 / -1; margin: 0 0 14px; }
+.trade-preview-grid .trade-review-board .sb-col { min-width: 0; }
+.trade-asset-wb, .wb-picker-info strong { font-variant-numeric: tabular-nums; }
+@media (min-width: 600px) { main .trade-board { width: fit-content; max-width: 100%; } }

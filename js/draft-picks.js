@@ -177,10 +177,22 @@ function displayKeeperDraft() {
         const lost = myPicks.length - live.length;
         const unpaid = live.filter(p => p.round <= 3 && !p.buyin_purchased).length;
         if (summary) {
-            summary.innerHTML = `<strong>${fbpEscape(currentUser)}</strong> holds ${live.length} pick${live.length === 1 ? '' : 's'}`
-                + (lost ? `, ${lost} lost to draft pick tax` : '')
-                + (unpaid ? `, ${unpaid} buy-in${unpaid === 1 ? '' : 's'} not paid` : '')
-                + '.';
+            // The numbers a manager checks first hang on the board: picks held,
+            // buy-ins still owed and the wallet they come out of.
+            const owed = live.filter(p => p.round <= 3 && !p.buyin_purchased)
+                .reduce((sum, p) => sum + (Number(p.buyin_cost) || BUY_IN_COSTS[p.round] || 0), 0);
+            // CRITICAL: the wallet is data/wizbucks.json (see CRITICAL_RULES.md).
+            const teamFullName = managersData?.teams?.[currentUser]?.full_name || managersData?.teams?.[currentUser]?.name || currentUser;
+            const wallet = FBPHub?.data?.wizbucks?.[teamFullName];
+            const board = [
+                { label: 'Picks', plates: [String(live.length)] },
+                { label: 'Buy-ins owed', plates: ['$' + owed], keys: [unpaid + ' unpaid'] },
+            ];
+            if (typeof wallet === 'number') board.push({ label: 'Wallet', plates: ['$' + wallet], href: 'wizbucks.html' });
+            const note = lost ? `<p class="dp-summary-note">${lost} pick${lost === 1 ? '' : 's'} lost to draft pick tax.</p>` : '';
+            summary.innerHTML = (typeof scoreboardHTML === 'function'
+                ? scoreboardHTML(board, { label: `${currentUser} draft picks`, cls: 'dp-board' })
+                : `<strong>${fbpEscape(currentUser)}</strong> holds ${live.length} pick${live.length === 1 ? '' : 's'}.`) + note;
         }
         if (myPicks.length === 0) {
             html = '<div class="empty-state"><p>You do not hold any keeper draft picks.</p></div>';
@@ -329,12 +341,12 @@ window.showBuyinModal = function(round, cost, team, pickNumber) {
             <p>Once paid, a Round ${round} buy-in can only be reversed by the commissioner.</p>
         </div>
         
-        <div class="modal-info">
-            <p><strong>Round ${round}, Pick ${pickNumber} Buy-In</strong></p>
-            <p>Cost: <strong>$${cost}</strong></p>
-            <p>Your WizBucks Wallet: <strong>$${walletBalance}</strong></p>
-            <p>Remaining After Purchase: <strong>$${walletBalance - cost}</strong></p>
-        </div>
+        <p class="dp-modal-pick"><strong>Round ${round}, pick ${pickNumber} buy-in</strong></p>
+        ${scoreboardHTML([
+            { label: 'Cost', plates: ['$' + cost] },
+            { label: 'Wallet', plates: ['$' + walletBalance] },
+            { label: 'After', plates: [(walletBalance - cost < 0 ? '\u2212$' : '$') + Math.abs(walletBalance - cost)] },
+        ], { label: 'Buy-in cost and wallet', cls: 'dp-board dp-modal-board' })}
         
         <p>This buy-in is required to trade picks in Round ${round}. The cost will be deducted from your WizBucks wallet.</p>
     `;
@@ -343,16 +355,16 @@ window.showBuyinModal = function(round, cost, team, pickNumber) {
     const confirmBtn = document.getElementById('confirmBuyinBtn');
     if (walletBalance < cost) {
         confirmBtn.disabled = true;
-        confirmBtn.innerHTML = '<i class="fas fa-times"></i> Insufficient Funds';
+        confirmBtn.textContent = 'Not enough WizBucks';
         modalBody.innerHTML += `
             <div class="modal-warning">
-                <strong>Insufficient WizBucks Balance</strong>
-                <p>You need $${cost} but only have $${walletBalance} available in your wallet.</p>
+                <strong>Not enough WizBucks</strong>
+                <p>This buy-in costs $${cost} and your wallet holds $${walletBalance}. Ask the commissioner about a trade or an adjustment.</p>
             </div>
         `;
     } else {
         confirmBtn.disabled = false;
-        confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Purchase';
+        confirmBtn.textContent = `Pay $${cost}`;
         confirmBtn.onclick = () => confirmBuyinPurchase(round, cost, team, pickNumber);
     }
     
@@ -376,7 +388,7 @@ async function confirmBuyinPurchase(round, cost, team, pickNumber = null) {
         
         // Show loading state (keep modal open)
         confirmBtn.disabled = true;
-        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        confirmBtn.textContent = 'Paying…';
         
         // Call backend API
         const session = (typeof authManager !== 'undefined' && authManager.getSession) ? authManager.getSession() : null;
@@ -426,9 +438,9 @@ async function confirmBuyinPurchase(round, cost, team, pickNumber = null) {
         closeBuyinModal();
         
         if (typeof showToast === 'function') {
-            showToast(`Round ${round} buy-in purchased successfully!`, 'success');
+            showToast(`Round ${round} buy-in paid: $${cost}`, 'success');
         } else {
-            alert(`Round ${round} buy-in purchased for $${cost}!`);
+            alert(`Round ${round} buy-in paid: $${cost}`);
         }
         
         // Reload data to reflect changes from backend
@@ -440,7 +452,7 @@ async function confirmBuyinPurchase(round, cost, team, pickNumber = null) {
         // Reset button so user can retry
         if (confirmBtn) {
             confirmBtn.disabled = false;
-            confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Purchase';
+            confirmBtn.textContent = `Pay $${cost}`;
         }
         alert(`Error: ${error.message}`);
     }
@@ -469,16 +481,16 @@ window.showRefundModal = function(round, currentOwner, pickNumber) {
     const modalBody = document.getElementById('refundModalBody');
     modalBody.innerHTML = `
         <div class="modal-info">
-            <p><strong>Refund Round ${round} Buy-In</strong></p>
+            <p><strong>Refund the round ${round} buy-in</strong></p>
             <p>Pick: <strong>${pickNumber}</strong></p>
-            <p>Original Owner (refunded): <strong>${refundTeam}</strong></p>
-            <p>Current Owner: <strong>${pick.current_owner}</strong></p>
-            <p>Refund Amount: <strong>$${cost}</strong></p>
+            <p>Original owner (refunded): <strong>${refundTeam}</strong></p>
+            <p>Current owner: <strong>${pick.current_owner}</strong></p>
+            <p>Refund amount: <strong>$${cost}</strong></p>
             ${pick.buyin_purchased_at ? `<p>Purchased: ${new Date(pick.buyin_purchased_at).toLocaleDateString()}</p>` : ''}
         </div>
         
         <div class="modal-warning">
-            <strong>Administrator Action</strong>
+            <strong>Commissioner action</strong>
             <p>This will reverse the buy-in purchase and restore $${cost} to ${refundTeam}'s WizBucks wallet.</p>
         </div>
     `;
@@ -506,7 +518,7 @@ async function confirmRefund(round, team, cost) {
         
         // Show loading state (keep modal open)
         confirmBtn.disabled = true;
-        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        confirmBtn.textContent = 'Paying…';
         
         // Call backend API
         const session = (typeof authManager !== 'undefined' && authManager.getSession) ? authManager.getSession() : null;
@@ -550,7 +562,7 @@ async function confirmRefund(round, team, cost) {
         // Reset button so user can retry
         if (confirmBtn) {
             confirmBtn.disabled = false;
-            confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Refund';
+            confirmBtn.textContent = 'Refund';
         }
         alert(`Error: ${error.message}`);
     }

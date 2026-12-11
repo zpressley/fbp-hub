@@ -6,7 +6,7 @@
 // ─── Import transactions feed ─────────────────────────────────────────────────
 // Loaded as ES module via <script type="module"> in index.html.
 // The initActivityFeed export handles the "RECENT LEAGUE ACTIVITY" section.
-import { loadTransactionFeed, renderFeedHTML } from './transactions.js?v=20261211c';
+import { loadTransactionFeed, renderFeedHTML } from './transactions.js?v=20261212e';
 
 /**
  * Initialize homepage

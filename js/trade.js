@@ -183,10 +183,10 @@ function populateTeamSelectors() {
   }).join('');
 
   const team2Select = document.getElementById('team2Select');
-  if (team2Select) team2Select.innerHTML = '<option value=\"\">Select Team...</option>' + options;
+  if (team2Select) team2Select.innerHTML = '<option value=\"\">Pick a team</option>' + options;
 
   const team3Select = document.getElementById('team3Select');
-  if (team3Select) team3Select.innerHTML = '<option value=\"\">Select Team...</option>' + options;
+  if (team3Select) team3Select.innerHTML = '<option value=\"\">Pick a team</option>' + options;
 }
 
 function setTeamSelectionDirect(teamKey, abbr) {
@@ -401,7 +401,7 @@ function displayTradeBuilder() {
     if (!list) continue;
 
     if (!abbr) {
-      list.innerHTML = '<div class="empty-trade-list">Select team first...</div>';
+      list.innerHTML = '<div class="empty-trade-list">Pick a team first.</div>';
       continue;
     }
 
@@ -410,7 +410,7 @@ function displayTradeBuilder() {
       .filter(({ t }) => t.to_team === abbr);
 
     if (items.length === 0) {
-      list.innerHTML = '<div class="empty-trade-list">Add players, picks, or WizBucks...</div>';
+      list.innerHTML = '<div class="empty-trade-list">Nothing yet. Add players or WizBucks.</div>';
       continue;
     }
 
@@ -518,7 +518,7 @@ function displayPlayerPickerResults(players = PLAYER_PICKER_ROSTER) {
   if (!container) return;
 
   if (!players.length) {
-    container.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><p>No players found</p></div>';
+    container.innerHTML = '<div class="empty-state"><p>No players found</p></div>';
     updatePlayerPickerAddButton();
     return;
   }
@@ -581,7 +581,7 @@ function updatePlayerPickerAddButton() {
 
   const count = PLAYER_PICKER_SELECTED.size;
   btn.disabled = count === 0;
-  btn.innerHTML = `<i class="fas fa-check"></i> Add Selected${count ? ` (${count})` : ''}`;
+  btn.textContent = `Add selected${count ? ` (${count})` : ''}`;
 }
 
 function confirmSelectedPlayers() {
@@ -763,7 +763,7 @@ function displayPickPickerResults(picks = PICK_PICKER_PICKS) {
   if (!container) return;
 
   if (!picks.length) {
-    container.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><p>No picks found</p></div>';
+    container.innerHTML = '<div class="empty-state"><p>No picks found</p></div>';
     updatePickPickerAddButton();
     return;
   }
@@ -836,7 +836,7 @@ function updatePickPickerAddButton() {
 
   const count = PICK_PICKER_SELECTED.size;
   btn.disabled = count === 0;
-  btn.innerHTML = `<i class="fas fa-check"></i> Add Selected${count ? ` (${count})` : ''}`;
+  btn.textContent = `Add selected${count ? ` (${count})` : ''}`;
 }
 
 function confirmSelectedPicks() {
@@ -1010,6 +1010,41 @@ function buildPreviewReceives() {
   return receives;
 }
 
+// ==============================
+// SCOREBOARD (presentation only)
+// ==============================
+
+/** A count in a small scoreboard plate (js/main.js slotHTML), with a spoken label. */
+function setCountPlate(id, value, spoken) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = typeof slotHTML === 'function' ? slotHTML(value, 'slot-sm') : value;
+  el.setAttribute('aria-label', spoken);
+}
+
+/**
+ * The review step's board: one column per team with what it takes in,
+ * players (and picks, when any are in the deal) and WizBucks.
+ * Reads the same transfers the payload is built from; changes nothing.
+ */
+function tradeBoardHTML(teams, transfers) {
+  if (typeof scoreboardHTML !== 'function' || !teams.length) return '';
+  const list = Array.isArray(transfers) ? transfers : [];
+  const hasPicks = list.some((t) => t && t.type === 'draft_pick');
+  const cols = teams.map((abbr) => {
+    const inbound = list.filter((t) => t && String(t.to_team || '').toUpperCase() === abbr);
+    const players = inbound.filter((t) => t.type === 'player').length;
+    const picks = inbound.filter((t) => t.type === 'draft_pick').length;
+    const wb = inbound.filter((t) => t.type === 'wizbucks').reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    const plates = [String(players)];
+    const keys = ['Players'];
+    if (hasPicks) { plates.push(String(picks)); keys.push('Picks'); }
+    plates.push('$' + wb); keys.push('WB');
+    return { label: abbr + ' gets', plates, keys };
+  });
+  return scoreboardHTML(cols, { label: 'What each team gets', cls: 'trade-review-board' });
+}
+
 function previewTrade() {
   const teams = activeTeamKeys().map((k) => teamKeyToAbbr(k)).filter(Boolean);
   const receives = buildPreviewReceives();
@@ -1020,7 +1055,7 @@ function previewTrade() {
       <div class="trade-preview-column">
         <h4>${abbr} - ${getTeamName(abbr)}</h4>
         <div class="trade-preview-section get">
-          <h5><i class="fas fa-arrow-left"></i> RECEIVE</h5>
+          <h5>Receives</h5>
           <ul>
             ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
           </ul>
@@ -1029,7 +1064,7 @@ function previewTrade() {
     `;
   }).join('');
 
-  document.getElementById('tradePreviewGrid').innerHTML = previewHTML;
+  document.getElementById('tradePreviewGrid').innerHTML = tradeBoardHTML(teams, TRADE_STATE.transfers) + previewHTML;
 
   const recipients = teams
     .filter((t) => t !== TRADE_STATE.userTeam.abbreviation)
@@ -1047,7 +1082,7 @@ function closePreview() {
 async function submitTrade() {
   const btn = document.getElementById('confirmSubmitBtn');
   btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+  btn.textContent = 'Offering…';
 
   let didSend = false;
 
@@ -1095,7 +1130,7 @@ async function submitTrade() {
     // for downstream UI updates).
     closePreview();
 
-    showToast('Trade sent. Check Discord for the approval thread.', 'success');
+    showToast('Trade offered. The approval thread is open in Discord.', 'success');
 
     resetTradeStateButKeepTeams();
     displayTradeBuilder();
@@ -1111,7 +1146,7 @@ async function submitTrade() {
     }
 
     btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send';
+    btn.textContent = 'Offer trade';
   }
 }
 
@@ -1132,8 +1167,8 @@ async function loadTradeQueue() {
     const trades = data.trades || [];
     displayTradeQueue(trades);
 
-    document.getElementById('sentTradesCount').textContent = `${trades.length}/12`;
-    document.getElementById('queueCountBadge').textContent = `${trades.length}/12`;
+    document.getElementById('sentTradesCount').textContent = String(trades.length);
+    setCountPlate('queueCountBadge', `${trades.length}/12`, `${trades.length} of 12 offers out`);
   } catch (e) {
     console.error('Error loading queue', e);
     document.getElementById('tradeQueueList').innerHTML = `
@@ -1151,8 +1186,7 @@ function displayTradeQueue(trades) {
   if (!trades.length) {
     container.innerHTML = `
       <div class="empty-state">
-        <i class="fas fa-paper-plane"></i>
-        <p>No active offers</p>
+        <p>No offers out. Build one above.</p>
       </div>
     `;
     return;
@@ -1170,7 +1204,7 @@ function displayTradeQueue(trades) {
             ${trade.trade_id} • ${trade.teams.join(' ↔ ')}
           </div>
           <div class="trade-card-meta">
-            <span><i class="fas fa-clock"></i> ${formatShortDate(trade.created_at)}</span>
+            <span>${formatShortDate(trade.created_at)}</span>
             <span class="trade-card-status ${trade.status}">${trade.status}</span>
           </div>
         </div>
@@ -1179,16 +1213,16 @@ function displayTradeQueue(trades) {
         </div>
         <div class="trade-card-footer">
           <span class="trade-expiry${daysLeft <= 3 ? ' is-soon' : ''}">
-            <i class="fas fa-hourglass-half"></i> Expires in ${daysLeft} days
+            Expires in ${daysLeft} days
           </span>
           <div class="trade-card-actions">
             ${threadUrl ? `
               <a href="${threadUrl}" target="_blank" class="btn-secondary btn-sm">
-                <i class="fab fa-discord"></i> View in Discord
+                View in Discord
               </a>
             ` : ''}
             <button class="btn-danger btn-sm" onclick="withdrawTrade('${trade.trade_id}')">
-              <i class="fas fa-trash"></i> Withdraw
+              Withdraw
             </button>
           </div>
         </div>
@@ -1251,7 +1285,7 @@ async function loadTradeInbox() {
     displayTradeInbox(trades);
 
     const count = trades.length;
-    document.getElementById('inboxCountBadge').textContent = `${count} offer${count !== 1 ? 's' : ''}`;
+    setCountPlate('inboxCountBadge', String(count), `${count} offer${count !== 1 ? 's' : ''} waiting`);
 
     if (count > 0) {
       document.getElementById('inboxCount').textContent = count;
@@ -1276,8 +1310,7 @@ function displayTradeInbox(trades) {
   if (!trades.length) {
     container.innerHTML = `
       <div class="empty-state">
-        <i class="fas fa-inbox"></i>
-        <p>No pending trade offers</p>
+        <p>No offers waiting for you.</p>
       </div>
     `;
     return;
@@ -1300,28 +1333,28 @@ function displayTradeInbox(trades) {
         <div class="trade-card-header">
           <div class="trade-card-title">From: ${fromTeam} - ${getTeamName(fromTeam)}</div>
           <div class="trade-card-meta">
-            <span><i class="fas fa-clock"></i> ${formatShortDate(trade.created_at)}</span>
+            <span>${formatShortDate(trade.created_at)}</span>
             <span class="trade-expiry${daysLeft <= 3 ? ' is-soon' : ''}">
-              <i class="fas fa-hourglass-half"></i> ${daysLeft}d left
+              ${daysLeft}d left
             </span>
           </div>
         </div>
         <div class="trade-card-body">
           <div class="trade-card-team">
-            <h4>You receive (preview):</h4>
+            <h4>You receive</h4>
             <ul>
               ${myReceives.length ? myReceives.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
             </ul>
           </div>
           <div class="trade-card-team">
-            <h4>You send (preview):</h4>
+            <h4>You send</h4>
             <ul>
               ${sendLines.length ? sendLines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
             </ul>
           </div>
         </div>
         <div class="trade-card-actions">
-          <button class="btn-secondary btn-sm" onclick="viewInboxTrade('${trade.trade_id}')"><i class="fas fa-eye"></i> Review</button>
+          <button class="btn-secondary btn-sm" onclick="viewInboxTrade('${trade.trade_id}')">Review</button>
         </div>
       </div>
     `;
@@ -1356,7 +1389,7 @@ async function viewInboxTrade(tradeId) {
         <div class="trade-preview-column">
           <h4>${abbr} - ${getTeamName(abbr)}</h4>
           <div class="trade-preview-section get">
-            <h5><i class="fas fa-arrow-left"></i> RECEIVE</h5>
+            <h5>Receives</h5>
             <ul>
               ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
             </ul>
@@ -1365,7 +1398,7 @@ async function viewInboxTrade(tradeId) {
       `;
     }).join('');
 
-    document.getElementById('inboxTradePreview').innerHTML = previewHTML;
+    document.getElementById('inboxTradePreview').innerHTML = tradeBoardHTML(teams.map((t) => String(t).toUpperCase()), data.transfers) + previewHTML;
     document.getElementById('inboxTradeModal').classList.add('active');
   } catch (e) {
     console.error('View inbox trade failed', e);
@@ -1397,13 +1430,13 @@ function acceptInboxTrade() {
 
   document.getElementById('acceptConfirmSummary').innerHTML = `
     <div class="trade-preview-section get">
-      <h5>You will receive:</h5>
+      <h5>You receive</h5>
       <ul>
         ${receiveLines.length ? receiveLines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
       </ul>
     </div>
     <div class="trade-preview-section give">
-      <h5>You will send:</h5>
+      <h5>You send</h5>
       <ul>
         ${sendLines.length ? sendLines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
       </ul>
@@ -1421,7 +1454,7 @@ function closeAcceptConfirm() {
 async function confirmAcceptTrade() {
   const btn = document.getElementById('confirmAcceptBtn');
   btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Accepting...';
+  btn.textContent = 'Accepting…';
 
   try {
     const session = authManager.getSession();
@@ -1447,7 +1480,7 @@ async function confirmAcceptTrade() {
     showToast(e.message || 'Failed to accept trade', 'error');
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-check"></i> Confirm Accept';
+    btn.textContent = 'Accept trade';
   }
 }
 
@@ -1474,7 +1507,7 @@ async function confirmRejectTrade() {
 
   const btn = document.getElementById('confirmRejectBtn');
   btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Rejecting...';
+  btn.textContent = 'Rejecting…';
 
   try {
     const session = authManager.getSession();
@@ -1500,7 +1533,7 @@ async function confirmRejectTrade() {
     showToast(e.message || 'Failed to reject trade', 'error');
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-ban"></i> Confirm Reject';
+    btn.textContent = 'Reject trade';
   }
 }
 
@@ -1535,7 +1568,6 @@ function displayTradeHistory(trades) {
   if (!trades.length) {
     container.innerHTML = `
       <div class="empty-state">
-        <i class="fas fa-history"></i>
         <p>No trade history</p>
       </div>
     `;
@@ -1548,7 +1580,7 @@ function displayTradeHistory(trades) {
         <div class="trade-card-header">
           <div class="trade-card-title">${trade.trade_id} • ${trade.teams.join(' ↔ ')}</div>
           <div class="trade-card-meta">
-            <span><i class="fas fa-calendar"></i> ${formatShortDate(trade.processed_at || trade.created_at)}</span>
+            <span>${formatShortDate(trade.processed_at || trade.created_at)}</span>
             <span class="trade-card-status ${trade.status}">${trade.status}</span>
           </div>
         </div>
@@ -1613,7 +1645,7 @@ async function loadTradeData() {
   document.getElementById('yourWB').textContent = `$${wb}`;
 
   // trade window (display-only; server enforces)
-  document.getElementById('tradeWindow').textContent = 'OPEN';
+  document.getElementById('tradeWindow').textContent = 'open';
 }
 
 async function initTradePage() {

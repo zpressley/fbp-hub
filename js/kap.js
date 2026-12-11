@@ -637,10 +637,10 @@ function updateKAPBudgetDisplay() {
     if (keepersEl) keepersEl.textContent = String(getSelectedKeeperSlots());
     
     if (taxBracket.rounds.length > 0) {
-        if (bracketEl) bracketEl.textContent = `$${taxBracket.min}-${taxBracket.max}`;
-        if (roundsEl) roundsEl.textContent = `Lose: ${taxBracket.rounds.join(', ')}`;
+        if (bracketEl) bracketEl.textContent = `$${taxBracket.min}–${taxBracket.max} bracket`;
+        if (roundsEl) roundsEl.textContent = `, lose rounds ${taxBracket.rounds.join(', ')}`;
     } else {
-        if (bracketEl) bracketEl.textContent = 'None';
+        if (bracketEl) bracketEl.textContent = 'none';
         if (roundsEl) roundsEl.textContent = '';
     }
 }
@@ -652,7 +652,7 @@ function displayKeepers() {
     const container = document.getElementById('keeperList');
     
     if (KAP_STATE.mlbPlayers.length === 0) {
-        container.innerHTML = '<div class="empty-message"><i class="fas fa-inbox"></i><p>No MLB players</p></div>';
+        container.innerHTML = '<div class="empty-message"><p>No MLB players</p></div>';
         return;
     }
     
@@ -738,7 +738,7 @@ function toggleKeeper(upid) {
         const currentSlots = getSelectedKeeperSlots();
         const slotsForPlayer = (typeof player.rosterSlots === 'number' && player.rosterSlots > 0) ? player.rosterSlots : 1;
         if (currentSlots + slotsForPlayer > 26) {
-            showToast('Maximum 26 keepers (roster slots) exceeded', 'error');
+            showToast('That makes more than 26 keepers. Drop one first.', 'error');
             return;
         }
         
@@ -772,7 +772,7 @@ function displayILTags() {
                 </div>
                 ${ilTag ? `
                     <button class="btn-secondary il-tag-control" onclick="removeILTag('${tier}')">
-                        <i class="fas fa-times"></i> Remove
+                        Remove
                     </button>
                 ` : `
                     <select class="filter-select il-tag-control" onchange="applyILTag('${tier}', this.value)">
@@ -832,7 +832,7 @@ function applyILTag(tier, upid) {
     displayILTags();
     saveDraft();
     
-    showToast(`IL Tag applied to ${player.name}`, 'success');
+    showToast(`IL tag applied to ${player.name}`, 'success');
 }
 
 /**
@@ -855,7 +855,7 @@ function removeILTag(tier) {
     displayILTags();
     saveDraft();
     
-    showToast('IL Tag removed', 'success');
+    showToast('IL tag removed', 'success');
 }
 
 /**
@@ -911,7 +911,7 @@ function displayRaT() {
                     </div>
                 </div>
                 <button class="btn-rat ${hasRaT ? 'applied' : ''}" onclick="toggleRaT('${p.upid}')">
-                    ${hasRaT ? '<i class="fas fa-check"></i> Applied' : '<i class="fas fa-arrow-down"></i> Apply ($75)'}
+                    ${hasRaT ? 'Applied' : 'Apply ($75)'}
                 </button>
             </div>
         `;
@@ -936,7 +936,7 @@ function toggleRaT(upid) {
         // Check budget
         const remaining = KAP_STATE.totalAvailable - calculateTotalSpend();
         if (remaining < 75) {
-            showToast('Insufficient KAP balance ($75 required)', 'error');
+            showToast('Not enough KAP money left: RaT needs $75.', 'error');
             return;
         }
         
@@ -1040,7 +1040,7 @@ async function loadDraftPicksSummary() {
         if (buyinRemovedPicks.length > 0) {
             html += `
                 <div class="picks-section removed">
-                    <h5><i class="fas fa-shopping-cart"></i> Excluded - Buy-In Not Purchased</h5>
+                    <h5>Out until the buy-in is paid</h5>
                     ${buyinRemovedPicks.map(pick => `
                         <div class="pick-summary-row removed">
                             <span class="pick-summary-label">R${pick.round} - P${pick.pick}</span>
@@ -1055,7 +1055,7 @@ async function loadDraftPicksSummary() {
         if (rosterRemovedPicks.length > 0) {
             html += `
                 <div class="picks-section removed">
-                    <h5><i class="fas fa-user-shield"></i> Filled by Keepers</h5>
+                    <h5>Filled by keepers</h5>
                     <p class="section-note">With ${keeperCount} keepers, you need ${picksNeeded} draft picks. ${rosterRemovedPicks.length} pick(s) filled by keepers from the bottom up.</p>
                     ${rosterRemovedPicks.map(pick => `
                         <div class="pick-summary-row removed">
@@ -1071,8 +1071,8 @@ async function loadDraftPicksSummary() {
         if (taxedRounds.length > 0) {
             html += `
                 <div class="picks-section taxed">
-                    <h5><i class="fas fa-exclamation-triangle"></i> Taxed Out - $${taxableSpend} Bracket</h5>
-                    <p class="section-note">Lose Rounds ${taxedRounds.join(', ')}</p>
+                    <h5>Taxed out at $${taxableSpend}</h5>
+                    <p class="section-note">You lose rounds ${taxedRounds.join(', ')}.</p>
                 </div>
             `;
         }
@@ -1081,15 +1081,15 @@ async function loadDraftPicksSummary() {
         const taxedCount = availablePicks.filter(p => taxedRounds.includes(p.round)).length;
         html += `
             <div class="picks-section final">
-                <h5><i class="fas fa-check-circle"></i> Your Draft Picks</h5>
+                <h5>Your draft picks</h5>
                 ${availablePicks.map(pick => {
                     const traded = pick.traded || (pick.current_owner !== pick.original_owner);
                     const isTaxed = taxedRounds.includes(pick.round);
                     const rowClass = isTaxed ? 'taxed' : 'final';
                     let status = '';
-                    if (traded && isTaxed) status = `from ${pick.original_owner} - TAXED`;
+                    if (traded && isTaxed) status = `from ${pick.original_owner}, taxed`;
                     else if (traded) status = `from ${pick.original_owner}`;
-                    else if (isTaxed) status = 'TAXED';
+                    else if (isTaxed) status = 'taxed';
                     return `
                         <div class="pick-summary-row ${rowClass}">
                             <span class="pick-summary-label">R${pick.round} - P${pick.pick}</span>
@@ -1102,7 +1102,7 @@ async function loadDraftPicksSummary() {
         
         html += `
             <div class="picks-summary-footer">
-                <strong>Total Picks:</strong> ${availablePicks.length} available${taxedCount > 0 ? ` (${taxedCount} taxed)` : ''}
+                <strong>Total picks:</strong> ${availablePicks.length} available${taxedCount > 0 ? ` (${taxedCount} taxed)` : ''}
             </div>
         `;
         
@@ -1163,7 +1163,7 @@ function updateSummary() {
         if (tag) {
             toolsHTML.push(`
                 <div class="summary-item">
-                    <strong>${tier} IL Tag:</strong> ${tag.name} (-$${tag.discount})
+                    <strong>${tier} IL tag:</strong> ${tag.name} (-$${tag.discount})
                 </div>
             `);
         }
@@ -1198,8 +1198,8 @@ function updateSummary() {
     const salaryCost = calculateKeeperSalaryCost();
     const buyInCost = (KAP_STATE.buyIns[1] ? 55 : 0) + (KAP_STATE.buyIns[2] ? 35 : 0) + (KAP_STATE.buyIns[3] ? 10 : 0);
     
-    if (salaryCost > 0) rows.push(`<tr><td>Keeper Salaries</td><td>$${salaryCost}</td></tr>`);
-    if (buyInCost > 0) rows.push(`<tr><td>Round Buy-Ins</td><td>$${buyInCost}</td></tr>`);
+    if (salaryCost > 0) rows.push(`<tr><td>Keeper salaries</td><td>$${salaryCost}</td></tr>`);
+    if (buyInCost > 0) rows.push(`<tr><td>Round buy-ins</td><td>$${buyInCost}</td></tr>`);
     
     tbody.innerHTML = rows.join('');
     
@@ -1258,7 +1258,7 @@ function validateKAP() {
     if (allMessages.length > 0) {
         warningsEl.classList.add('has-warnings');
         warningsEl.innerHTML = `
-            <h4><i class="fas fa-exclamation-triangle"></i> Validation Errors</h4>
+            <h4>Fix these before you submit</h4>
             <ul>${allMessages.map(w => `<li>• ${w}</li>`).join('')}</ul>
         `;
         submitBtn.disabled = true;
@@ -1335,7 +1335,7 @@ function showConfirmation() {
     if (draftPicksHTML) {
         summaryHTML += `
             <div class="confirmation-section">
-                <h4>Draft Picks</h4>
+                <h4>Draft picks</h4>
                 <div class="draft-picks-summary">${draftPicksHTML}</div>
             </div>
         `;
@@ -1590,16 +1590,16 @@ function showSubmittedView() {
         const summaryHTML = `
             <div class="summary-list">
                 <div class="summary-item">
-                    <strong>Keepers Selected:</strong> ${submission.keepers.length}
+                    <strong>Keepers:</strong> ${submission.keepers.length}
                 </div>
                 <div class="summary-item">
-                    <strong>Total Spend:</strong> $${submission.spending.total}
+                    <strong>Total spend:</strong> $${submission.spending.total}
                 </div>
                 <div class="summary-item">
-                    <strong>Draft Tax:</strong> ${submission.taxBracket.length > 0 ? `Rounds ${submission.taxBracket.join(', ')}` : 'None'}
+                    <strong>Draft pick tax:</strong> ${submission.taxBracket.length > 0 ? `Rounds ${submission.taxBracket.join(', ')}` : 'None'}
                 </div>
                 <div class="summary-item">
-                    <strong>Rollover to APA:</strong> $${submission.spending.rollover}
+                    <strong>Rolls over to APA:</strong> $${submission.spending.rollover}
                 </div>
             </div>
         `;

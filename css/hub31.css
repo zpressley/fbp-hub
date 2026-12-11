@@ -2404,3 +2404,21 @@ body #settingsContent #tcSave:disabled { opacity: 1; }
   .nav-xv::after { content: ""; position: absolute; inset: -8px -2px; }
   #userMenuToggle { min-height: 40px; }
 }
+/* === Rollout: money pages ===
+   WizBucks, Transactions, Draft Picks, Trade, Auction, PAD and KAP carry
+   body.fbp-money. On them, buttons and segmented controls read in the body
+   face, sentence case: Graduate (whose lower case is drawn as capitals) stays
+   on table heads, team tags, codes and the scoreboard's painted labels. */
+body.fbp-money .btn:not([hidden]),
+body.fbp-money .btn-primary:not([hidden]), body.fbp-money .btn-secondary:not([hidden]),
+body.fbp-money .btn-outline:not([hidden]), body.fbp-money .btn-submit:not([hidden]),
+body.fbp-money .btn-buyin:not([hidden]), body.fbp-money .btn-save:not([hidden]),
+body.fbp-money .view-toggle-btn, body.fbp-money .txn-filter-tab {
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+body.fbp-money .btn-primary > i[class*="fa-"], body.fbp-money .btn-secondary > i[class*="fa-"],
+body.fbp-money .btn-submit > i[class*="fa-"], body.fbp-money .btn-buyin > i[class*="fa-"],
+body.fbp-money .btn-outline > i[class*="fa-"] { display: none; }

@@ -12,12 +12,12 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#862633">
   <link rel="stylesheet" href="css/styles.css?v=20261211c">
-  <link rel="stylesheet" href="css/transactions-feed.css?v=20261211c">
+  <link rel="stylesheet" href="css/transactions-feed.css?v=20261212e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261212d">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212e">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
-<body>
+<body class="fbp-money">
 
 <!-- ── Top Navigation ───────────────────────────────────────────────────── -->
 <nav class="mobile-nav">
@@ -121,9 +121,9 @@
   <div class="page-header">
     <h2>Transactions</h2>
     <p class="page-subtitle">
-      Trades, WizBucks, contracts &amp; more
+      Trades, WizBucks, contracts and more
       &ensp;·&ensp;
-      <a href="player-log.html" class="txn-header-link">Full Player Log</a>
+      <a href="player-log.html" class="txn-header-link">Full player log</a>
     </p>
   </div>
 
@@ -205,7 +205,7 @@
 <script src="js/site-search.js?v=20261212"></script>
 <script src="js/auth.js?v=20261212"></script>
 <script type="module">
-  import { loadTransactionFeed, renderFeedHTML, countByType } from './js/transactions.js?v=20261211';
+  import { loadTransactionFeed, renderFeedHTML, countByType } from './js/transactions.js?v=20261212e';
 
   let allEvents = [];
   let activeFilter = 'all';

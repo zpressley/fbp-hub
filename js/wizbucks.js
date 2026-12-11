@@ -183,25 +183,28 @@ function displayBalances() {
         })
         .sort((a, b) => b.balance - a.balance);
     
-    // One cell per team, each a link to that team's page.
-    const cards = sorted.map(({ name, abbr, balance }) => {
-        // Count PCs for this team using abbreviation
+    // The twelve balances hang on the league scoreboard: one column per team,
+    // highest first, each a link to that team's page. The key under the plate
+    // is the team's purchased-contract count.
+    const cols = sorted.map(({ abbr, balance }) => {
         const pcCount = FBPHub.data.players.filter(p =>
             p.FBP_Team === abbr &&
             p.player_type === 'Farm' &&
             (p.years_simple?.includes('PC') || p.contract_type?.includes('Purchased'))
         ).length;
+        return { label: abbr, plates: ['$' + balance], keys: [pcCount + ' PC'], href: teamHref(abbr) };
+    });
 
-        return `
-            <a class="balance-card" data-team="${fbpEscape(abbr)}" href="${teamHref(abbr)}" title="${fbpEscape(name)}">
-                <div class="balance-team">${fbpEscape(abbr)}</div>
-                <div class="balance-amount">$${balance}</div>
-                <div class="balance-pc-count">${pcCount} ${pcCount === 1 ? 'PC' : 'PCs'}</div>
-            </a>
-        `;
-    }).join('');
+    grid.innerHTML = scoreboardHTML(cols, { label: 'WizBucks balance by team', cls: 'wb-board' });
 
-    grid.innerHTML = cards;
+    // Tag each column with its team so the team filter can mark it.
+    grid.querySelectorAll('.sb-col').forEach((el, i) => {
+        const t = sorted[i];
+        el.classList.add('balance-card');
+        el.dataset.team = t.abbr;
+        el.title = t.name;
+        el.setAttribute('aria-label', `${t.name}: $${t.balance}, ${cols[i].keys[0]}`);
+    });
 }
 
 /**
