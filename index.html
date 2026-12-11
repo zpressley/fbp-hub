@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="css/homepage.css?v=20261211c">
     <link rel="stylesheet" href="css/transactions-feed.css?v=20261211c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261211f">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
@@ -161,78 +161,35 @@
              Filled by js/home-manager.js; stays hidden for visitors. -->
         <section class="container-generous home-manager" id="homeManager" hidden></section>
 
-        <!-- Quick Navigation Tiles (Stats Integrated) -->
-        <section class="tiles-section">
-            <div class="tiles-container">
-                <div class="tiles-grid">
-                    <a href="players.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-search"></i>
-                        </div>
-                        <div class="tile-title">PLAYER DATABASE</div>
-                        <div class="tile-stat stat-number" id="totalPlayers">2,443</div>
-                        <div class="tile-label">Total Players</div>
-                    </a>
-                    
-                    <a href="rosters.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-baseball-ball"></i>
-                        </div>
-                        <div class="tile-title">TEAM ROSTERS</div>
-                        <div class="tile-stat stat-number">12</div>
-                        <div class="tile-label">FBP Teams</div>
-                    </a>
-                    
-                    <a href="wizbucks.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-coins"></i>
-                        </div>
-                        <div class="tile-title">WIZBUCKS LEDGER</div>
-                        <div class="tile-stat money-value" id="totalWizBucks">$730</div>
-                        <div class="tile-label">Total Currency</div>
-                    </a>
-                    
-                    <a href="kap.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-calculator"></i>
-                        </div>
-                        <div class="tile-title">SALARY CALCULATOR</div>
-                        <div class="tile-stat stat-number" id="totalProspects">$0</div>
-                        <div class="tile-label">Total Keeper WB</div>
-                    </a>
-                    
-                    <a href="standings.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-chart-line"></i>
-                        </div>
-                        <div class="tile-title">LIVE STANDINGS</div>
-                        <div class="tile-stat stat-number" id="liveRank">—</div>
-                        <div class="tile-label">Live Rank</div>
-                    </a>
-                    
-                    <a href="https://www.pantheonleagues.com/auction.html" class="tile-card" target="_blank" rel="noopener noreferrer">
-                        <div class="tile-icon">
-                            <i class="fas fa-gavel"></i>
-                        </div>
-                        <div class="tile-title">AUCTION</div>
-                        <div class="tile-stat money-value" id="auctionTotal">$0</div>
-                        <div class="tile-label">Active Bids</div>
-                    </a>
-                </div>
-            </div>
+        <!-- Visitors: one line on what this is and how in. Hidden once the
+             manager view is on (js/home-manager.js adds .home-manager-on). -->
+        <section class="container-generous home-guest">
+            <h2 class="home-guest-title">Fantasy Baseball Pantheon</h2>
+            <p class="home-guest-lede">Twelve managers, one dynasty league, every season since 2012. <a href="login.html">Log in with Discord</a> to see your team, your WizBucks and what needs you.</p>
         </section>
 
-        <!-- Off-Season Dates / Upcoming Deadline -->
-        <section class="container">
+        <!-- The league: a ruled index of the main rooms, each with its figure
+             in a sentence. IDs are filled by js/homepage.js. -->
+        <section class="container-generous home-league">
+            <h2 class="home-h">The league</h2>
+            <ul class="league-index">
+                <li><a href="players.html"><span class="li-name">Player database</span><span class="li-fact"><span class="num" id="totalPlayers">2,443</span> players, keepers and prospects</span></a></li>
+                <li><a href="rosters.html"><span class="li-name">Team rosters</span><span class="li-fact"><span class="num">12</span> teams, by position</span></a></li>
+                <li><a href="wizbucks.html"><span class="li-name">WizBucks ledger</span><span class="li-fact"><span class="num" id="totalWizBucks">$730</span> across the league</span></a></li>
+                <li><a href="kap.html"><span class="li-name">Salary calculator</span><span class="li-fact"><span class="num" id="totalProspects">$0</span> in keeper salaries</span></a></li>
+                <li><a href="standings.html"><span class="li-name">Live standings</span><span class="li-fact" id="liveRankFact">All twelve teams, live<span id="liveRank" hidden>—</span></span></a></li>
+                <li><a href="https://www.pantheonleagues.com/auction.html" target="_blank" rel="noopener noreferrer"><span class="li-name">Prospect auction</span><span class="li-fact"><span class="num" id="auctionTotal">$0</span> in high bids</span></a></li>
+            </ul>
+        </section>
+
+        <!-- Calendar: the next deadlines, or the off-season line -->
+        <section class="container-generous">
             <div class="deadline-banner" id="deadlineBanner">
-                <div class="deadline-icon">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
                 <div class="deadline-content">
-                    <div class="deadline-title" id="deadlineName">Loading...</div>
-                    <div class="deadline-date" id="deadlineDate">...</div>
+                    <h2 class="deadline-title home-h" id="deadlineName">Calendar</h2>
+                    <p class="deadline-date" id="deadlineDate">Loading…</p>
                     <ul class="deadline-list" id="deadlineList"></ul>
-                    <a href="season-dates.html" class="deadline-link">View full calendar →</a>
+                    <a href="season-dates.html" class="deadline-link">Full calendar</a>
                 </div>
             </div>
         </section>
@@ -243,16 +200,14 @@
         <!-- Recent Transactions Feed (PRIORITY #1) -->
         <section class="container-generous">
             <div class="section-header">
-                <h3><i class="fas fa-exchange-alt"></i> Around the league</h3>
-                <a href="transactions.html" class="view-all-link" id="activityViewAll">
-                    VIEW ALL TRANSACTIONS <i class="fas fa-arrow-right"></i>
-                </a>
+                <h3>Around the league</h3>
+                <a href="transactions.html" class="view-all-link" id="activityViewAll">All transactions</a>
             </div>
             
             <div class="activity-feed" id="activityFeed">
                 <div class="loading-message">
                     <div class="spinner"></div>
-                    <p>Loading recent activity...</p>
+                    <p>Loading recent moves…</p>
                 </div>
             </div>
         </section>
@@ -262,7 +217,6 @@
             <a class="hx-home-link" href="history.html">
                 <span class="hx-home-xv" aria-hidden="true">XV</span>
                 <span class="hx-home-text"><strong>Fifteen years of the Pantheon</strong><span>Every season since 2012, the record book and the archive.</span></span>
-                <i class="fas fa-arrow-right" aria-hidden="true"></i>
             </a>
         </section>
     </main>
@@ -298,10 +252,10 @@
 
     <!-- Scripts -->
     <script src="js/main.js?v=20261211e"></script>
-    <script src="js/site-search.js?v=20261211c"></script>
+    <script src="js/site-search.js?v=20261212"></script>
     <script src="js/auth.js?v=20261211c"></script>
     <script src="js/home-manager.js?v=20261211e"></script>
-    <script src="js/league-office.js?v=20261211c"></script>
-    <script type="module" src="js/homepage.js?v=20261211c"></script>
+    <script src="js/league-office.js?v=20261212"></script>
+    <script type="module" src="js/homepage.js?v=20261212"></script>
 </body>
 </html>

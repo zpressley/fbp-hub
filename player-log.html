@@ -12,9 +12,9 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
     <link rel="stylesheet" href="css/styles.css?v=20261211c">
-    <link rel="stylesheet" href="css/transactions.css?v=20261211c">
+    <link rel="stylesheet" href="css/transactions.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261211f">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
@@ -164,26 +164,26 @@
                 <div class="filter-group">
                     <label for="logSeasonFilter">Season</label>
                     <select id="logSeasonFilter" >
-                        <option value="">All</option>
+                        <option value="">Every season</option>
                     </select>
                 </div>
                 <div class="filter-group">
                     <label for="logOwnerFilter">Owner</label>
                     <select id="logOwnerFilter" >
-                        <option value="">All</option>
+                        <option value="">Every owner</option>
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label for="logTypeFilter">Update Type</label>
+                    <label for="logTypeFilter">Kind of move</label>
                     <select id="logTypeFilter" >
-                        <option value="">All</option>
+                        <option value="">Every kind</option>
                     </select>
                 </div>
             </div>
             <div class="filter-row single">
                 <div class="filter-group full-width">
-                    <label for="logSearch">Search (player, event, team)</label>
-                    <input id="logSearch" type="text"  placeholder="Start typing to search..." />
+                    <label for="logSearch">Search players, events and teams</label>
+                    <input id="logSearch" type="text"  placeholder="Name, team or event" />
                 </div>
             </div>
         </section>
@@ -195,21 +195,21 @@
             <div class="player-log-table-wrapper" id="playerLogTableWrapper">
                 <div class="loading-message" id="playerLogLoading">
                     <div class="spinner"></div>
-                    <p>Loading transaction history...</p>
+                    <p>Loading the log…</p>
                 </div>
                 <table class="player-log-table" id="playerLogTable" style="display: none;">
                     <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Player</th>
-                            <th>Owner</th>
-                            <th>Type</th>
-                            <th>MLB Team</th>
-                            <th>Pos</th>
-                            <th>Player Type</th>
-                            <th>Contract / Years</th>
-                            <th>UPID</th>
-                            <th>Event</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Player</th>
+                            <th scope="col">Event</th>
+                            <th scope="col">Owner</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">MLB</th>
+                            <th scope="col">Pos</th>
+                            <th scope="col">Roster</th>
+                            <th scope="col">Contract</th>
+                            <th scope="col">UPID</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -249,9 +249,9 @@
     </footer>
 
     <script src="js/main.js?v=20261211e"></script>
-    <script src="js/site-search.js?v=20261211c"></script>
+    <script src="js/site-search.js?v=20261212"></script>
     <script src="js/table-expand.js?v=20261211c"></script>
     <script src="js/auth.js?v=20261211c"></script>
-    <script src="js/player_log.js?v=20261211c"></script>
+    <script src="js/player_log.js?v=20261212"></script>
 </body>
 </html>

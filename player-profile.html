@@ -12,11 +12,11 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#862633">
     <link rel="stylesheet" href="css/styles.css?v=20261211c">
-    <link rel="stylesheet" href="css/player-profile.css?v=20261211c">
+    <link rel="stylesheet" href="css/player-profile.css?v=20261212">
     <link rel="stylesheet" href="css/player-links.css?v=20261211c">
     <link rel="stylesheet" href="css/contract-purchase.css?v=20261211c">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261211f">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
@@ -164,19 +164,16 @@
 
         <!-- Player Not Found -->
         <div class="player-not-found" id="playerNotFound" style="display: none;">
-            <i class="fas fa-user-slash"></i>
-            <h3>Player Not Found</h3>
-            <p>The requested player could not be found in the database.</p>
-            <a href="players.html" class="btn-primary">
-                <i class="fas fa-search"></i> Search Players
-            </a>
+            <h3>No such player</h3>
+            <p>That link does not match anyone in the player database. Search for him by name instead.</p>
+            <a href="players.html" class="btn-primary">Search players</a>
         </div>
 
         <!-- Player Profile -->
         <div id="playerProfile" style="display: none;">
             <!-- Banner: painted in the owning team's colour by js/player-profile.js -->
             <div class="player-header" id="playerHeader">
-                <a href="javascript:history.back()" class="btn-back"><span aria-hidden="true">&larr;</span> Back</a>
+                <a href="javascript:history.back()" class="btn-back">Back</a>
                 <div class="player-title-section">
                     <div class="player-photo-container">
                         <img id="playerPhoto" src="" alt="" class="player-photo">
@@ -190,14 +187,14 @@
                             <span id="playerAge">Age 24</span>
                         </div>
                         <div class="ownership-badge" id="ownershipBadge">
-                            <span class="owner-label">FBP team</span><span id="playerOwner">WIZ</span>
+                            <span class="owner-label">Owned by</span><span id="playerOwner">WIZ</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Headline facts -->
-            <div class="stats-grid">
+            <div class="stats-grid" hidden>
                 <div class="stat-card">
                     <div class="stat-label">Contract</div>
                     <div class="stat-value" id="playerContract">VC-2</div>
@@ -230,34 +227,25 @@
             </div>
 
             <!-- Tab Navigation -->
-            <div class="profile-tabs">
-                <button class="profile-tab active" data-tab="overview">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Overview</span>
-                </button>
-                <button class="profile-tab" data-tab="stats">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Stats</span>
-                </button>
-                <button class="profile-tab" data-tab="history">
-                    <i class="fas fa-history"></i>
-                    <span>History</span>
-                </button>
+            <div class="profile-tabs" role="tablist">
+                <button class="profile-tab active" data-tab="overview" type="button">Overview</button>
+                <button class="profile-tab" data-tab="stats" type="button">Stats</button>
+                <button class="profile-tab" data-tab="history" type="button">History</button>
             </div>
 
             <!-- Tab Content: Overview -->
             <div class="profile-tab-content active" id="overview-tab">
                 <div class="overview-grid">
+
+                    <!-- Contract Information -->
+                    <div class="overview-section">
+                        <h3>Contract</h3>
+                        <div id="contractDetails"></div>
+                    </div>
                     <!-- Current Season Stats -->
                     <div class="overview-section">
                         <h3>Stat line</h3>
                         <div id="currentSeasonStats"></div>
-                    </div>
-
-                    <!-- Contract Information -->
-                    <div class="overview-section">
-                        <h3>Contract Details</h3>
-                        <div id="contractDetails"></div>
                     </div>
 
                     <!-- Prospect Badges & Rankings (hidden by default, shown by JS if data exists) -->
@@ -267,7 +255,7 @@
 
                     <!-- Ownership Timeline -->
                     <div class="overview-section full-width">
-                        <h3>Ownership Timeline</h3>
+                        <h3>Owners</h3>
                         <div id="ownershipTimeline"></div>
                     </div>
                 </div>
@@ -276,12 +264,12 @@
             <!-- Tab Content: Stats -->
             <div class="profile-tab-content" id="stats-tab">
                 <div class="stats-section">
-                    <h3>Career Statistics</h3>
+                    <h3>Batting by season</h3>
                     <div id="careerStats"></div>
                 </div>
 
                 <div class="stats-section">
-                    <h3>Season-by-Season</h3>
+                    <h3>Pitching by season</h3>
                     <div id="seasonStats"></div>
                 </div>
             </div>
@@ -289,7 +277,7 @@
             <!-- Tab Content: History -->
             <div class="profile-tab-content" id="history-tab">
                 <div class="history-section">
-                    <h3>Player History</h3>
+                    <h3>Transactions</h3>
                     <div class="history-timeline" id="playerHistoryTimeline"></div>
                 </div>
             </div>
@@ -325,11 +313,11 @@
     </footer>
 
     <script src="js/main.js?v=20261211e"></script>
-    <script src="js/site-search.js?v=20261211c"></script>
+    <script src="js/site-search.js?v=20261212"></script>
     <script src="js/auth.js?v=20261211c"></script>
     <script src="js/player-links.js?v=20261211e"></script>
     <script src="js/manager-player-tools.js?v=20260829161541"></script>
     <script src="js/table-expand.js?v=20261211c"></script>
-    <script src="js/player-profile.js?v=20261211e"></script>
+    <script src="js/player-profile.js?v=20261212"></script>
 </body>
 </html>

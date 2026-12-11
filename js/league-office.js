@@ -50,10 +50,10 @@
             ? `<p class="lo-held">This statement is under embargo until ${esc(longDate(item.embargo_until))}. The League Office asks for your patience.</p>`
             : shown.filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
         const more = opts && opts.teaser && !held && paragraphs.length > 1
-            ? `<a class="lo-more" href="league-office.html#${esc(item.id)}">Read the full statement <i class="fas fa-arrow-right" aria-hidden="true"></i></a>`
+            ? `<a class="lo-more" href="league-office.html#${esc(item.id)}">Read the full statement</a>`
             : '';
         return `<article class="lo-item lo-${esc(item.type || 'statement')}${held ? ' is-held' : ''}" id="${esc(item.id)}">
-            <div class="lo-meta"><span class="lo-type">${held ? 'Under embargo' : esc(type)}</span><time datetime="${esc(item.date)}">${esc(longDate(item.date))}</time></div>
+            <p class="lo-meta"><span class="lo-type">${held ? 'Under embargo' : esc(type)}</span>, <time datetime="${esc(item.date)}">${esc(longDate(item.date))}</time></p>
             <h2 class="lo-title">${esc(item.title)}</h2>
             <div class="lo-body">${body}</div>
             ${more}
@@ -66,7 +66,7 @@
         const items = await load();
         const now = new Date();
         if (!items.length) {
-            root.innerHTML = '<p class="lo-empty">The League Office has issued no statements.</p>';
+            root.innerHTML = '<p class="lo-empty">The League Office has issued no statements. It will have no further comment at this time.</p>';
             return;
         }
         root.innerHTML = items.map((it) => itemHTML(it, now)).join('');
@@ -82,8 +82,8 @@
         if (!items.length) { root.hidden = true; return; }
         root.hidden = false;
         root.innerHTML =
-            '<div class="section-header"><h3><i class="fas fa-bullhorn"></i> From the League Office</h3>' +
-            '<a href="league-office.html" class="view-all-link">ALL STATEMENTS <i class="fas fa-arrow-right"></i></a></div>' +
+            '<div class="section-header"><h3>From the League Office</h3>' +
+            '<a href="league-office.html" class="view-all-link">All statements</a></div>' +
             itemHTML(items[0], new Date(), { teaser: true });
     }
 

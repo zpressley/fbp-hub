@@ -69,14 +69,14 @@ async function initPlayerLogPage() {
         if (loadingEl) loadingEl.style.display = 'none';
         if (tableEl) tableEl.style.display = '';
 
-        // Phone: keep date, player and owner; tap a row for the rest.
+        // Phone: keep date, player and the event; tap a row for the rest.
         if (window.FBPTableExpand) {
             window.FBPTableExpand.table({ selector: '#playerLogTable', keep: 3, pick: false });
         }
     } catch (err) {
         console.error('Failed to load player log data', err);
         if (loadingEl) {
-            loadingEl.innerHTML = '<p>Failed to load transaction history.</p>';
+            loadingEl.innerHTML = '<p>The log did not load. Refresh the page to try again.</p>';
         }
     }
 }
@@ -131,7 +131,7 @@ function buildPlayerLogFilters() {
         PLAYER_LOG_STATE.updateTypes.forEach(t => {
             const opt = document.createElement('option');
             opt.value = t;
-            opt.textContent = t;
+            opt.textContent = logTypeWords(t);
             typeSel.appendChild(opt);
         });
     }
@@ -195,6 +195,15 @@ function applyPlayerLogFilters() {
     renderPlayerLogTable();
 }
 
+// update_type is a pipeline code (kap_keeper, 2023_rosters); show it as
+// words. The filter's value stays the raw code.
+const LOG_ACRONYMS = { kap: 'KAP', pad: 'PAD', fypd: 'FYPD', wb: 'WB', mlb: 'MLB', fbp: 'FBP', pc: 'PC', bc: 'BC', dc: 'DC', tc: 'TC', vc: 'VC', fc: 'FC', il: 'IL', int: 'INT', rat: 'RaT', upid: 'UPID' };
+function logTypeWords(t) {
+    const words = String(t || '').replace(/[_-]+/g, ' ').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const out = words.map(w => LOG_ACRONYMS[w] || w).join(' ');
+    return out ? out.charAt(0).toUpperCase() + out.slice(1) : '';
+}
+
 function playerLogRowHTML(rec) {
     const esc = fbpEscape;
     const contractStatus = [
@@ -206,18 +215,19 @@ function playerLogRowHTML(rec) {
         : '';
     const owner = rec.owner ? teamLinkHTML(rec.owner) : '';
 
-    // Date, player and owner lead: they are the columns a phone keeps.
+    // Date, player and what happened lead: they are the columns a phone
+    // keeps. Owner and the rest open under a tapped row.
     return `<tr>
         <td class="log-date">${rec.timestamp ? esc(formatDate(rec.timestamp)) : ''}</td>
         <td class="log-player">${player}</td>
+        <td class="log-event">${esc(rec.event)}</td>
         <td class="log-owner">${owner}</td>
-        <td>${esc(rec.update_type)}</td>
-        <td>${esc(rec.team)}</td>
-        <td>${esc(rec.pos)}</td>
+        <td>${esc(logTypeWords(rec.update_type))}</td>
+        <td class="log-code">${esc(rec.team)}</td>
+        <td class="log-code">${esc(rec.pos)}</td>
         <td>${esc(rec.player_type)}</td>
         <td>${esc(contractStatus)}</td>
         <td class="log-upid">${esc(rec.upid)}</td>
-        <td class="log-event">${esc(rec.event)}</td>
     </tr>`;
 }
 

@@ -398,12 +398,8 @@ function displayPlayers() {
     if (playersToShow.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-search"></i>
-                <p>No players found matching your criteria</p>
-                <button class="btn-secondary" onclick="document.getElementById('clearFilters').click()">
-                    <i class="fas fa-redo"></i>
-                    CLEAR FILTERS
-                </button>
+                <p>Nobody matches that. Check the spelling, or clear the filters and search again.</p>
+                <button class="btn-secondary" type="button" onclick="document.getElementById('clearFilters').click()">Clear filters</button>
             </div>
         `;
         return;
@@ -504,59 +500,27 @@ function openPlayerDetail(playerId) {
     panel.innerHTML = `
         <div class="player-detail-header">
             <button type="button" class="detail-close-btn" onclick="closePlayerDetail()">
-                <span aria-hidden="true">&larr;</span> Close
+                Close
             </button>
             ${createPlayerAvatarHTML(player, 72, 'player-photo')}
             <div class="player-detail-name">${playerLinkHTML(player)}</div>
             <div class="player-detail-title">${fbpEscape(player.position || '??')} &middot; ${fbpEscape(player.team || 'Free Agent')}</div>
-            <div class="player-detail-badges">
-                ${player.years_simple ? createContractBadgeWithClass(player.years_simple) : ''}
-                ${player.FBP_Team ? createTeamBadge(player.FBP_Team) : ''}
-            </div>
             <div class="ext-links-row">
                 ${typeof window.PlayerLinks?.renderBadges === 'function' ? window.PlayerLinks.renderBadges(player) : ''}
             </div>
             <div class="player-detail-actions">
-                <a href="${profileLink}" class="btn btn-profile-accent">View Full Profile</a>
+                <a href="${profileLink}" class="btn btn-profile-accent">Full profile</a>
                 ${getAddToTradeActionHTML(player)}
                 ${getEditPlayerActionHTML(player)}
             </div>
         </div>
         
         <div class="player-detail-content">
-            <div class="detail-section">
-                <h3>Player information</h3>
-                <div class="info-grid">
-                    <div class="info-item">
-                        <div class="info-label">Position</div>
-                        <div class="info-value">${player.position || 'N/A'}</div>
-                    </div>
-                    <div class="info-item">
-                        <div class="info-label">MLB Team</div>
-                        <div class="info-value">${player.team || 'FA'}</div>
-                    </div>
-                    <div class="info-item">
-                        <div class="info-label">Player Type</div>
-                        <div class="info-value">${player.player_type === 'MLB' ? 'Keeper' : 'Prospect'}</div>
-                    </div>
-                    <div class="info-item">
-                        <div class="info-label">FBP Manager</div>
-                        <div class="info-value">${player.manager || 'Free Agent'}</div>
-                    </div>
-                    ${player.contract_type ? `
-                        <div class="info-item">
-                            <div class="info-label">Contract</div>
-                            <div class="info-value">${player.contract_type}</div>
-                        </div>
-                    ` : ''}
-                    ${player.years_simple ? `
-                        <div class="info-item">
-                            <div class="info-label">Status</div>
-                            <div class="info-value">${player.years_simple}</div>
-                        </div>
-                    ` : ''}
-                </div>
-            </div>
+            <dl class="detail-terms">
+                <div><dt>Contract</dt><dd>${fbpEscape(player.contract_type || 'None')}${player.years_simple ? ` <span class="detail-code">${fbpEscape(player.years_simple)}</span>` : ''}</dd></div>
+                <div><dt>Roster</dt><dd>${player.player_type === 'MLB' ? 'Keeper' : 'Prospect'}</dd></div>
+                <div><dt>Owner</dt><dd>${player.FBP_Team && typeof teamLinkHTML === 'function' ? teamLinkHTML(String(player.FBP_Team).toUpperCase(), player.manager || player.FBP_Team) : fbpEscape(player.manager || 'Free agent')}</dd></div>
+            </dl>
         </div>
     `;
     
@@ -576,8 +540,7 @@ function getAddToTradeActionHTML(player) {
 
     return `
         <button type="button" class="btn btn-profile-accent" onclick="addPlayerToTradeFromPlayers('${String(player.upid)}')">
-            <i class="fas fa-handshake"></i>
-            Add to Trade
+            Add to trade
         </button>
     `;
 }
@@ -589,8 +552,7 @@ function getEditPlayerActionHTML(player) {
 
     return `
         <button type="button" class="btn btn-profile-accent" onclick="editPlayerFromPlayers('${String(player.upid)}')">
-            <i class="fas fa-pen"></i>
-            Edit Player
+            Edit player
         </button>
     `;
 }

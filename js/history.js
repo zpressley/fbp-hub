@@ -44,7 +44,9 @@
     function lookHTML(look) {
         const chips = (look.colours || []).map((c) =>
             `<span class="hx-chip" style="background:${esc(c)}" title="${esc(c)}"></span>`).join('');
-        return `<div class="hx-look"><span class="hx-chips">${chips}</span><span class="hx-look-name">${esc(look.name)}</span><span class="hx-look-type">${esc(look.title)}</span>${wearButtonHTML(look)}</div>`;
+        // One ruled line per look: its colours, its name, the face it was set
+        // in, and the button that puts it on.
+        return `<li class="hx-look"><span class="hx-chips" aria-hidden="true">${chips}</span><span class="hx-look-words"><span class="hx-look-name">${esc(look.name)}</span><span class="hx-look-type">set in ${esc(look.title)}</span></span>${wearButtonHTML(look)}</li>`;
     }
 
     /* ---- Wear this look: a season's look as the site theme, on this device ---- */
@@ -111,18 +113,18 @@
     }
 
     function seasonHTML(s, looks) {
+        // The title as a sentence: "Hammers won it, over Whiz Kids."
         const champ = s.champion
-            ? `<span class="hx-champ">${typeof teamLinkHTML === 'function' && s.champion_abbr ? teamLinkHTML(s.champion_abbr, s.champion) : esc(s.champion)}</span>`
-            : '<span class="hx-champ is-blank">Not yet entered</span>';
-        const runner = s.runner_up ? `<span class="hx-runner">def. ${esc(s.runner_up)}</span>` : '';
+            ? `<span class="hx-champ">${typeof teamLinkHTML === 'function' && s.champion_abbr ? teamLinkHTML(s.champion_abbr, s.champion) : esc(s.champion)}</span> won it${s.runner_up ? `, over ${esc(s.runner_up)}` : ''}.`
+            : '<span class="hx-champ is-blank">Champion not yet entered.</span>';
         const links = (s.links || []).map((l) =>
             `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('');
         return `<li class="hx-season" id="season-${s.year}">
             <div class="hx-year">${s.year}</div>
             <div class="hx-main">
-                <div class="hx-champ-row"><span class="hx-label">Champion</span>${champ}${runner}</div>
+                <p class="hx-champ-row">${champ}</p>
                 ${s.note ? `<p class="hx-note">${esc(s.note)}</p>` : ''}
-                ${looks.length ? `<div class="hx-looks">${looks.map(lookHTML).join('')}</div>` : ''}
+                ${looks.length ? `<ul class="hx-looks">${looks.map(lookHTML).join('')}</ul>` : ''}
                 ${links ? `<div class="hx-links">${links}</div>` : ''}
             </div>
         </li>`;
@@ -130,10 +132,10 @@
 
     function recordsHTML(records) {
         if (!records.length) {
-            return '<p class="hx-empty">No records have been entered yet.</p>';
+            return '<p class="hx-empty">The record book is empty. The commissioner adds marks to content/history.json as they are set.</p>';
         }
-        return `<table class="hx-records"><thead><tr><th>Record</th><th>Holder</th><th>Mark</th><th>Season</th></tr></thead><tbody>${
-            records.map((r) => `<tr><td>${esc(r.record)}</td><td>${esc(r.holder)}</td><td>${esc(r.value)}</td><td>${esc(r.season || '')}</td></tr>`).join('')
+        return `<table class="hx-records"><thead><tr><th scope="col">Record</th><th scope="col">Holder</th><th scope="col" class="num">Mark</th><th scope="col" class="num">Season</th></tr></thead><tbody>${
+            records.map((r) => `<tr><td>${esc(r.record)}</td><td>${esc(r.holder)}</td><td class="num">${esc(r.value)}</td><td class="num">${esc(r.season || '')}</td></tr>`).join('')
         }</tbody></table>`;
     }
 
@@ -142,7 +144,7 @@
         if (!root) return;
         const [history, themes] = await Promise.all([getJSON('content/history.json'), getJSON('brand/themes.json')]);
         if (!history) {
-            root.innerHTML = '<p class="hx-empty">The league history could not be loaded.</p>';
+            root.innerHTML = '<p class="hx-empty">The league history did not load. Refresh the page to try again.</p>';
             return;
         }
         const looks = looksByYear(themes);
@@ -155,7 +157,7 @@
             <div class="hx-wearing" id="hxWearing" role="status" hidden></div>
             <section class="hx-section">
                 <div class="hx-section-head"><h2>Seasons</h2>
-                    <span class="hx-count">${seasons.length} seasons${entered ? ` · ${entered} champions entered` : ''}</span></div>
+                    <span class="hx-count">${seasons.length} seasons${entered ? `, ${entered} ${entered === 1 ? 'champion' : 'champions'} entered so far` : ''}</span></div>
                 ${entered ? '' : '<p class="hx-empty">Champions have not been entered yet. Each season below shows the look the league wore that year and where its records live.</p>'}
                 <ol class="hx-seasons">${seasons.map((s) => seasonHTML(s, looks[s.year] || [])).join('')}</ol>
             </section>

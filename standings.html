@@ -136,21 +136,20 @@
 
         /* Category leader highlight (Leaders toggle) */
         .cat-leader-league { color: var(--accent-yellow); font-weight: 800; }
-        .cat-leader-division { color: #38bdf8; font-weight: 800; }
+        .cat-leader-division { color: var(--text-accent2); font-weight: 800; }
 
+        /* Leaders key: words, with the same colour the figures wear. */
         .leaders-legend {
             display: none;
             flex-basis: 100%;
-            font-family: var(--font-label);
-            font-size: .68rem;
-            letter-spacing: .3px;
+            font-family: var(--font-body);
+            font-size: .85rem;
             color: var(--muted);
         }
-        .leaders-legend.visible { display: flex; gap: 14px; margin-top: 2px; }
-        .leaders-legend .legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-        .leaders-legend .legend-swatch { width: 8px; height: 8px; border-radius: var(--radius-sm); }
-        .leaders-legend .legend-swatch.league { background: var(--accent-yellow); }
-        .leaders-legend .legend-swatch.division { background: #38bdf8; }
+        .leaders-legend.visible { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 2px; }
+        .leaders-legend .legend-item { white-space: nowrap; }
+        .leaders-legend .legend-swatch { display: none; }
+        .leaders-legend .legend-item b { font-weight: 800; }
 
         .th-gb { min-width: 46px; }
         .td-gb { font-family: var(--font-mono); font-size: .82rem; color: var(--text-gray); }
@@ -173,11 +172,12 @@
             background: transparent;
             border: none;
             color: var(--muted);
-            font-family: var(--font-label);
-            font-size: .72rem;
-            font-weight: 700;
-            letter-spacing: .5px;
-            text-transform: uppercase;
+            font-family: var(--font-body);
+            font-size: .95rem;
+            font-weight: 600;
+            letter-spacing: 0;
+            text-transform: none;
+            min-height: 40px;
             padding: 7px 14px;
             cursor: pointer;
             transition: background .12s, color .12s;
@@ -194,12 +194,12 @@
 
         .division-header-row td {
             background: var(--surface);
-            color: var(--accent-yellow);
-            font-family: var(--font-label);
-            font-weight: 800;
-            font-size: .72rem;
-            letter-spacing: .6px;
-            text-transform: uppercase;
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: .9rem;
+            letter-spacing: 0;
+            text-transform: none;
             text-align: left;
             padding: 8px;
             border-top: 2px solid var(--rule);
@@ -209,10 +209,9 @@
         .scroll-hint {
             text-align: center;
             color: var(--muted);
-            font-family: var(--font-label);
-            font-size: .7rem;
+            font-family: var(--font-body);
+            font-size: .85rem;
             padding: 6px 0;
-            letter-spacing: .5px;
         }
 
         @media (max-width: 768px) {
@@ -235,24 +234,23 @@
             margin: 0;
         }
         .matchups-meta {
-            font-family: var(--font-label);
-            font-size: .68rem;
-            letter-spacing: .3px;
+            font-family: var(--font-body);
+            font-size: .9rem;
             color: var(--muted);
         }
 
         .mu-group { margin-bottom: 14px; }
         .mu-group-title {
-            font-family: var(--font-label);
-            font-weight: 800;
-            font-size: .72rem;
-            letter-spacing: .6px;
-            text-transform: uppercase;
-            color: var(--accent-yellow);
-            background: var(--surface);
-            padding: 8px;
-            border-top: 2px solid var(--rule);
-            border-bottom: 1px solid var(--rule);
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: .95rem;
+            letter-spacing: 0;
+            text-transform: none;
+            color: var(--ink);
+            background: transparent;
+            margin: 0;
+            padding: 0 0 6px;
+            border-bottom: 1px solid var(--ink);
         }
 
         .mu-card { border: 1px solid var(--rule); border-top: none; }
@@ -312,7 +310,7 @@
             .mu-cats td { font-size: .74rem; }
         }
     </style>
-    <link rel="stylesheet" href="css/hub31.css?v=20261211f">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212">
     <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
@@ -420,7 +418,7 @@
             <div class="matchups-brackets" id="matchupsBrackets"></div>
         </section>
 
-        <div class="scroll-hint"><i class="fas fa-arrows-left-right"></i> Scroll to see all categories</div>
+        <div class="scroll-hint">Scroll sideways for every category.</div>
         <div class="standings-scroll">
             <table class="standings-table" id="standingsTable">
                 <thead id="standingsHead"></thead>
@@ -457,7 +455,7 @@
     </footer>
 
     <script src="js/main.js?v=20261211e"></script>
-    <script src="js/site-search.js?v=20261211c"></script>
+    <script src="js/site-search.js?v=20261212"></script>
     <script src="js/table-expand.js?v=20261211c"></script>
     <script src="js/heat-map.js?v=20261211c"></script>
     <script src="js/auth.js?v=20261211c"></script>
@@ -839,20 +837,21 @@
             const status = STATUS_LABEL[mus[0]?.status] || '';
             const round = data.playoff_round ? `Round ${data.playoff_round}` : `Week ${data.week ?? '?'}`;
             const metaEl = document.getElementById('matchupsMeta');
-            if (metaEl) metaEl.textContent = [round, status].filter(Boolean).join(' · ');
+            // "Round 2, final": a phrase, not a painted label.
+            if (metaEl) metaEl.textContent = [round, status.toLowerCase()].filter(Boolean).join(', ');
 
             // Playoff matchups arrive interleaved (championship, consolation,
             // championship, consolation), so group explicitly rather than
             // trusting array order.
             const groups = mus.some(m => m.is_playoffs)
                 ? [
-                    ['Championship Bracket', mus.filter(m => m.is_playoffs && !m.is_consolation)],
-                    ['Consolation Bracket', mus.filter(m => m.is_consolation)],
+                    ['Championship bracket', mus.filter(m => m.is_playoffs && !m.is_consolation)],
+                    ['Consolation bracket', mus.filter(m => m.is_consolation)],
                   ].filter(g => g[1].length)
-                : [[`Week ${data.week ?? '?'} Matchups`, mus]];
+                : [[`Week ${data.week ?? '?'}`, mus]];
 
             wrap.innerHTML = groups.map(([label, list]) =>
-                `<div class="mu-group"><div class="mu-group-title">${label}</div>`
+                `<div class="mu-group"><h4 class="mu-group-title">${label}</h4>`
                 + list.map(matchupCard).join('')
                 + `</div>`
             ).join('');
@@ -896,9 +895,9 @@
                 el.innerHTML = '';
                 return;
             }
-            let html = '<span class="legend-item"><span class="legend-swatch league"></span>League leader</span>';
+            let html = '<span class="legend-item"><b class="cat-leader-league">League leader</b></span>';
             if (viewMode === 'divisional') {
-                html += '<span class="legend-item"><span class="legend-swatch division"></span>Division leader</span>';
+                html += '<span class="legend-item"><b class="cat-leader-division">Division leader</b></span>';
             }
             el.innerHTML = html;
             el.classList.add('visible');

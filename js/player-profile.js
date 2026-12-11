@@ -48,10 +48,11 @@ async function initPlayerProfile() {
     // Setup tabs
     setupTabs();
 
-    // Phone: season tables keep year, level and the first two counts, offer
-    // one more stat to show, and open the rest under a tapped row.
+    // Phone: the card-back tables keep year and level plus the headline
+    // figures (see css/player-profile.css), offer one more stat to show,
+    // and open the rest under a tapped row.
     if (window.FBPTableExpand) {
-        window.FBPTableExpand.table({ selector: '.stats-table', keep: 4, pick: true });
+        window.FBPTableExpand.table({ selector: '.stats-table', keep: 2, pick: true });
     }
 
     // Setup manager edit hooks
@@ -237,17 +238,21 @@ function displayPlayerHeader() {
     const placeholderEl = document.getElementById('photoPlaceholder');
     placeholderEl.textContent = String(player.name || '')
         .split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    // No photo, no frame: the name takes the width rather than a boxed
+    // monogram standing in for a face.
+    const photoBox = photoEl.closest('.player-photo-container');
+    placeholderEl.style.display = 'none';
     if (photoUrl) {
         photoEl.onerror = () => {
             photoEl.style.display = 'none';
-            placeholderEl.style.display = 'flex';
+            if (photoBox) photoBox.hidden = true;
         };
         photoEl.src = photoUrl;
         photoEl.style.display = 'block';
-        placeholderEl.style.display = 'none';
+        if (photoBox) photoBox.hidden = false;
     } else {
         photoEl.style.display = 'none';
-        placeholderEl.style.display = 'flex';
+        if (photoBox) photoBox.hidden = true;
     }
     
     // Update stat cards
@@ -311,8 +316,7 @@ function renderAddToTradeButton() {
 
     container.innerHTML = `
         <button type="button" class="btn-add-to-trade" onclick="addPlayerToTradeFromProfile()">
-            <i class="fas fa-handshake"></i>
-            <span>ADD TO TRADE</span>
+            <span>Add to trade</span>
         </button>
     `;
 }
@@ -332,8 +336,7 @@ function renderEditPlayerButton() {
 
     container.innerHTML = `
         <button type="button" class="btn-add-to-trade" onclick="openEditPlayerFromProfile()">
-            <i class="fas fa-pen"></i>
-            <span>EDIT PLAYER</span>
+            <span>Edit player</span>
         </button>
     `;
 }
@@ -480,7 +483,7 @@ function displayOverview() {
             const b = latestBatting;
             html += statLine(`${latestSeason} batting`, [
                 ['R', b.runs], ['H', b.hits], ['HR', b.homeRuns], ['RBI', b.rbi], ['SB', b.stolenBases],
-                ['BB', b.baseOnBalls], ['K', b.strikeOuts], ['TB', b.totalBases], ['AVG', formatRate(b.avg)], ['OPS', formatRate(b.ops)],
+                ['BB', b.baseOnBalls], ['K', b.strikeOuts], ['TB', b.totalBases], ['AVG', formatRate(b.avg, 'avg')], ['OPS', formatRate(b.ops, 'avg')],
             ]);
         }
 
@@ -501,27 +504,29 @@ function displayOverview() {
     const keeperSalary = getKeeperSalary(player.contract_type);
     const showKeeperSalary = player.player_type === 'MLB' && player.contract_type && keeperSalary;
     
+    // Ruled label / value lines; the years code is a contract code, so it
+    // keeps the painted face.
     const contractHTML = `
-        <div class="info-card">
+        <dl class="info-card pp-terms">
             <div class="info-row">
-                <span class="info-label">Current Contract</span>
-                <span class="info-value">${player.contract_type || 'None'}</span>
+                <dt class="info-label">Contract</dt>
+                <dd class="info-value">${player.contract_type || 'None'}</dd>
             </div>
             <div class="info-row">
-                <span class="info-label">Years Status</span>
-                <span class="info-value">${player.years_simple || 'N/A'}</span>
+                <dt class="info-label">Years</dt>
+                <dd class="info-value"><span class="pp-code">${player.years_simple || '–'}</span></dd>
             </div>
             <div class="info-row">
-                <span class="info-label">Player Type</span>
-                <span class="info-value">${player.player_type || 'Unknown'}</span>
+                <dt class="info-label">Roster</dt>
+                <dd class="info-value">${player.player_type === 'Farm' ? 'Farm system' : (player.player_type || 'Unknown')}</dd>
             </div>
             ${showKeeperSalary ? `
                 <div class="info-row">
-                    <span class="info-label">Keeper Salary</span>
-                    <span class="info-value">$${keeperSalary}</span>
+                    <dt class="info-label">Keeper salary</dt>
+                    <dd class="info-value">$${keeperSalary}</dd>
                 </div>
             ` : ''}
-        </div>
+        </dl>
     `;
     document.getElementById('contractDetails').innerHTML = contractHTML;
     
@@ -619,7 +624,7 @@ function displayProspectBadges() {
     }
     
     container.innerHTML = `
-        <h3>Prospect Rankings</h3>
+        <h3>Prospect rankings</h3>
         ${statusBadges ? `<div class="profile-status-badges">${statusBadges}</div>` : ''}
         ${fvItems.length ? `
             <div class="profile-fv-section">
@@ -643,7 +648,7 @@ function displayOwnershipTimeline() {
         .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
     if (!entries.length) {
-        container.innerHTML = '<div class="empty-state"><i class="fas fa-timeline"></i><p>No ownership history</p></div>';
+        container.innerHTML = '<p class="empty-state">No FBP team has owned him yet.</p>';
         return;
     }
 
@@ -681,10 +686,9 @@ function displayOwnershipTimeline() {
             <div class="ownership-period-header">
                 <div class="ownership-team">
                     ${period.owner}
-                    ${period.isCurrent ? '<span class="ownership-current">Current</span>' : ''}
                 </div>
                 <div class="ownership-dates">
-                    ${formatDate(period.start)}${period.end ? ` - ${formatDate(period.end)}` : ' - Present'}
+                    ${period.end ? `${formatDate(period.start)} – ${formatDate(period.end)}` : `Since ${formatDate(period.start)}`}
                 </div>
             </div>
         </div>
@@ -700,8 +704,9 @@ function displayStats() {
     const seasons = PLAYER_DATA.stats?.seasons || [];
 
     if (!seasons.length) {
-        document.getElementById('careerStats').innerHTML = '<div class="empty-state"><i class="fas fa-chart-bar"></i><p>No stats available</p></div>';
-        document.getElementById('seasonStats').innerHTML = '<div class="empty-state"><i class="fas fa-calendar-alt"></i><p>No season stats available</p></div>';
+        document.getElementById('careerStats').innerHTML = '<p class="empty-state">No major-league seasons yet. His card gets a line once he plays.</p>';
+        const pitchSection = document.getElementById('seasonStats').closest('.stats-section');
+        if (pitchSection) pitchSection.hidden = true;
         return;
     }
 
@@ -712,45 +717,45 @@ function displayStats() {
     if (battingSeasons.length) {
         const battingRows = battingSeasons.map(row => `
             <tr>
-                <td>${row.season || ''}</td>
-                <td>${row.level || ''}</td>
-                <td>${row.games ?? ''}</td>
-                <td>${row.atBats ?? ''}</td>
-                <td>${row.runs ?? ''}</td>
-                <td>${row.hits ?? ''}</td>
-                <td>${row.homeRuns ?? ''}</td>
-                <td>${row.rbi ?? ''}</td>
-                <td>${row.stolenBases ?? ''}</td>
-                <td>${row.baseOnBalls ?? ''}</td>
-                <td>${row.strikeOuts ?? ''}</td>
-                <td>${row.totalBases ?? ''}</td>
-                <td>${formatRate(row.avg)}</td>
-                <td>${formatRate(row.obp)}</td>
-                <td>${formatRate(row.slg)}</td>
-                <td>${formatRate(row.ops)}</td>
+                <th scope="row">${row.season || ''}</th>
+                <td class="cb-lvl">${row.level || ''}</td>
+                <td>${row.games ?? '–'}</td>
+                <td>${row.atBats ?? '–'}</td>
+                <td>${row.runs ?? '–'}</td>
+                <td>${row.hits ?? '–'}</td>
+                <td>${row.homeRuns ?? '–'}</td>
+                <td>${row.rbi ?? '–'}</td>
+                <td>${row.stolenBases ?? '–'}</td>
+                <td>${row.baseOnBalls ?? '–'}</td>
+                <td>${row.strikeOuts ?? '–'}</td>
+                <td>${row.totalBases ?? '–'}</td>
+                <td>${formatRate(row.avg, 'avg')}</td>
+                <td>${formatRate(row.obp, 'avg')}</td>
+                <td>${formatRate(row.slg, 'avg')}</td>
+                <td>${formatRate(row.ops, 'avg')}</td>
             </tr>
         `).join('');
 
         document.getElementById('careerStats').innerHTML = `
-            <div class="stats-table-wrapper"><table class="stats-table">
+            <div class="stats-table-wrapper"><table class="stats-table card-back">
                 <thead>
                     <tr>
-                        <th>Year</th>
-                        <th>Lvl</th>
-                        <th>G</th>
-                        <th>AB</th>
-                        <th>R</th>
-                        <th>H</th>
-                        <th>HR</th>
-                        <th>RBI</th>
-                        <th>SB</th>
-                        <th>BB</th>
-                        <th>K</th>
-                        <th>TB</th>
-                        <th>AVG</th>
-                        <th>OBP</th>
-                        <th>SLG</th>
-                        <th>OPS</th>
+                        <th class="no-band" scope="col">Year</th>
+                        <th class="no-band" scope="col">Lvl</th>
+                        <th class="no-band" scope="col">G</th>
+                        <th class="no-band" scope="col">AB</th>
+                        <th class="no-band" scope="col">R</th>
+                        <th class="no-band" scope="col">H</th>
+                        <th class="no-band" scope="col">HR</th>
+                        <th class="no-band" scope="col">RBI</th>
+                        <th class="no-band" scope="col">SB</th>
+                        <th class="no-band" scope="col">BB</th>
+                        <th class="no-band" scope="col">K</th>
+                        <th class="no-band" scope="col">TB</th>
+                        <th class="no-band" scope="col">AVG</th>
+                        <th class="no-band" scope="col">OBP</th>
+                        <th class="no-band" scope="col">SLG</th>
+                        <th class="no-band" scope="col">OPS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -759,44 +764,46 @@ function displayStats() {
             </table></div>
         `;
     } else {
-        document.getElementById('careerStats').innerHTML = '<div class="empty-state"><i class="fas fa-chart-bar"></i><p>No batting stats available</p></div>';
+        // A pitcher's card has no batting lines; leave the heading out too.
+        const batSection = document.getElementById('careerStats').closest('.stats-section');
+        if (batSection) batSection.hidden = true;
     }
 
     // Pitching season-by-season table
     if (pitchingSeasons.length) {
         const pitchingRows = pitchingSeasons.map(p => `
             <tr>
-                <td>${p.season || ''}</td>
-                <td>${p.level || ''}</td>
-                <td>${p.papp ?? p.games ?? ''}</td>
-                <td>${p.er ?? p.earnedRuns ?? ''}</td>
-                <td>${p.hrAllowed ?? p.homeRuns ?? ''}</td>
-                <td>${p.strikeOuts ?? p.k ?? ''}</td>
-                <td>${p.totalBases ?? ''}</td>
+                <th scope="row">${p.season || ''}</th>
+                <td class="cb-lvl">${p.level || ''}</td>
+                <td>${p.papp ?? p.games ?? '–'}</td>
+                <td>${p.er ?? p.earnedRuns ?? '–'}</td>
+                <td>${p.hrAllowed ?? p.homeRuns ?? '–'}</td>
+                <td>${p.strikeOuts ?? p.k ?? '–'}</td>
+                <td>${p.totalBases ?? '–'}</td>
                 <td>${formatRate(p.era)}</td>
                 <td>${formatRate(p.h9 || p.hitsPer9)}</td>
                 <td>${formatRate(p.bb9 || p.walksPer9)}</td>
                 <td>${formatRate(p.k9 || p.strikeoutsPer9)}</td>
-                <td>${p.qs ?? p.qualityStarts ?? ''}</td>
+                <td>${p.qs ?? p.qualityStarts ?? '–'}</td>
             </tr>
         `).join('');
 
         document.getElementById('seasonStats').innerHTML = `
-            <div class="stats-table-wrapper"><table class="stats-table">
+            <div class="stats-table-wrapper"><table class="stats-table card-back">
                 <thead>
                     <tr>
-                        <th>Year</th>
-                        <th>Lvl</th>
-                        <th>PAPP</th>
-                        <th>ER</th>
-                        <th>HR</th>
-                        <th>K</th>
-                        <th>TB</th>
-                        <th>ERA</th>
-                        <th>H/9</th>
-                        <th>BB/9</th>
-                        <th>K/9</th>
-                        <th>QS</th>
+                        <th class="no-band" scope="col">Year</th>
+                        <th class="no-band" scope="col">Lvl</th>
+                        <th class="no-band" scope="col">PAPP</th>
+                        <th class="no-band" scope="col">ER</th>
+                        <th class="no-band" scope="col">HR</th>
+                        <th class="no-band" scope="col">K</th>
+                        <th class="no-band" scope="col">TB</th>
+                        <th class="no-band" scope="col">ERA</th>
+                        <th class="no-band" scope="col">H/9</th>
+                        <th class="no-band" scope="col">BB/9</th>
+                        <th class="no-band" scope="col">K/9</th>
+                        <th class="no-band" scope="col">QS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -805,7 +812,8 @@ function displayStats() {
             </table></div>
         `;
     } else {
-        document.getElementById('seasonStats').innerHTML = '<div class="empty-state"><i class="fas fa-calendar-alt"></i><p>No pitching stats available</p></div>';
+        const pitchSection = document.getElementById('seasonStats').closest('.stats-section');
+        if (pitchSection) pitchSection.hidden = true;
     }
 }
 
@@ -814,22 +822,30 @@ function displayStats() {
  */
 function displayHistory() {
     if (PLAYER_DATA.history.length === 0) {
-        document.getElementById('playerHistoryTimeline').innerHTML = '<div class="empty-state"><i class="fas fa-clock"></i><p>No history recorded</p></div>';
+        document.getElementById('playerHistoryTimeline').innerHTML = '<p class="empty-state">Nothing on file yet. Moves show up here as the league makes them.</p>';
         return;
     }
     
+    // A ruled log, newest first: the date, what happened, and who did it.
+    // update_type is a pipeline code (kap_keeper); it reads as words here.
+    const ACRONYMS = { kap: 'KAP', pad: 'PAD', fypd: 'FYPD', wb: 'WB', mlb: 'MLB', fbp: 'FBP', pc: 'PC', bc: 'BC', dc: 'DC', tc: 'TC', vc: 'VC', fc: 'FC', il: 'IL', int: 'INT', rat: 'RaT' };
+    const typeWords = (t) => {
+        const words = String(t || '').replace(/[_-]+/g, ' ').trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const out = words.map((w) => ACRONYMS[w] || w).join(' ');
+        return out ? out.charAt(0).toUpperCase() + out.slice(1) : '';
+    };
     const timelineHTML = PLAYER_DATA.history.map(entry => {
         const isMajorEvent = ['prospect_graduated', 'trade_acquired', 'contract_assigned'].includes(entry.update_type);
-        
+        const kind = typeWords(entry.update_type);
+
         return `
-            <div class="timeline-item">
-                <div class="timeline-dot ${isMajorEvent ? 'major' : ''}"></div>
+            <div class="timeline-item${isMajorEvent ? ' is-major' : ''}">
                 <div class="timeline-content">
-                    <div class="timeline-date">${formatDateTime(entry.timestamp)}</div>
+                    <div class="timeline-date">${formatDate(entry.timestamp)}</div>
                     <div class="timeline-event">${entry.event}</div>
                     <div class="timeline-details">
-                        <span class="transaction-type">${entry.update_type}</span>
-                        ${entry.owner ? `<span class="timeline-by">by ${entry.owner}</span>` : ''}
+                        ${kind ? `<span class="transaction-type">${kind}</span>` : ''}
+                        ${entry.owner ? `<span class="timeline-by">${kind ? '· ' : ''}${entry.owner}</span>` : ''}
                     </div>
                     ${entry.changes && Object.keys(entry.changes).length > 0 ? `
                         <div class="timeline-changes">
@@ -837,7 +853,7 @@ function displayHistory() {
                                 <div class="timeline-change">
                                     <span class="change-label">${field}:</span>
                                     <span class="change-from">${change.from || 'none'}</span>
-                                    <span class="change-arrow">→</span>
+                                    <span class="change-arrow" aria-label="to">→</span>
                                     <span class="change-to">${change.to}</span>
                                 </div>
                             `).join('')}
@@ -946,13 +962,17 @@ function applyOwnerThemeForPlayer(player) {
 }
 
 // Helper to print decimals cleanly (e.g. AVG/OPS/ERA)
-function formatRate(value) {
-    if (value === null || value === undefined || value === '') return '-';
+// Rates read the way they do on a baseball card: .287 for averages,
+// 3.41 for ERA and per-nine figures.
+function formatRate(value, kind) {
+    if (value === null || value === undefined || value === '') return '–';
     const num = Number(value);
     if (Number.isNaN(num)) return String(value);
-    // Show 3 decimals for AVG/ERA-style stats, 3 for OPS by default
-    if (num === 0) return '0.000';
-    return num.toFixed(3);
+    if (kind === 'avg') {
+        const t = num.toFixed(3);
+        return num < 1 && num >= 0 ? t.replace(/^0/, '') : t;
+    }
+    return num.toFixed(2);
 }
 
 /**
@@ -1045,8 +1065,7 @@ async function checkContractPurchaseEligibility() {
     // Player is eligible - show the button
     container.innerHTML = `
         <button type="button" class="btn-contract-purchase" onclick="showPlayerContractPurchase()">
-            <i class="fas fa-file-contract"></i>
-            <span>BUY CONTRACT</span>
+            <span>Buy contract</span>
         </button>
     `;
 }
@@ -1087,24 +1106,24 @@ function showPlayerContractPurchase() {
         <div class="contract-purchase-modal active" id="contractPurchaseModal">
             <div class="contract-purchase-content">
                 <div class="contract-purchase-header">
-                    <h2><i class="fas fa-file-contract"></i> Purchase Contract Upgrade</h2>
+                    <h2>Buy a contract</h2>
                     <p>Upgrade ${player.name}'s contract</p>
                 </div>
                 
                 <div class="balance-display">
-                    <span class="balance-label">Your WizBucks Balance:</span>
-                    <span class="balance-value">$${balance}</span>
+                    <span class="balance-label">Your WizBucks</span>
+                    <span class="balance-value">${typeof slotHTML === 'function' ? slotHTML('$' + balance) : '$' + balance}</span>
                 </div>
                 
                 <div class="contract-info-box">
                     <div class="info-row">
-                        <span class="info-label">Current Contract:</span>
+                        <span class="info-label">Contract now</span>
                         <span class="info-value">${player.contract_type || 'None'}</span>
                     </div>
                 </div>
                 
                 <div class="upgrade-options">
-                    <h4>Available Upgrades:</h4>
+                    <h4>Upgrades you can buy</h4>
                     <div class="upgrade-list">
                         ${options.map(opt => {
                             const canAfford = balance >= opt.cost;
@@ -1129,7 +1148,7 @@ function showPlayerContractPurchase() {
                 
                 <div class="contract-purchase-actions">
                     <button class="btn-secondary" onclick="closePlayerContractModal()">
-                        <i class="fas fa-times"></i> Cancel
+                        Cancel
                     </button>
                 </div>
             </div>
@@ -1160,7 +1179,7 @@ function selectPlayerContractUpgrade(upid, upgradeType, cost, newContract) {
         <div class="contract-confirm-modal active" id="contractConfirmModal">
             <div class="confirmation-content">
                 <div class="confirmation-header">
-                    <h2><i class="fas fa-check-circle"></i> Confirm Contract Purchase</h2>
+                    <h2>Confirm the purchase</h2>
                     <p>Review before purchasing</p>
                 </div>
                 
@@ -1181,25 +1200,24 @@ function selectPlayerContractUpgrade(upid, upgradeType, cost, newContract) {
                             <span class="upgrade-type-display">${newContract}</span>
                         </div>
                         <div class="upgrade-summary-row">
-                            <span>Cost:</span>
-                            <span class="cost-display">$${cost}</span>
+                            <span>Cost</span>
+                            <span class="cost-display">${typeof slotHTML === 'function' ? slotHTML('$' + cost) : '$' + cost}</span>
                         </div>
                     </div>
                 </div>
                 
                 <div class="confirmation-warning">
-                    <i class="fas fa-info-circle"></i>
                     <strong>This will deduct $${cost} from your WizBucks balance</strong>
                     <p>The contract purchase will be logged to your transaction history</p>
                 </div>
                 
                 <div class="confirmation-actions">
                     <button class="btn-secondary" onclick="closePlayerConfirmModal()">
-                        <i class="fas fa-times"></i> Cancel
+                        Cancel
                     </button>
                     <button class="btn-primary" id="confirmPurchaseBtn" 
                             onclick="confirmPlayerContractPurchase('${upid}', '${upgradeType}', ${cost}, '${newContract}')">
-                        <i class="fas fa-check"></i> Purchase for $${cost}
+                        Buy for $${cost}
                     </button>
                 </div>
             </div>
@@ -1224,7 +1242,7 @@ async function confirmPlayerContractPurchase(upid, upgradeType, cost, newContrac
     const btn = document.getElementById('confirmPurchaseBtn');
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.textContent = 'Buying…';
     }
     
     const session = typeof authManager !== 'undefined' ? authManager.getSession() : null;
@@ -1284,7 +1302,7 @@ async function confirmPlayerContractPurchase(upid, upgradeType, cost, newContrac
             
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-check"></i> Purchase for $' + cost;
+                btn.innerHTML = 'Buy for $' + cost;
             }
             return;
         }
@@ -1298,7 +1316,7 @@ async function confirmPlayerContractPurchase(upid, upgradeType, cost, newContrac
             showProfileToast(`Contract purchase failed: Invalid response from server`, 'error');
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-check"></i> Purchase for $' + chargedCost;
+                btn.innerHTML = 'Buy for $' + chargedCost;
             }
             return;
         }
@@ -1338,7 +1356,7 @@ async function confirmPlayerContractPurchase(upid, upgradeType, cost, newContrac
         
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-check"></i> Purchase for $' + cost;
+            btn.innerHTML = 'Buy for $' + cost;
         }
     }
 }
