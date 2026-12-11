@@ -1314,7 +1314,7 @@
    Selectors carry `main` (or the window root) so they hold whatever the
    shared layer says about the same class.
    ============================================ */
-.auth-required { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 0; text-align: left; background: transparent; border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); color: var(--ink); }
+.auth-required { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: 0; gap: 12px; padding: 16px 0; text-align: left; background: transparent; border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); color: var(--ink); }
 .kap-return { margin-top: 24px; }
 
 /* Budget bar: five figures on one ruled line */

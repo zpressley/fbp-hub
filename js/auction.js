@@ -572,7 +572,8 @@
     const bids = _state?.bids || [];
 
     if (_phase === 'off_week') {
-      wrapper.innerHTML = `<div class="auc-empty"><p class="auc-empty-title">No auction this week</p><p>Check back Monday at 3pm ET during the regular season.</p></div>`;
+      // The phase banner above already says there is no auction this week.
+      wrapper.innerHTML = '';
       return;
     }
 

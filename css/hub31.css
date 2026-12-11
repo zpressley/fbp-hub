@@ -2463,3 +2463,12 @@ body .league-calendar-public { margin-bottom: 18px; }
 body .league-calendar-public .season-date-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 body .league-calendar-public .season-date-name { font-weight: 700; color: var(--ink); }
 body .league-calendar-public .season-date-date { color: var(--muted); font-size: .92rem; }
+
+/* === Phone polish: page fixes === */
+/* Season Calendar, "Next season": the admin calendar uses the season list's
+   rows (js/season-dates.js). A range needs a wider date column, so the
+   weekday drops under the date; a time sits under the window's name. */
+.sd-list--cal .sd-row { grid-template-columns: 8.5em minmax(0, 1fr); }
+.sd-list--cal .sd-date { white-space: normal; }
+.sd-list--cal .sd-dow { display: block; margin-left: 0; white-space: nowrap; }
+.sd-list--cal .sd-when { display: block; font-size: .85rem; color: var(--muted); }

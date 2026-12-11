@@ -403,3 +403,13 @@
 @media (max-width: 767px) {
   .ov-table th, .ov-table td { padding: 8px 5px; font-size: .88rem; }
 }
+
+/* Until a team is picked: one line naming the next step, nothing else. */
+.tb-empty { padding: 20px 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); color: var(--ink); font-family: var(--font-body); }
+.tb-empty p { margin: 0; }
+.tb-empty-title { font-family: var(--font-title); font-size: 1.25rem; margin-bottom: 6px !important; }
+.app.is-empty .budget-bar,
+.app.is-empty .overview-cards,
+.app.is-empty .section-hdr,
+.app.is-empty .tb-wrap,
+.app.is-empty .tb-needs-team { display: none; }

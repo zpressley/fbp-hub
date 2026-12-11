@@ -11,9 +11,9 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#862633">
   <link rel="stylesheet" href="css/styles.css?v=20261211031500">
-  <link rel="stylesheet" href="css/team-builder.css?v=20261211031500">
+  <link rel="stylesheet" href="css/team-builder.css?v=20261213">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261211031500">
+    <link rel="stylesheet" href="css/hub31.css?v=20261213">
     <script src="js/theme-boot.js?v=20261211031500"></script>
 </head>
 <body>
@@ -161,16 +161,22 @@
         <option value="DMN">The Damn Yankees (DMN)</option>
       </select>
     </div>
-    <div class="ctrl-group">
+    <div class="ctrl-group tb-needs-team">
       <span class="ctrl-label">Season</span>
       <div class="season-tabs" id="seasonTabs">
-        <button class="s-tab active" data-yr="0">2026</button>
-        <button class="s-tab" data-yr="1">2027</button>
-        <button class="s-tab" data-yr="2">2028</button>
-        <button class="s-tab" data-yr="3">2029</button>
+        <button class="s-tab active" data-yr="0">2027</button>
+        <button class="s-tab" data-yr="1">2028</button>
+        <button class="s-tab" data-yr="2">2029</button>
+        <button class="s-tab" data-yr="3">2030</button>
       </div>
     </div>
-    <button class="btn-reset" id="btnReset">Reset changes</button>
+    <button class="btn-reset tb-needs-team" id="btnReset">Reset changes</button>
+  </div>
+
+  <!-- Shown until a team is picked (js/team-builder.js) -->
+  <div class="tb-empty" id="tbEmpty" hidden>
+    <p class="tb-empty-title" id="tbEmptyTitle">Choose a team</p>
+    <p id="tbEmptyText">Pick a team above to see its keeper salaries, draft tax and prospects, season by season.</p>
   </div>
 
   <!-- Budget Bar -->
@@ -271,11 +277,11 @@
           <th style="width:46px">Pos</th>
           <th>Player</th>
           <th>Contract</th>
-          <th class="r">2026 Cost</th>
+          <th class="r" data-yr-label="0" data-yr-suffix=" cost">2027 cost</th>
           <th class="c">Tools</th>
-          <th class="r">2027</th>
-          <th class="r">2028</th>
-          <th class="r">2029</th>
+          <th class="r" data-yr-label="1">2028</th>
+          <th class="r" data-yr-label="2">2029</th>
+          <th class="r" data-yr-label="3">2030</th>
           <th class="c" style="width:60px">Drop</th>
         </tr>
       </thead>
@@ -283,11 +289,11 @@
       <tfoot>
         <tr>
           <td colspan="3" class="tot-label">Keeper totals</td>
-          <td class="r tot-main" id="keeperTotalCost" data-label="2026">$0</td>
+          <td class="r tot-main" id="keeperTotalCost" data-label="2027">$0</td>
           <td></td>
-          <td class="r" id="keeperTotal1" data-label="2027">$0</td>
-          <td class="r" id="keeperTotal2" data-label="2028">$0</td>
-          <td class="r" id="keeperTotal3" data-label="2029">$0</td>
+          <td class="r" id="keeperTotal1" data-label="2028">$0</td>
+          <td class="r" id="keeperTotal2" data-label="2029">$0</td>
+          <td class="r" id="keeperTotal3" data-label="2030">$0</td>
           <td></td>
         </tr>
       </tfoot>
@@ -431,10 +437,11 @@
         <div class="modal-row">
           <label class="modal-label">Expected graduation</label>
           <select class="modal-select" id="addPGrad">
-            <option value="0">This Season (2026)</option>
-            <option value="1" selected>Next Season (2027)</option>
-            <option value="2">2028</option>
-            <option value="3">2029+</option>
+            <option value="0" data-grad-opt="0">2027 (this season)</option>
+            <option value="1" data-grad-opt="1" selected>2028</option>
+            <option value="2" data-grad-opt="2">2029</option>
+            <option value="3" data-grad-opt="3">2030 or later</option>
+            <option value="">Not yet</option>
           </select>
         </div>
       </div>
@@ -477,7 +484,7 @@
 <script src="js/main.js?v=20261211031500"></script>
 <script src="js/site-search.js?v=20261211031500"></script>
 <script src="js/auth.js?v=20261211031500"></script>
-<script src="js/team-builder.js?v=20261211031500"></script>
+<script src="js/team-builder.js?v=20261213"></script>
 
 </body>
 </html>

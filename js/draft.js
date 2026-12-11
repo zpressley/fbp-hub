@@ -250,15 +250,23 @@ async function loadDraftConfig() {
         const el = document.getElementById('draftSchedule');
         if (!el) return;
 
-        const keeperDate = cfg?.keeper?.scheduled_date ? new Date(cfg.keeper.scheduled_date) : null;
-        const prospectDate = cfg?.prospect?.scheduled_date ? new Date(cfg.prospect.scheduled_date) : null;
-
-        function fmt(d) {
-            if (!d) return 'TBD';
-            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: ET_TZ });
+        // A date-only string ("2026-03-08") is a calendar date, not midnight
+        // UTC: read it as a local date so it does not slip back a day when
+        // printed in Eastern time (Draft Preview and the Season Calendar do
+        // the same). A full timestamp is printed in Eastern.
+        function fmt(raw) {
+            if (!raw) return 'TBD';
+            const s = String(raw);
+            const opts = { month: 'short', day: 'numeric', year: 'numeric' };
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+                return new Date(s + 'T00:00:00').toLocaleDateString('en-US', opts);
+            }
+            const d = new Date(s);
+            if (isNaN(d)) return 'TBD';
+            return d.toLocaleDateString('en-US', { ...opts, timeZone: ET_TZ });
         }
 
-        el.textContent = `Keeper Draft: ${fmt(keeperDate)}  •  Prospect Draft: ${fmt(prospectDate)}`;
+        el.textContent = `Keeper Draft: ${fmt(cfg?.keeper?.scheduled_date)}  •  Prospect Draft: ${fmt(cfg?.prospect?.scheduled_date)}`;
     } catch (e) {
         console.error('Error loading draft config', e);
     }
