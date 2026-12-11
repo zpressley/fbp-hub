@@ -114,7 +114,7 @@ function prospectAnnualCost(padChoice, isTop100, isDebutYear) {
 // ── App State ─────────────────────────────────────────────────────────────
 let state = {
   team: '',
-  viewYear: 0,
+  viewYear: 1,    // open on the current season (BASE_YEAR + 1)
   keepers: [],    // { id, name, pos, contract, il, ratCount, dropped, simulated }
   prospects: [],  // { id, name, pos, padChoice, isTop100, gradYear, dropped, simulated, isDebut }
   budget: {
@@ -574,10 +574,10 @@ function normalizeContract(raw) {
 
 // ── Load team from data ────────────────────────────────────────────────────
 async function loadTeam(abbr) {
-  if (!abbr) return;
   state.team = abbr;
   state.keepers = [];
   state.prospects = [];
+  if (!abbr) { render(); return; } // back to "Choose a team": show no team's players
 
   try {
     const res = await fetch('./data/combined_players.json', { cache: 'no-store' });
@@ -617,7 +617,7 @@ async function loadTeam(abbr) {
         state.prospects.push({
           id: uid(), name: p.name, pos: p.position || '?',
           currentStatus: padChoice, padChoice,
-          isTop100: false, isDebut: false, gradYear: 1,
+          isTop100: false, isDebut: false, gradYear: 3, // stays a prospect until the manager picks a graduation year
           dropped: false, simulated: false
         });
       }
@@ -806,7 +806,7 @@ document.getElementById('btnReset').addEventListener('click', () => {
   // Reset all modifications but keep players
   state.keepers.forEach(k => { k.il = false; k.ratCount = 0; k.dropped = false; });
   state.keepers = state.keepers.filter(k => !k.simulated);
-  state.prospects.forEach(p => { p.dropped = false; p.isDebut = false; p.isTop100 = false; p.gradYear = 1; });
+  state.prospects.forEach(p => { p.dropped = false; p.isDebut = false; p.isTop100 = false; p.gradYear = 3; });
   state.prospects = state.prospects.filter(p => !p.simulated);
   state.budget = { bracket: document.getElementById('bsBracket').value, seasonRollover:0, padRollover:0, consolBonus:0, elimBonus:0, ratBudget:0 };
   document.getElementById('bsSeasonRoll').value = 0;
@@ -818,7 +818,7 @@ document.getElementById('btnReset').addEventListener('click', () => {
 });
 
 // ── LocalStorage persistence ──────────────────────────────────────────────
-const TB_SCHEMA_VERSION = 2; // bump when CONTRACT_DATA keys change
+const TB_SCHEMA_VERSION = 3; // bump when CONTRACT_DATA keys or saved defaults change
 
 function saveToLocal() {
   try { localStorage.setItem('fbp_teambuilder', JSON.stringify({ state, timestamp: Date.now(), version: TB_SCHEMA_VERSION })); } catch(e) {}
@@ -862,14 +862,12 @@ function loadFromLocal() {
   }
 
   if (!loadFromLocal()) {
-    // Load team from data if authenticated, otherwise demo
+    // Load team from data if authenticated; otherwise stay empty until a team is chosen
     if (state.team) {
       loadTeam(state.team);
       return; // loadTeam calls render()
-    } else {
-      loadDemoData('WIZ');
     }
   }
 
-  render();
+  setViewYear(state.viewYear); // marks the season tab, then renders
 })();
