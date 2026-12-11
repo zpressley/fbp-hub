@@ -2422,3 +2422,44 @@ body.fbp-money .view-toggle-btn, body.fbp-money .txn-filter-tab {
 body.fbp-money .btn-primary > i[class*="fa-"], body.fbp-money .btn-secondary > i[class*="fa-"],
 body.fbp-money .btn-submit > i[class*="fa-"], body.fbp-money .btn-buyin > i[class*="fa-"],
 body.fbp-money .btn-outline > i[class*="fa-"] { display: none; }
+
+/* === League features (css/league.css) in the Hub 3.1 rules ===
+   The rule-change notice, roster legality, season rollover and the admin
+   calendar/rules sections come from PR #1. Same ids and scripts; here they
+   lose their boxes and icons and read as ruled notices. */
+body .rule-banner,
+body .roster-legal-card,
+body .rollover-card {
+  background: transparent;
+  border: 0;
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 12px 2px 14px;
+}
+body .roster-legal-card,
+body .roster-legal-card.locked { border-top-color: var(--band); }
+body .rule-banner-icon,
+body .roster-legal-title > i,
+body .rollover-title > i,
+body .league-admin-section h3 > i,
+body .league-cal-row i[class*="fa-"],
+body .league-rule i[class*="fa-"] { display: none; }
+body .rule-banner-title { font-family: var(--font-body); font-weight: 700; font-size: 1.02rem; }
+body .rule-banner-title strong { color: var(--ink); }
+body .roster-legal-title, body .rollover-title { font-family: var(--font-title); font-size: 1.3rem; color: var(--ink); letter-spacing: 0; text-transform: none; }
+body .rule-banner-close { min-width: 40px; min-height: 40px; }
+body .league-admin-section { background: transparent; border: 0; padding: 4px 0 0; box-shadow: none; }
+body .league-cal-row, body .league-rule, body .league-proposal {
+  background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: 12px 0;
+}
+body .league-btn {
+  font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none;
+  min-height: 40px; border-radius: 0; box-shadow: none;
+}
+body .league-input { border-radius: 0; min-height: 40px; }
+body .league-calendar-public { margin-bottom: 18px; }
+body .league-calendar-public .season-date-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+body .league-calendar-public .season-date-name { font-weight: 700; color: var(--ink); }
+body .league-calendar-public .season-date-date { color: var(--muted); font-size: .92rem; }
