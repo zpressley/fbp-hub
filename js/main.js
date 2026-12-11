@@ -679,6 +679,20 @@ function setupNavigation() {
             navMenu.classList.toggle('active');
         };
 
+        // The Menu tab (and the old header toggle) say whether the sheet is
+        // open. Watching the class keeps them right however it closes.
+        const menuToggles = [navToggle, bottomMenuToggle].filter(Boolean);
+        const syncMenuState = () => {
+            const open = navMenu.classList.contains('active');
+            menuToggles.forEach((btn) => {
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                btn.classList.toggle('is-open', open);
+            });
+        };
+        menuToggles.forEach((btn) => btn.setAttribute('aria-controls', 'navMenu'));
+        syncMenuState();
+        new MutationObserver(syncMenuState).observe(navMenu, { attributes: true, attributeFilter: ['class'] });
+
         // Allow either the legacy header toggle or the bottom nav toggle
         if (navToggle) {
             navToggle.addEventListener('click', toggleMenu);
@@ -718,30 +732,58 @@ function setupNavigation() {
  * Setup user menu dropdown
  */
 function setupUserMenu() {
+    const userMenu = document.getElementById('userMenu');
     const userMenuToggle = document.getElementById('userMenuToggle');
     const userMenuDropdown = document.getElementById('userMenuDropdown');
-    const userMenu = document.getElementById('userMenu');
-    
+
     if (!userMenuToggle || !userMenuDropdown) return;
-    
-    // Toggle dropdown
-    userMenuToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        userMenuDropdown.classList.toggle('active');
-    });
-    
-    // Close on outside click
-    document.addEventListener('click', (e) => {
-        if (userMenu && !userMenu.contains(e.target)) {
-            userMenuDropdown.classList.remove('active');
-        }
-    });
-    
-    // Update menu if authenticated
-    if (typeof authManager !== 'undefined' && authManager.isAuthenticated()) {
-        updateUserMenuForAuth();
+
+    const loggedIn = typeof authManager !== 'undefined' && authManager.isAuthenticated();
+
+    // Logged out there is nothing to choose from, so the header shows a plain
+    // "Log in" link rather than a second "Menu" (the tab bar has the real one).
+    if (!loggedIn) {
+        if (userMenu) userMenu.innerHTML = '<a class="user-menu-login" href="login.html">Log in</a>';
+        return;
     }
+
+    updateUserMenuForAuth();
+    wireUserMenu(userMenu);
 }
+
+/**
+ * The team menu at the top right: a button with a caret that opens a list of
+ * the manager's pages. Shared with js/auth.js, which redraws the same menu.
+ */
+function wireUserMenu(userMenu) {
+    if (!userMenu || userMenu.dataset.wired === '1') return;
+    const toggle = userMenu.querySelector('.user-menu-toggle');
+    const dropdown = userMenu.querySelector('.user-menu-dropdown');
+    if (!toggle || !dropdown) return;
+    userMenu.dataset.wired = '1';
+    if (!dropdown.id) dropdown.id = 'userMenuDropdown';
+    toggle.setAttribute('aria-haspopup', 'menu');
+    toggle.setAttribute('aria-controls', dropdown.id);
+
+    const setOpen = (open) => {
+        dropdown.classList.toggle('active', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        userMenu.classList.toggle('is-open', open);
+    };
+    setOpen(false);
+
+    toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!dropdown.classList.contains('active'));
+    });
+    document.addEventListener('click', (e) => {
+        if (!userMenu.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dropdown.classList.contains('active')) { setOpen(false); toggle.focus(); }
+    });
+}
+window.wireUserMenu = wireUserMenu;
 
 /**
  * Update user menu when authenticated
@@ -762,6 +804,7 @@ function updateUserMenuForAuth() {
     userMenuToggle.innerHTML = `
         <img src="${authManager.getAvatarUrl(32)}" alt="" class="user-avatar-small" data-team="${fbpEscape(team.abbreviation)}">
         <span class="user-team-abbr">${fbpEscape(team.abbreviation)}</span>
+        <i class="fas fa-chevron-down user-menu-caret" aria-hidden="true"></i>
     `;
     userMenuToggle.setAttribute('aria-label', `${team.abbreviation} menu`);
     watchUserAvatar(userMenuToggle);
@@ -770,11 +813,12 @@ function updateUserMenuForAuth() {
     userMenuDropdown.innerHTML = `
         <a href="dashboard.html">Front Office</a>
         <a href="rosters.html?team=${team.abbreviation}">My roster</a>
-        <a href="trade.html">Trade Portal</a>
+        <a href="team-planner.html?team=${team.abbreviation}">Team planner</a>
+        <a href="trade.html">Trade portal</a>
         <a href="draft-board.html">Draft board</a>
         <a href="pad.html">PAD</a>
         <a href="kap.html">KAP</a>
-        ${authManager.isAdmin && authManager.isAdmin() ? `<a href="admin.html">Admin Portal</a>` : ''}
+        ${authManager.isAdmin && authManager.isAdmin() ? `<a href="admin.html">Admin</a>` : ''}
         <a href="settings.html">Settings</a>
         <a href="#" id="headerLogout">Log out</a>
     `;

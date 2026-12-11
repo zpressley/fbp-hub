@@ -44,7 +44,9 @@ Everything else (section names, field labels, hints, buttons in body copy,
 ## Never
 
 - Icons beside headings, in menu items, or in a tinted square on a list row or
-  card. Icons only where they label an action that has no room for a word.
+  card. Icons only where they label an action that has no room for a word,
+  or in a tab bar (the phone bottom bar, the admin tabs) with a short label
+  under each one.
 - An arrow on every list row; the row is the link.
 - A row of "small label, big number" fact tiles. Put those numbers on the
   scoreboard or in a sentence.
