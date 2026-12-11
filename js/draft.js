@@ -250,8 +250,14 @@ async function loadDraftConfig() {
         const el = document.getElementById('draftSchedule');
         if (!el) return;
 
-        const keeperDate = cfg?.keeper?.scheduled_date ? new Date(cfg.keeper.scheduled_date) : null;
-        const prospectDate = cfg?.prospect?.scheduled_date ? new Date(cfg.prospect.scheduled_date) : null;
+        // A date with no time ("2026-03-08") names a calendar day. Read it at
+        // noon UTC so showing it in Eastern time cannot slip to the day before.
+        function parseDay(s) {
+            return new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + 'T12:00:00Z' : s);
+        }
+
+        const keeperDate = cfg?.keeper?.scheduled_date ? parseDay(cfg.keeper.scheduled_date) : null;
+        const prospectDate = cfg?.prospect?.scheduled_date ? parseDay(cfg.prospect.scheduled_date) : null;
 
         function fmt(d) {
             if (!d) return 'TBD';
