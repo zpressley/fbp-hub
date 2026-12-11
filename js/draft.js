@@ -1542,6 +1542,13 @@ async function displayDraftPool() {
 
     if (!poolList || !countEl) return;
 
+    // A finished draft has no picks left to make, so there is no pool to show.
+    if (draft && draft.status === 'post_draft') {
+        countEl.textContent = '';
+        poolList.innerHTML = '<div class="empty-state">This draft is finished, so there are no players left to pick. See Recent picks or Full grid for the results.</div>';
+        return;
+    }
+
     if (!FBPHub?.data?.players) return;
 
     const searchTerm = (document.getElementById('draftPoolSearch')?.value || '').toLowerCase();
