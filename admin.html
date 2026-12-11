@@ -14,10 +14,10 @@
     <link rel="stylesheet" href="css/styles.css?v=20261211031500">
     <link rel="stylesheet" href="css/admin.css?v=20261211031500">
     <link rel="stylesheet" href="css/admin-enhanced.css?v=20261211031500">
-    <link rel="stylesheet" href="css/admin-query.css?v=20261211031500">
+    <link rel="stylesheet" href="css/admin-query.css?v=20261213">
     <link rel="stylesheet" href="css/league.css?v=20261211031500">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/hub31.css?v=20261211031500">
+    <link rel="stylesheet" href="css/hub31.css?v=20261213b">
     <script src="js/theme-boot.js?v=20261211031500"></script>
 </head>
 <body>
@@ -151,38 +151,46 @@
             <p class="admin-summary"><strong id="totalPlayers">0</strong> players on file. <strong id="pendingChanges">0</strong> pending. <strong id="recentLogs">0</strong> log entries in the last day.</p>
 
             <!-- Main Admin Tabs -->
-            <div class="admin-tabs">
-                <button class="admin-tab active" data-tab="search">
-                    <span>Player Search</span>
+            <div class="admin-tabs" aria-label="Admin sections">
+                <button class="admin-tab active" data-tab="search" type="button" title="Player search">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <span>Search</span>
                 </button>
-                <button class="admin-tab" data-tab="edit">
-                    <span>Edit Player</span>
+                <button class="admin-tab" data-tab="edit" type="button" title="Edit player">
+                    <i class="fas fa-pen" aria-hidden="true"></i>
+                    <span>Edit</span>
                 </button>
-                <button class="admin-tab" data-tab="bulk">
-                    <span>Bulk Update</span>
+                <button class="admin-tab" data-tab="bulk" type="button" title="Bulk update">
+                    <i class="fas fa-layer-group" aria-hidden="true"></i>
+                    <span>Bulk</span>
                 </button>
-                <button class="admin-tab" data-tab="wizbucks">
+                <button class="admin-tab" data-tab="wizbucks" type="button" title="WizBucks">
+                    <i class="fas fa-coins" aria-hidden="true"></i>
                     <span>WizBucks</span>
                 </button>
-                <button class="admin-tab" data-tab="auction-admin">
-                    <span>Auction Admin</span>
+                <button class="admin-tab" data-tab="auction-admin" type="button" title="Auction admin">
+                    <i class="fas fa-gavel" aria-hidden="true"></i>
+                    <span>Auction</span>
                 </button>
-                <button class="admin-tab" data-tab="logs">
-                    <span>Recent Logs</span>
+                <button class="admin-tab" data-tab="logs" type="button" title="Recent logs">
+                    <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                    <span>Logs</span>
                 </button>
-                <button class="admin-tab" data-tab="query">
-                    <span>Paste Query</span>
+                <button class="admin-tab" data-tab="query" type="button" title="Paste query">
+                    <i class="fas fa-paste" aria-hidden="true"></i>
+                    <span>Query</span>
                 </button>
-                <button class="admin-tab" data-tab="upid">
-                    <span>UPID Database</span>
+                <button class="admin-tab" data-tab="upid" type="button" title="UPID database">
+                    <i class="fas fa-fingerprint" aria-hidden="true"></i>
+                    <span>UPID</span>
                 </button>
-                <button class="admin-tab" data-tab="calendar">
-                    <i class="fas fa-calendar-alt"></i>
-                    <span>League Calendar</span>
+                <button class="admin-tab" data-tab="calendar" type="button" title="League calendar">
+                    <i class="fas fa-calendar-days" aria-hidden="true"></i>
+                    <span>Calendar</span>
                 </button>
-                <button class="admin-tab" data-tab="rules">
-                    <i class="fas fa-scale-balanced"></i>
-                    <span>League Rules</span>
+                <button class="admin-tab" data-tab="rules" type="button" title="League rules">
+                    <i class="fas fa-scale-balanced" aria-hidden="true"></i>
+                    <span>Rules</span>
                 </button>
             </div>
 
@@ -1274,15 +1282,23 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261211031500"></script>
+    <script src="js/main.js?v=20261213b"></script>
     <script src="js/site-search.js?v=20261211031500"></script>
-    <script src="js/auth.js?v=20261211031500"></script>
+    <script src="js/auth.js?v=20261213b"></script>
     <script src="js/admin.js?v=20261211031500"></script>
     <script src="js/admin-enhanced.js?v=20261211031500"></script>
     <script src="js/admin-query.js?v=20261211031500"></script>
     <script src="js/admin-upid.js?v=20261211031500"></script>
     <script src="js/admin-auction.js?v=20261211031500"></script>
-    <script src="js/league-api.js?v=20261211031500"></script>
+    <script src="js/league-api.js?v=20261213b"></script>
     <script src="js/admin-league.js?v=20261211031500"></script>
+    <script>
+        // On a phone the admin tabs scroll sideways; keep the chosen one in view.
+        document.querySelectorAll('.admin-tab').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+            });
+        });
+    </script>
 </body>
 </html>

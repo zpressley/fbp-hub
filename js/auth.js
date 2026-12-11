@@ -478,10 +478,10 @@ function addUserMenu() {
     }
 
         userMenu.innerHTML = `
-        <button class="user-menu-toggle" id="userMenuToggle">
-            <img src="${authManager.getAvatarUrl(32)}" alt="${user.username}" class="user-avatar-small">
+        <button class="user-menu-toggle" id="userMenuToggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenuDropdown" aria-label="${team?.abbreviation || user.username} menu">
+            <img src="${authManager.getAvatarUrl(32)}" alt="" class="user-avatar-small" data-team="${team?.abbreviation || ''}">
             <span class="user-team-abbr">${team?.abbreviation || user.username}</span>
-            <i class="fas fa-chevron-down"></i>
+            <i class="fas fa-chevron-down user-menu-caret" aria-hidden="true"></i>
         </button>
         <div class="user-menu-dropdown" id="userMenuDropdown">
             <a href="dashboard.html">
@@ -513,7 +513,7 @@ function addUserMenu() {
             <a href="settings.html">
                 Settings
             </a>
-            <a href="#" id="userMenuLog out">
+            <a href="#" id="userMenuLogout">
                 Log out
             </a>
         </div>
@@ -532,18 +532,27 @@ function addUserMenu() {
         });
     }
 
-    // Toggle dropdown
-    toggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle('active');
-    });
-
-    // Close on outside click
-    document.addEventListener('click', (e) => {
-        if (!userMenu.contains(e.target)) {
-            dropdown.classList.remove('active');
-        }
-    });
+    // Open and close it the same way as js/main.js (caret, aria-expanded,
+    // outside click, Escape). Fallback only if main.js is missing.
+    if (typeof window.wireUserMenu === 'function') {
+        delete userMenu.dataset.wired;
+        window.wireUserMenu(userMenu);
+    } else {
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const open = dropdown.classList.toggle('active');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            userMenu.classList.toggle('is-open', open);
+        });
+        document.addEventListener('click', (e) => {
+            if (!userMenu.contains(e.target)) {
+                dropdown.classList.remove('active');
+                toggle.setAttribute('aria-expanded', 'false');
+                userMenu.classList.remove('is-open');
+            }
+        });
+    }
+    if (typeof watchUserAvatar === 'function') watchUserAvatar(userMenu);
 }
 
 // Export for global use

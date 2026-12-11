@@ -463,14 +463,34 @@
    case in the body face. Tracked capitals stay on table heads. */
 .admin-summary { margin: 0 0 16px; font-size: .95rem; color: var(--ink); font-variant-numeric: tabular-nums; }
 .admin-summary strong { font-weight: 700; }
-#adminContent .admin-tabs { border-bottom: 1px solid var(--rule); gap: 0 2px; }
-#adminContent .admin-tab {
-  font-family: var(--font-body); font-weight: 600; font-size: .95rem; letter-spacing: 0; text-transform: none;
-  background: transparent; color: var(--muted); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0 10px;
+/* Tabs: one row of icon-over-label tabs, like the phone tab bar. On a phone
+   the strip scrolls sideways inside itself (never the page); the open tab
+   has an ink underline. */
+#adminContent .admin-tabs {
+  display: flex; flex-wrap: nowrap; gap: 0;
+  border-bottom: 1px solid var(--rule);
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
+#adminContent .admin-tabs::-webkit-scrollbar { display: none; }
+#adminContent .admin-tab {
+  flex: 1 0 auto; min-width: 68px; min-height: 56px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-family: var(--font-body); font-weight: 600; font-size: .8rem; line-height: 1.1; letter-spacing: 0; text-transform: none;
+  white-space: nowrap; background: transparent; color: var(--muted);
+  border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 8px 8px 5px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+#adminContent .admin-tab i { display: block; font-size: 1.05rem; line-height: 1; }
+#adminContent .admin-tab span { display: block; }
 #adminContent .admin-tab.active { background: transparent; color: var(--ink); border-bottom-color: var(--ink); font-weight: 700; }
-#adminContent .admin-tab:hover:not(.active) { background: var(--hover); color: var(--ink); }
-#adminContent .admin-tab i { display: none; }
+#adminContent .admin-tab:hover:not(.active), #adminContent .admin-tab:active { background: var(--hover); color: var(--ink); }
+#adminContent .admin-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+@media (max-width: 767px) {
+  /* Bleed the strip to the screen edge so it reads as scrollable. */
+  #adminContent .admin-tabs { margin-left: calc(-1 * var(--gutter, 16px)); margin-right: calc(-1 * var(--gutter, 16px)); padding: 0 var(--gutter, 16px); }
+  #adminContent .admin-tab { flex: 0 0 auto; min-width: 64px; padding-left: 6px; padding-right: 6px; }
+}
 #adminContent .btn-primary, #adminContent .btn-secondary, #adminContent .btn-danger, #adminContent .btn-warning,
 #adminContent .btn-sm, #adminContent button {
   font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none;

@@ -456,3 +456,12 @@
 }
 #dashboardApp .lb-farm-count.slot { font-family: 'Graduate', var(--font-label); color: var(--chalk); opacity: 1; }
 #dashboardApp .lb-section-hdr { font-size: 1.2rem; }
+
+/* Bench names wrap to a second line rather than cut off ("Colson Montgo…"). */
+.lb-bench-name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  line-height: 1.2;
+}
