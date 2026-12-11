@@ -741,10 +741,11 @@ main section, main .panel { box-shadow: none; }
     [class*="tog-"], [class*="link"], [class*="caret"], [class*="collapse"], [class*="accordion"], [class*="expand"], [class*="row"], [class*="card"], [class*="item"],
     .bottom-nav-item, td *, th *
 )) {
-    font-family: var(--font-label);
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0.04em;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
     line-height: 1.2;
     min-height: 40px;
     padding: 8px 14px;
@@ -754,8 +755,8 @@ main section, main .panel { box-shadow: none; }
     border-radius: 0;
     cursor: pointer;
 }
-/* Every button, special or not: label face, pointer, a ring you can see. */
-:where(main, [class*="modal"], [role="dialog"]) :where(button, .btn, input[type="submit"]) { font-family: var(--font-label); letter-spacing: 0.04em; cursor: pointer; }
+/* Every button, special or not: body face, pointer, a ring you can see. */
+:where(main, [class*="modal"], [role="dialog"]) :where(button, .btn, input[type="submit"]) { font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none; cursor: pointer; }
 :where(main, [class*="modal"], [role="dialog"]) :where(button, .btn, a.btn-primary, a.btn-secondary, a.btn-outline, input[type="submit"]):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 :where(main, [class*="modal"], [role="dialog"]) :where(button):disabled { cursor: not-allowed; }
 main button i { font-family: "Font Awesome 6 Free"; }
@@ -1754,10 +1755,10 @@ table[data-heat-on] .tx-item[data-heat].cat-leader-division { box-shadow: inset 
   background: none;
   border: 0;
   color: var(--ink);
-  font-family: var(--font-label);
-  font-size: .72rem;
-  letter-spacing: .5px;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: .88rem;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
 }
 .heat-switch-track {
@@ -2396,3 +2397,10 @@ body #settingsContent #tcSave:disabled { opacity: 1; }
 .ss-item.is-long { align-items: stretch; }
 .ss-foot { font-family: var(--font-body); font-size: .95rem; letter-spacing: 0; text-transform: none; }
 .ss-foot a, .ss-foot a:visited { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Header controls reach 40px on phones without changing how they look. */
+@media (max-width: 768px) {
+  .nav-xv { position: relative; }
+  .nav-xv::after { content: ""; position: absolute; inset: -8px -2px; }
+  #userMenuToggle { min-height: 40px; }
+}
