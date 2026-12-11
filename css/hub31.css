@@ -1193,10 +1193,10 @@ a.th-team-abbr:hover {
 .fo-item:hover .fo-go { color: var(--ink); }
 .fo-cta {
   flex: 0 0 auto;
-  font-family: var(--font-label);
-  font-size: .72rem;
-  letter-spacing: .8px;
-  text-transform: uppercase;
+  font-family: var(--font-body); font-weight: 700;
+  font-size: .92rem;
+  letter-spacing: 0;
+  text-transform: none;
   padding: 7px 14px;
   background: var(--fill-accent);
   color: var(--on-fill-accent);
