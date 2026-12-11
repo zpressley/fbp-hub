@@ -61,9 +61,8 @@ async function loadTeamColors() {
     const data = await r.json();
     if (data && typeof data === 'object') {
       _teamColorData = data;
-      _badgeColorCache = {}; // clear memoization so new colors apply
     }
-  } catch { /* keep fallback red */ }
+  } catch { /* keep plain ink tags */ }
 }
 
 function toAbbr(raw) {
@@ -73,69 +72,40 @@ function toAbbr(raw) {
   return _nameToAbbr[s] || s;
 }
 
-// ─── Team badge colors ────────────────────────────────────────────────────────
-// Runtime color cache populated from team_colors.json.
-// Managers can change their colors via settings.html — this always reflects
-// the latest team_colors.json so badges update without a code deploy.
+// ─── Team badge ───────────────────────────────────────────────────────────────
+// Colours come from team_colors.json at run time, so a manager's change in
+// settings.html shows up without a deploy.
 let _teamColorData = {};
-let _badgeColorCache = {};  // memoize computed badge colors
 
 /**
- * Relative luminance (WCAG 2.1)
- */
-function _lum(hex) {
-  hex = hex.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map(i => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/**
- * WCAG contrast ratio against #1e1e1e card background.
- */
-function _contrast(hex) {
-  const bg = 0.0118; // luminance of #1e1e1e
-  const fg = _lum(hex);
-  return fg > bg ? (fg + 0.05) / (bg + 0.05) : (bg + 0.05) / (fg + 0.05);
-}
-
-/**
- * Pick the most readable color from a team's palette for use on dark cards.
- * Walks primary → secondary → accent1 → accent2 → accent3, returns the
- * first with contrast ≥ 3.5. Falls back to whichever has the highest contrast.
- */
-function _pickBadgeColor(teamColors) {
-  const candidates = [
-    teamColors.primary,
-    teamColors.secondary,
-    teamColors.accent1,
-    teamColors.accent2,
-    teamColors.accent3,
-  ].filter(Boolean);
-
-  const readable = candidates.find(c => _contrast(c) >= 3.5);
-  if (readable) return readable;
-
-  // Fallback: highest contrast available
-  return candidates.reduce((best, c) => _contrast(c) > _contrast(best) ? c : best, candidates[0]);
-}
-
-// ─── Team badge HTML ──────────────────────────────────────────────────────────
-/**
- * Render a team badge <span> dynamically colored from team_colors.json.
- * Uses memoized result so contrast math only runs once per team per page load.
- * Falls back to FBP red (#EF3E42) for teams not in team_colors.json.
+ * Team tag. A team with colours gets a solid tag in its main colour, with ink
+ * or cream text chosen by contrast (themeTextOn / themeContrast, js/main.js).
+ * A team without colours, or one whose colour cannot carry readable text,
+ * gets the plain ink tag from css/transactions-feed.css. League teams link
+ * to their team page.
  */
 function teamBadgeHTML(abbr) {
-  if (!_badgeColorCache[abbr]) {
-    const teamColors = _teamColorData[abbr];
-    const color = teamColors ? _pickBadgeColor(teamColors) : '#EF3E42';
-    _badgeColorCache[abbr] = color;
+  const label = typeof window.fbpEscape === 'function' ? window.fbpEscape(abbr) : (abbr || '');
+  const isTeam = !!_teamColorData[abbr] || KNOWN_ABBRS.has(String(abbr || '').toUpperCase());
+  const linked = isTeam && typeof window.teamHref === 'function';
+  const tag = linked ? `a href="${window.teamHref(abbr)}"` : 'span';
+  const end = linked ? 'a' : 'span';
+
+  const primary = _teamColorData[abbr]?.primary;
+  if (primary && /^#[0-9a-f]{6}$/i.test(primary) && typeof themeTextOn === 'function') {
+    const text = themeTextOn(primary);
+    const readable = typeof themeContrast !== 'function' || themeContrast(primary, text) >= 4.5;
+    if (readable) {
+      return `<${tag} class="txn-team-badge" style="color:${text};background:${primary};border-color:${primary}">${label}</${end}>`;
+    }
   }
-  const color = _badgeColorCache[abbr];
-  return `<span class="txn-team-badge" style="color:${color};background:${color}24;border-color:${color}4D">${abbr}</span>`;
+  return `<${tag} class="txn-team-badge">${label}</${end}>`;
+}
+
+/** Player name as a link to the player page (helper lives in js/main.js). */
+function playerNameHTML(name) {
+  if (typeof window.playerLinkHTML === 'function') return window.playerLinkHTML(name);
+  return name || '';
 }
 
 // ─── Fetch helpers ────────────────────────────────────────────────────────────
@@ -543,7 +513,7 @@ export function renderFeedHTML(events, { limit = 100, filter = 'all', compact = 
   const shown = list.slice(0, limit);
 
   if (!shown.length) {
-    return `<div class="txn-empty"><i class="fas fa-exchange-alt"></i><p>No transactions found</p></div>`;
+    return `<div class="txn-empty"><p>Nothing of this kind has gone through yet.</p></div>`;
   }
 
   const byDate = {};
@@ -584,10 +554,10 @@ function renderTrade(ev, c) {
   const sides = (ev.teams || []).map(abbr => {
     const assets = ev.teamAssets?.[abbr] || [];
     const items  = assets.map(p => {
-      if (p.isWB) return `<li class="txn-asset-wb"><i class="fas fa-coins"></i> $${p.amount} WB</li>`;
+      if (p.isWB) return `<li class="txn-asset-wb">$${p.amount} WB</li>`;
       return `<li>
         ${p.pos  ? `<span class="txn-pos">${p.pos}</span>` : ''}
-        <span class="txn-player-name">${p.name}</span>
+        <span class="txn-player-name">${playerNameHTML(p.name)}</span>
         ${p.mlb  ? `<span class="txn-mlb">[${p.mlb}]</span>` : ''}
         ${contractBadgeHTML(p.contract, p.contract)}
       </li>`;
@@ -595,18 +565,13 @@ function renderTrade(ev, c) {
     return `<div class="txn-trade-side">
       <div class="txn-trade-side-label">
         ${teamBadgeHTML(abbr)}
-        <span class="txn-receives-text">RECEIVES</span>
+        <span class="txn-receives-text">receives</span>
       </div>
       <ul class="txn-asset-list">${items || '<li class="txn-empty-side">Nothing</li>'}</ul>
     </div>`;
   });
 
-  let body = '';
-  for (let i = 0; i < sides.length; i++) {
-    body += sides[i];
-    if (i < sides.length - 1)
-      body += `<div class="txn-trade-arrow"><i class="fas fa-exchange-alt"></i></div>`;
-  }
+  const body = sides.join('');
 
   // Only show trade ID — no thread link (private)
   const metaRow = ev.tradeId
@@ -616,9 +581,8 @@ function renderTrade(ev, c) {
   return `<div class="txn-card txn-trade${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap trade"><i class="fas fa-exchange-alt"></i></span>
         <div>
-          <span class="txn-type-label">Trade Approved</span>
+          <span class="txn-type-label">Trade approved</span>
           <span class="txn-headline">${(ev.teams || []).map(teamBadgeHTML).join(' ↔ ')}</span>
         </div>
       </div>
@@ -640,9 +604,8 @@ function renderWizBucks(ev, c) {
     return `<div class="txn-card txn-wizbucks${c}">
       <div class="txn-card-header">
         <div class="txn-header-left">
-          <span class="txn-icon-wrap wb"><i class="fas fa-coins"></i></span>
           <div>
-            <span class="txn-type-label">${ev.installment} Allotment</span>
+            <span class="txn-type-label">${ev.installment} allotment</span>
             <span class="txn-headline">${ev.label}</span>
           </div>
         </div>
@@ -655,12 +618,11 @@ function renderWizBucks(ev, c) {
   const delta = ev.amount || 0;
   const sign  = delta >= 0 ? '+' : '';
   const cls   = delta >= 0 ? 'pos' : 'neg';
-  const label = ev.subtype === 'spend' ? 'WB Spend' : 'WB Adjustment';
+  const label = ev.subtype === 'spend' ? 'WizBucks spent' : 'WizBucks adjustment';
 
   return `<div class="txn-card txn-wizbucks${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap wb"><i class="fas fa-coins"></i></span>
         <div>
           <span class="txn-type-label">${label}</span>
           <span class="txn-headline">
@@ -680,9 +642,8 @@ function renderBuyin(ev, c) {
   return `<div class="txn-card txn-buyin${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap buyin"><i class="fas fa-ticket-alt"></i></span>
         <div>
-          <span class="txn-type-label">Round Buy-In</span>
+          <span class="txn-type-label">Round buy-in</span>
           <span class="txn-headline">
             ${teamBadgeHTML(ev.team)}
             &nbsp;Round ${ev.round}${ev.pick ? ` · Pick ${ev.pick}` : ''}
@@ -702,10 +663,9 @@ function renderGraduation(ev, c) {
   return `<div class="txn-card txn-graduation${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap grad"><i class="fas fa-graduation-cap"></i></span>
         <div>
-          <span class="txn-type-label">Prospect Graduated</span>
-          <span class="txn-headline">${ev.playerName}</span>
+          <span class="txn-type-label">Prospect graduated</span>
+          <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
@@ -715,7 +675,7 @@ function renderGraduation(ev, c) {
       ${ev.pos     ? `<span class="txn-pos">${ev.pos}</span>` : ''}
       ${ev.mlbTeam ? `<span class="txn-mlb">[${ev.mlbTeam}]</span>` : ''}
       <span class="txn-contract contract-${contractClass(ev.fromContract)}">${ev.fromContract || 'PC'}</span>
-      <i class="fas fa-arrow-right txn-grad-arrow"></i>
+      <span class="txn-grad-arrow" aria-label="to">→</span>
       <span class="txn-contract contract-tc">${ev.toContract || 'TC R'}</span>
     </div>
   </div>`;
@@ -726,10 +686,9 @@ function renderContract(ev, c) {
   return `<div class="txn-card txn-contract-event${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap contract"><i class="fas fa-file-contract"></i></span>
         <div>
           <span class="txn-type-label">${ev.event || 'Contract'}</span>
-          <span class="txn-headline">${ev.playerName}</span>
+          <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
@@ -748,10 +707,9 @@ function renderDrop(ev, c) {
   return `<div class="txn-card txn-drop${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap drop"><i class="fas fa-minus-circle"></i></span>
         <div>
-          <span class="txn-type-label">Player Dropped</span>
-          <span class="txn-headline">${ev.playerName}</span>
+          <span class="txn-type-label">Player dropped</span>
+          <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
@@ -760,7 +718,7 @@ function renderDrop(ev, c) {
       ${ev.manager ? teamBadgeHTML(ev.manager) : ''}
       ${ev.pos     ? `<span class="txn-pos">${ev.pos}</span>` : ''}
       ${ev.mlbTeam ? `<span class="txn-mlb">[${ev.mlbTeam}]</span>` : ''}
-      <span class="txn-released-label">→ Released</span>
+      <span class="txn-released-label">released</span>
     </div>
   </div>`;
 }
@@ -771,10 +729,9 @@ function renderDraft(ev, c) {
   return `<div class="txn-card txn-draft-event${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap draft-pick"><i class="fas fa-list-ol"></i></span>
         <div>
           <span class="txn-type-label">${ev.draftLabel} · ${ev.roundType}</span>
-          <span class="txn-headline">${ev.playerName}</span>
+          <span class="txn-headline">${playerNameHTML(ev.playerName)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
@@ -796,9 +753,9 @@ function renderPAD(ev, c) {
 
   if (ev.bc?.length) {
     rows.push(`<div class="txn-pad-section">
-      <span class="txn-pad-section-label bc">Blue Chip</span>
+      <span class="txn-pad-section-label bc">Blue chip (BC)</span>
       <ul class="txn-pad-player-list">${ev.bc.map(p =>
-        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
+        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -807,7 +764,7 @@ function renderPAD(ev, c) {
     rows.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label pc">Purchased (PC)</span>
       <ul class="txn-pad-player-list">${ev.pc.map(p =>
-        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
+        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -816,7 +773,7 @@ function renderPAD(ev, c) {
     rows.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label dc">Development (DC)</span>
       <ul class="txn-pad-player-list">${ev.dc.map(p =>
-        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
+        `<li><span class="txn-pos">${p.pos}</span> <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -825,7 +782,7 @@ function renderPAD(ev, c) {
     rows.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label dropped">Dropped</span>
       <ul class="txn-pad-player-list dropped-list">${ev.dropped.map(p =>
-        `<li><span class="txn-player-name">${p.name}</span></li>`
+        `<li><span class="txn-player-name">${playerNameHTML(p.name)}</span></li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -843,9 +800,8 @@ function renderPAD(ev, c) {
   return `<div class="txn-card txn-pad${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap pad"><i class="fas fa-seedling"></i></span>
         <div>
-          <span class="txn-type-label">PAD Submission</span>
+          <span class="txn-type-label">PAD submission</span>
           <span class="txn-headline">${teamBadgeHTML(ev.team)}</span>
         </div>
       </div>
@@ -861,45 +817,17 @@ function renderPAD(ev, c) {
 //   Keepers Selected / Keeper Salaries / RaT (if any) / Buy-Ins (if any)
 //   Taxable Spend / Draft Pick Tax / WB spent + remaining
 function renderKAP(ev, c) {
+  // The figures read as one line, like the bottom of a box score, not a row
+  // of small-label/big-number tiles.
   const stats = [];
-
-  stats.push(`<div class="txn-kap-stat">
-    <span class="txn-kap-label">Keepers</span>
-    <span class="txn-kap-value">${ev.keeperCount}</span>
-  </div>`);
-
-  stats.push(`<div class="txn-kap-stat">
-    <span class="txn-kap-label">Salaries</span>
-    <span class="txn-kap-value">$${ev.keeperSalary}</span>
-  </div>`);
-
-  if (ev.ratCost > 0) {
-    stats.push(`<div class="txn-kap-stat">
-      <span class="txn-kap-label">RaT</span>
-      <span class="txn-kap-value txn-kap-free">$${ev.ratCost} <span class="txn-kap-tag">tax-free</span></span>
-    </div>`);
-  }
-
-  if (ev.buyinCost > 0) {
-    stats.push(`<div class="txn-kap-stat">
-      <span class="txn-kap-label">Buy-Ins</span>
-      <span class="txn-kap-value">$${ev.buyinCost}</span>
-    </div>`);
-  }
-
-  stats.push(`<div class="txn-kap-stat">
-    <span class="txn-kap-label">Taxable</span>
-    <span class="txn-kap-value">$${ev.taxableSpend}</span>
-  </div>`);
-
-  const taxLine = ev.taxedRounds?.length
-    ? `Rounds ${ev.taxedRounds.join(', ')}`
-    : 'None';
-
-  stats.push(`<div class="txn-kap-stat txn-kap-tax">
-    <span class="txn-kap-label">Pick Tax</span>
-    <span class="txn-kap-value ${ev.taxedRounds?.length ? 'txn-kap-taxed' : 'txn-kap-safe'}">${taxLine}</span>
-  </div>`);
+  stats.push(`<span>${ev.keeperCount} keeper${ev.keeperCount === 1 ? '' : 's'}</span>`);
+  stats.push(`<span>$${ev.keeperSalary} in salaries</span>`);
+  if (ev.ratCost > 0) stats.push(`<span>$${ev.ratCost} RaT, tax-free</span>`);
+  if (ev.buyinCost > 0) stats.push(`<span>$${ev.buyinCost} in buy-ins</span>`);
+  stats.push(`<span>$${ev.taxableSpend} taxable</span>`);
+  stats.push(ev.taxedRounds?.length
+    ? `<span class="txn-kap-taxed">pick tax: rounds ${ev.taxedRounds.join(', ')}</span>`
+    : `<span>no pick tax</span>`);
 
   // Player lists (populated from player_log entries)
   const playerSections = [];
@@ -908,7 +836,7 @@ function renderKAP(ev, c) {
     playerSections.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label kap-keeper">Keepers</span>
       <ul class="txn-pad-player-list">${ev.keepers.map(p =>
-        `<li>${p.pos ? `<span class="txn-pos">${p.pos}</span>` : ''} <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''} ${contractBadgeHTML(p.contract, p.years || p.contract)}</li>`
+        `<li>${p.pos ? `<span class="txn-pos">${p.pos}</span>` : ''} <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''} ${contractBadgeHTML(p.contract, p.years || p.contract)}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -917,7 +845,7 @@ function renderKAP(ev, c) {
     playerSections.push(`<div class="txn-pad-section">
       <span class="txn-pad-section-label dropped">Released</span>
       <ul class="txn-pad-player-list dropped-list">${ev.released.map(p =>
-        `<li>${p.pos ? `<span class="txn-pos">${p.pos}</span>` : ''} <span class="txn-player-name">${p.name}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
+        `<li>${p.pos ? `<span class="txn-pos">${p.pos}</span>` : ''} <span class="txn-player-name">${playerNameHTML(p.name)}</span>${p.mlbTeam ? ` <span class="txn-mlb">[${p.mlbTeam}]</span>` : ''}</li>`
       ).join('')}</ul>
     </div>`);
   }
@@ -930,15 +858,14 @@ function renderKAP(ev, c) {
   return `<div class="txn-card txn-kap${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap kap"><i class="fas fa-file-signature"></i></span>
         <div>
-          <span class="txn-type-label">KAP Submission</span>
+          <span class="txn-type-label">KAP submission</span>
           <span class="txn-headline">${teamBadgeHTML(ev.team)}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
     </div>
-    <div class="txn-kap-grid">${stats.join('')}</div>
+    <p class="txn-kap-line">${stats.join('<span class="txn-sep" aria-hidden="true"> · </span>')}</p>
     ${playerSections.length ? `<div class="txn-pad-body">${playerSections.join('')}</div>` : ''}
     ${footer}
   </div>`;
@@ -949,26 +876,25 @@ function renderAuction(ev, c) {
   const rows = (ev.winners || []).map(w =>
     `<div class="txn-auction-row">
       ${teamBadgeHTML(w.team)}
-      <span class="txn-player-name">${w.name}</span>
+      <span class="txn-player-name">${playerNameHTML(w.name)}</span>
       <span class="txn-wb-delta neg">-$${w.amount} WB</span>
     </div>`
   ).join('');
 
   const total = (ev.winners || []).reduce((s, w) => s + w.amount, 0);
-  const weekLabel = ev.weekStart ? `Week of ${ev.weekStart}` : 'Weekly Results';
+  const weekLabel = ev.weekStart ? `Week of ${ev.weekStart}` : 'Weekly results';
 
   return `<div class="txn-card txn-auction${c}">
     <div class="txn-card-header">
       <div class="txn-header-left">
-        <span class="txn-icon-wrap auction"><i class="fas fa-gavel"></i></span>
         <div>
-          <span class="txn-type-label">Prospect Auction</span>
+          <span class="txn-type-label">Prospect auction</span>
           <span class="txn-headline">${weekLabel} · ${ev.winners?.length || 0} winner${ev.winners?.length !== 1 ? 's' : ''}</span>
         </div>
       </div>
       <span class="txn-time">${timeStr(ev.timestamp)}</span>
     </div>
-    <div class="txn-auction-body">${rows || '<p style="color:rgba(170,170,170,.4);padding:8px;">No winners</p>'}</div>
+    <div class="txn-auction-body">${rows || '<p class="txn-auction-none">No winners</p>'}</div>
     <div class="txn-pad-footer">
       <span class="txn-wb-delta neg">-$${total} WB total</span>
     </div>

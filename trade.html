@@ -10,86 +10,100 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-    <link rel="stylesheet" href="css/trade.css?v=20261211023727">
-    <link rel="stylesheet" href="css/players.css?v=20261211023727">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211c">
+    <link rel="stylesheet" href="css/trade.css?v=20261212">
+    <link rel="stylesheet" href="css/players.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
-<body>
+<body class="fbp-money">
     <nav class="mobile-nav">
         <div class="nav-container">
             <button class="nav-toggle" id="navToggle">
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-brand">
-                <h1>FBP HUB 3.0</h1>
+                <h1>FBP HUB 3.1</h1>
                 <p class="season-year">Est. 2012</p>
             </div>
             <div class="user-menu" id="userMenu">
                 <button class="user-menu-toggle" id="userMenuToggle">
-                    <i class="fas fa-user-circle"></i>
                     <span>Menu</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="user-menu-dropdown" id="userMenuDropdown">
                     <a href="login.html">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Login
+                        Log in
                     </a>
                 </div>
             </div>
         </div>
         <div class="nav-menu" id="navMenu">
             <a href="index.html" class="nav-link">
-                <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="constitution.html" class="nav-link">
-                <i class="fas fa-scroll"></i>
-                <span>Constitution</span>
-            </a>
+            <div class="nav-item-dropdown" id="leagueDropdown">
+                <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+                    <span>
+                        <span>League</span>
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+                    <a href="standings.html" class="nav-dropdown-item">
+                        <span>Standings</span>
+                    </a>
+                    <a href="league-office.html" class="nav-dropdown-item">
+                        <span>League Office</span>
+                    </a>
+                    <a href="constitution.html" class="nav-dropdown-item">
+                        <span>Constitution</span>
+                    </a>
+                    <a href="season-dates.html" class="nav-dropdown-item">
+                        <span>Season Calendar</span>
+                    </a>
+                    <a href="history.html" class="nav-dropdown-item">
+                        <span>History</span>
+                    </a>
+                </div>
+            </div>
             <a href="players.html" class="nav-link">
-                <i class="fas fa-users"></i>
                 <span>Players</span>
             </a>
             <a href="rosters.html" class="nav-link">
-                <i class="fas fa-baseball-ball"></i>
                 <span>Rosters</span>
             </a>
-            <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+            <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
             <div class="nav-item-dropdown" id="frontOfficeDropdown">
                 <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                     <span>
-                        <i class="fas fa-briefcase"></i>
                         <span>Front Office</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                    <a href="dashboard.html" class="nav-dropdown-item">
+                        <span>My Front Office</span>
+                    </a>
                     <a href="trade.html" class="nav-dropdown-item">
-                        <i class="fas fa-handshake"></i>
                         <span>Trade Portal</span>
                     </a>
                     <a href="auction.html" class="nav-dropdown-item">
-                        <i class="fas fa-gavel"></i>
                         <span>Auction</span>
                     </a>
                     <a href="team-planner.html" class="nav-dropdown-item">
-                        <i class="fas fa-drafting-compass"></i>
                         <span>Team Planner</span>
                     </a>
                     <a href="wizbucks.html" class="nav-dropdown-item">
-                        <i class="fas fa-coins"></i>
                         <span>WizBucks</span>
                     </a>
                     <a href="pad.html" class="nav-dropdown-item">
-                        <i class="fas fa-receipt"></i>
                         <span>PAD</span>
                     </a>
                     <a href="kap.html" class="nav-dropdown-item">
-                        <i class="fas fa-trophy"></i>
                         <span>KAP</span>
                     </a>
                 </div>
@@ -97,22 +111,18 @@
             <div class="nav-item-dropdown">
                 <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                     <span>
-                        <i class="fas fa-table-list"></i>
                         <span>Draft</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="draftDropdownMenu">
                     <a href="draft.html" class="nav-dropdown-item">
-                        <i class="fas fa-list-ol"></i>
                         <span>Live Draft</span>
                     </a>
                     <a href="draft-preview.html" class="nav-dropdown-item">
-                        <i class="fas fa-eye"></i>
                         <span>Draft Preview</span>
                     </a>
                     <a href="draft-picks.html" class="nav-dropdown-item">
-                        <i class="fas fa-shopping-cart"></i>
                         <span>Draft Picks</span>
                     </a>
                 </div>
@@ -123,59 +133,44 @@
     <main class="container">
         <!-- Auth Required -->
         <div class="auth-required" id="authRequired" style="display: none;">
-            <i class="fas fa-lock"></i>
-            <p>Please log in to access Trade Portal</p>
-            <a href="login.html" class="btn-primary">LOGIN WITH DISCORD</a>
+            <p>Sign in to open the Trade Portal.</p>
+            <a href="login.html" class="btn-primary">Sign in with Discord</a>
         </div>
 
         <!-- Trade Content -->
         <div id="tradeContent" style="display: none;">
             <div class="page-header">
-                <h2>TRADE PORTAL</h2>
+                <h2>Trades</h2>
                 <p class="page-subtitle">Build and manage multi-team trades</p>
             </div>
 
             <!-- Trade Inbox Alert (if any pending) -->
             <div class="trade-inbox-alert" id="tradeInboxAlert" style="display: none;">
-                <i class="fas fa-inbox"></i>
-                <span>You have <strong id="inboxCount">0</strong> pending trade offer(s)</span>
-                <button class="btn-view-inbox" onclick="scrollToInbox()">
-                    <i class="fas fa-arrow-down"></i> View
-                </button>
+                <span>You have <strong id="inboxCount">0</strong> trade offers waiting for an answer.</span>
+                <button class="btn-view-inbox" onclick="scrollToInbox()">Open inbox</button>
             </div>
 
             <!-- Sticky Trade Info Bar -->
+            <!-- The board: what you can spend and how many offers you have out.
+                 Same markup as scoreboardHTML() in js/main.js; js/trade.js fills the plates. -->
             <div class="trade-sticky-bar" id="tradeStickyBar">
-                <div class="trade-info-grid">
-                    <div class="trade-info-item">
-                        <span class="trade-info-label">Your WizBucks</span>
-                        <span class="trade-info-value" id="yourWB">$0</span>
-                    </div>
-                    <div class="trade-info-item">
-                        <span class="trade-info-label">Trade Window</span>
-                        <span class="trade-info-value" id="tradeWindow">CHECKING...</span>
-                    </div>
-                    <div class="trade-info-item">
-                        <span class="trade-info-label">Next Processing</span>
-                        <span class="trade-info-value" id="nextProcessing">--</span>
-                    </div>
-                    <div class="trade-info-item">
-                        <span class="trade-info-label">Your Offers</span>
-                        <span class="trade-info-value" id="sentTradesCount">0/12</span>
-                    </div>
+                <div class="scoreboard trade-board" role="group" aria-label="Your trade scoreboard">
+                    <a class="sb-col" href="wizbucks.html"><span class="sb-label">WizBucks</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="yourWB">$0</span></span></span></a>
+                    <span class="sb-col"><span class="sb-label">Offers out</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="sentTradesCount">0</span><span class="sb-key">of 12</span></span></span></span>
                 </div>
+                <p class="trade-window-line">Trade window <span id="tradeWindow">checking</span>. Next processing <span id="nextProcessing">soon</span>.</p>
             </div>
 
             <!-- Main Trade Builder -->
             <div class="trade-builder-section">
                 <div class="trade-builder-header">
-                    <h3><i class="fas fa-handshake"></i> New Trade Proposal</h3>
+                    <h3>Offer a trade</h3>
                     <div class="team-count-toggle">
                         <button class="team-count-btn active" data-count="2" onclick="setTeamCount(2)">
-                            2 Teams
+                            2 teams
                         </button>
                         <button class="team-count-btn" data-count="3" onclick="setTeamCount(3)">
-                            3 Teams
+                            3 teams
                         </button>
                     </div>
                 </div>
@@ -185,26 +180,26 @@
                     <!-- Team 1 (User's team) -->
                     <div class="trade-column">
                         <div class="trade-column-header your-team">
-                            <h4>YOUR TEAM</h4>
+                            <h4>Your team</h4>
                             <span class="team-badge-trade" id="team1Badge">WIZ</span>
                         </div>
                         
                         <div class="trade-section">
                             <div class="trade-section-title get">
-                                <i class="fas fa-arrow-left"></i> YOU RECEIVE
+                                You receive
                             </div>
                             <div class="trade-receives-list" id="team1ReceiveList">
                                 <div class="empty-trade-list">Add players, picks, or WizBucks...</div>
                             </div>
                             <div class="trade-add-buttons">
                                 <button class="btn-add-asset" onclick="showPlayerPicker('team1')" id="team1AddPlayer">
-                                    <i class="fas fa-plus"></i> Add Player
+                                    Add player
                                 </button>
                                 <button class="btn-add-asset trade-pick-btn" onclick="showPickPicker('team1')" id="team1AddPick">
-                                    <i class="fas fa-list-ol"></i> Add Pick
+                                    Add pick
                                 </button>
                                 <button class="btn-add-asset" onclick="showWBPicker('team1')" id="team1AddWB">
-                                    <i class="fas fa-coins"></i> Add WB
+                                    Add WB
                                 </button>
                             </div>
                         </div>
@@ -213,28 +208,28 @@
                     <!-- Team 2 -->
                     <div class="trade-column">
                         <div class="trade-column-header">
-                            <h4>TEAM 2</h4>
+                            <h4>Team 2</h4>
                             <select id="team2Select" class="team-select" onchange="handleTeamSelect('team2')">
-                                <option value="">Select Team...</option>
+                                <option value="">Pick a team</option>
                             </select>
                         </div>
                         
                         <div class="trade-section">
                             <div class="trade-section-title get">
-                                <i class="fas fa-arrow-left"></i> TEAM 2 RECEIVES
+                                Team 2 receives
                             </div>
                             <div class="trade-receives-list" id="team2ReceiveList">
                                 <div class="empty-trade-list">Select team first...</div>
                             </div>
                             <div class="trade-add-buttons">
                                 <button class="btn-add-asset" onclick="showPlayerPicker('team2')" disabled id="team2AddPlayer">
-                                    <i class="fas fa-plus"></i> Add Player
+                                    Add player
                                 </button>
                                 <button class="btn-add-asset trade-pick-btn" onclick="showPickPicker('team2')" disabled id="team2AddPick">
-                                    <i class="fas fa-list-ol"></i> Add Pick
+                                    Add pick
                                 </button>
                                 <button class="btn-add-asset" onclick="showWBPicker('team2')" disabled id="team2AddWB">
-                                    <i class="fas fa-coins"></i> Add WB
+                                    Add WB
                                 </button>
                             </div>
                         </div>
@@ -243,28 +238,28 @@
                     <!-- Team 3 (Optional) -->
                     <div class="trade-column" id="team3Column" style="display: none;">
                         <div class="trade-column-header">
-                            <h4>TEAM 3</h4>
+                            <h4>Team 3</h4>
                             <select id="team3Select" class="team-select" onchange="handleTeamSelect('team3')">
-                                <option value="">Select Team...</option>
+                                <option value="">Pick a team</option>
                             </select>
                         </div>
                         
                         <div class="trade-section">
                             <div class="trade-section-title get">
-                                <i class="fas fa-arrow-left"></i> TEAM 3 RECEIVES
+                                Team 3 receives
                             </div>
                             <div class="trade-receives-list" id="team3ReceiveList">
                                 <div class="empty-trade-list">Select team first...</div>
                             </div>
                             <div class="trade-add-buttons">
                                 <button class="btn-add-asset" onclick="showPlayerPicker('team3')" disabled id="team3AddPlayer">
-                                    <i class="fas fa-plus"></i> Add Player
+                                    Add player
                                 </button>
                                 <button class="btn-add-asset trade-pick-btn" onclick="showPickPicker('team3')" disabled id="team3AddPick">
-                                    <i class="fas fa-list-ol"></i> Add Pick
+                                    Add pick
                                 </button>
                                 <button class="btn-add-asset" onclick="showWBPicker('team3')" disabled id="team3AddWB">
-                                    <i class="fas fa-coins"></i> Add WB
+                                    Add WB
                                 </button>
                             </div>
                         </div>
@@ -274,10 +269,10 @@
                 <!-- Trade Actions -->
                 <div class="trade-actions">
                     <button class="btn-secondary btn-lg" onclick="clearTrade()">
-                        <i class="fas fa-trash"></i> Clear Trade
+                        Clear trade
                     </button>
                     <button class="btn-primary btn-lg" onclick="previewTrade()" id="submitTradeBtn" disabled>
-                        <i class="fas fa-eye"></i> Review Trade
+                        Review trade
                     </button>
                 </div>
             </div>
@@ -285,12 +280,11 @@
             <!-- Trade Inbox -->
             <div class="trade-inbox-section" id="tradeInboxSection">
                 <div class="section-header">
-                    <h3><i class="fas fa-inbox"></i> TRADE INBOX</h3>
-                    <span class="inbox-count-badge" id="inboxCountBadge">0 offers</span>
+                    <h3>Trade inbox</h3>
+                    <span class="inbox-count-badge" id="inboxCountBadge"></span>
                 </div>
                 <div id="tradeInboxList">
                     <div class="empty-state">
-                        <i class="fas fa-inbox"></i>
                         <p>No pending trade offers</p>
                     </div>
                 </div>
@@ -299,12 +293,11 @@
             <!-- Sent Trades Queue -->
             <div class="trade-queue-section">
                 <div class="section-header">
-                    <h3><i class="fas fa-paper-plane"></i> YOUR OFFERS</h3>
-                    <span class="queue-count-badge" id="queueCountBadge">0/12</span>
+                    <h3>Your offers</h3>
+                    <span class="queue-count-badge" id="queueCountBadge"></span>
                 </div>
                 <div id="tradeQueueList">
                     <div class="empty-state">
-                        <i class="fas fa-paper-plane"></i>
                         <p>No active offers</p>
                     </div>
                 </div>
@@ -313,9 +306,9 @@
             <!-- Trade History -->
             <div class="trade-history-section">
                 <div class="section-header">
-                    <h3><i class="fas fa-history"></i> TRADE HISTORY</h3>
+                    <h3>Trade history</h3>
                     <button class="btn-secondary btn-sm" onclick="loadTradeHistory()">
-                        <i class="fas fa-sync"></i> Refresh
+                        Refresh
                     </button>
                 </div>
                 <div id="tradeHistoryList">
@@ -332,14 +325,12 @@
     <div class="modal" id="playerPickerModal">
         <div class="modal-content modal-content-large">
             <div class="modal-header">
-                <h3>Select Player</h3>
-                <button class="modal-close" onclick="closePlayerPicker()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <h3>Add players</h3>
+                <button class="modal-close" type="button" onclick="closePlayerPicker()" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label>From Team</label>
+                    <label>From team</label>
                     <select id="playerPickerFromTeam" class="team-select" onchange="onPlayerPickerFromTeamChange()"></select>
                 </div>
                 <div class="search-bar-inline">
@@ -348,12 +339,12 @@
                 </div>
                 <div class="picker-filters">
                     <select id="playerPickerTypeFilter" class="filter-select" onchange="filterPlayerPicker()">
-                        <option value="all">All Players</option>
-                        <option value="MLB">MLB Only</option>
-                        <option value="Farm">Prospects Only</option>
+                        <option value="all">All players</option>
+                        <option value="MLB">MLB only</option>
+                        <option value="Farm">Prospects only</option>
                     </select>
                     <select id="playerPickerPosFilter" class="filter-select" onchange="filterPlayerPicker()">
-                        <option value="all">All Positions</option>
+                        <option value="all">All positions</option>
                         <option value="C">C</option>
                         <option value="1B">1B</option>
                         <option value="2B">2B</option>
@@ -367,7 +358,7 @@
                 <div class="player-picker-results" id="playerPickerResults"></div>
                 <div class="player-picker-actions">
                     <button class="btn-primary btn-full" onclick="confirmSelectedPlayers()" id="playerPickerAddSelectedBtn" disabled>
-                        <i class="fas fa-check"></i> Add Selected
+                        Add selected
                     </button>
                 </div>
             </div>
@@ -379,25 +370,23 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Add WizBucks</h3>
-                <button class="modal-close" onclick="closeWBPicker()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <button class="modal-close" type="button" onclick="closeWBPicker()" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label>From Team</label>
+                    <label>From team</label>
                     <select id="wbFromTeam" class="team-select" onchange="onWBFromTeamChange()"></select>
                 </div>
                 <div class="wb-picker-info">
-                    <span>Team Balance:</span>
+                    <span>Team balance</span>
                     <strong id="wbPickerAvailable">$0</strong>
                 </div>
                 <div class="form-group">
-                    <label>Amount (must be $5 increments)</label>
+                    <label>Amount, in $5 steps</label>
                     <input type="number" id="wbAmount" class="form-input" min="5" step="5" placeholder="Enter amount...">
                 </div>
                 <button class="btn-primary btn-full" onclick="confirmWB()">
-                    <i class="fas fa-check"></i> Add WizBucks
+                    Add WizBucks
                 </button>
             </div>
         </div>
@@ -407,14 +396,12 @@
     <div class="modal" id="pickPickerModal">
         <div class="modal-content modal-content-large">
             <div class="modal-header">
-                <h3>Select Keeper Picks</h3>
-                <button class="modal-close" onclick="closePickPicker()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <h3>Add keeper picks</h3>
+                <button class="modal-close" type="button" onclick="closePickPicker()" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label>From Team</label>
+                    <label>From team</label>
                     <select id="pickPickerFromTeam" class="team-select" onchange="onPickPickerFromTeamChange()"></select>
                 </div>
                 <div class="search-bar-inline">
@@ -423,7 +410,7 @@
                 </div>
                 <div class="picker-filters">
                     <select id="pickPickerRoundFilter" class="filter-select" onchange="filterPickPicker()">
-                        <option value="all">All Rounds (1–15)</option>
+                        <option value="all">All rounds (1–15)</option>
                         <option value="1">Round 1</option>
                         <option value="2">Round 2</option>
                         <option value="3">Round 3</option>
@@ -441,20 +428,19 @@
                         <option value="15">Round 15</option>
                     </select>
                     <select id="pickPickerBuyinFilter" class="filter-select" onchange="filterPickPicker()">
-                        <option value="all">All Picks</option>
-                        <option value="needs_buyin">Needs Buy-In (R1–3)</option>
-                        <option value="buyin_purchased">Buy-In Purchased (R1–3)</option>
-                        <option value="no_buyin">No Buy-In (R4–15)</option>
+                        <option value="all">All picks</option>
+                        <option value="needs_buyin">Needs buy-in (R1–3)</option>
+                        <option value="buyin_purchased">Buy-in paid (R1–3)</option>
+                        <option value="no_buyin">No buy-in (R4–15)</option>
                     </select>
                 </div>
                 <div class="pick-picker-hint">
-                    <i class="fas fa-info-circle"></i>
                     <p>Rounds 1–3 require buy-in. If the pick is traded away without buy-in, the sending team will be auto-charged at admin approval.</p>
                 </div>
                 <div class="pick-picker-results" id="pickPickerResults"></div>
                 <div class="player-picker-actions">
                     <button class="btn-primary btn-full" onclick="confirmSelectedPicks()" id="pickPickerAddSelectedBtn" disabled>
-                        <i class="fas fa-check"></i> Add Selected
+                        Add selected
                     </button>
                 </div>
             </div>
@@ -465,29 +451,27 @@
     <div class="confirmation-modal" id="tradePreviewModal">
         <div class="confirmation-content trade-preview-content">
             <div class="confirmation-header">
-                <h2>Confirm Trade</h2>
-                <p>Review before sending to Discord</p>
+                <h2>Review the offer</h2>
+                <p>Check each side before you offer it.</p>
             </div>
             
             <div class="trade-preview-grid" id="tradePreviewGrid"></div>
             
             <div class="confirmation-warning">
-                <i class="fas fa-discord"></i>
-                <strong>This will create a private thread in Discord</strong>
-                <p>All involved managers will be added to the thread for approval</p>
+                <strong>This opens a private thread in Discord</strong>
+                <p>Every manager in the trade is added to the thread to approve it.</p>
             </div>
             
             <div class="trade-preview-note">
-                <i class="fas fa-info-circle"></i>
                 <p>Trade will be shared with <strong id="previewRecipients"></strong> for review</p>
             </div>
             
             <div class="confirmation-actions">
                 <button class="btn-secondary" onclick="closePreview()">
-                    <i class="fas fa-times"></i> Cancel
+                    Cancel
                 </button>
                 <button class="btn-primary btn-lg" onclick="submitTrade()" id="confirmSubmitBtn">
-                    <i class="fas fa-paper-plane"></i> Send
+                    Offer trade
                 </button>
             </div>
         </div>
@@ -497,7 +481,7 @@
     <div class="confirmation-modal" id="inboxTradeModal">
         <div class="confirmation-content trade-detail-content">
             <div class="confirmation-header">
-                <h2>Trade Offer</h2>
+                <h2>Trade offer</h2>
                 <p id="inboxTradeFrom">From: ---</p>
             </div>
             
@@ -505,24 +489,22 @@
             
             <div class="inbox-trade-meta">
                 <div class="inbox-meta-item">
-                    <i class="fas fa-clock"></i>
                     <span id="inboxTradeTime">---</span>
                 </div>
                 <div class="inbox-meta-item">
-                    <i class="fas fa-calendar"></i>
                     <span id="inboxTradeExpires">Expires: ---</span>
                 </div>
             </div>
             
             <div class="confirmation-actions">
                 <button class="btn-danger" onclick="rejectInboxTrade()" id="rejectInboxBtn">
-                    <i class="fas fa-times"></i> Reject
+                    Reject
                 </button>
                 <button class="btn-secondary" onclick="closeInboxTradeModal()">
-                    <i class="fas fa-eye"></i> Review Later
+                    Decide later
                 </button>
                 <button class="btn-primary" onclick="acceptInboxTrade()" id="acceptInboxBtn">
-                    <i class="fas fa-check"></i> Accept Trade
+                    Accept trade
                 </button>
             </div>
         </div>
@@ -532,24 +514,23 @@
     <div class="confirmation-modal" id="acceptConfirmModal">
         <div class="confirmation-content">
             <div class="confirmation-header">
-                <h2>Confirm Acceptance</h2>
-                <p>Are you sure you want to accept this trade?</p>
+                <h2>Accept this trade?</h2>
+                <p>Once accepted it goes to the commissioners for final approval.</p>
             </div>
             
             <div class="confirmation-warning">
-                <i class="fas fa-exclamation-triangle"></i>
-                <strong>This moves the trade to admin review</strong>
-                <p>Once accepted, the trade goes to commissioners for final approval</p>
+                <strong>This sends the trade to the commissioners</strong>
+                <p>You cannot take an acceptance back.</p>
             </div>
             
             <div id="acceptConfirmSummary"></div>
             
             <div class="confirmation-actions">
                 <button class="btn-secondary" onclick="closeAcceptConfirm()">
-                    <i class="fas fa-times"></i> Cancel
+                    Cancel
                 </button>
                 <button class="btn-primary" onclick="confirmAcceptTrade()" id="confirmAcceptBtn">
-                    <i class="fas fa-check"></i> Confirm Accept
+                    Accept trade
                 </button>
             </div>
         </div>
@@ -559,21 +540,21 @@
     <div class="confirmation-modal" id="rejectReasonModal">
         <div class="confirmation-content">
             <div class="confirmation-header">
-                <h2>Reject Trade</h2>
-                <p>Please provide a reason</p>
+                <h2>Reject trade</h2>
+                <p>Tell the other managers why.</p>
             </div>
             
             <div class="form-group">
-                <label>Reason for Rejection (Required)</label>
+                <label>Reason (required)</label>
                 <textarea id="rejectReason" class="form-textarea" placeholder="Explain why you're rejecting this trade..." rows="4" required></textarea>
             </div>
             
             <div class="confirmation-actions">
                 <button class="btn-secondary" onclick="closeRejectModal()">
-                    <i class="fas fa-times"></i> Cancel
+                    Cancel
                 </button>
                 <button class="btn-danger" onclick="confirmRejectTrade()" id="confirmRejectBtn">
-                    <i class="fas fa-ban"></i> Confirm Reject
+                    Reject trade
                 </button>
             </div>
         </div>
@@ -581,19 +562,16 @@
 
     <!-- Player Detail Panel (slide-in from right) -->
     <div class="player-detail-panel" id="playerDetailPanel">
-        <button class="panel-close" onclick="closePlayerPanel()">
-            <i class="fas fa-times"></i>
-        </button>
+        <button class="panel-close" onclick="closePlayerPanel()" aria-label="Close">&times;</button>
         <div id="playerDetailContent">
             <div class="detail-placeholder">
-                <i class="fas fa-hand-pointer"></i>
-                <p>Click a player to view details</p>
+                <p>Tap a player to see details.</p>
             </div>
         </div>
     </div>
 
     <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Main">
         <a href="index.html" class="bottom-nav-item">
             <i class="fas fa-home"></i>
             <span>Home</span>
@@ -608,7 +586,7 @@
         </a>
         <a href="dashboard.html" class="bottom-nav-item">
             <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
+            <span>Office</span>
         </a>
         <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
             <i class="fas fa-bars"></i>
@@ -620,9 +598,10 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261211023727"></script>
-    <script src="js/auth.js?v=20261211023727"></script>
-    <script src="js/player-profile.js?v=20261211023727"></script>
-    <script src="js/trade.js?v=20261211023727"></script>
+    <script src="js/main.js?v=20261212"></script>
+    <script src="js/site-search.js?v=20261212"></script>
+    <script src="js/auth.js?v=20261212"></script>
+    <script src="js/player-profile.js?v=20261212"></script>
+    <script src="js/trade.js?v=20261212"></script>
 </body>
 </html>

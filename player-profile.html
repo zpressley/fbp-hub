@@ -10,12 +10,14 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-    <link rel="stylesheet" href="css/player-profile.css?v=20261211023727">
-    <link rel="stylesheet" href="css/player-links.css?v=20261211023727">
-    <link rel="stylesheet" href="css/contract-purchase.css?v=20261211023727">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211c">
+    <link rel="stylesheet" href="css/player-profile.css?v=20261212">
+    <link rel="stylesheet" href="css/player-links.css?v=20261211c">
+    <link rel="stylesheet" href="css/contract-purchase.css?v=20261212e">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
     <nav class="mobile-nav">
@@ -24,74 +26,86 @@
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-brand">
-                <h1>FBP HUB 3.0</h1>
+                <h1>FBP HUB 3.1</h1>
                 <p class="season-year">Est. 2012</p>
             </div>
             <div class="user-menu" id="userMenu">
                 <!-- Guest state -->
                 <button class="user-menu-toggle" id="userMenuToggle">
-                    <i class="fas fa-user-circle"></i>
                     <span>Menu</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="user-menu-dropdown" id="userMenuDropdown">
                     <a href="login.html">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Login
+                        Log in
                     </a>
                 </div>
             </div>
         </div>
                 <div class="nav-menu" id="navMenu">
             <a href="index.html" class="nav-link">
-                <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="constitution.html" class="nav-link">
-                <i class="fas fa-scroll"></i>
-                <span>Constitution</span>
-            </a>
+            <div class="nav-item-dropdown" id="leagueDropdown">
+                <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+                    <span>
+                        <span>League</span>
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+                    <a href="standings.html" class="nav-dropdown-item">
+                        <span>Standings</span>
+                    </a>
+                    <a href="league-office.html" class="nav-dropdown-item">
+                        <span>League Office</span>
+                    </a>
+                    <a href="constitution.html" class="nav-dropdown-item">
+                        <span>Constitution</span>
+                    </a>
+                    <a href="season-dates.html" class="nav-dropdown-item">
+                        <span>Season Calendar</span>
+                    </a>
+                    <a href="history.html" class="nav-dropdown-item">
+                        <span>History</span>
+                    </a>
+                </div>
+            </div>
             <a href="players.html" class="nav-link active">
-                <i class="fas fa-users"></i>
                 <span>Players</span>
             </a>
             <a href="rosters.html" class="nav-link">
-                <i class="fas fa-baseball-ball"></i>
                 <span>Rosters</span>
             </a>
-            <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+            <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
             <div class="nav-item-dropdown" id="frontOfficeDropdown">
                 <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                     <span>
-                        <i class="fas fa-briefcase"></i>
                         <span>Front Office</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                    <a href="dashboard.html" class="nav-dropdown-item">
+                        <span>My Front Office</span>
+                    </a>
                     <a href="trade.html" class="nav-dropdown-item">
-                        <i class="fas fa-handshake"></i>
                         <span>Trade Portal</span>
                     </a>
                     <a href="auction.html" class="nav-dropdown-item">
-                        <i class="fas fa-gavel"></i>
                         <span>Auction</span>
                     </a>
                     <a href="team-planner.html" class="nav-dropdown-item">
-                        <i class="fas fa-drafting-compass"></i>
                         <span>Team Planner</span>
                     </a>
                     <a href="wizbucks.html" class="nav-dropdown-item">
-                        <i class="fas fa-coins"></i>
                         <span>WizBucks</span>
                     </a>
                     <a href="pad.html" class="nav-dropdown-item">
-                        <i class="fas fa-receipt"></i>
                         <span>PAD</span>
                     </a>
                     <a href="kap.html" class="nav-dropdown-item">
-                        <i class="fas fa-trophy"></i>
                         <span>KAP</span>
                     </a>
                 </div>
@@ -99,22 +113,18 @@
             <div class="nav-item-dropdown">
                 <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                     <span>
-                        <i class="fas fa-table-list"></i>
                         <span>Draft</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="draftDropdownMenu">
                     <a href="draft.html" class="nav-dropdown-item">
-                        <i class="fas fa-list-ol"></i>
                         <span>Live Draft</span>
                     </a>
                     <a href="draft-preview.html" class="nav-dropdown-item">
-                        <i class="fas fa-eye"></i>
                         <span>Draft Preview</span>
                     </a>
                     <a href="draft-picks.html" class="nav-dropdown-item">
-                        <i class="fas fa-shopping-cart"></i>
                         <span>Draft Picks</span>
                     </a>
                 </div>
@@ -131,117 +141,88 @@
 
         <!-- Player Not Found -->
         <div class="player-not-found" id="playerNotFound" style="display: none;">
-            <i class="fas fa-user-slash"></i>
-            <h3>Player Not Found</h3>
-            <p>The requested player could not be found in the database.</p>
-            <a href="players.html" class="btn-primary">
-                <i class="fas fa-search"></i> Search Players
-            </a>
+            <h3>No such player</h3>
+            <p>That link does not match anyone in the player database. Search for him by name instead.</p>
+            <a href="players.html" class="btn-primary">Search players</a>
         </div>
 
         <!-- Player Profile -->
         <div id="playerProfile" style="display: none;">
-            <!-- Player Header -->
-            <div class="player-header">
-                <div class="player-header-content">
-                    <div class="back-link">
-                        <a href="javascript:history.back()" class="btn-back">
-                            <i class="fas fa-arrow-left"></i> Back
-                        </a>
+            <!-- Banner: painted in the owning team's colour by js/player-profile.js -->
+            <div class="player-header" id="playerHeader">
+                <a href="javascript:history.back()" class="btn-back">Back</a>
+                <div class="player-title-section">
+                    <div class="player-photo-container">
+                        <img id="playerPhoto" src="" alt="" class="player-photo">
+                        <div class="photo-placeholder" id="photoPlaceholder" aria-hidden="true"></div>
                     </div>
-                    <div class="player-title-section">
-                        <div class="player-photo-container">
-                            <img id="playerPhoto" src="" alt="Player Photo" class="player-photo">
-                            <div class="photo-placeholder" id="photoPlaceholder">
-                                <i class="fas fa-user"></i>
-                            </div>
+                    <div class="player-title-info">
+                        <h1 id="playerName">Player Name</h1>
+                        <div class="player-subtitle">
+                            <span id="playerPosition">SS</span>
+                            <span id="playerTeam">ATL</span>
+                            <span id="playerAge">Age 24</span>
                         </div>
-                        <div class="player-title-info">
-                            <h1 id="playerName">Player Name</h1>
-                            <div class="player-subtitle">
-                                <span class="position-badge" id="playerPosition">SS</span>
-                                <span class="team-badge" id="playerTeam">ATL</span>
-                                <span class="age-info" id="playerAge">Age 24</span>
-                                <div class="ext-links-row" id="externalLinksRow"></div>
-                            </div>
-                            <div class="ownership-badge" id="ownershipBadge">
-                                <i class="fas fa-trophy"></i>
-                                <span id="playerOwner">WIZ</span>
-                            </div>
-                            <div id="addToTradeContainer"></div>
-                            <div id="editPlayerContainer"></div>
-                            <div id="purchaseContractContainer"></div>
+                        <div class="ownership-badge" id="ownershipBadge">
+                            <span class="owner-label">Owned by</span><span id="playerOwner">WIZ</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Player Stats Grid -->
-            <div class="stats-grid">
+            <!-- Headline facts -->
+            <div class="stats-grid" hidden>
                 <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-file-contract"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-label">Contract</div>
-                        <div class="stat-value" id="playerContract">VC-2</div>
-                        <div class="stat-sublabel" id="contractSublabel">$55 salary</div>
-                    </div>
+                    <div class="stat-label">Contract</div>
+                    <div class="stat-value" id="playerContract">VC-2</div>
+                    <div class="stat-sublabel" id="contractSublabel">$55 salary</div>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-calendar"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-label">Years Status</div>
-                        <div class="stat-value" id="playerYears">VC-2</div>
-                    </div>
+                    <div class="stat-label">Years Status</div>
+                    <div class="stat-value" id="playerYears">VC-2</div>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-baseball-ball"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-label">Type</div>
-                        <div class="stat-value" id="playerType">MLB</div>
-                    </div>
+                    <div class="stat-label">Type</div>
+                    <div class="stat-value" id="playerType">MLB</div>
                 </div>
 
                 <div class="stat-card" id="serviceTimeCard" style="display: none;">
-                    <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-label">Service Time</div>
-                        <div class="stat-value" id="serviceTime">0.000</div>
-                        <div class="stat-sublabel" id="serviceSublabel">Years</div>
-                    </div>
+                    <div class="stat-label">Service Time</div>
+                    <div class="stat-value" id="serviceTime">0.000</div>
+                    <div class="stat-sublabel" id="serviceSublabel">Years</div>
                 </div>
             </div>
 
+            <!-- Manager actions and research links -->
+            <div class="player-actions">
+                <div id="addToTradeContainer"></div>
+                <div id="editPlayerContainer"></div>
+                <div id="purchaseContractContainer"></div>
+                <div class="ext-links-row" id="externalLinksRow"></div>
+            </div>
+
             <!-- Tab Navigation -->
-            <div class="profile-tabs">
-                <button class="profile-tab active" data-tab="overview">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Overview</span>
-                </button>
-                <button class="profile-tab" data-tab="stats">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Stats</span>
-                </button>
-                <button class="profile-tab" data-tab="history">
-                    <i class="fas fa-history"></i>
-                    <span>History</span>
-                </button>
+            <div class="profile-tabs" role="tablist">
+                <button class="profile-tab active" data-tab="overview" type="button">Overview</button>
+                <button class="profile-tab" data-tab="stats" type="button">Stats</button>
+                <button class="profile-tab" data-tab="history" type="button">History</button>
             </div>
 
             <!-- Tab Content: Overview -->
             <div class="profile-tab-content active" id="overview-tab">
                 <div class="overview-grid">
-                    <!-- Current Season Stats -->
-                    <div class="overview-section">
-                        <h3><i class="fas fa-chart-line"></i> Latest Season Stats</h3>
-                        <div id="currentSeasonStats"></div>
-                    </div>
 
                     <!-- Contract Information -->
                     <div class="overview-section">
-                        <h3><i class="fas fa-file-contract"></i> Contract Details</h3>
+                        <h3>Contract</h3>
                         <div id="contractDetails"></div>
+                    </div>
+                    <!-- Current Season Stats -->
+                    <div class="overview-section">
+                        <h3>Stat line</h3>
+                        <div id="currentSeasonStats"></div>
                     </div>
 
                     <!-- Prospect Badges & Rankings (hidden by default, shown by JS if data exists) -->
@@ -251,7 +232,7 @@
 
                     <!-- Ownership Timeline -->
                     <div class="overview-section full-width">
-                        <h3><i class="fas fa-timeline"></i> Ownership Timeline</h3>
+                        <h3>Owners</h3>
                         <div id="ownershipTimeline"></div>
                     </div>
                 </div>
@@ -260,12 +241,12 @@
             <!-- Tab Content: Stats -->
             <div class="profile-tab-content" id="stats-tab">
                 <div class="stats-section">
-                    <h3><i class="fas fa-chart-bar"></i> Career Statistics</h3>
+                    <h3>Batting by season</h3>
                     <div id="careerStats"></div>
                 </div>
 
                 <div class="stats-section">
-                    <h3><i class="fas fa-calendar-alt"></i> Season-by-Season</h3>
+                    <h3>Pitching by season</h3>
                     <div id="seasonStats"></div>
                 </div>
             </div>
@@ -273,7 +254,7 @@
             <!-- Tab Content: History -->
             <div class="profile-tab-content" id="history-tab">
                 <div class="history-section">
-                    <h3><i class="fas fa-clock"></i> Player History</h3>
+                    <h3>Transactions</h3>
                     <div class="history-timeline" id="playerHistoryTimeline"></div>
                 </div>
             </div>
@@ -281,7 +262,7 @@
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Main">
         <a href="index.html" class="bottom-nav-item">
             <i class="fas fa-home"></i>
             <span>Home</span>
@@ -296,7 +277,7 @@
         </a>
         <a href="dashboard.html" class="bottom-nav-item">
             <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
+            <span>Office</span>
         </a>
         <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
             <i class="fas fa-bars"></i>
@@ -308,10 +289,12 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261211023727"></script>
-    <script src="js/auth.js?v=20261211023727"></script>
-    <script src="js/player-links.js?v=20261211023727"></script>
-    <script src="js/manager-player-tools.js?v=20261211023727"></script>
-    <script src="js/player-profile.js?v=20261211023727"></script>
+    <script src="js/main.js?v=20261212"></script>
+    <script src="js/site-search.js?v=20261212"></script>
+    <script src="js/auth.js?v=20261212"></script>
+    <script src="js/player-links.js?v=20261211e"></script>
+    <script src="js/manager-player-tools.js?v=20260829161541"></script>
+    <script src="js/table-expand.js?v=20261211c"></script>
+    <script src="js/player-profile.js?v=20261212"></script>
 </body>
 </html>

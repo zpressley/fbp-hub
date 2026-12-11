@@ -255,9 +255,11 @@ function renderBudget() {
   document.getElementById('bKapSpentSub').textContent = `${getActiveKeepers().length} keepers${yr === 0 && state.budget.ratBudget > 0 ? ` · $${state.budget.ratBudget * 75} RaT (tax-free)` : ''}`;
 
   const leftEl = document.getElementById('bKapLeft');
-  leftEl.textContent = `$${kapLeft}`;
-  leftEl.className = `b-val ${kapLeft < 0 ? 'red' : kapLeft < 50 ? 'amber' : 'green'}`;
-  document.getElementById('bKapLeftSub').textContent = kapLeft < 0 ? '⚠️ Over budget!' : `rolls up to $100 to APA`;
+  leftEl.textContent = kapLeft < 0 ? `-$${-kapLeft}` : `$${kapLeft}`;
+  leftEl.className = `slot${kapLeft < 0 ? ' is-over' : ''}`;
+  const leftSubEl = document.getElementById('bKapLeftSub');
+  leftSubEl.textContent = kapLeft < 0 ? 'over budget' : `up to $100 rolls to APA`;
+  leftSubEl.classList.toggle('is-over', kapLeft < 0);
 
   document.getElementById('bPadBudget').textContent = `$${padBudget}`;
   const bracketLabels = { championship:'championship', consolation:'consolation', elimination:'elimination' };
@@ -292,8 +294,9 @@ function renderBudget() {
 }
 
 function renderOverviewCards() {
+  // Four seasons as a ruled table; tap a row to view that season.
   const el = document.getElementById('overviewCards');
-  el.innerHTML = [0,1,2,3].map(yr => {
+  const rows = [0,1,2,3].map(yr => {
     const kap = getKAPSpend(yr);
     const pad = getPADSpend(yr);
     const budget = getKAPBudget(yr);
@@ -302,16 +305,18 @@ function renderOverviewCards() {
     const tax = getKAPTaxBrackets(taxable);
     const keeperCount = getActiveKeepers().length + getActiveProspects().filter(p => parseInt(p.gradYear) < yr).length;
     const isActive = yr === state.viewYear;
-    const taxStr = tax.length ? `Tax: RD ${tax.join(',')}` : '✅ No tax';
+    const taxStr = tax.length ? `Rounds ${tax[0]}–${tax[tax.length - 1]}` : 'None';
     const taxCls = tax.length ? 'red' : 'green';
-    return `<div class="ov-card ${isActive ? 'active' : ''}" data-yr="${yr}" onclick="setViewYear(${yr})">
-      <span class="ov-year">${BASE_YEAR + yr}</span>
-      <span class="ov-kap">$${kap} KAP</span>
-      <span class="ov-meta">$${left >= 0 ? left : 0} remaining · $${pad} PAD</span>
-      <span class="ov-tax ${taxCls}">${taxStr}</span>
-      <span class="ov-roster">${keeperCount} keepers</span>
-    </div>`;
+    return `<tr class="ov-row ${isActive ? 'active' : ''}" data-yr="${yr}" onclick="setViewYear(${yr})" tabindex="0" onkeydown="if(event.key==='Enter'){setViewYear(${yr})}"${isActive ? ' aria-current="true"' : ''}>
+      <td class="ov-year">${BASE_YEAR + yr}</td>
+      <td class="r">$${kap}</td>
+      <td class="r">$${left >= 0 ? left : 0}</td>
+      <td class="r">$${pad}</td>
+      <td class="ov-tax ${taxCls}">${taxStr}</td>
+      <td class="r">${keeperCount}</td>
+    </tr>`;
   }).join('');
+  el.innerHTML = `<table class="ov-table"><thead><tr><th>Season</th><th class="r">KAP</th><th class="r">Left</th><th class="r">PAD</th><th>Tax</th><th class="r">Keepers</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderKeepers() {
@@ -322,7 +327,7 @@ function renderKeepers() {
   document.getElementById('keeperCount').textContent = getActiveKeepers().length;
 
   if (keepers.length === 0) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="9"><i class="fas fa-baseball-ball" style="margin-right:8px;color:var(--dimmer)"></i>No keepers yet. Load a team or add players manually.</td></tr>`;
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="9">No keepers yet. Load a team or add players manually.</td></tr>`;
     updateKeeperTotals();
     return;
   }
@@ -336,7 +341,7 @@ function renderKeepers() {
 
     // Future costs (no RaT or IL in future, normal progression)
     const future = [1,2,3].map(offset => {
-      if (k.dropped) return '-';
+      if (k.dropped) return '—';
       // Contract advances from this season's BASE contract (RaT doesn't affect future progression)
       const fc = futureContract(k.contract, offset);
       return `$${contractInfo(fc).cost}`;
@@ -358,25 +363,24 @@ function renderKeepers() {
     if (k.ratCount > 0 || k.il) {
       const base = info.cost;
       const after = cost;
-      const effectiveColor = costCls === 'fc' ? '#EF3E42' : costCls === 'vc' ? '#FFB612' : '#F5F5F5';
-      costDisplay = `<span class="struck">$${base}</span><span class="effective" style="color:${effectiveColor}">$${after}</span>`;
+      costDisplay = `<span class="struck">$${base}</span><span class="effective">$${after}</span>`;
     } else {
       costDisplay = `$${cost}`;
     }
 
     return `<tr class="${dropped ? 'dropped' : ''} ${k.simulated ? 'simulated' : ''}" data-id="${k.id}">
-      <td><span class="td-pos">${k.pos}</span></td>
-      <td class="td-name">${k.name} ${simTag}
-        ${k.il ? `<small style="color:var(--blue)">IL (5wk inactive)</small>` : ''}
-        ${k.ratCount > 0 ? `<small style="color:var(--amber)">RaT→${ratContract}</small>` : ''}
+      <td class="c-pos"><span class="td-pos">${k.pos}</span></td>
+      <td class="td-name">${playerLinkHTML(k)} ${simTag}
+        ${k.il ? `<small>IL (5wk inactive)</small>` : ''}
+        ${k.ratCount > 0 ? `<small>RaT to ${ratContract}</small>` : ''}
       </td>
-      <td>
+      <td class="c-con">
         ${k.simulated ? `
           <div class="contract-override-wrap">
             <div class="contract-original">
               ${k.originalContract && k.originalContract !== k.contract
-                ? `<span class="orig-label">${k.originalContract}</span> <span style="font-size:.55rem;color:var(--amber)">overridden</span>`
-                : `<span style="font-size:.62rem;color:var(--dimmer)">original: ${k.originalContract || k.contract}</span>`}
+                ? `<span class="orig-label">${k.originalContract}</span> <span class="orig-flag">overridden</span>`
+                : `<span>original: ${k.originalContract || k.contract}</span>`}
             </div>
             <select class="contract-inline-sel" onchange="updateKeeperContract(${k.id}, this.value)" ${dropped ? 'disabled' : ''}>
               ${['TC R','TC BC 1','TC BC 2','TC 1','TC 2','VC 1','VC 2','FC 1','FC 2+'].map(c =>
@@ -387,18 +391,18 @@ function renderKeepers() {
         ` : `<span class="td-contract ${tierCls}">${k.contract}</span>`}
       </td>
       <td class="td-cost ${costCls}">${dropped ? '—' : costDisplay}</td>
-      <td>
+      <td class="c-tools">
         ${!dropped ? `<div class="tog-wrap">
           ${canIL ? `<button class="tog-btn tog-il ${k.il ? 'on' : ''}" onclick="toggleIL(${k.id})" title="${k.il ? 'Remove IL tag' : 'Apply IL tag'}">
             IL${k.il ? ' -$'+info.ilDiscount : ''}
-          </button>` : `<span style="font-size:.6rem;color:var(--dimmer)">no IL</span>`}
+          </button>` : `<span class="tog-none">no IL</span>`}
           ${canRaT ? `<button class="tog-btn tog-rat ${ratApplied ? 'on' : ''}" onclick="cycleRaT(${k.id})" title="Each click adds one $75 RaT use">
             ${ratBtnLabel}<span class="rat-count">${ratApplied ? ' ×$75' : ''}</span>
           </button>` : ''}
         </div>` : ''}
       </td>
-      ${future.map(f => `<td class="td-future ${dropped ? '' : 'highlight'}">${dropped ? '—' : f}</td>`).join('')}
-      <td class="c">
+      ${future.map((f, i) => `<td class="td-future ${dropped ? '' : 'highlight'}" data-label="${BASE_YEAR + i + 1}">${dropped ? '—' : f}</td>`).join('')}
+      <td class="c c-drop">
         <button class="tog-btn tog-drop ${dropped ? 'on' : ''}" onclick="toggleDrop('keeper',${k.id})" title="${dropped ? 'Restore player' : 'Drop player'}">
           ${dropped ? 'Restore' : 'Drop'}
         </button>
@@ -433,7 +437,7 @@ function renderProspects() {
   document.getElementById('prospectCount').textContent = getActiveProspects().length;
 
   if (prospects.length === 0) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="9"><i class="fas fa-seedling" style="margin-right:8px;color:var(--dimmer)"></i>No farm system players. Load a team or add prospects manually.</td></tr>`;
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="9">No farm system players. Load a team or add prospects manually.</td></tr>`;
     document.getElementById('prospectPadTotal').textContent = '$0';
     return;
   }
@@ -461,14 +465,14 @@ function renderProspects() {
     const bcFree = (p.padChoice === 'BC' && p.isTop100) ? ' (free renewal)' : '';
 
     return `<tr class="${dropped ? 'dropped' : ''} ${p.simulated ? 'simulated' : ''}" data-id="${p.id}">
-      <td><span class="td-pos">${p.pos}</span></td>
-      <td class="td-name">${p.name} ${simTag}
-        ${p.isDebut && p.padChoice === 'DC' ? `<small style="color:var(--amber)">debuts→PC +$10</small>` : ''}
-        ${p.padChoice === 'BC' && p.isTop100 ? `<small style="color:var(--gold)">⭐ Top 100 free</small>` : ''}
+      <td class="c-pos"><span class="td-pos">${p.pos}</span></td>
+      <td class="td-name">${playerLinkHTML(p)} ${simTag}
+        ${p.isDebut && p.padChoice === 'DC' ? `<small class="note-warn">debuts, moves to PC +$10</small>` : ''}
+        ${p.padChoice === 'BC' && p.isTop100 ? `<small>Top 100: free renewal</small>` : ''}
       </td>
-      <td><span class="td-contract ${tierClass(p.currentStatus || p.padChoice)}">${p.currentStatus || p.padChoice}</span></td>
-      <td>
-        ${!dropped ? `<div class="tog-wrap" style="gap:5px">
+      <td class="c-con"><span class="td-contract ${tierClass(p.currentStatus || p.padChoice)}">${p.currentStatus || p.padChoice}</span></td>
+      <td class="c-pad" data-label="PAD">
+        ${!dropped ? `<div class="tog-wrap">
           <select class="pad-sel" onchange="updateProspectPad(${p.id}, this.value)">
             <option value="DC" ${p.padChoice==='DC'?'selected':''}>DC $5</option>
             <option value="PC" ${p.padChoice==='PC'?'selected':''}>PC $10</option>
@@ -478,8 +482,8 @@ function renderProspects() {
           ${p.padChoice==='BC' ? `<label class="bc-top100"><input type="checkbox" ${p.isTop100?'checked':''} onchange="updateProspectTop100(${p.id},this.checked)"> Top 100</label>` : ''}
         </div>` : '—'}
       </td>
-      <td class="td-cost" style="color:var(--cyan)">${dropped ? '—' : `$${totalPadCost}${bcFree}`}</td>
-      <td>
+      <td class="td-cost">${dropped ? '—' : `$${totalPadCost}${bcFree}`}</td>
+      <td class="c-grad" data-label="Grad">
         ${!dropped ? `<select class="grad-sel" onchange="updateGradYear(${p.id}, this.value)">
           <option value="0" ${gradYr===0?'selected':''}>2026 (this yr)</option>
           <option value="1" ${gradYr===1?'selected':''}>2027</option>
@@ -487,13 +491,13 @@ function renderProspects() {
           <option value="3" ${gradYr===3?'selected':''}>2029+</option>
         </select>` : '—'}
       </td>
-      <td>
+      <td class="c-becomes" data-label="Becomes">
         ${!dropped ? `<span class="td-contract ${gradContractCss}">${gradContract}</span>` : '—'}
       </td>
-      <td class="td-future highlight" style="font-size:.75rem">
+      <td class="td-future highlight c-kapnote">
         ${dropped ? '—' : kapNote}
       </td>
-      <td class="c">
+      <td class="c c-drop">
         <button class="tog-btn tog-drop ${dropped?'on':''}" onclick="toggleDrop('prospect',${p.id})">
           ${dropped ? 'Restore' : 'Drop'}
         </button>
@@ -669,9 +673,8 @@ function updateProjPreview() {
   const proj = document.getElementById('addProjectedContract').value;
   const cost = CONTRACT_DATA[proj]?.cost ?? 0;
 
-  const previewColor = {'TC R':'#F5F5F5','TC BC 1':'#F5F5F5','TC BC 2':'#F5F5F5','TC 1':'#F5F5F5','TC 2':'#F5F5F5','VC 1':'#FFB612','VC 2':'#FFB612','FC 1':'#EF3E42','FC 2+':'#EF3E42'}[proj] || '#F5F5F5';
   const previewEl = document.getElementById('projCostPreview');
-  if (previewEl) { previewEl.textContent = `$${cost} KAP`; previewEl.style.color = previewColor; }
+  if (previewEl) { previewEl.textContent = `$${cost} KAP`; }
   const changed = proj !== orig;
   const changedEl = document.getElementById('projContractChanged');
   if (changedEl) changedEl.style.display = changed ? 'inline' : 'none';

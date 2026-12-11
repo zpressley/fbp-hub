@@ -8,7 +8,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.95);
+    background-color: color-mix(in srgb, var(--page) 82%, transparent);
     z-index: 3000;
     display: none;
     align-items: center;
@@ -21,10 +21,10 @@
 }
 
 .contract-purchase-content {
-    background-color: var(--bg-charcoal);
-    border: 3px solid var(--primary-red);
+    background-color: var(--page);
+    border: 2px solid var(--ink);
     border-radius: var(--radius-lg);
-    padding: var(--space-2xl);
+    padding: var(--space-xl);
     max-width: 700px;
     width: 100%;
     max-height: 90vh;
@@ -35,13 +35,13 @@
     text-align: center;
     margin-bottom: var(--space-xl);
     padding-bottom: var(--space-lg);
-    border-bottom: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-bottom: var(--border-width) solid var(--rule);
 }
 
 .contract-purchase-header h2 {
     font-family: var(--font-title);
     font-weight: 700;
-    color: var(--accent-yellow);
+    color: var(--ink);
     font-size: var(--text-2xl);
     margin-bottom: var(--space-sm);
     letter-spacing: 2px;
@@ -52,20 +52,21 @@
 }
 
 .contract-purchase-header h2 i {
-    color: var(--primary-red);
+    color: var(--text-accent);
 }
 
 .contract-purchase-header p {
-    color: var(--text-gray);
+    color: var(--muted);
     margin: 0;
     font-size: var(--text-sm);
 }
 
 .balance-display {
-    background-color: rgba(255, 182, 18, 0.1);
-    border: var(--border-width) solid var(--accent-yellow);
-    border-radius: var(--radius-md);
-    padding: var(--space-lg);
+    background-color: transparent;
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+    border-radius: 0;
+    padding: var(--space-sm) 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -75,20 +76,22 @@
 .balance-label {
     font-family: var(--font-body);
     font-weight: 700;
-    color: var(--text-white);
+    color: var(--ink);
 }
 
 .balance-value {
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: var(--text-2xl);
-    color: var(--accent-yellow);
+    color: var(--ink);
 }
 
 /* Contract Info Box - Pricing Reference */
 .contract-info-box {
-    background-color: rgba(33, 150, 243, 0.1);
-    border: var(--border-width) solid #2196F3;
+    background-color: transparent;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-bottom: var(--space-xl);
@@ -99,7 +102,7 @@
     justify-content: space-between;
     align-items: center;
     padding: var(--space-sm) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
 }
 
 .info-row:last-of-type {
@@ -109,30 +112,30 @@
 .info-label {
     font-family: var(--font-body);
     font-weight: 600;
-    color: var(--text-white);
+    color: var(--ink);
     font-size: var(--text-sm);
 }
 
 .info-value {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: #2196F3;
-    font-size: var(--text-lg);
+    color: var(--ink);
+    font-size: var(--text-base);
 }
 
 .info-note {
     margin-top: var(--space-md);
     padding-top: var(--space-md);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--rule);
     font-size: var(--text-xs);
-    color: var(--text-gray);
+    color: var(--muted);
     text-align: center;
 }
 
 .upgrade-options h4 {
     font-family: var(--font-subhead);
     font-weight: 600;
-    color: var(--text-white);
+    color: var(--ink);
     margin-bottom: var(--space-lg);
 }
 
@@ -146,8 +149,8 @@
 }
 
 .upgrade-option {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     display: flex;
@@ -159,19 +162,19 @@
 }
 
 .upgrade-option:hover {
-    border-color: var(--primary-red);
-    background-color: rgba(239, 62, 66, 0.08);
+    border-color: var(--rule);
+    background-color: var(--hover);
 }
 
 .upgrade-option.insufficient-funds {
     opacity: 0.5;
     cursor: not-allowed;
-    border-color: rgba(255, 255, 255, 0.1);
+    border-color: var(--rule);
 }
 
 .upgrade-option.insufficient-funds:hover {
-    border-color: rgba(255, 255, 255, 0.1);
-    background-color: rgba(0, 0, 0, 0.3);
+    border-color: var(--rule);
+    background-color: var(--hover);
 }
 
 .upgrade-player-info {
@@ -182,13 +185,13 @@
     font-family: var(--font-body);
     font-weight: 700;
     font-size: var(--text-base);
-    color: var(--text-white);
+    color: var(--ink);
     margin-bottom: var(--space-xs);
 }
 
 .upgrade-player-meta {
     font-size: var(--text-sm);
-    color: var(--text-gray);
+    color: var(--muted);
 }
 
 .upgrade-action {
@@ -201,7 +204,7 @@
 .upgrade-type {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--accent-yellow);
+    color: var(--ink);
     font-size: var(--text-sm);
 }
 
@@ -209,20 +212,20 @@
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: var(--text-xl);
-    color: var(--primary-red);
+    color: var(--text-accent);
     display: flex;
     align-items: center;
     gap: var(--space-sm);
 }
 
 .upgrade-cost.insufficient {
-    color: var(--text-gray);
+    color: var(--muted);
 }
 
 .insufficient-badge {
     font-size: var(--text-xs);
-    color: var(--danger);
-    background-color: rgba(239, 62, 66, 0.2);
+    color: var(--bad-text, var(--text-accent));
+    background-color: var(--hover);
     padding: 2px 8px;
     border-radius: var(--radius-sm);
 }
@@ -231,7 +234,7 @@
     display: flex;
     justify-content: center;
     padding-top: var(--space-lg);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    border-top: var(--border-width) solid var(--rule);
 }
 
 /* Contract Confirmation Modal */
@@ -241,7 +244,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.95);
+    background-color: color-mix(in srgb, var(--page) 82%, transparent);
     z-index: 3100;
     display: none;
     align-items: center;
@@ -254,7 +257,7 @@
 }
 
 .upgrade-summary {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
 }
@@ -263,7 +266,7 @@
     display: flex;
     justify-content: space-between;
     padding: var(--space-sm) 0;
-    border-bottom: var(--border-width-thin) solid rgba(255, 255, 255, 0.05);
+    border-bottom: var(--border-width-thin) solid var(--rule);
 }
 
 .upgrade-summary-row:last-child {
@@ -271,21 +274,21 @@
 }
 
 .upgrade-summary-row span:first-child {
-    color: var(--text-gray);
+    color: var(--muted);
     font-size: var(--text-sm);
 }
 
 .upgrade-type-display {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--accent-yellow) !important;
+    color: var(--ink) !important;
     font-size: var(--text-base) !important;
 }
 
 .cost-display {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: var(--primary-red) !important;
+    color: var(--text-accent) !important;
     font-size: var(--text-xl) !important;
 }
 
@@ -294,11 +297,10 @@
     position: fixed;
     bottom: 100px;
     right: var(--space-lg);
-    background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid;
+    background-color: var(--surface);
+    border: 2px solid var(--ink);
     border-radius: var(--radius-lg);
-    padding: var(--space-lg);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    padding: var(--space-md) var(--space-lg);
     z-index: 2000;
     display: flex;
     align-items: center;
@@ -315,68 +317,36 @@
 }
 
 .toast.success { 
-    border-color: var(--success); 
+    border-color: var(--rule); 
 }
 
 .toast.success i { 
-    color: var(--success); 
+    color: var(--ok-text, var(--text-accent2)); 
     font-size: var(--text-xl);
 }
 
 .toast.error { 
-    border-color: var(--danger); 
+    border-color: var(--rule); 
 }
 
 .toast.error i { 
-    color: var(--danger); 
+    color: var(--bad-text, var(--text-accent)); 
     font-size: var(--text-xl);
 }
 
 .toast.warning { 
-    border-color: #FF9800; 
+    border-color: var(--rule); 
 }
 
 .toast.warning i { 
-    color: #FF9800; 
+    color: var(--warn-text, var(--kicker)); 
     font-size: var(--text-xl);
 }
 
 .toast span {
     font-family: var(--font-body);
     font-weight: 600;
-    color: var(--text-white);
-}
-
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-/* Player Profile - Buy Contract Button */
-.btn-contract-purchase {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: var(--space-md) var(--space-lg);
-    background-color: var(--primary-red);
-    color: var(--text-white);
-    border: var(--border-width) solid var(--primary-red);
-    border-radius: var(--radius-md);
-    font-family: var(--font-body);
-    font-weight: 700;
-    font-size: var(--text-sm);
-    letter-spacing: 1px;
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    margin-top: var(--space-md);
-}
-
-.btn-contract-purchase:hover {
-    background-color: transparent;
-    color: var(--primary-red);
-    box-shadow: 0 4px 12px rgba(239, 62, 66, 0.3);
-}
-
-.btn-contract-purchase i {
-    font-size: var(--text-base);
+    color: var(--ink);
 }
 
 /* ============================================
@@ -412,4 +382,221 @@
     .contract-info-box {
         font-size: var(--text-sm);
     }
+}
+
+/* ============================================
+   Sheet typography and buttons
+   The modals are added to <body>, outside <main>, so they set their own
+   button shape instead of relying on page styles.
+   ============================================ */
+.contract-purchase-header {
+    text-align: left;
+}
+
+.contract-purchase-header h2,
+.contract-confirm-modal .confirmation-header h2 {
+    display: block;
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: 0;
+    color: var(--ink);
+    margin: 0 0 4px;
+}
+
+.contract-purchase-header h2 i,
+.contract-confirm-modal .confirmation-header h2 i,
+.contract-confirm-modal .confirmation-warning i {
+    display: none;
+}
+
+.upgrade-options h4,
+.contract-confirm-modal .confirmation-section h4 {
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--kicker);
+    margin: 0 0 8px;
+}
+
+.upgrade-option,
+.upgrade-option:hover,
+.upgrade-summary {
+    background-color: transparent;
+}
+
+.upgrade-option:hover:not(.insufficient-funds) {
+    border-color: var(--ink);
+}
+
+.upgrade-summary {
+    padding: 0;
+}
+
+.contract-confirm-modal .confirmation-content {
+    background-color: var(--page);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.contract-confirm-modal .confirmation-header {
+    padding-bottom: var(--space-md);
+    margin-bottom: var(--space-md);
+    border-bottom: 1px solid var(--rule);
+}
+
+.contract-confirm-modal .confirmation-header p,
+.contract-confirm-modal .confirmation-section p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.contract-confirm-modal .confirmation-section p strong {
+    color: var(--ink);
+}
+
+.contract-confirm-modal .confirmation-section {
+    margin-bottom: var(--space-lg);
+}
+
+.contract-confirm-modal .confirmation-warning {
+    padding: var(--space-md) 0;
+    border-top: 2px solid var(--ink);
+    color: var(--ink);
+}
+
+.contract-confirm-modal .confirmation-warning p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.contract-purchase-actions,
+.contract-confirm-modal .confirmation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-sm);
+}
+
+.contract-purchase-actions button,
+.contract-confirm-modal .confirmation-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0 16px;
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-family: var(--font-label);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.contract-purchase-actions button:hover,
+.contract-confirm-modal .confirmation-actions button:hover {
+    background-color: var(--hover);
+    color: var(--ink);
+}
+
+.contract-confirm-modal .confirmation-actions button.btn-primary {
+    background-color: var(--fill-accent);
+    border-color: var(--fill-accent);
+    color: var(--on-fill-accent);
+}
+
+.contract-confirm-modal .confirmation-actions button.btn-primary:hover {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--page);
+}
+
+.contract-confirm-modal .confirmation-actions button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* ============================================
+   Hub 3.1: the wallet balance hangs as a scoreboard plate (the same plate as
+   slotHTML() in js/main.js, drawn here because the sheet's markup comes from
+   js/player-profile.js and js/dashboard.js); the upgrade choices are ruled
+   rows, not tinted boxes; headings and buttons are sentence case in the body
+   face.
+   ============================================ */
+.balance-display { align-items: baseline; }
+.balance-display .balance-value {
+    display: inline-block;
+    min-width: 2.6em;
+    padding: .14em .36em .1em;
+    background: var(--plate);
+    color: var(--chalk);
+    font-family: 'Graduate', var(--font-label);
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.15;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    border-radius: 2px;
+    box-shadow: 0 0 0 3px var(--board);
+}
+.contract-info-box { border-radius: 0; padding: 4px 0; }
+.info-value, .upgrade-cost { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.upgrade-list { gap: 0; border-top: 1px solid var(--rule); }
+.upgrade-option,
+.upgrade-option:hover,
+.upgrade-option.insufficient-funds,
+.upgrade-option.insufficient-funds:hover {
+    background-color: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 12px 2px;
+    min-height: 48px;
+}
+.upgrade-option:hover:not(.insufficient-funds) { background-color: var(--hover); }
+.upgrade-option.insufficient-funds { opacity: 1; }
+.upgrade-option.insufficient-funds .upgrade-player-name { color: var(--muted); }
+.insufficient-badge { background: transparent; padding: 0; border-radius: 0; font-family: var(--font-body); font-weight: 400; font-size: 0.85rem; }
+.upgrade-options h4,
+.contract-confirm-modal .confirmation-section h4 {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+}
+.contract-confirm-modal .confirmation-content { border-radius: 0; }
+.contract-purchase-actions button,
+.contract-confirm-modal .confirmation-actions button {
+    border-radius: 0;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.contract-purchase-actions button i, .contract-confirm-modal .confirmation-actions button i { display: none; }
+body .contract-purchase-actions button:not([hidden]),
+body .contract-confirm-modal .confirmation-actions button:not([hidden]) {
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
 }

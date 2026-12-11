@@ -1,287 +1,329 @@
 /* ============================================
-   WizBucks Ledger Page - Compact Data Display
+   WizBucks: twelve balances, then the ledger.
+   Flat and ruled; on a phone js/table-expand.js keeps the transaction,
+   team, amount and balance and opens the note under a tapped row.
    ============================================ */
 
-/* Balances Summary - Generous spacing */
+/* ---------- Current balances ---------- */
 .balances-summary {
-    background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
-    border-radius: var(--radius-lg);
-    padding: var(--space-xl);
-    margin-bottom: var(--space-2xl);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: var(--space-xl);
 }
 
 .summary-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--space-xl);
-    padding-bottom: var(--space-lg);
-    border-bottom: var(--border-width) solid var(--primary-red);
+    align-items: baseline;
+    gap: var(--space-md);
+    margin: 0;
+    padding-bottom: 6px;
 }
 
 .summary-header h3 {
     font-family: var(--font-title);
-    font-weight: 700;
-    color: var(--text-white);
+    font-weight: 400;
+    font-size: 1.25rem;
+    color: var(--ink);
     margin: 0;
-    letter-spacing: 2px;
+    letter-spacing: 0;
 }
 
 .total-wb {
-    font-family: var(--font-mono);
-    font-size: var(--text-xl);
-    font-weight: 700;
-    color: var(--accent-yellow);
-}
-
-.balances-grid {
-    display: grid;
-    /* Mobile-first: 4 across x 3 deep for 12 teams */
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-sm);
-}
-
-.balance-card {
-    background-color: var(--bg-charcoal);
-    border: var(--border-width) solid var(--primary-red);
-    padding: var(--space-md);
-    border-radius: var(--radius-md);
-    text-align: center;
-    transition: all var(--transition-fast);
-    cursor: pointer;
-}
-
-.balance-card:hover {
-    border-color: var(--accent-yellow);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-}
-
-.balance-card.selected {
-    border-color: var(--accent-yellow);
-    background-color: rgba(255, 182, 18, 0.08);
-}
-
-.balance-team {
-    font-family: var(--font-hero);
-    font-weight: 900;
-    font-size: var(--text-sm);
-    color: var(--text-white);
-    margin-bottom: var(--space-xs);
-    letter-spacing: 1px;
-}
-
-.balance-amount {
-    font-family: var(--font-mono);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    color: var(--accent-yellow);
-}
-
-.balance-pc-count {
+    margin: 0;
     font-family: var(--font-body);
-    font-size: var(--text-xs);
-    color: var(--text-gray);
-    margin-top: var(--space-sm);
+    font-size: 0.9rem;
+    color: var(--muted);
 }
 
-/* Ledger Filters */
-.ledger-filters {
-    background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
-    padding: var(--space-lg);
-    border-radius: var(--radius-lg);
-    margin-bottom: var(--space-lg);
+.total-wb .money-value {
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
 }
 
-.filter-row {
+/* The twelve balances are the page's scoreboard (js/main.js scoreboardHTML):
+   four columns a row on a phone, six on a tablet, all twelve on a desktop. */
+#balancesGrid {
+    display: block;
+    border: 0;
+}
+.balances-grid .loading-message { border-top: 3px solid var(--ink); padding: 16px 0; }
+
+.scoreboard.wb-board {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 8px;
+    margin-top: 6px;
+}
+.wb-board .sb-col { align-items: flex-start; min-height: 44px; }
+/* The columns carry .balance-card for the team filter; they keep the board's look. */
+.wb-board .sb-col.balance-card,
+.wb-board a.sb-col.balance-card:hover,
+.wb-board a.sb-col.balance-card:focus-visible,
+.wb-board .sb-col.balance-card.selected { border: 0; background: transparent; padding: 0; color: var(--chalk); }
+.wb-board .sb-plates, .wb-board .sb-plate { align-items: flex-start; }
+.wb-board .slot { min-width: 3.1em; }
+.wb-board .sb-key { letter-spacing: .04em; }
+/* Picked in the team filter: the lamp comes on over that column. */
+.wb-board .sb-col.selected .sb-label { color: var(--lamp); text-decoration: underline; text-underline-offset: 3px; }
+.wb-board .sb-col.selected .slot { box-shadow: inset 0 -2px 0 var(--lamp); }
+
+/* ---------- Filters ---------- */
+.ledger-filters {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: var(--space-md);
+}
+
+.ledger-filters .filter-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-md);
     margin-bottom: var(--space-md);
 }
 
-.filter-row:last-child {
-    margin-bottom: 0;
-}
-
-.filter-group {
+.ledger-filters .filter-group {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
+    min-width: 0;
 }
 
-.filter-group label {
+.ledger-filters .filter-group label {
     font-family: var(--font-body);
-    font-size: var(--text-xs);
-    color: var(--text-gray);
+    font-size: 0.85rem;
+    color: var(--ink);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    text-transform: none;
+    letter-spacing: 0;
 }
 
-.filter-select {
-    background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
-    color: var(--text-white);
-    padding: var(--space-sm) var(--space-md);
+.ledger-filters .filter-select,
+.ledger-filters .ledger-search-input {
+    width: 100%;
+    min-height: 44px;
+    background-color: var(--surface);
+    border: 1px solid var(--ink);
     border-radius: var(--radius-sm);
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    cursor: pointer;
-}
-
-.filter-select:focus {
-    border-color: var(--primary-red);
-}
-
-.search-bar-ledger {
-    position: relative;
-    display: flex;
-    align-items: center;
-    background-color: var(--bg-charcoal);
-    border: var(--border-width) solid var(--primary-red);
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-}
-
-.search-bar-ledger i.fa-search {
-    color: var(--primary-red);
-    margin-right: var(--space-sm);
-}
-
-.search-bar-ledger input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: var(--text-white);
+    color: var(--ink);
+    padding: 0 var(--space-md);
     font-family: var(--font-body);
     font-size: var(--text-base);
-    outline: none;
 }
 
-.search-bar-ledger input::placeholder {
-    color: var(--text-gray);
+.ledger-filters .ledger-search-input::placeholder {
+    color: var(--muted);
 }
 
-.filter-actions {
+.ledger-filters .filter-actions {
     display: flex;
-    gap: var(--space-md);
+    gap: var(--space-sm);
     flex-wrap: wrap;
 }
 
-/* Sort Toggle */
-.sort-toggle {
-    display: flex;
+.ledger-filters .filter-actions button {
+    display: inline-flex;
     align-items: center;
-    gap: var(--space-sm);
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
     font-family: var(--font-body);
-    font-size: var(--text-sm);
-    color: var(--text-gray);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
 }
 
-/* Results Info */
+.ledger-filters .filter-actions button:hover {
+    background-color: var(--hover);
+}
+
+/* ---------- Count and sort ---------- */
 .results-info {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--space-md);
-    padding: var(--space-sm) 0;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-sm);
 }
 
-.results-info span {
-    font-family: var(--font-mono);
+.results-info span,
+.sort-toggle label {
+    font-family: var(--font-body);
     font-size: var(--text-sm);
-    color: var(--text-gray);
+    color: var(--muted);
 }
 
-/* Ledger Table - Compact */
+.sort-toggle label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    cursor: pointer;
+}
+
+.sort-toggle input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ink);
+}
+
+/* ---------- Ledger ---------- */
 .ledger-container {
-    margin-bottom: var(--space-xl);
+    margin-bottom: var(--space-lg);
 }
 
-.ledger-table th {
+.ledger-container .table-wrapper {
+    overflow-x: auto;
+}
+
+.ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ledger-table th,
+.ledger-table td {
+    padding: 8px 10px;
     text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--rule);
 }
 
 .ledger-table td {
-    font-size: var(--text-base);
-}
-
-/* Transaction Type Badges */
-.action-badge {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: var(--radius-sm);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    text-transform: uppercase;
     font-family: var(--font-body);
-    letter-spacing: 0.5px;
+    font-size: var(--text-sm);
+    color: var(--ink);
 }
 
-.action-pc { background-color: var(--legacy-blue); color: white; }
-.action-dc { background-color: #9333EA; color: white; }
-.action-trade { background-color: var(--warning); color: var(--bg-charcoal); }
-.action-waiver { background-color: var(--success); color: white; }
-.action-refund { background-color: var(--info); color: white; }
-.action-buy-in { background-color: var(--danger); color: white; }
-.action-admin { background-color: #6B7280; color: white; }
+.ledger-table th.col-num,
+.ledger-table td.col-num {
+    text-align: right;
+    white-space: nowrap;
+}
 
-/* Credit/Debit Styling */
-.credit-amount {
-    color: var(--success);
+.ledger-action {
+    display: block;
     font-weight: 700;
 }
 
-.debit-amount {
-    color: var(--danger);
+.ledger-date {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.ledger-table td.col-amount {
     font-weight: 700;
 }
 
-/* Balance Column */
-.balance-amount-cell {
-    font-family: var(--font-mono);
-    color: var(--accent-yellow);
+.ledger-table td.credit-amount {
+    color: var(--ok-text, var(--text-accent2));
+}
+
+.ledger-table td.debit-amount {
+    color: var(--bad-text, var(--text-accent));
+}
+
+.ledger-table td.col-balance {
     font-weight: 700;
 }
 
-/* Load More */
-.load-more-container {
+.transaction-player {
+    color: var(--muted);
+}
+
+.transaction-player a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.empty-ledger {
     padding: var(--space-lg) 0;
-    text-align: center;
+    color: var(--muted);
 }
+
+.empty-ledger i {
+    display: none;
+}
+
+/* Load more */
+.load-more-container {
+    padding: 0 0 var(--space-lg);
+}
+
+.load-more-container .btn-outline {
+    width: 100%;
+    min-height: 44px;
+}
+
+.ledger-table td.col-num { font-variant-numeric: tabular-nums; }
 
 /* ============================================
    RESPONSIVE
    ============================================ */
-@media (max-width: 767px) {
-    /* iPhone-style small tiles: 4 across */
-    .balances-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--space-xs);
-    }
-
-    .balance-card {
-        padding: var(--space-sm);
-    }
+@media (min-width: 600px) {
+    .scoreboard.wb-board { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 @media (min-width: 768px) {
-    .filter-row {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    
-    /* Tablet: 4 columns (3 rows for 12 teams) */
-    .balances-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: var(--space-lg);
+    .ledger-filters .filter-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
-@media (min-width: 1024px) {
-    /* Desktop: 6 columns for roomy layout */
-    .balances-grid {
-        grid-template-columns: repeat(6, 1fr);
+@media (min-width: 1100px) {
+    .scoreboard.wb-board { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+    .ledger-container .table-wrapper {
+        overflow-x: visible;
+    }
+
+    .ledger-table th,
+    .ledger-table td {
+        padding: 10px 6px;
+    }
+
+    .ledger-table th:first-child,
+    .ledger-table td:first-child {
+        padding-left: 4px;
+    }
+
+    .ledger-filters .filter-actions button {
+        flex: 1 1 0;
+    }
+
+    /* Opened row: the note on one full-width line. */
+    .ledger-table .tx-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ledger-table .tx-item {
+        text-align: left;
+        padding: 8px;
+    }
+
+    .ledger-table .tx-l {
+        font-size: 0.6875rem;
+    }
+
+    .ledger-table .tx-v {
+        font-weight: 400;
     }
 }

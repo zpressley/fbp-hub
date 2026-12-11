@@ -122,23 +122,18 @@ async function loadBoardData() {
         }
     }
 
-    // Fallback: legacy static JSON/localStorage-only behavior.
+    // Fallback: the copy saved on this device. (There is no static
+    // data/draft_boards/<team>.json in this repo, so asking for one only
+    // produced a 404 on every visit.)
     try {
-        const response = await fetch(`data/draft_boards/${teamAbbr}.json`);
-        if (response.ok) {
-            const data = await response.json();
+        const saved = localStorage.getItem(`draft_board_${teamAbbr}`);
+        if (saved) {
+            const data = JSON.parse(saved);
             BOARD_STATE.targets = data.targets || [];
             BOARD_STATE.watchList = data.watch_list || [];
-        } else {
-            const saved = localStorage.getItem(`draft_board_${teamAbbr}`);
-            if (saved) {
-                const data = JSON.parse(saved);
-                BOARD_STATE.targets = data.targets || [];
-                BOARD_STATE.watchList = data.watch_list || [];
-            }
         }
     } catch (e) {
-        console.log('No saved board, starting fresh');
+        // Unreadable saved copy: start with an empty board.
     }
 }
 
@@ -196,13 +191,11 @@ function displayTargets() {
     if (BOARD_STATE.targets.length === 0) {
         container.innerHTML = `
             <div class="empty-board">
-                <i class="fas fa-clipboard-list"></i>
-                <p>Add players to your draft board</p>
-                <button class="btn-primary" onclick="addPlayerToBoard()">
-                    <i class="fas fa-plus"></i> Add Player
-                </button>
+                <p>Your board is empty. Add players from the list of available players, or with Add Player.</p>
             </div>
         `;
+        const emptyCount = document.getElementById('targetCount');
+        if (emptyCount) emptyCount.textContent = '0 players';
         return;
     }
     
@@ -220,8 +213,7 @@ function displayTargets() {
                     <div class="board-player-rank">${idx + 1}</div>
                     <div class="board-player-name">${target.player_name}</div>
                     <div class="board-player-actions">
-                        ${!target.taken ? `<button class="btn-icon" onclick="removeTarget(${idx})" title="Remove"><i class="fas fa-times"></i></button>` : ''}
-                        <button class="btn-icon" onclick="editTarget(${idx})" title="Edit"><i class="fas fa-edit"></i></button>
+                        ${!target.taken ? `<button class="btn-icon" type="button" onclick="removeTarget(${idx})">Remove</button>` : ''}
                     </div>
                 </div>
                 <div class="board-player-meta">
@@ -326,14 +318,22 @@ function displayAvailablePlayers() {
         players = players.filter(p => !pickedUpids.includes(p.upid));
     }
     
+    if (players.length === 0) {
+        container.innerHTML = '<div class="empty-board"><p>No available players match.</p></div>';
+        return;
+    }
+
+    const shownCount = Math.min(50, players.length);
+    const countNote = players.length > shownCount
+        ? `<p class="available-note">Showing ${shownCount} of ${players.length}. Search or pick a position to narrow the list.</p>`
+        : '';
+
     container.innerHTML = players.slice(0, 50).map(player => `
         <div class="board-player-card">
             <div class="board-player-header">
                 <div class="board-player-name">${player.name}</div>
                 <div class="board-player-actions">
-                    <button class="btn-icon" onclick="quickAddToBoard('${player.upid}')" title="Add to board">
-                        <i class="fas fa-plus"></i>
-                    </button>
+                    <button class="btn-icon btn-icon-add" type="button" onclick="quickAddToBoard('${player.upid}')" aria-label="Add ${String(player.name || '').replace(/"/g, '&quot;')} to board">Add</button>
                 </div>
             </div>
             <div class="board-player-meta">
@@ -342,7 +342,7 @@ function displayAvailablePlayers() {
                 ${player.age ? `<span>Age ${player.age}</span>` : ''}
             </div>
         </div>
-    `).join('');
+    `).join('') + countNote;
 }
 
 /**
@@ -352,7 +352,7 @@ function displayWatchList() {
     const container = document.getElementById('watchList');
     
     if (BOARD_STATE.watchList.length === 0) {
-        container.innerHTML = '<div class="empty-state"><i class="fas fa-eye"></i><p>No players on watch list</p></div>';
+        container.innerHTML = '<div class="empty-board"><p>No players on your watch list.</p></div>';
         return;
     }
     
@@ -361,9 +361,7 @@ function displayWatchList() {
             <div class="board-player-header">
                 <div class="board-player-name">${player.player_name}</div>
                 <div class="board-player-actions">
-                    <button class="btn-icon" onclick="removeFromWatch(${idx})">
-                        <i class="fas fa-times"></i>
-                    </button>
+                    <button class="btn-icon" type="button" onclick="removeFromWatch(${idx})">Remove</button>
                 </div>
             </div>
             ${player.notes ? `<div class="board-player-notes">${player.notes}</div>` : ''}
@@ -401,8 +399,8 @@ function searchAvailablePlayers() {
     
     results.innerHTML = matches.map(player => `
         <div class="search-result-item" onclick="selectPlayerForBoard('${player.upid}')">
-            <div style="font-weight: 700;">${player.name}</div>
-            <div style="font-size: 12px; color: var(--text-gray);">${player.position} • ${player.mlb_team}</div>
+            <div class="search-result-name">${player.name}</div>
+            <div class="search-result-meta">${player.position} &middot; ${player.mlb_team}</div>
         </div>
     `).join('');
 }
@@ -418,9 +416,9 @@ function selectPlayerForBoard(upid) {
     
     document.getElementById('selectedPlayerPreview').style.display = 'block';
     document.getElementById('selectedPlayerInfo').innerHTML = `
-        <div style="background: rgba(255, 182, 18, 0.1); border: 2px solid var(--accent-yellow); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
-            <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">${player.name}</div>
-            <div style="font-size: 14px; color: var(--text-gray);">${player.position} • ${player.mlb_team}</div>
+        <div class="selected-player-card">
+            <div class="search-result-name">${player.name}</div>
+            <div class="search-result-meta">${player.position} &middot; ${player.mlb_team}</div>
         </div>
     `;
     document.getElementById('confirmAddBtn').disabled = false;
@@ -630,7 +628,7 @@ async function updateDraftPhaseStatus() {
     // Without an API base (e.g., pure file view), default to pre-draft so we
     // never show "active" based on stale static files.
     if (!apiBase) {
-        statusEl.textContent = 'Pre-Draft';
+        statusEl.textContent = 'Pre-draft';
         return;
     }
 
@@ -639,26 +637,26 @@ async function updateDraftPhaseStatus() {
         url.searchParams.set('draft_type', 'prospect');
         const resp = await fetch(url.toString(), { cache: 'no-store' });
         if (!resp.ok) {
-            statusEl.textContent = 'Pre-Draft';
+            statusEl.textContent = 'Pre-draft';
             return;
         }
         const data = await resp.json();
-        let label = 'Pre-Draft';
+        let label = 'Pre-draft';
         switch (data.status) {
             case 'active_draft':
             case 'draft_day':
-                label = 'Active Draft';
+                label = 'Draft in progress';
                 break;
             case 'post_draft':
-                label = 'Post-Draft';
+                label = 'Draft complete';
                 break;
             case 'pre_draft':
             default:
-                label = 'Pre-Draft';
+                label = 'Pre-draft';
         }
         statusEl.textContent = label;
     } catch (e) {
-        statusEl.textContent = 'Pre-Draft';
+        statusEl.textContent = 'Pre-draft';
     }
 }
 
@@ -667,20 +665,7 @@ async function updateDraftPhaseStatus() {
  */
 function showToast(message, type = 'success') {
     const toast = document.createElement('div');
-    toast.style.cssText = `
-        position: fixed;
-        bottom: 100px;
-        right: 20px;
-        background-color: var(--bg-charcoal);
-        border: 3px solid ${type === 'success' ? '#4CAF50' : '#EF3E42'};
-        color: white;
-        padding: 15px 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-        z-index: 10000;
-        font-family: var(--font-body);
-        font-weight: 600;
-    `;
+    toast.className = 'draft-toast' + (type === 'success' ? '' : ' is-error');
     toast.textContent = message;
     
     document.body.appendChild(toast);

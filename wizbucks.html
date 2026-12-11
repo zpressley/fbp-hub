@@ -10,12 +10,14 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-    <link rel="stylesheet" href="css/wizbucks.css?v=20261211023727">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211c">
+    <link rel="stylesheet" href="css/wizbucks.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
-<body>
+<body class="fbp-money">
     <!-- Navigation -->
     <nav class="mobile-nav">
         <div class="nav-container">
@@ -23,74 +25,86 @@
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-brand">
-                <h1>FBP HUB 3.0</h1>
+                <h1>FBP HUB 3.1</h1>
                 <p class="season-year">Est. 2012</p>
             </div>
             <div class="user-menu" id="userMenu">
                 <!-- Guest state -->
                 <button class="user-menu-toggle" id="userMenuToggle">
-                    <i class="fas fa-user-circle"></i>
                     <span>Menu</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="user-menu-dropdown" id="userMenuDropdown">
                     <a href="login.html">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Login
+                        Log in
                     </a>
                 </div>
             </div>
         </div>
                 <div class="nav-menu" id="navMenu">
             <a href="index.html" class="nav-link">
-                <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="constitution.html" class="nav-link">
-                <i class="fas fa-scroll"></i>
-                <span>Constitution</span>
-            </a>
+            <div class="nav-item-dropdown" id="leagueDropdown">
+                <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+                    <span>
+                        <span>League</span>
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+                    <a href="standings.html" class="nav-dropdown-item">
+                        <span>Standings</span>
+                    </a>
+                    <a href="league-office.html" class="nav-dropdown-item">
+                        <span>League Office</span>
+                    </a>
+                    <a href="constitution.html" class="nav-dropdown-item">
+                        <span>Constitution</span>
+                    </a>
+                    <a href="season-dates.html" class="nav-dropdown-item">
+                        <span>Season Calendar</span>
+                    </a>
+                    <a href="history.html" class="nav-dropdown-item">
+                        <span>History</span>
+                    </a>
+                </div>
+            </div>
             <a href="players.html" class="nav-link">
-                <i class="fas fa-users"></i>
                 <span>Players</span>
             </a>
             <a href="rosters.html" class="nav-link">
-                <i class="fas fa-baseball-ball"></i>
                 <span>Rosters</span>
             </a>
-            <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+            <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
             <div class="nav-item-dropdown" id="frontOfficeDropdown">
                 <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                     <span>
-                        <i class="fas fa-briefcase"></i>
                         <span>Front Office</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                    <a href="dashboard.html" class="nav-dropdown-item">
+                        <span>My Front Office</span>
+                    </a>
                     <a href="trade.html" class="nav-dropdown-item">
-                        <i class="fas fa-handshake"></i>
                         <span>Trade Portal</span>
                     </a>
                     <a href="auction.html" class="nav-dropdown-item">
-                        <i class="fas fa-gavel"></i>
                         <span>Auction</span>
                     </a>
                     <a href="team-planner.html" class="nav-dropdown-item">
-                        <i class="fas fa-drafting-compass"></i>
                         <span>Team Planner</span>
                     </a>
                     <a href="wizbucks.html" class="nav-dropdown-item">
-                        <i class="fas fa-coins"></i>
                         <span>WizBucks</span>
                     </a>
                     <a href="pad.html" class="nav-dropdown-item">
-                        <i class="fas fa-receipt"></i>
                         <span>PAD</span>
                     </a>
                     <a href="kap.html" class="nav-dropdown-item">
-                        <i class="fas fa-trophy"></i>
                         <span>KAP</span>
                     </a>
                 </div>
@@ -98,22 +112,18 @@
             <div class="nav-item-dropdown">
                 <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                     <span>
-                        <i class="fas fa-table-list"></i>
                         <span>Draft</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="draftDropdownMenu">
                     <a href="draft.html" class="nav-dropdown-item">
-                        <i class="fas fa-list-ol"></i>
                         <span>Live Draft</span>
                     </a>
                     <a href="draft-preview.html" class="nav-dropdown-item">
-                        <i class="fas fa-eye"></i>
                         <span>Draft Preview</span>
                     </a>
                     <a href="draft-picks.html" class="nav-dropdown-item">
-                        <i class="fas fa-shopping-cart"></i>
                         <span>Draft Picks</span>
                     </a>
                 </div>
@@ -125,17 +135,15 @@
     <main class="container">
         <!-- Page Header -->
         <div class="page-header">
-            <h2>WIZBUCKS LEDGER</h2>
-            <p class="page-subtitle">Transaction history and balance tracking</p>
+            <h2>WizBucks</h2>
+            <p class="page-subtitle">Every team's balance and the full ledger behind it</p>
         </div>
 
         <!-- Current Balances Summary -->
         <section class="balances-summary">
             <div class="summary-header">
-                <h3>CURRENT BALANCES</h3>
-                <div class="total-wb">
-                    Total: <span class="money-value" id="totalWB">$0</span>
-                </div>
+                <h3>Current balances</h3>
+                <p class="total-wb"><span class="money-value" id="totalWB">$0</span> across the league</p>
             </div>
             <div class="balances-grid" id="balancesGrid">
                 <div class="loading-message">
@@ -149,51 +157,28 @@
         <section class="ledger-filters">
             <div class="filter-row">
                 <div class="filter-group">
-                    <label for="managerFilter">MANAGER</label>
+                    <label for="managerFilter">Team</label>
                     <select id="managerFilter" class="filter-select">
-                        <option value="">All Managers</option>
+                        <option value="">All teams</option>
                     </select>
                 </div>
-                
+
                 <div class="filter-group">
-                    <label for="actionFilter">ACTION TYPE</label>
+                    <label for="actionFilter">Action</label>
                     <select id="actionFilter" class="filter-select">
-                        <option value="">All Actions</option>
-                        <option value="PC">Purchase Contract</option>
-                        <option value="DC Slot">DC Slot</option>
-                        <option value="Trade">Trade</option>
-                        <option value="Waiver">Waiver</option>
-                        <option value="Refund">Refund</option>
-                        <option value="Buy-In RD">Buy-In Round</option>
-                        <option value="Admin Add">Admin Add</option>
+                        <option value="">All actions</option>
                     </select>
                 </div>
-            </div>
-            
-            <div class="filter-row">
-                <div class="search-bar-ledger">
-                    <i class="fas fa-search"></i>
-                    <input 
-                        type="text" 
-                        id="ledgerSearch" 
-                        placeholder="Search transactions..."
-                        autocomplete="off"
-                    >
-                    <button class="clear-search" id="clearSearch" style="display: none;">
-                        <i class="fas fa-times"></i>
-                    </button>
+
+                <div class="filter-group">
+                    <label for="ledgerSearch">Search</label>
+                    <input type="search" id="ledgerSearch" class="ledger-search-input" placeholder="Player, note or team" autocomplete="off">
                 </div>
             </div>
-            
+
             <div class="filter-actions">
-                <button class="btn-outline" id="clearFilters">
-                    <i class="fas fa-redo"></i>
-                    CLEAR FILTERS
-                </button>
-                <button class="btn-outline" id="exportLedger">
-                    <i class="fas fa-download"></i>
-                    EXPORT CSV
-                </button>
+                <button type="button" id="clearFilters">Clear filters</button>
+                <button type="button" id="exportLedger">Export CSV</button>
             </div>
         </section>
 
@@ -203,7 +188,7 @@
             <span class="sort-toggle">
                 <label>
                     <input type="checkbox" id="reverseOrder" checked>
-                    Newest First
+                    Newest first
                 </label>
             </span>
         </div>
@@ -214,18 +199,16 @@
                 <table class="ledger-table table-compact" id="ledgerTable">
                     <thead>
                         <tr>
-                            <th>Action</th>
+                            <th>Transaction</th>
+                            <th>Team</th>
+                            <th class="col-num">Amount</th>
+                            <th class="col-num">Balance</th>
                             <th>Note</th>
-                            <th>Date</th>
-                            <th>Credit</th>
-                            <th>Debit</th>
-                            <th>Manager</th>
-                            <th>Balance</th>
                         </tr>
                     </thead>
                     <tbody id="ledgerBody">
                         <tr>
-                            <td colspan="7" class="loading-row">
+                            <td colspan="5" class="loading-row">
                                 <div class="spinner"></div>
                                 Loading transactions...
                             </td>
@@ -237,15 +220,13 @@
 
         <!-- Load More -->
         <div class="load-more-container" id="loadMoreContainer" style="display: none;">
-            <button class="btn-outline btn-full" id="loadMoreBtn">
-                <i class="fas fa-chevron-down"></i>
-                LOAD MORE TRANSACTIONS
+            <button class="btn-outline btn-full" id="loadMoreBtn">Show more transactions
             </button>
         </div>
     </main>
 
     <!-- Bottom Navigation (mobile) -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Main">
         <a href="index.html" class="bottom-nav-item">
             <i class="fas fa-home"></i>
             <span>Home</span>
@@ -260,7 +241,7 @@
         </a>
         <a href="dashboard.html" class="bottom-nav-item">
             <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
+            <span>Office</span>
         </a>
         <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
             <i class="fas fa-bars"></i>
@@ -274,9 +255,11 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="js/main.js?v=20261211023727"></script>
-    <script src="js/auth.js?v=20261211023727"></script>
-    <script src="js/player-profile.js?v=20261211023727"></script>
-    <script src="js/wizbucks.js?v=20261211023727"></script>
+    <script src="js/main.js?v=20261212"></script>
+    <script src="js/site-search.js?v=20261212"></script>
+    <script src="js/auth.js?v=20261212"></script>
+    <script src="js/player-profile.js?v=20261212"></script>
+    <script src="js/table-expand.js?v=20261211c"></script>
+    <script src="js/wizbucks.js?v=20261212"></script>
 </body>
 </html>

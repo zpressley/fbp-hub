@@ -16,8 +16,8 @@
 
 /* ---- Input Area ---- */
 .query-input-area {
-    background-color: rgba(0, 0, 0, 0.25);
-    border: 2px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--hover);
+    border: 2px solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-xl);
     margin-bottom: var(--space-xl);
@@ -44,8 +44,8 @@
 .query-textarea {
     width: 100%;
     min-height: 180px;
-    background-color: rgba(0, 0, 0, 0.4);
-    border: 2px solid rgba(255, 255, 255, 0.12);
+    background-color: var(--hover);
+    border: 2px solid var(--rule);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     color: var(--text-white);
@@ -58,12 +58,12 @@
 
 .query-textarea:focus {
     outline: none;
-    border-color: var(--primary-red);
-    box-shadow: 0 0 0 3px rgba(227, 25, 55, 0.15);
+    border-color: var(--box);
+    box-shadow: var(--shadow-off, 0 0 0 3px rgba(227, 25, 55, 0.15));
 }
 
 .query-textarea::placeholder {
-    color: rgba(255, 255, 255, 0.25);
+    color: var(--muted);
     font-style: italic;
 }
 
@@ -146,33 +146,33 @@
 }
 
 .query-summary-stat.total {
-    background-color: rgba(66, 165, 245, 0.12);
-    border: 1px solid rgba(66, 165, 245, 0.25);
-    color: #64B5F6;
+    background-color: var(--hover);
+    border: 1px solid var(--ink);
+    color: var(--ink);
 }
 
 .query-summary-stat.matched {
-    background-color: rgba(76, 175, 80, 0.12);
-    border: 1px solid rgba(76, 175, 80, 0.25);
-    color: #81C784;
+    background-color: var(--hover);
+    border: 1px solid var(--rule);
+    color: var(--ok-text, var(--text-accent2));
 }
 
 .query-summary-stat.fuzzy {
-    background-color: rgba(255, 183, 77, 0.12);
-    border: 1px solid rgba(255, 183, 77, 0.25);
-    color: #FFB74D;
+    background-color: var(--hover);
+    border: 1px solid var(--ink);
+    color: var(--warn-text, var(--kicker));
 }
 
 .query-summary-stat.unmatched {
-    background-color: rgba(244, 67, 54, 0.12);
-    border: 1px solid rgba(244, 67, 54, 0.25);
-    color: #EF5350;
+    background-color: var(--hover);
+    border: 1px solid var(--ink);
+    color: var(--bad-text, var(--text-accent));
 }
 
 /* Bulk Toolbar */
 .query-bulk-toolbar {
-    background-color: rgba(66, 165, 245, 0.1);
-    border: 2px solid rgba(66, 165, 245, 0.3);
+    background-color: var(--hover);
+    border: 2px solid var(--ink);
     border-radius: var(--radius-md);
     padding: var(--space-md) var(--space-lg);
     margin-bottom: var(--space-lg);
@@ -185,7 +185,7 @@
 /* Results Table */
 .query-table-container {
     overflow-x: auto;
-    border: 2px solid rgba(255, 255, 255, 0.08);
+    border: 2px solid var(--rule);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-lg);
 }
@@ -197,7 +197,7 @@
 }
 
 .query-results-table thead {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--hover);
     position: sticky;
     top: 0;
     z-index: 1;
@@ -212,12 +212,12 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     white-space: nowrap;
-    border-bottom: 2px solid var(--primary-red);
+    border-bottom: 2px solid var(--box);
 }
 
 .query-results-table td {
     padding: var(--space-sm) var(--space-sm);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
     vertical-align: middle;
     color: var(--text-white);
 }
@@ -227,7 +227,7 @@
 }
 
 .query-results-table tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.04);
+    background-color: var(--hover);
 }
 
 .query-results-table tbody tr.row-exact {
@@ -235,12 +235,12 @@
 }
 
 .query-results-table tbody tr.row-fuzzy {
-    border-left: 3px solid #FFB74D;
+    border-left: 0;
 }
 
 .query-results-table tbody tr.row-unmatched {
-    background-color: rgba(244, 67, 54, 0.06);
-    border-left: 3px solid #EF5350;
+    background-color: var(--hover);
+    border-left: 0;
 }
 
 .query-results-table tbody tr.row-unmatched td {
@@ -249,7 +249,7 @@
 }
 
 .query-results-table tbody tr.row-selected {
-    background-color: rgba(66, 165, 245, 0.1);
+    background-color: var(--hover);
 }
 
 /* Column widths */
@@ -272,7 +272,7 @@
     align-items: center;
     gap: 4px;
     padding: 2px 8px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
@@ -280,18 +280,18 @@
 }
 
 .match-status.exact {
-    background-color: rgba(76, 175, 80, 0.2);
-    color: #81C784;
+    background-color: var(--hover);
+    color: var(--ok-text, var(--text-accent2));
 }
 
 .match-status.fuzzy {
-    background-color: rgba(255, 183, 77, 0.2);
-    color: #FFB74D;
+    background-color: var(--hover);
+    color: var(--warn-text, var(--kicker));
 }
 
 .match-status.none {
-    background-color: rgba(244, 67, 54, 0.2);
-    color: #EF5350;
+    background-color: var(--hover);
+    color: var(--bad-text, var(--text-accent));
 }
 
 /* Input name vs matched name highlight */
@@ -301,7 +301,7 @@
 }
 
 .fuzzy-diff {
-    color: #FFB74D;
+    color: var(--warn-text, var(--kicker));
     font-weight: 600;
 }
 
@@ -309,15 +309,15 @@
 .owner-badge {
     display: inline-block;
     padding: 1px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
     font-weight: 700;
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--hover);
     color: var(--text-white);
 }
 
 .owner-badge.unowned {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     color: var(--text-gray);
     font-style: italic;
 }
@@ -326,20 +326,20 @@
 .type-badge-sm {
     display: inline-block;
     padding: 1px 6px;
-    border-radius: 4px;
-    font-size: 10px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
 }
 
 .type-badge-sm.mlb {
-    background-color: rgba(227, 25, 55, 0.2);
-    color: #EF5350;
+    background-color: var(--hover);
+    color: var(--bad-text, var(--text-accent));
 }
 
 .type-badge-sm.farm {
-    background-color: rgba(76, 175, 80, 0.2);
-    color: #81C784;
+    background-color: var(--hover);
+    color: var(--ok-text, var(--text-accent2));
 }
 
 /* Contract in table */
@@ -418,3 +418,70 @@
         width: 100%;
     }
 }
+
+
+/* ── Hub 3.1 flat pass (see css/admin.css) ───────────────────── */
+.query-section, .query-input-area, .query-results, .query-table-container { background: transparent; border-radius: 0; box-shadow: none; }
+.query-section { border: 0; padding: 0; }
+.query-bulk-toolbar { background: transparent; border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); border-radius: 0; padding: 10px 0; }
+.query-summary-stat, .match-status, .owner-badge, .type-badge-sm, .contract-badge-sm {
+    background: transparent; border: 1px solid var(--rule); border-radius: 0;
+}
+.match-status.exact, .query-summary-stat.exact { color: var(--ok-text, var(--text-accent2)); }
+.match-status.fuzzy, .query-summary-stat.fuzzy { color: var(--warn-text, var(--kicker)); }
+.match-status.unmatched, .query-summary-stat.unmatched { color: var(--bad-text, var(--text-accent)); border-color: var(--ink); }
+
+/* ── Hub 3.1 flat pass, all admin tabs (this sheet loads last) ──
+   Section panels lose their fill and outline; the things listed inside
+   them become ruled rows. No boxes inside boxes. */
+.wb-balance-section, .wb-adjustment-section, .current-player-info, .search-results-meta, .confirmation-section,
+.merge-preview-section, .add-player-section, .bulk-preview-list, .bulk-graduation-options, .bulk-contract-options,
+.upid-card-detail, .upid-edit-form, .upid-merge-search, .upid-add-form, .query-input-area, .alt-names-section {
+    background: transparent; border: 0; border-radius: 0; box-shadow: none; padding-left: 0; padding-right: 0;
+}
+.wb-balance-section, .wb-adjustment-section, .current-player-info, .confirmation-section, .merge-preview-section,
+.add-player-section, .upid-add-form, .upid-edit-form, .upid-merge-search, .query-input-area {
+    border-top: 3px solid var(--ink); padding-top: 12px;
+}
+.search-results-meta { border-bottom: 1px solid var(--rule); }
+.wb-balance-section h4, .wb-adjustment-section h4, .add-player-section h4, .confirmation-section h4, .auction-admin-card h4,
+.admin-tab-content h4 {
+    font-family: var(--font-label); font-weight: 400; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--kicker);
+}
+.team-balance-card, .player-result-card, .current-info-item, .enrichment-field, .duplicate-entry, .bulk-preview-item, .upid-merge-target {
+    background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; box-shadow: none;
+}
+.team-balance-card, .player-result-card { padding-left: 0; padding-right: 0; }
+.team-balance-card:hover, .player-result-card:hover { background: var(--hover); transform: none; box-shadow: none; }
+.team-balance-amount { font-family: var(--font-body); color: var(--ink); }
+.confirmation-warning { background: transparent; border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); border-radius: 0; }
+.position-chip, .checkbox-label, .upid-id, .log-entry-meta .type-badge { border-radius: 0; }
+
+/* ── Hub 3.1 design rules (DESIGN.md) ───────────────────────────────
+   Admin keeps its density; the generic tells go. Counts are a sentence,
+   tabs are words with an ink underline, buttons and labels are sentence
+   case in the body face. Tracked capitals stay on table heads. */
+.admin-summary { margin: 0 0 16px; font-size: .95rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.admin-summary strong { font-weight: 700; }
+#adminContent .admin-tabs { border-bottom: 1px solid var(--rule); gap: 0 2px; }
+#adminContent .admin-tab {
+  font-family: var(--font-body); font-weight: 600; font-size: .95rem; letter-spacing: 0; text-transform: none;
+  background: transparent; color: var(--muted); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0 10px;
+}
+#adminContent .admin-tab.active { background: transparent; color: var(--ink); border-bottom-color: var(--ink); font-weight: 700; }
+#adminContent .admin-tab:hover:not(.active) { background: var(--hover); color: var(--ink); }
+#adminContent .admin-tab i { display: none; }
+#adminContent .btn-primary, #adminContent .btn-secondary, #adminContent .btn-danger, #adminContent .btn-warning,
+#adminContent .btn-sm, #adminContent button {
+  font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none;
+}
+#adminContent .bulk-selection-info, #adminContent .form-group label, #adminContent .section-subtitle,
+#adminContent .checkbox-label, #adminContent .search-results-meta, #adminContent .query-line-count {
+  font-family: var(--font-body); letter-spacing: 0; text-transform: none;
+}
+#adminContent .form-group label { color: var(--muted); font-size: .88rem; }
+#adminContent .empty-state i, #adminContent .no-player-selected i { display: none; }
+#adminContent .search-header h3 { text-align: left; margin-right: auto; }
+/* Row checkboxes: the whole 44px square is the tap target. */
+#adminContent .player-result-checkbox { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; }
+#adminContent .position-chip { min-height: 40px; display: inline-flex; align-items: center; }

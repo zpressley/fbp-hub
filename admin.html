@@ -10,13 +10,15 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-    <link rel="stylesheet" href="css/admin.css?v=20261211023727">
-    <link rel="stylesheet" href="css/admin-enhanced.css?v=20261211023727">
-    <link rel="stylesheet" href="css/admin-query.css?v=20261211023727">
-    <link rel="stylesheet" href="css/league.css?v=20261211023727">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211c">
+    <link rel="stylesheet" href="css/admin.css?v=20261211c">
+    <link rel="stylesheet" href="css/admin-enhanced.css?v=20261211c">
+    <link rel="stylesheet" href="css/admin-query.css?v=20261212">
+    <link rel="stylesheet" href="css/league.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
     <nav class="mobile-nav">
@@ -25,74 +27,86 @@
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-brand">
-                <h1>FBP HUB 3.0</h1>
+                <h1>FBP HUB 3.1</h1>
                 <p class="season-year">Admin Portal</p>
             </div>
             <div class="user-menu" id="userMenu">
                 <!-- Guest state -->
                 <button class="user-menu-toggle" id="userMenuToggle">
-                    <i class="fas fa-user-circle"></i>
                     <span>Menu</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="user-menu-dropdown" id="userMenuDropdown">
                     <a href="login.html">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Login
+                        Log in
                     </a>
                 </div>
             </div>
         </div>
                 <div class="nav-menu" id="navMenu">
             <a href="index.html" class="nav-link">
-                <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="constitution.html" class="nav-link">
-                <i class="fas fa-scroll"></i>
-                <span>Constitution</span>
-            </a>
+            <div class="nav-item-dropdown" id="leagueDropdown">
+                <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+                    <span>
+                        <span>League</span>
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+                    <a href="standings.html" class="nav-dropdown-item">
+                        <span>Standings</span>
+                    </a>
+                    <a href="league-office.html" class="nav-dropdown-item">
+                        <span>League Office</span>
+                    </a>
+                    <a href="constitution.html" class="nav-dropdown-item">
+                        <span>Constitution</span>
+                    </a>
+                    <a href="season-dates.html" class="nav-dropdown-item">
+                        <span>Season Calendar</span>
+                    </a>
+                    <a href="history.html" class="nav-dropdown-item">
+                        <span>History</span>
+                    </a>
+                </div>
+            </div>
             <a href="players.html" class="nav-link">
-                <i class="fas fa-users"></i>
                 <span>Players</span>
             </a>
             <a href="rosters.html" class="nav-link">
-                <i class="fas fa-baseball-ball"></i>
                 <span>Rosters</span>
             </a>
-            <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+            <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
             <div class="nav-item-dropdown" id="frontOfficeDropdown">
                 <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                     <span>
-                        <i class="fas fa-briefcase"></i>
                         <span>Front Office</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                    <a href="dashboard.html" class="nav-dropdown-item">
+                        <span>My Front Office</span>
+                    </a>
                     <a href="trade.html" class="nav-dropdown-item">
-                        <i class="fas fa-handshake"></i>
                         <span>Trade Portal</span>
                     </a>
                     <a href="auction.html" class="nav-dropdown-item">
-                        <i class="fas fa-gavel"></i>
                         <span>Auction</span>
                     </a>
                     <a href="team-planner.html" class="nav-dropdown-item">
-                        <i class="fas fa-drafting-compass"></i>
                         <span>Team Planner</span>
                     </a>
                     <a href="wizbucks.html" class="nav-dropdown-item">
-                        <i class="fas fa-coins"></i>
                         <span>WizBucks</span>
                     </a>
                     <a href="pad.html" class="nav-dropdown-item">
-                        <i class="fas fa-receipt"></i>
                         <span>PAD</span>
                     </a>
                     <a href="kap.html" class="nav-dropdown-item">
-                        <i class="fas fa-trophy"></i>
                         <span>KAP</span>
                     </a>
                 </div>
@@ -100,22 +114,18 @@
             <div class="nav-item-dropdown">
                 <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                     <span>
-                        <i class="fas fa-table-list"></i>
                         <span>Draft</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="draftDropdownMenu">
                     <a href="draft.html" class="nav-dropdown-item">
-                        <i class="fas fa-list-ol"></i>
                         <span>Live Draft</span>
                     </a>
                     <a href="draft-preview.html" class="nav-dropdown-item">
-                        <i class="fas fa-eye"></i>
                         <span>Draft Preview</span>
                     </a>
                     <a href="draft-picks.html" class="nav-dropdown-item">
-                        <i class="fas fa-shopping-cart"></i>
                         <span>Draft Picks</span>
                     </a>
                 </div>
@@ -126,75 +136,44 @@
     <main class="container">
         <!-- Auth Check -->
         <div class="auth-required" id="authRequired" style="display: none;">
-            <i class="fas fa-shield-alt"></i>
-            <p>Admin access required</p>
+            <p>Admin access required. Log in with a commissioner account.</p>
             <a href="index.html" class="btn-primary">Return Home</a>
         </div>
 
         <!-- Admin Portal -->
         <div id="adminContent" style="display: none;">
             <div class="page-header">
-                <h2>ADMIN PORTAL</h2>
+                <h2>Admin</h2>
                 <p class="page-subtitle">Player management and transaction logging</p>
             </div>
 
-            <!-- Quick Stats -->
-            <div class="admin-stats-grid">
-                <div class="admin-stat-card">
-                    <div class="stat-icon"><i class="fas fa-users"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-label">Total Players</div>
-                        <div class="stat-value" id="totalPlayers">0</div>
-                    </div>
-                </div>
-                <div class="admin-stat-card">
-                    <div class="stat-icon"><i class="fas fa-edit"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-label">Pending Changes</div>
-                        <div class="stat-value" id="pendingChanges">0</div>
-                    </div>
-                </div>
-                <div class="admin-stat-card">
-                    <div class="stat-icon"><i class="fas fa-history"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-label">Recent Logs</div>
-                        <div class="stat-value" id="recentLogs">0</div>
-                    </div>
-                </div>
-            </div>
+            <!-- Where things stand, in a sentence -->
+            <p class="admin-summary"><strong id="totalPlayers">0</strong> players on file. <strong id="pendingChanges">0</strong> pending. <strong id="recentLogs">0</strong> log entries in the last day.</p>
 
             <!-- Main Admin Tabs -->
             <div class="admin-tabs">
                 <button class="admin-tab active" data-tab="search">
-                    <i class="fas fa-search"></i>
                     <span>Player Search</span>
                 </button>
                 <button class="admin-tab" data-tab="edit">
-                    <i class="fas fa-edit"></i>
                     <span>Edit Player</span>
                 </button>
                 <button class="admin-tab" data-tab="bulk">
-                    <i class="fas fa-list"></i>
                     <span>Bulk Update</span>
                 </button>
                 <button class="admin-tab" data-tab="wizbucks">
-                    <i class="fas fa-coins"></i>
                     <span>WizBucks</span>
                 </button>
                 <button class="admin-tab" data-tab="auction-admin">
-                    <i class="fas fa-gavel"></i>
                     <span>Auction Admin</span>
                 </button>
                 <button class="admin-tab" data-tab="logs">
-                    <i class="fas fa-clipboard-list"></i>
                     <span>Recent Logs</span>
                 </button>
                 <button class="admin-tab" data-tab="query">
-                    <i class="fas fa-paste"></i>
                     <span>Paste Query</span>
                 </button>
                 <button class="admin-tab" data-tab="upid">
-                    <i class="fas fa-fingerprint"></i>
                     <span>UPID Database</span>
                 </button>
                 <button class="admin-tab" data-tab="calendar">
@@ -211,9 +190,9 @@
             <div class="admin-tab-content active" id="search-tab">
                 <div class="search-section">
                     <div class="search-header">
-                        <h3>Player Search & Management</h3>
+                        <h3>Players</h3>
                         <button class="btn-primary" onclick="showAddPlayerModal()">
-                            <i class="fas fa-plus"></i> Add New Player
+                            Add a player
                         </button>
                     </div>
                     
@@ -224,19 +203,19 @@
                         </div>
                         <div class="bulk-action-buttons">
                             <button class="btn-sm btn-secondary" onclick="selectAllFiltered()">
-                                <i class="fas fa-check-square"></i> Select All
+                                Select All
                             </button>
                             <button class="btn-sm btn-secondary" onclick="clearBulkSelection()">
-                                <i class="fas fa-times"></i> Clear
+                                Clear
                             </button>
                             <button class="btn-sm btn-primary" id="bulkGraduateBtn" onclick="showBulkGraduationModal()" disabled>
-                                <i class="fas fa-graduation-cap"></i> Graduate (0)
+                                Graduate (0)
                             </button>
                             <button class="btn-sm btn-warning" id="bulkContractBtn" onclick="showBulkContractModal()" disabled>
-                                <i class="fas fa-file-contract"></i> Update Contracts (0)
+                                Update Contracts (0)
                             </button>
                             <button class="btn-sm btn-danger" id="bulkReleaseBtn" onclick="showBulkReleaseModal()" disabled>
-                                <i class="fas fa-user-slash"></i> Release (0)
+                                Release (0)
                             </button>
                         </div>
                     </div>
@@ -304,13 +283,13 @@
                     <div class="search-results-meta">
                         <span id="searchResultsCount">0 players found</span>
                         <button class="btn-secondary btn-sm" onclick="exportFilteredPlayersCSV()">
-                            <i class="fas fa-file-csv"></i> Export Filtered
+                            Export Filtered
                         </button>
                         <button class="btn-secondary btn-sm" onclick="exportAllPlayersCSV()">
-                            <i class="fas fa-download"></i> Export All
+                            Export All
                         </button>
                         <button class="btn-secondary btn-sm" onclick="clearSearch()">
-                            <i class="fas fa-times"></i> Clear
+                            Clear
                         </button>
                     </div>
                     
@@ -322,15 +301,14 @@
             <div class="admin-tab-content" id="edit-tab">
                 <div class="edit-section">
                     <div class="no-player-selected" id="noPlayerSelected">
-                        <i class="fas fa-hand-pointer"></i>
                         <p>Search for a player to edit</p>
                     </div>
                     
                     <div class="player-edit-form" id="playerEditForm" style="display: none;">
                         <div class="edit-header">
-                            <h3><i class="fas fa-edit"></i> Edit Player</h3>
+                            <h3>Edit Player</h3>
                             <button class="btn-secondary" onclick="cancelEdit()">
-                                <i class="fas fa-times"></i> Cancel
+                                Cancel
                             </button>
                         </div>
                         
@@ -447,19 +425,19 @@
                             
                             <!-- Alternate Names Section -->
                             <div class="alt-names-section" id="altNamesSection">
-                                <h4><i class="fas fa-tags"></i> Alternate Names (UPID Database)</h4>
+                                <h4>Alternate Names (UPID Database)</h4>
                                 <div class="alt-names-tags" id="altNamesTags"></div>
                                 <div class="alt-names-add">
                                     <input type="text" id="altNameInput" class="form-input" placeholder="Add alternate name...">
                                     <button type="button" class="btn-sm btn-secondary" onclick="addAltName()">
-                                        <i class="fas fa-plus"></i> Add
+                                        Add
                                     </button>
                                 </div>
                             </div>
                             
                             <!-- Log Entry Fields -->
                             <div class="log-entry-section">
-                                <h4><i class="fas fa-clipboard-list"></i> Log Entry</h4>
+                                <h4>Log Entry</h4>
                                 <div class="form-grid">
                                     <div class="form-group">
                                         <label>Update Type (Required)</label>
@@ -479,18 +457,18 @@
                             <div class="form-actions">
                                 <div class="form-actions-left">
                                     <button type="button" class="btn-danger" onclick="showDeleteConfirm()">
-                                        <i class="fas fa-trash"></i> Delete
+                                        Delete
                                     </button>
                                     <button type="button" class="btn-warning" onclick="showMergeModal()">
-                                        <i class="fas fa-compress-arrows-alt"></i> Merge
+                                        Merge
                                     </button>
                                 </div>
                                 <div class="form-actions-right">
                                     <button type="button" class="btn-secondary" onclick="cancelEdit()">
-                                        <i class="fas fa-times"></i> Cancel
+                                        Cancel
                                     </button>
                                     <button type="submit" class="btn-primary" onclick="savePlayerChanges()">
-                                        <i class="fas fa-save"></i> Save Changes
+                                        Save Changes
                                     </button>
                                 </div>
                             </div>
@@ -506,27 +484,27 @@
                     <p class="section-subtitle">Apply changes to multiple players at once</p>
                     
                     <div class="bulk-operation-card">
-                        <h4><i class="fas fa-graduation-cap"></i> Bulk Graduation</h4>
+                        <h4>Bulk Graduation</h4>
                         <p>Graduate multiple prospects to keeper system</p>
                         <div id="bulkGraduationList"></div>
                         <button class="btn-primary" onclick="showBulkGraduationModal()">
-                            <i class="fas fa-graduation-cap"></i> Process Graduations
+                            Process Graduations
                         </button>
                     </div>
                     
                     <div class="bulk-operation-card">
-                        <h4><i class="fas fa-exchange-alt"></i> Bulk Contract Update</h4>
+                        <h4>Bulk Contract Update</h4>
                         <p>Update contracts for multiple players</p>
                         <button class="btn-primary" onclick="showBulkContractModal()">
-                            <i class="fas fa-edit"></i> Bulk Contract Update
+                            Bulk Contract Update
                         </button>
                     </div>
                     
                     <div class="bulk-operation-card">
-                        <h4><i class="fas fa-user-slash"></i> Bulk Release</h4>
+                        <h4>Bulk Release</h4>
                         <p>Release multiple players from rosters</p>
                         <button class="btn-danger" onclick="showBulkReleaseModal()">
-                            <i class="fas fa-user-slash"></i> Bulk Release
+                            Bulk Release
                         </button>
                     </div>
                 </div>
@@ -580,7 +558,7 @@
                                 </div>
                                 
                                 <button type="submit" class="btn-primary" onclick="applyWBAdjustment()">
-                                    <i class="fas fa-check"></i> Apply Adjustment
+                                    Apply Adjustment
                                 </button>
                             </form>
                         </div>
@@ -593,11 +571,11 @@
                 <div class="auction-admin-section">
                     <div class="search-header">
                         <div>
-                            <h3><i class="fas fa-gavel"></i> Auction Bid Admin Tools</h3>
+                            <h3>Auction Bid Admin Tools</h3>
                             <p class="section-subtitle">Add bids, remove bids, and update bid amounts</p>
                         </div>
                         <button class="btn-secondary" id="auctionAdminRefreshBtn" onclick="loadAuctionAdminBids()">
-                            <i class="fas fa-sync-alt"></i> Refresh
+                            Refresh
                         </button>
                     </div>
 
@@ -609,7 +587,7 @@
 
                     <div class="auction-admin-grid">
                         <div class="auction-admin-card">
-                            <h4><i class="fas fa-plus-circle"></i> Add Bid</h4>
+                            <h4>Add Bid</h4>
                             <form id="auctionAdminAddForm" onsubmit="return false;">
                                 <div class="form-grid">
                                     <div class="form-group">
@@ -635,12 +613,12 @@
                                     </div>
                                 </div>
                                 <button type="submit" class="btn-primary" onclick="submitAuctionAdminAddBid()">
-                                    <i class="fas fa-plus"></i> Add Bid
+                                    Add Bid
                                 </button>
                             </form>
                         </div>
                         <div class="auction-admin-card">
-                            <h4><i class="fas fa-info-circle"></i> Notes</h4>
+                            <h4>Notes</h4>
                             <ul class="auction-admin-notes">
                                 <li>Use UPID for all prospect references.</li>
                                 <li>Amount edits are intended for correction-only workflows.</li>
@@ -712,10 +690,10 @@
                             <label for="queryTextarea">Player Names (one per line)</label>
                             <div class="query-input-actions">
                                 <button class="btn-sm btn-secondary" onclick="clearQueryInput()">
-                                    <i class="fas fa-eraser"></i> Clear
+                                    Clear
                                 </button>
                                 <button class="btn-sm btn-secondary" onclick="pasteFromClipboard()">
-                                    <i class="fas fa-paste"></i> Paste
+                                    Paste
                                 </button>
                             </div>
                         </div>
@@ -737,7 +715,7 @@
                             </div>
                         </div>
                         <button class="btn-primary query-search-btn" onclick="executeQuery()">
-                            <i class="fas fa-search"></i> Search Players
+                            Search Players
                         </button>
                     </div>
 
@@ -752,22 +730,22 @@
                             </div>
                             <div class="bulk-action-buttons">
                                 <button class="btn-sm btn-secondary" onclick="selectAllQueryResults()">
-                                    <i class="fas fa-check-square"></i> Select All Matched
+                                    Select All Matched
                                 </button>
                                 <button class="btn-sm btn-secondary" onclick="clearQuerySelection()">
-                                    <i class="fas fa-times"></i> Clear
+                                    Clear
                                 </button>
                                 <button class="btn-sm btn-primary" id="queryBulkGraduateBtn" onclick="showBulkGraduationModal()" disabled>
-                                    <i class="fas fa-graduation-cap"></i> Graduate
+                                    Graduate
                                 </button>
                                 <button class="btn-sm btn-warning" id="queryBulkContractBtn" onclick="showBulkContractModal()" disabled>
-                                    <i class="fas fa-file-contract"></i> Contracts
+                                    Contracts
                                 </button>
                                 <button class="btn-sm btn-info" id="queryBulkOwnerBtn" onclick="showBulkOwnerModal()" disabled>
-                                    <i class="fas fa-exchange-alt"></i> Change Owner
+                                    Change Owner
                                 </button>
                                 <button class="btn-sm btn-danger" id="queryBulkReleaseBtn" onclick="showBulkReleaseModal()" disabled>
-                                    <i class="fas fa-user-slash"></i> Release
+                                    Release
                                 </button>
                             </div>
                         </div>
@@ -798,10 +776,10 @@
                         <!-- Export Options -->
                         <div class="query-export-bar">
                             <button class="btn-sm btn-secondary" onclick="exportQueryCSV()">
-                                <i class="fas fa-file-csv"></i> Export CSV
+                                Export CSV
                             </button>
                             <button class="btn-sm btn-secondary" onclick="copyQueryToClipboard()">
-                                <i class="fas fa-copy"></i> Copy Table
+                                Copy Table
                             </button>
                         </div>
                     </div>
@@ -813,17 +791,17 @@
                 <div class="upid-section">
                     <div class="search-header">
                         <div>
-                            <h3><i class="fas fa-fingerprint"></i> UPID Database</h3>
+                            <h3>UPID Database</h3>
                             <p class="section-subtitle">Search, manage alternate names, and approved duplicates</p>
                         </div>
                         <button class="btn-primary" onclick="toggleUpidAddForm()">
-                            <i class="fas fa-plus"></i> Add UPID
+                            Add UPID
                         </button>
                     </div>
 
                     <!-- Add UPID Form (hidden by default) -->
                     <div class="upid-add-form" id="upidAddForm" style="display: none;">
-                        <h4><i class="fas fa-plus-circle"></i> Create New UPID Record</h4>
+                        <h4>Create New UPID Record</h4>
                         <div class="form-grid">
                             <div class="form-group">
                                 <label>Name *</label>
@@ -840,10 +818,10 @@
                         </div>
                         <div class="upid-add-actions">
                             <button class="btn-secondary" onclick="toggleUpidAddForm()">
-                                <i class="fas fa-times"></i> Cancel
+                                Cancel
                             </button>
                             <button class="btn-primary" onclick="createUpidRecord()">
-                                <i class="fas fa-check"></i> Create
+                                Create
                             </button>
                         </div>
                     </div>
@@ -859,7 +837,7 @@
                                 <span>Approved Duplicates Only</span>
                             </label>
                             <button class="btn-sm btn-primary" onclick="executeUpidSearch()">
-                                <i class="fas fa-search"></i> Search
+                                Search
                             </button>
                         </div>
                     </div>
@@ -921,11 +899,9 @@
             </div>
             
             <div class="confirmation-actions">
-                <button class="btn-secondary" onclick="cancelEditConfirm()">
-                    <i class="fas fa-times"></i> Cancel
+                <button class="btn-secondary" onclick="cancelEditConfirm()">Cancel
                 </button>
-                <button class="btn-primary" id="confirmUpdateBtn" onclick="confirmPlayerUpdate()">
-                    <i class="fas fa-check"></i> Confirm Update
+                <button class="btn-primary" id="confirmUpdateBtn" onclick="confirmPlayerUpdate()">Confirm Update
                 </button>
             </div>
         </div>
@@ -935,7 +911,7 @@
     <div class="confirmation-modal" id="deleteConfirmModal">
         <div class="confirmation-content">
             <div class="confirmation-header delete-header">
-                <h2><i class="fas fa-exclamation-triangle"></i> Delete Player</h2>
+                <h2>Delete Player</h2>
                 <p>This action cannot be undone</p>
             </div>
             
@@ -953,11 +929,9 @@
             </div>
             
             <div class="confirmation-actions">
-                <button class="btn-secondary" onclick="cancelDeleteConfirm()">
-                    <i class="fas fa-times"></i> Cancel
+                <button class="btn-secondary" onclick="cancelDeleteConfirm()">Cancel
                 </button>
-                <button class="btn-danger" id="confirmDeleteBtn" onclick="confirmPlayerDelete()">
-                    <i class="fas fa-trash"></i> Delete Forever
+                <button class="btn-danger" id="confirmDeleteBtn" onclick="confirmPlayerDelete()">Delete Forever
                 </button>
             </div>
         </div>
@@ -967,7 +941,7 @@
     <div class="confirmation-modal" id="mergePlayersModal">
         <div class="confirmation-content merge-content">
             <div class="confirmation-header">
-                <h2><i class="fas fa-compress-arrows-alt"></i> Merge Players</h2>
+                <h2>Merge Players</h2>
                 <p>Merge <strong id="mergeSourceName">-</strong> into another player record</p>
             </div>
             
@@ -996,11 +970,9 @@
             </div>
             
             <div class="confirmation-actions">
-                <button class="btn-secondary" onclick="cancelMerge()">
-                    <i class="fas fa-times"></i> Cancel
+                <button class="btn-secondary" onclick="cancelMerge()">Cancel
                 </button>
-                <button class="btn-primary" id="confirmMergeBtn" onclick="confirmMerge()" disabled>
-                    <i class="fas fa-compress-arrows-alt"></i> Confirm Merge
+                <button class="btn-primary" id="confirmMergeBtn" onclick="confirmMerge()" disabled>Confirm Merge
                 </button>
             </div>
         </div>
@@ -1010,14 +982,14 @@
     <div class="confirmation-modal" id="addPlayerModal">
         <div class="confirmation-content add-player-content">
             <div class="confirmation-header">
-                <h2><i class="fas fa-plus-circle"></i> Add New Player</h2>
+                <h2>Add a player</h2>
                 <p>Enter player information and enrich from APIs</p>
             </div>
             
             <form id="addPlayerForm" onsubmit="return false;">
                 <!-- Identify the Player Section -->
                 <div class="add-player-section">
-                    <h4><i class="fas fa-id-card"></i> Identify the Player</h4>
+                    <h4>Identify the Player</h4>
                     <p class="form-hint">Enter an MLB ID or Yahoo ID for an exact match — this is
                         the preferred way to add a player, since it can't be thrown off by a name
                         spelling/accent/suffix mismatch the way a name search can. No ID handy? Skip
@@ -1040,7 +1012,7 @@
 
                 <!-- Basic Info Section -->
                 <div class="add-player-section">
-                    <h4><i class="fas fa-user"></i> Basic Information</h4>
+                    <h4>Basic Information</h4>
 
                     <div class="form-grid">
                         <div class="form-group full-width">
@@ -1074,8 +1046,7 @@
                     </div>
 
                     <div class="enrich-action">
-                        <button type="button" class="btn-secondary" onclick="enrichPlayerData()">
-                            <i class="fas fa-magic"></i> Look Up Player
+                        <button type="button" class="btn-secondary" onclick="enrichPlayerData()">Look Up Player
                         </button>
                         <span class="enrich-hint">Uses the MLB ID/Yahoo ID above if provided, otherwise searches MLB Stats API by name</span>
                     </div>
@@ -1085,7 +1056,7 @@
                 
                 <!-- Ownership Section -->
                 <div class="add-player-section">
-                    <h4><i class="fas fa-handshake"></i> FBP Ownership</h4>
+                    <h4>FBP Ownership</h4>
                     
                     <div class="form-grid">
                         <div class="form-group">
@@ -1115,7 +1086,7 @@
                 
                 <!-- Advanced Fields Section -->
                 <div class="add-player-section">
-                    <h4><i class="fas fa-database"></i> Advanced Fields</h4>
+                    <h4>Advanced Fields</h4>
                     
                     <div class="form-grid">
                         <div class="form-group">
@@ -1164,11 +1135,9 @@
                 </div>
                 
                 <div class="confirmation-actions">
-                    <button type="button" class="btn-secondary" onclick="cancelAddPlayer()">
-                        <i class="fas fa-times"></i> Cancel
+                    <button type="button" class="btn-secondary" onclick="cancelAddPlayer()">Cancel
                     </button>
-                    <button type="submit" class="btn-primary" onclick="submitAddPlayer()">
-                        <i class="fas fa-plus"></i> Add Player
+                    <button type="submit" class="btn-primary" onclick="submitAddPlayer()">Add Player
                     </button>
                 </div>
             </form>
@@ -1179,17 +1148,15 @@
     <div class="confirmation-modal" id="bulkGraduationModal">
         <div class="confirmation-content">
             <div class="confirmation-header">
-                <h2><i class="fas fa-graduation-cap"></i> Bulk Graduate Prospects</h2>
+                <h2>Bulk Graduate Prospects</h2>
             </div>
             
             <div id="bulkGraduationList"></div>
             
             <div class="confirmation-actions">
-                <button class="btn-secondary" onclick="document.getElementById('bulkGraduationModal').classList.remove('active')">
-                    <i class="fas fa-times"></i> Cancel
+                <button class="btn-secondary" onclick="document.getElementById('bulkGraduationModal').classList.remove('active')">Cancel
                 </button>
-                <button class="btn-primary" id="confirmBulkGraduationBtn" onclick="confirmBulkGraduation()">
-                    <i class="fas fa-check"></i> Confirm
+                <button class="btn-primary" id="confirmBulkGraduationBtn" onclick="confirmBulkGraduation()">Confirm
                 </button>
             </div>
         </div>
@@ -1199,17 +1166,15 @@
     <div class="confirmation-modal" id="bulkContractModal">
         <div class="confirmation-content">
             <div class="confirmation-header">
-                <h2><i class="fas fa-file-contract"></i> Bulk Update Contracts</h2>
+                <h2>Bulk Update Contracts</h2>
             </div>
             
             <div id="bulkContractList"></div>
             
             <div class="confirmation-actions">
-                <button class="btn-secondary" onclick="document.getElementById('bulkContractModal').classList.remove('active')">
-                    <i class="fas fa-times"></i> Cancel
+                <button class="btn-secondary" onclick="document.getElementById('bulkContractModal').classList.remove('active')">Cancel
                 </button>
-                <button class="btn-primary" id="confirmBulkContractBtn" onclick="confirmBulkContract()">
-                    <i class="fas fa-check"></i> Confirm
+                <button class="btn-primary" id="confirmBulkContractBtn" onclick="confirmBulkContract()">Confirm
                 </button>
             </div>
         </div>
@@ -1219,7 +1184,7 @@
     <div class="confirmation-modal" id="bulkReleaseModal">
         <div class="confirmation-content">
             <div class="confirmation-header delete-header">
-                <h2><i class="fas fa-user-slash"></i> Bulk Release Players</h2>
+                <h2>Bulk Release Players</h2>
             </div>
             
             <div id="bulkReleaseList"></div>
@@ -1230,11 +1195,9 @@
             </div>
             
             <div class="confirmation-actions">
-                <button class="btn-secondary" onclick="document.getElementById('bulkReleaseModal').classList.remove('active')">
-                    <i class="fas fa-times"></i> Cancel
+                <button class="btn-secondary" onclick="document.getElementById('bulkReleaseModal').classList.remove('active')">Cancel
                 </button>
-                <button class="btn-danger" id="confirmBulkReleaseBtn" onclick="confirmBulkRelease()">
-                    <i class="fas fa-check"></i> Confirm Release
+                <button class="btn-danger" id="confirmBulkReleaseBtn" onclick="confirmBulkRelease()">Confirm Release
                 </button>
             </div>
         </div>
@@ -1244,7 +1207,7 @@
     <div class="confirmation-modal" id="bulkOwnerModal">
         <div class="confirmation-content">
             <div class="confirmation-header">
-                <h2><i class="fas fa-exchange-alt"></i> Bulk Change Ownership</h2>
+                <h2>Bulk Change Ownership</h2>
             </div>
             
             <div id="bulkOwnerList"></div>
@@ -1275,25 +1238,31 @@
             </div>
             
             <div class="confirmation-actions">
-                <button class="btn-secondary" onclick="document.getElementById('bulkOwnerModal').classList.remove('active')">
-                    <i class="fas fa-times"></i> Cancel
+                <button class="btn-secondary" onclick="document.getElementById('bulkOwnerModal').classList.remove('active')">Cancel
                 </button>
-                <button class="btn-primary" id="confirmBulkOwnerBtn" onclick="confirmBulkOwnerChange()">
-                    <i class="fas fa-check"></i> Confirm Change
+                <button class="btn-primary" id="confirmBulkOwnerBtn" onclick="confirmBulkOwnerChange()">Confirm Change
                 </button>
             </div>
         </div>
     </div>
 
     <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Main">
         <a href="index.html" class="bottom-nav-item">
             <i class="fas fa-home"></i>
             <span>Home</span>
         </a>
+        <a href="players.html" class="bottom-nav-item">
+            <i class="fas fa-search"></i>
+            <span>Search</span>
+        </a>
+        <a href="rosters.html" class="bottom-nav-item">
+            <i class="fas fa-baseball-ball"></i>
+            <span>Rosters</span>
+        </a>
         <a href="dashboard.html" class="bottom-nav-item">
             <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
+            <span>Office</span>
         </a>
         <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
             <i class="fas fa-bars"></i>
@@ -1305,14 +1274,15 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261211023727"></script>
-    <script src="js/auth.js?v=20261211023727"></script>
-    <script src="js/admin.js?v=20261211023727"></script>
-    <script src="js/admin-enhanced.js?v=20261211023727"></script>
-    <script src="js/admin-query.js?v=20261211023727"></script>
-    <script src="js/admin-upid.js?v=20261211023727"></script>
-    <script src="js/admin-auction.js?v=20261211023727"></script>
-    <script src="js/league-api.js?v=20261211023727"></script>
-    <script src="js/admin-league.js?v=20261211023727"></script>
+    <script src="js/main.js?v=20261212"></script>
+    <script src="js/site-search.js?v=20261212"></script>
+    <script src="js/auth.js?v=20261212"></script>
+    <script src="js/admin.js?v=20261212"></script>
+    <script src="js/admin-enhanced.js?v=20261212"></script>
+    <script src="js/admin-query.js?v=20261212"></script>
+    <script src="js/admin-upid.js?v=20261212"></script>
+    <script src="js/admin-auction.js?v=20261212e"></script>
+    <script src="js/league-api.js?v=20261212"></script>
+    <script src="js/admin-league.js?v=20261212"></script>
 </body>
 </html>

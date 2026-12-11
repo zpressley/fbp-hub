@@ -485,46 +485,36 @@ function addUserMenu() {
         </button>
         <div class="user-menu-dropdown" id="userMenuDropdown">
             <a href="dashboard.html">
-                <i class="fas fa-tachometer-alt"></i>
-                Dashboard
+                Front Office
             </a>
             <a href="rosters.html?team=${team?.abbreviation || ''}">
-                <i class="fas fa-baseball-ball"></i>
-                My Roster
+                My roster
             </a>
             <a href="team-planner.html?team=${team?.abbreviation || ''}">
-                <i class="fas fa-drafting-compass"></i>
-                Team Planner
+                Team planner
             </a>
             <a href="trade.html">
-                <i class="fas fa-handshake"></i>
-                Trade Portal
+                Trade portal
             </a>
             <a href="draft-board.html">
-                <i class="fas fa-clipboard-list"></i>
-                Draft Board
+                Draft board
             </a>
             <a href="pad.html">
-                <i class="fas fa-receipt"></i>
                 PAD
             </a>
             <a href="kap.html">
-                <i class="fas fa-trophy"></i>
                 KAP
             </a>
             ${authManager.isAdmin() ? `
                 <a href="admin.html">
-                    <i class="fas fa-shield-alt"></i>
-                    Admin Portal
+                    Admin
                 </a>
             ` : ''}
             <a href="settings.html">
-                <i class="fas fa-sliders-h"></i>
                 Settings
             </a>
-            <a href="#" id="userMenuLogout">
-                <i class="fas fa-sign-out-alt"></i>
-                Logout
+            <a href="#" id="userMenuLog out">
+                Log out
             </a>
         </div>
     `;

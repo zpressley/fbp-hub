@@ -394,27 +394,27 @@ function updateDraftHeader() {
     if (!draft) return;
     
     // Update title
-    const draftTypeText = draft.draft_type === 'keeper' ? 'KEEPER' : 'PROSPECT';
-    document.getElementById('draftTitle').textContent = `FBP ${draftTypeText} DRAFT ${draft.season}`;
+    const draftTypeText = draft.draft_type === 'keeper' ? 'Keeper' : 'Prospect';
+    document.getElementById('draftTitle').textContent = `${draft.season} ${draftTypeText} Draft`;
 
     // Update status badge
     const statusEl = document.getElementById('draftStatus');
     if (statusEl) {
         const statusSpan = statusEl.querySelector('span');
-        let label = 'PRE-DRAFT';
+        let label = 'Pre-draft';
         switch (draft.status) {
             case 'active_draft':
-                label = (draft.raw_status === 'paused') ? 'PAUSED' : 'ACTIVE DRAFT';
+                label = (draft.raw_status === 'paused') ? 'Paused' : 'Draft in progress';
                 break;
             case 'draft_day':
-                label = 'DRAFT DAY';
+                label = 'Draft day';
                 break;
             case 'post_draft':
-                label = 'POST-DRAFT';
+                label = 'Draft complete';
                 break;
             case 'pre_draft':
             default:
-                label = 'PRE-DRAFT';
+                label = 'Pre-draft';
         }
         if (statusSpan) {
             statusSpan.textContent = label;
@@ -423,51 +423,70 @@ function updateDraftHeader() {
 }
 
 /**
+ * The on-the-clock board: round, overall pick and the clock hang as plates
+ * on the scoreboard (slotHTML/scoreboardHTML in js/main.js). timeLabel is
+ * "m:ss" or null before the clock runs.
+ */
+function renderClockBoard(draft, timeLabel, remaining) {
+    const boardEl = document.getElementById('clockBoard');
+    if (!boardEl || typeof scoreboardHTML !== 'function') return;
+    const live = !!draft && draft.status === 'active_draft' && !!draft.current_team;
+    const overall = live ? getCurrentOverallPickNumber(draft) : null;
+    const round = live && draft.current_round != null ? String(draft.current_round) : '–';
+    let clockPlates = ['–', '––'];
+    if (timeLabel && timeLabel.indexOf(':') > 0) clockPlates = timeLabel.split(':');
+    const paused = live && draft.raw_status === 'paused';
+    const cols = [
+        { label: 'Round', plates: [round] },
+        { label: 'Pick', plates: [overall != null ? String(overall) : '–'] },
+        { label: paused ? 'Clock (paused)' : 'Clock', plates: clockPlates, keys: ['Min', 'Sec'] }
+    ];
+    const hurry = live && remaining != null && remaining < 60;
+    boardEl.innerHTML = scoreboardHTML(cols, {
+        label: 'Draft scoreboard',
+        cls: 'otc-scoreboard' + (hurry ? ' is-hurry' : '')
+    });
+}
+
+/**
  * Update on-the-clock display
  */
 function updateOnTheClock() {
     const draft = DRAFT_STATE.draftData;
-    const teamEl = document.getElementById('clockTeam');
     const nameEl = document.getElementById('clockTeamName');
+    const markEl = document.getElementById('clockMark');
     const quickPickSection = document.getElementById('quickPickSection');
-    const timerDisplay = document.getElementById('timerDisplay');
     const timerBar = document.getElementById('timerBar');
-    const clockRoundEl = document.getElementById('clockRound');
-    const clockPickEl = document.getElementById('clockPickOverall');
     const clockNextEl = document.getElementById('clockNext');
+    const banner = document.getElementById('clockBanner');
 
     if (!draft || draft.status !== 'active_draft' || !draft.current_team) {
         // No active draft or no current team: clear clock state
-        if (teamEl) teamEl.textContent = '--';
         if (nameEl) nameEl.textContent = 'No team on the clock';
+        if (markEl) markEl.innerHTML = '';
+        if (banner) {
+            banner.classList.remove('is-live');
+            banner.style.background = '';
+            banner.style.borderColor = '';
+            banner.style.color = '';
+        }
         if (quickPickSection) quickPickSection.style.display = 'none';
         if (DRAFT_STATE.timerInterval) {
             clearInterval(DRAFT_STATE.timerInterval);
             DRAFT_STATE.timerInterval = null;
         }
-        if (timerDisplay) timerDisplay.textContent = '--:--';
         if (timerBar) timerBar.style.width = '0%';
-        if (clockRoundEl) clockRoundEl.textContent = '-';
-        if (clockPickEl) clockPickEl.textContent = '-';
-        if (clockNextEl) clockNextEl.textContent = 'Next Pick: —';
+        if (clockNextEl) clockNextEl.textContent = '';
+        renderClockBoard(null, null);
         return;
     }
 
     const clockTeam = draft.current_team;
     const teamName = TEAM_NAMES[clockTeam] || clockTeam;
 
-    // Desktop: abbrev still available via #clockTeam; on mobile we hide it via CSS
-    if (teamEl) teamEl.textContent = clockTeam;
-    // Show full name + abbreviation on a single line
-    if (nameEl) nameEl.textContent = `${teamName} (${clockTeam})`;
-    // Compact single-line OTC format (timer updates live via startPickTimer)
-    const overall = getCurrentOverallPickNumber(draft);
-    if (clockRoundEl) clockRoundEl.textContent = '';
-    if (clockPickEl) {
-        const pk = overall != null ? `P${overall}` : '-';
-        const displayName = window.innerWidth <= 767 ? clockTeam : `${teamName} (${clockTeam})`;
-        clockPickEl.textContent = `OTC: ${displayName} - R${draft.current_round || '-'} - ${pk} - --:--`;
-    }
+    if (nameEl) nameEl.textContent = teamName;
+    if (markEl) markEl.innerHTML = typeof teamLogoHTML === 'function' ? teamLogoHTML(clockTeam, 44) : '';
+    renderClockBoard(draft, null);
 
     // Compute next pick
     if (clockNextEl && Array.isArray(draft.draft_order)) {
@@ -478,32 +497,24 @@ function updateOnTheClock() {
         if (nextIndex != null && nextIndex >= 0 && nextIndex < order.length) {
             const nextTeam = order[nextIndex];
             const nextName = TEAM_NAMES[nextTeam] || nextTeam;
-            clockNextEl.textContent = window.innerWidth <= 767
-                ? `Next Pick: ${nextTeam}`
-                : `Next Pick: ${nextName} (P${nextIndex + 1})`;
+            clockNextEl.textContent = `Up next: ${nextName}, pick ${nextIndex + 1}`;
         } else {
-            clockNextEl.textContent = 'Next Pick: —';
+            clockNextEl.textContent = 'Last pick of the draft';
         }
     }
 
-    // Apply solid team colors to the on-the-clock banner
-    const banner = document.getElementById('clockBanner');
+    // The banner takes the team's colour, with text that reads on it; the
+    // board below keeps its own colours.
     if (banner && FBPHub && FBPHub.data) {
         const tc = (FBPHub.data.teamColors && FBPHub.data.teamColors[clockTeam]) || null;
         const background = tc && tc.primary ? tc.primary : getTeamColor(clockTeam);
-        const border = tc && tc.secondary ? tc.secondary : background;
+        banner.classList.add('is-live');
         banner.style.background = background;
-        banner.style.borderColor = border;
-        
-        // Auto-adjust text color based on background luminance
-        if (typeof getContrastTextColor === 'function') {
-            const textColor = getContrastTextColor(background);
-            banner.style.color = textColor;
-            // Also update all text elements within the banner
-            const textElements = banner.querySelectorAll('.clock-label, .clock-team-name, .clock-team, .clock-center-labels, .clock-center-values span, .clock-time-value, .clock-next');
-            textElements.forEach(el => {
-                el.style.color = textColor;
-            });
+        banner.style.borderColor = background;
+        if (typeof teamChipColours === 'function') {
+            banner.style.color = teamChipColours(clockTeam).text;
+        } else if (typeof getContrastTextColor === 'function') {
+            banner.style.color = getContrastTextColor(background);
         }
     }
 
@@ -532,10 +543,9 @@ function startPickTimer() {
     // Only run countdown when the draft is truly active (not paused).
     if (!draft || !draft.clock_started_at || draft.status !== 'active_draft' || draft.raw_status !== 'active') {
         // No active timer - show placeholder
-        const timerEl = document.getElementById('timerDisplay');
         const timerBar = document.getElementById('timerBar');
-        if (timerEl) timerEl.textContent = '--:--';
         if (timerBar) timerBar.style.width = '0%';
+        renderClockBoard(draft, null);
         return;
     }
     let clockStarted = new Date(draft.clock_started_at);
@@ -548,16 +558,7 @@ function startPickTimer() {
         clockStarted = now;
     }
     
-    // Debug logging
-    console.log('⏱️ Timer starting:', {
-        clock_started_at: draft.clock_started_at,
-        clockStarted: clockStarted,
-        pick_clock_seconds: draft.pick_clock_seconds,
-        timeLimit: timeLimit,
-        now: now
-    });
-    
-    DRAFT_STATE.timerInterval = setInterval(() => {
+    const tick = () => {
         const now = new Date();
         let elapsed = Math.floor((now - clockStarted) / 1000);
         
@@ -569,43 +570,24 @@ function startPickTimer() {
             remaining = timeLimit;
         }
         
-        // Update timer display
         const minutes = Math.floor(remaining / 60);
         const seconds = remaining % 60;
         const timeLabel = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-        const timerEl = document.getElementById('timerDisplay');
-        if (timerEl) timerEl.textContent = timeLabel;
-
-        // Update compact OTC line with live timer (all screen sizes)
-        const clockRoundEl = document.getElementById('clockRound');
-        const clockPickEl = document.getElementById('clockPickOverall');
-        if (clockRoundEl && clockPickEl && draft?.current_round != null && draft.current_pick != null) {
-            clockRoundEl.textContent = '';
-            const overall = getCurrentOverallPickNumber(draft);
-            const overallLabel = overall != null ? `P ${overall}` : `P ${draft.current_pick}`;
-            const draftTeamName = TEAM_NAMES[draft.current_team] || draft.current_team;
-            const displayName = window.innerWidth <= 767 ? draft.current_team : `${draftTeamName} (${draft.current_team})`;
-            clockPickEl.textContent = `OTC: ${displayName} - R${draft.current_round} - ${overallLabel} - ${timeLabel}`;
-        }
+        renderClockBoard(draft, timeLabel, remaining);
         
-        // Update timer bar
-        const percentage = (remaining / timeLimit) * 100;
-        document.getElementById('timerBar').style.width = `${percentage}%`;
-        
-        // Color based on time remaining
+        // The bar under the board runs down with the clock.
         const timerBar = document.getElementById('timerBar');
-        if (remaining < 30) {
-            timerBar.style.backgroundColor = '#f44336';
-        } else if (remaining < 60) {
-            timerBar.style.backgroundColor = '#FF9800';
-        } else {
-            timerBar.style.backgroundColor = 'var(--accent-yellow)';
+        if (timerBar) {
+            timerBar.style.width = `${(remaining / timeLimit) * 100}%`;
+            timerBar.classList.toggle('is-hurry', remaining < 60);
         }
         
         if (remaining === 0) {
             clearInterval(DRAFT_STATE.timerInterval);
         }
-    }, 1000);
+    };
+    tick();
+    DRAFT_STATE.timerInterval = setInterval(tick, 1000);
 }
 
 /**
@@ -629,7 +611,6 @@ function renderAllPicks() {
     if (!draft || !Array.isArray(draft.picks) || draft.picks.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-hourglass-start"></i>
                 <p>No picks have been made yet</p>
             </div>
         `;
@@ -677,8 +658,8 @@ function renderAllPicks() {
                 html += `
                     <div class="pick-result-card ${isMyPick ? 'my-pick' : ''}">
                         <div class="pick-result-number">${rd}.${pick.pick_number}</div>
-                        <div class="pick-result-team">${pick.team}</div>
-                        <div class="pick-result-player">${pick.player_name}</div>
+                        <div class="pick-result-team">${teamLinkHTML(pick.team)}</div>
+                        <div class="pick-result-player">${playerLinkHTML(pick.player_name)}</div>
                         <div class="pick-result-type">${roundType}</div>
                     </div>
                 `;
@@ -700,7 +681,6 @@ function renderMyPicks() {
     if (!draft || !Array.isArray(draft.picks)) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-hourglass-start"></i>
                 <p>No active draft data available</p>
             </div>
         `;
@@ -711,7 +691,6 @@ function renderMyPicks() {
     if (!myTeam) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-user-circle"></i>
                 <p>Log in to see your picks</p>
             </div>
         `;
@@ -723,7 +702,6 @@ function renderMyPicks() {
     if (myPicks.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-clipboard"></i>
                 <p>${myTeam} hasn't made any picks yet</p>
             </div>
         `;
@@ -924,7 +902,7 @@ function displayDraftGrid() {
             return `
                 <div class="grid-pick ${isCurrent ? 'current' : ''} ${isPicked ? 'picked' : ''}">
                     <div class="grid-pick-team">${team || ''}</div>
-                    <div class="grid-pick-player">${playerName}</div>
+                    <div class="grid-pick-player">${isPicked && pick?.player_name ? playerLinkHTML(pick.player_name) : playerName}</div>
                     <div class="grid-pick-meta">${meta}</div>
                 </div>
             `;
@@ -986,8 +964,8 @@ function displayDraftOrder() {
                         <div class="order-position">${team}</div>
                         <div>
                             <div class="order-team-name">${TEAM_NAMES[team] || team}</div>
-                            <div style="font-size: var(--text-xs); color: var(--text-gray); margin-top: 4px;">
-                                BC: ${bcUsed}/${bcSlots}  b7 DC: ${dcUsed}/${dcSlots}
+                            <div class="order-team-sub">
+                                BC: ${bcUsed}/${bcSlots} &middot; DC: ${dcUsed}/${dcSlots}
                             </div>
                         </div>
                     </div>
@@ -1019,7 +997,7 @@ function displayDraftOrder() {
                     <div class="order-position">${idx + 1}</div>
                     <div>
                         <div class="order-team-name">${team} - ${TEAM_NAMES[team] || team}</div>
-                        <div style="font-size: var(--text-xs); color: var(--text-gray); margin-top: 4px;">
+                        <div class="order-team-sub">
                             Total slots: ${totalPicks}
                         </div>
                     </div>
@@ -1497,6 +1475,56 @@ function renderDraftPoolStatusBadges(statusArr) {
 }
 
 /**
+ * Draft pool paging. Every matching row is rendered, so search, sorting and
+ * the heat map (which grades each stat against the whole list) keep working;
+ * rows past the current page are hidden until "Show more" is pressed.
+ */
+const DRAFT_POOL_PAGE = 100;
+let draftPoolShown = DRAFT_POOL_PAGE;
+let draftPoolSignature = '';
+
+function draftPoolPageLimit(signature) {
+    // A new search, filter, sort or mode starts again from the first page;
+    // a live-draft refresh of the same list keeps what is already open.
+    if (signature !== draftPoolSignature) {
+        draftPoolSignature = signature;
+        draftPoolShown = DRAFT_POOL_PAGE;
+    }
+    return draftPoolShown;
+}
+
+function draftPoolPagerHTML(total) {
+    const shown = Math.min(draftPoolShown, total);
+    if (total <= shown) return '';
+    const next = Math.min(DRAFT_POOL_PAGE, total - shown);
+    return `
+        <div class="pool-pager" data-total="${total}">
+            <span class="pool-pager-count">Showing ${shown} of ${total}</span>
+            <button type="button" class="pool-pager-btn" data-pool-more>Show ${next} more</button>
+        </div>
+    `;
+}
+
+function showMoreDraftPool(poolList) {
+    const hiddenRows = Array.from(poolList.querySelectorAll('tbody > tr[hidden]'));
+    hiddenRows.slice(0, DRAFT_POOL_PAGE).forEach(row => row.removeAttribute('hidden'));
+    draftPoolShown += DRAFT_POOL_PAGE;
+    const pager = poolList.querySelector('.pool-pager');
+    if (!pager) return;
+    const total = Number(pager.dataset.total) || 0;
+    const html = draftPoolPagerHTML(total);
+    if (html) pager.outerHTML = html; else pager.remove();
+}
+
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pool-more]');
+    if (!btn) return;
+    const poolList = btn.closest('#draftPoolList');
+    if (poolList) showMoreDraftPool(poolList);
+});
+
+
+/**
  * Display draft pool (live view) with enriched filters + FYPD-only rounds
  * 1–2. This keeps the underlying eligibility identical to the previous
  * implementation while upgrading the UX.
@@ -1561,12 +1589,15 @@ async function displayDraftPool() {
         }
         
         countEl.textContent = `${available.length} players`;
-        
+
         if (!available.length) {
             poolList.innerHTML = '<div class="empty-state">No eligible players match your filters</div>';
             return;
         }
-        
+
+        const keeperSort = DRAFT_STATE.keeperPoolSort;
+        const pageLimit = draftPoolPageLimit(['keeper', searchTerm, posFilter, teamFilter, keeperSort?.field, keeperSort?.direction].join('|'));
+
         // Helper to get stat value or '-'
         const getStat = (player, statKey) => {
             const stats = player.stats_2025;
@@ -1634,8 +1665,8 @@ async function displayDraftPool() {
                             const profileLink = (typeof createPlayerLink === 'function') ? createPlayerLink(p) : '#';
                             
                             return `
-                                <tr class="prospect-row"
-                                    data-player-id="${p.upid || ''}" 
+                                <tr class="prospect-row"${idx >= pageLimit ? ' hidden' : ''}
+                                    data-player-id="${p.upid || ''}"
                                     data-player-name="${(p.name || '').replace(/"/g, '&quot;')}">
                                     <td class="prospect-rank sticky-col-rk">${typeof p.rank === 'number' ? p.rank : '-'}</td>
                                     <td class="prospect-name sticky-col-name">
@@ -1672,8 +1703,9 @@ async function displayDraftPool() {
                     </tbody>
                 </table>
             </div>
+            ${draftPoolPagerHTML(available.length)}
         `;
-        
+
         poolList.innerHTML = tableHTML;
         
         // Wire up sortable headers
@@ -1737,6 +1769,9 @@ async function displayDraftPool() {
         return;
     }
 
+    const prospectSort = DRAFT_STATE.draftPoolSort || DRAFT_STATE.poolSort;
+    const prospectLimit = draftPoolPageLimit(['prospect', searchTerm, fvYear, statusFilter, posFilter, badgeFilter, isFypdRound, prospectSort?.field, prospectSort?.direction].join('|'));
+
     // Render as table; rows keep the preview-player-row structure so
     // draft-enhancements.js can keep wiring click handlers.
     const tableHTML = `
@@ -1759,7 +1794,7 @@ async function displayDraftPool() {
                     const isFypd = !!p.fypd;
 
                     return `
-                        <tr class="prospect-row${isFypd ? ' prospect-row-fypd' : ''}"
+                        <tr class="prospect-row${isFypd ? ' prospect-row-fypd' : ''}"${idx >= prospectLimit ? ' hidden' : ''}
                             data-player-id="${p.upid || ''}" data-player-name="${(p.name || '').replace(/"/g, '&quot;')}">
                             <td class="prospect-name">
                                 <a href="${profileLink}" class="prospect-name-link${(p.name || '').length > 16 ? ' long-name' : ''}">${p.name || 'Unknown'}</a>
@@ -1776,6 +1811,7 @@ async function displayDraftPool() {
                 }).join('')}
             </tbody>
         </table>
+        ${draftPoolPagerHTML(available.length)}
     `;
 
     poolList.innerHTML = tableHTML;
@@ -1928,7 +1964,7 @@ function displayUpcomingPicks() {
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
                         <div style="font-family: var(--font-title); font-weight:700;">${teamName}</div>
-                        <div style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-gray);">${item.team}</div>
+                        <div class="upcoming-team">${item.team}</div>
                     </div>
                     <div style="text-align:right; font-family: var(--font-mono); font-size: var(--text-sm);">
                         PK ${item.pick}
@@ -1950,30 +1986,13 @@ function showPickNotification() {
     const notification = document.createElement('div');
     notification.className = 'draft-notification';
     notification.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <i class="fas fa-gavel" style="font-size: 24px; color: var(--primary-red);"></i>
-            <div>
-                <div style="font-weight: 700; margin-bottom: 4px;">${lastPick.team} selects</div>
-                <div style="font-size: 14px;">${lastPick.player_name} (${lastPick.position})</div>
-            </div>
-        </div>
-    `;
-    notification.style.cssText = `
-        position: fixed;
-        top: 100px;
-        right: 20px;
-        background-color: var(--bg-charcoal);
-        border: 3px solid var(--primary-red);
-        padding: 20px;
-        border-radius: 12px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-        z-index: 10000;
-        animation: slideInRight 0.3s ease-out;
+        <div class="draft-notification-team">${lastPick.team} selects</div>
+        <div class="draft-notification-player">${lastPick.player_name} (${lastPick.position})</div>
     `;
     
     document.body.appendChild(notification);
     setTimeout(() => {
-        notification.style.animation = 'slideOutRight 0.3s ease-out';
+        notification.classList.add('is-leaving');
         setTimeout(() => notification.remove(), 300);
     }, 5000);
 }

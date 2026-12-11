@@ -1,0 +1,424 @@
+{
+  "_note": "Draft brand tokens for FBP Hub 3.1 (2027 season). Not wired into the site yet. Colour values marked check=true came from a secondary source or memory and must be confirmed against the club's own style guide before launch.",
+  "season": {
+    "year": 2027,
+    "name": "Pennant",
+    "mark": "XV",
+    "markCaption": "2012–2027",
+    "palette": "Pennant, with accents in named club colours (River Cats Cardinal, Mud Hens Gold, Grasshoppers Forest Green, Tourists Biltmore Jade)"
+  },
+  "type": {
+    "title": {
+      "family": "Alfa Slab One",
+      "use": "Team names, page titles, the XV mark"
+    },
+    "script": {
+      "family": "Pacifico",
+      "use": "One short line per page at most: taglines, Est. 2012"
+    },
+    "label": {
+      "family": "Graduate",
+      "use": "Abbreviations, tags, table headers, kickers"
+    },
+    "text": {
+      "family": "Bitter",
+      "weights": [
+        400,
+        600,
+        700
+      ],
+      "use": "Player names, body copy, numbers (tabular figures)"
+    }
+  },
+  "modes": {
+    "light": {
+      "page": "#F5EEDC",
+      "surface": "#FCF8EC",
+      "ink": "#231F1C",
+      "muted": "#6B625A",
+      "rule": "rgba(35,31,28,0.18)",
+      "band": "#862633",
+      "onBand": "#F5EEDC",
+      "accent": "#FEB200",
+      "onAccent": "#231F1C",
+      "highlight": "#862633",
+      "kicker": "#8A6410",
+      "script": "#154734"
+    },
+    "dark": {
+      "page": "#211A18",
+      "surface": "#2C2320",
+      "ink": "#F5EEDC",
+      "muted": "#B5A99A",
+      "rule": "rgba(245,238,220,0.16)",
+      "band": "#862633",
+      "onBand": "#F5EEDC",
+      "accent": "#FEB200",
+      "onAccent": "#231F1C",
+      "highlight": "#FEB200",
+      "kicker": "#FEB200",
+      "script": "#6ECEB2"
+    }
+  },
+  "teamColours": {
+    "rule": "A manager picks any main colour. Page text switches between ink (#16130F) and cream (#F7F3E8) by WCAG contrast. The second colour and accents come from the shelf. A shelf colour is locked only when it is nearly the same as the main colour (contrast under 1.5:1). Text placed on any shelf colour is set to ink or cream by contrast.",
+    "lockBelowContrast": 1.5
+  },
+  "shelf": [
+    {
+      "family": "Green",
+      "club": "Eugene Emeralds",
+      "colour": "Emerald Green",
+      "hex": "#007A53",
+      "check": false
+    },
+    {
+      "family": "Green",
+      "club": "Greensboro Grasshoppers",
+      "colour": "Forest Green",
+      "hex": "#154734",
+      "check": false
+    },
+    {
+      "family": "Bright green",
+      "club": "Norfolk Tides",
+      "colour": "Tidal Green",
+      "hex": "#009A44",
+      "check": false
+    },
+    {
+      "family": "Bright green",
+      "club": "Eugene Emeralds",
+      "colour": "Neon Green",
+      "hex": "#44D62C",
+      "check": true
+    },
+    {
+      "family": "Jade",
+      "club": "Asheville Tourists",
+      "colour": "Biltmore Jade",
+      "hex": "#6ECEB2",
+      "check": false
+    },
+    {
+      "family": "Yellow",
+      "club": "Akron RubberDucks",
+      "colour": "Racing Yellow",
+      "hex": "#FFD100",
+      "check": false
+    },
+    {
+      "family": "Yellow",
+      "club": "Toledo Mud Hens",
+      "colour": "Gold",
+      "hex": "#FEB200",
+      "check": true
+    },
+    {
+      "family": "Tan",
+      "club": "El Paso Chihuahuas",
+      "colour": "Chihuahua Tan",
+      "hex": "#E1B87F",
+      "check": false
+    },
+    {
+      "family": "Tan",
+      "club": "Hartford Yard Goats",
+      "colour": "Tan",
+      "hex": "#B7985E",
+      "check": true
+    },
+    {
+      "family": "Orange",
+      "club": "Akron RubberDucks",
+      "colour": "Fire Orange",
+      "hex": "#FF8200",
+      "check": false
+    },
+    {
+      "family": "Orange",
+      "club": "Norfolk Tides",
+      "colour": "Orioles Orange",
+      "hex": "#FA4616",
+      "check": false
+    },
+    {
+      "family": "Burnt orange and brown",
+      "club": "Montgomery Biscuits",
+      "colour": "Burnt Orange",
+      "hex": "#BE531C",
+      "check": false
+    },
+    {
+      "family": "Burnt orange and brown",
+      "club": "Fresno Grizzlies",
+      "colour": "Brown",
+      "hex": "#A5714F",
+      "check": true
+    },
+    {
+      "family": "Red",
+      "club": "Carolina Mudcats",
+      "colour": "Red",
+      "hex": "#E4002B",
+      "check": false
+    },
+    {
+      "family": "Red",
+      "club": "El Paso Chihuahuas",
+      "colour": "Desert Red",
+      "hex": "#BA0C2F",
+      "check": false
+    },
+    {
+      "family": "Maroon",
+      "club": "Lehigh Valley IronPigs",
+      "colour": "Brick Red",
+      "hex": "#A6192E",
+      "check": false
+    },
+    {
+      "family": "Maroon",
+      "club": "Sacramento River Cats",
+      "colour": "Cardinal",
+      "hex": "#862633",
+      "check": false
+    },
+    {
+      "family": "Pink",
+      "club": "Pensacola Blue Wahoos",
+      "colour": "Coral Pink",
+      "hex": "#CE0058",
+      "check": true
+    },
+    {
+      "family": "Pink",
+      "club": "Jacksonville Jumbo Shrimp",
+      "colour": "Shrimp",
+      "hex": "#FCBB9B",
+      "check": true
+    },
+    {
+      "family": "Purple",
+      "club": "Winston-Salem Dash",
+      "colour": "Purple",
+      "hex": "#5F249F",
+      "check": false
+    },
+    {
+      "family": "Purple",
+      "club": "Colorado Rockies",
+      "colour": "Purple",
+      "hex": "#33006F",
+      "check": true
+    },
+    {
+      "family": "Light blue",
+      "club": "Erie SeaWolves",
+      "colour": "Columbia Blue",
+      "hex": "#418FDE",
+      "check": false
+    },
+    {
+      "family": "Light blue",
+      "club": "Beloit Sky Carp",
+      "colour": "Beloit Blue",
+      "hex": "#00A3E0",
+      "check": false
+    },
+    {
+      "family": "Royal blue",
+      "club": "Biloxi Shuckers",
+      "colour": "Gulf Blue",
+      "hex": "#003DA5",
+      "check": false
+    },
+    {
+      "family": "Royal blue",
+      "club": "Asheville Tourists",
+      "colour": "Blue Ridge Blue",
+      "hex": "#236192",
+      "check": false
+    },
+    {
+      "family": "Navy",
+      "club": "Toledo Mud Hens",
+      "colour": "Navy",
+      "hex": "#0C2340",
+      "check": false
+    },
+    {
+      "family": "Navy",
+      "club": "Lehigh Valley IronPigs",
+      "colour": "Furnace Blue",
+      "hex": "#041E42",
+      "check": false
+    },
+    {
+      "family": "Grey",
+      "club": "Norfolk Tides",
+      "colour": "Battleship Gray",
+      "hex": "#8D9093",
+      "check": false
+    },
+    {
+      "family": "Grey",
+      "club": "Pensacola Blue Wahoos",
+      "colour": "Tin Roof Tin",
+      "hex": "#C4CED4",
+      "check": true
+    },
+    {
+      "family": "Neutral",
+      "club": "Omaha Storm Chasers",
+      "colour": "Blackout Black",
+      "hex": "#27251F",
+      "check": true
+    },
+    {
+      "family": "Neutral",
+      "club": "Fresno Grizzlies",
+      "colour": "Beige",
+      "hex": "#FFF0D9",
+      "check": true
+    }
+  ],
+  "throwbacks": [
+    {
+      "id": "2019",
+      "name": "Draft Rankings",
+      "title": "Alfa Slab One",
+      "text": "Figtree (stands in for Proxima Nova)",
+      "colours": [
+        "#434343",
+        "#F3F3F3",
+        "#FF0000",
+        "#FFFF00",
+        "#00FFFF"
+      ]
+    },
+    {
+      "id": "2020",
+      "name": "The Draft",
+      "title": "Ultra",
+      "text": "Verdana",
+      "colours": [
+        "#2C1D30",
+        "#4285F4",
+        "#F1592B",
+        "#CEDEF9"
+      ]
+    },
+    {
+      "id": "2021",
+      "name": "Official Draft Board",
+      "title": "Alfa Slab One",
+      "text": "Figtree (stands in for Proxima Nova)",
+      "colours": [
+        "#4A86E8",
+        "#4285F4",
+        "#FF6D01",
+        "#F7E4D7"
+      ]
+    },
+    {
+      "id": "2021-23",
+      "name": "League Hub",
+      "title": "Pacifico",
+      "text": "Acme",
+      "colours": [
+        "#002D62",
+        "#D31145",
+        "#79BDE8",
+        "#FFE4CA"
+      ]
+    },
+    {
+      "id": "2022",
+      "name": "Draft boards",
+      "title": "Alfa Slab One",
+      "text": "Figtree (stands in for Proxima Nova)",
+      "colours": [
+        "#042C5B",
+        "#045494",
+        "#78C1B8",
+        "#BDE2DA"
+      ]
+    },
+    {
+      "id": "2024",
+      "name": "Prospect Draft",
+      "title": "Pacifico",
+      "text": "Acme",
+      "colours": [
+        "#017E63",
+        "#252022",
+        "#6CFF00"
+      ]
+    },
+    {
+      "id": "2024-hb",
+      "name": "History Book",
+      "title": "Arvo",
+      "text": "Arvo",
+      "colours": [
+        "#F3DFC1",
+        "#484747"
+      ]
+    },
+    {
+      "id": "2023-26",
+      "name": "Hub 2.0",
+      "title": "Alfa Slab One",
+      "text": "Roboto Slab",
+      "colours": [
+        "#3E3C3D",
+        "#FCB040",
+        "#D64045",
+        "#BDBDBD"
+      ]
+    },
+    {
+      "id": "2026",
+      "name": "Hub 3.0",
+      "title": "Montserrat",
+      "text": "Barlow Condensed",
+      "colours": [
+        "#1C1C1C",
+        "#2B2B2B",
+        "#EF3E42",
+        "#FFB612"
+      ]
+    }
+  ],
+  "clubColours": [
+    {
+      "role": "band",
+      "club": "Sacramento River Cats",
+      "colour": "Cardinal",
+      "hex": "#862633",
+      "check": false
+    },
+    {
+      "role": "accent",
+      "club": "Toledo Mud Hens",
+      "colour": "Gold",
+      "hex": "#FEB200",
+      "check": true
+    },
+    {
+      "role": "script (light)",
+      "club": "Greensboro Grasshoppers",
+      "colour": "Forest Green",
+      "hex": "#154734",
+      "check": false
+    },
+    {
+      "role": "script (dark)",
+      "club": "Asheville Tourists",
+      "colour": "Biltmore Jade",
+      "hex": "#6ECEB2",
+      "check": false
+    }
+  ]
+}

@@ -10,24 +10,25 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#EF3E42">
-  <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-  <link rel="stylesheet" href="css/transactions-feed.css?v=20261211023727">
+  <meta name="theme-color" content="#862633">
+  <link rel="stylesheet" href="css/styles.css?v=20261211c">
+  <link rel="stylesheet" href="css/transactions-feed.css?v=20261212e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
-<body>
+<body class="fbp-money">
 
 <!-- ── Top Navigation ───────────────────────────────────────────────────── -->
 <nav class="mobile-nav">
   <div class="nav-container">
     <button class="nav-toggle" id="navToggle"><i class="fas fa-bars"></i></button>
     <div class="nav-brand">
-      <h1>FBP HUB 3.0</h1>
+      <h1>FBP HUB 3.1</h1>
       <p class="season-year">Est. 2012</p>
     </div>
     <div class="user-menu" id="userMenu">
       <button class="user-menu-toggle" id="userMenuToggle">
-        <i class="fas fa-user-circle"></i>
         <span>Menu</span>
         <i class="fas fa-chevron-down"></i>
       </button>
@@ -38,43 +39,63 @@
   </div>
 
   <div class="nav-menu" id="navMenu">
-    <a href="index.html" class="nav-link"><i class="fas fa-home"></i><span>Home</span></a>
-    <a href="constitution.html" class="nav-link"><i class="fas fa-scroll"></i><span>Constitution</span></a>
-    <a href="players.html" class="nav-link"><i class="fas fa-users"></i><span>Players</span></a>
-    <a href="rosters.html" class="nav-link"><i class="fas fa-baseball-ball"></i><span>Rosters</span></a>
-    <a href="transactions.html" class="nav-link active"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+    <a href="index.html" class="nav-link"><span>Home</span></a>
+    <div class="nav-item-dropdown" id="leagueDropdown">
+        <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+            <span>
+                <span>League</span>
+            </span>
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+            <a href="standings.html" class="nav-dropdown-item">
+                <span>Standings</span>
+            </a>
+            <a href="league-office.html" class="nav-dropdown-item">
+                <span>League Office</span>
+            </a>
+            <a href="constitution.html" class="nav-dropdown-item">
+                <span>Constitution</span>
+            </a>
+            <a href="season-dates.html" class="nav-dropdown-item">
+                <span>Season Calendar</span>
+            </a>
+            <a href="history.html" class="nav-dropdown-item">
+                <span>History</span>
+            </a>
+        </div>
+    </div>
+    <a href="players.html" class="nav-link"><span>Players</span></a>
+    <a href="rosters.html" class="nav-link"><span>Rosters</span></a>
+    <a href="transactions.html" class="nav-link active"><span>Transactions</span></a>
 
     <div class="nav-item-dropdown" id="frontOfficeDropdown">
         <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
             <span>
-                <i class="fas fa-briefcase"></i>
                 <span>Front Office</span>
             </span>
             <i class="fas fa-chevron-down"></i>
         </button>
         <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+            <a href="dashboard.html" class="nav-dropdown-item">
+                <span>My Front Office</span>
+            </a>
             <a href="trade.html" class="nav-dropdown-item">
-                <i class="fas fa-handshake"></i>
                 <span>Trade Portal</span>
             </a>
             <a href="auction.html" class="nav-dropdown-item">
-                <i class="fas fa-gavel"></i>
                 <span>Auction</span>
             </a>
             <a href="team-planner.html" class="nav-dropdown-item">
-                <i class="fas fa-drafting-compass"></i>
                 <span>Team Planner</span>
             </a>
             <a href="wizbucks.html" class="nav-dropdown-item">
-                <i class="fas fa-coins"></i>
                 <span>WizBucks</span>
             </a>
             <a href="pad.html" class="nav-dropdown-item">
-                <i class="fas fa-receipt"></i>
                 <span>PAD</span>
             </a>
             <a href="kap.html" class="nav-dropdown-item">
-                <i class="fas fa-trophy"></i>
                 <span>KAP</span>
             </a>
         </div>
@@ -98,11 +119,11 @@
 
   <!-- Page Header -->
   <div class="page-header">
-    <h2>TRANSACTIONS</h2>
+    <h2>Transactions</h2>
     <p class="page-subtitle">
-      Trades, WizBucks, contracts &amp; more
+      Trades, WizBucks, contracts and more
       &ensp;·&ensp;
-      <a href="player-log.html" class="txn-header-link">Full Player Log</a>
+      <a href="player-log.html" class="txn-header-link">Full player log</a>
     </p>
   </div>
 
@@ -151,23 +172,27 @@
 </main>
 
 <!-- ── Bottom Navigation ─────────────────────────────────────────────────── -->
-<nav class="bottom-nav">
-  <a href="index.html" class="bottom-nav-item">
-    <i class="fas fa-home"></i><span>Home</span>
-  </a>
-  <a href="players.html" class="bottom-nav-item">
-    <i class="fas fa-search"></i><span>Search</span>
-  </a>
-  <a href="rosters.html" class="bottom-nav-item">
-    <i class="fas fa-baseball-ball"></i><span>Rosters</span>
-  </a>
-  <a href="dashboard.html" class="bottom-nav-item">
-    <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
-  </a>
-  <!-- Menu button — Transactions is listed inside the slide-out drawer via main.js -->
-  <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
-    <i class="fas fa-bars"></i><span>Menu</span>
-  </button>
+<nav class="bottom-nav" aria-label="Main">
+    <a href="index.html" class="bottom-nav-item">
+        <i class="fas fa-home"></i>
+        <span>Home</span>
+    </a>
+    <a href="players.html" class="bottom-nav-item">
+        <i class="fas fa-search"></i>
+        <span>Search</span>
+    </a>
+    <a href="rosters.html" class="bottom-nav-item">
+        <i class="fas fa-baseball-ball"></i>
+        <span>Rosters</span>
+    </a>
+    <a href="dashboard.html" class="bottom-nav-item">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Office</span>
+    </a>
+    <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
+        <i class="fas fa-bars"></i>
+        <span>Menu</span>
+    </button>
 </nav>
 
 <!-- ── Footer ────────────────────────────────────────────────────────────── -->
@@ -176,10 +201,11 @@
 </footer>
 
 <!-- ── Scripts ───────────────────────────────────────────────────────────── -->
-<script src="js/main.js?v=20261211023727"></script>
-<script src="js/auth.js?v=20261211023727"></script>
+<script src="js/main.js?v=20261212"></script>
+<script src="js/site-search.js?v=20261212"></script>
+<script src="js/auth.js?v=20261212"></script>
 <script type="module">
-  import { loadTransactionFeed, renderFeedHTML, countByType } from './js/transactions.js';
+  import { loadTransactionFeed, renderFeedHTML, countByType } from './js/transactions.js?v=20261212e';
 
   let allEvents = [];
   let activeFilter = 'all';
@@ -200,10 +226,33 @@
     if (kapEl) kapEl.textContent = counts.kap || 0;
   }
 
+  // The feed is shown a page at a time; "Show more" adds the next page.
+  const PAGE_SIZE = 25;
+  let shownCount = PAGE_SIZE;
+
   function renderFeed() {
-    document.getElementById('txnFeed').innerHTML =
-      renderFeedHTML(allEvents, { limit: 200, filter: activeFilter });
+    const total = activeFilter === 'all'
+      ? allEvents.length
+      : allEvents.filter(e => e.type === activeFilter).length;
+    const shown = Math.min(shownCount, total);
+    let html = renderFeedHTML(allEvents, { limit: shown, filter: activeFilter });
+    if (total > 0) {
+      const left = total - shown;
+      html += `<div class="txn-more">
+        <p class="txn-more-count">Showing ${shown} of ${total}</p>
+        ${left > 0 ? `<button type="button" id="txnMoreBtn">Show ${Math.min(PAGE_SIZE, left)} more</button>` : ''}
+      </div>`;
+    }
+    document.getElementById('txnFeed').innerHTML = html;
   }
+
+  document.getElementById('txnFeed').addEventListener('click', e => {
+    if (!e.target.closest('#txnMoreBtn')) return;
+    const y = window.scrollY;
+    shownCount += PAGE_SIZE;
+    renderFeed();
+    window.scrollTo(0, y);
+  });
 
   // Filter tab clicks
   document.getElementById('txnFilterBar').addEventListener('click', e => {
@@ -212,6 +261,8 @@
     document.querySelectorAll('.txn-filter-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     activeFilter = btn.dataset.filter;
+    shownCount = PAGE_SIZE;
+    btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     renderFeed();
   });
 
@@ -224,7 +275,7 @@
     } catch (err) {
       console.error('Transactions page load error:', err);
       document.getElementById('txnFeed').innerHTML =
-        '<div class="txn-empty"><i class="fas fa-exclamation-triangle"></i><p>Could not load transactions.</p></div>';
+        '<div class="txn-empty"><p>Could not load transactions.</p></div>';
     }
   })();
 </script>

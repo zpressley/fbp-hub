@@ -10,10 +10,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-    <link rel="stylesheet" href="css/draft.css?v=20261211023727">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211c">
+    <link rel="stylesheet" href="css/draft.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
     <nav class="mobile-nav">
@@ -22,74 +24,86 @@
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-brand">
-                <h1>FBP HUB 3.0</h1>
+                <h1>FBP HUB 3.1</h1>
                 <p class="season-year">Est. 2012</p>
             </div>
             <div class="user-menu" id="userMenu">
                 <!-- Guest state -->
                 <button class="user-menu-toggle" id="userMenuToggle">
-                    <i class="fas fa-user-circle"></i>
                     <span>Menu</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="user-menu-dropdown" id="userMenuDropdown">
                     <a href="login.html">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Login
+                        Log in
                     </a>
                 </div>
             </div>
         </div>
                 <div class="nav-menu" id="navMenu">
             <a href="index.html" class="nav-link">
-                <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="constitution.html" class="nav-link">
-                <i class="fas fa-scroll"></i>
-                <span>Constitution</span>
-            </a>
+            <div class="nav-item-dropdown" id="leagueDropdown">
+                <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+                    <span>
+                        <span>League</span>
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+                    <a href="standings.html" class="nav-dropdown-item">
+                        <span>Standings</span>
+                    </a>
+                    <a href="league-office.html" class="nav-dropdown-item">
+                        <span>League Office</span>
+                    </a>
+                    <a href="constitution.html" class="nav-dropdown-item">
+                        <span>Constitution</span>
+                    </a>
+                    <a href="season-dates.html" class="nav-dropdown-item">
+                        <span>Season Calendar</span>
+                    </a>
+                    <a href="history.html" class="nav-dropdown-item">
+                        <span>History</span>
+                    </a>
+                </div>
+            </div>
             <a href="players.html" class="nav-link">
-                <i class="fas fa-users"></i>
                 <span>Players</span>
             </a>
             <a href="rosters.html" class="nav-link">
-                <i class="fas fa-baseball-ball"></i>
                 <span>Rosters</span>
             </a>
-            <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+            <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
             <div class="nav-item-dropdown" id="frontOfficeDropdown">
                 <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                     <span>
-                        <i class="fas fa-briefcase"></i>
                         <span>Front Office</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                    <a href="dashboard.html" class="nav-dropdown-item">
+                        <span>My Front Office</span>
+                    </a>
                     <a href="trade.html" class="nav-dropdown-item">
-                        <i class="fas fa-handshake"></i>
                         <span>Trade Portal</span>
                     </a>
                     <a href="auction.html" class="nav-dropdown-item">
-                        <i class="fas fa-gavel"></i>
                         <span>Auction</span>
                     </a>
                     <a href="team-planner.html" class="nav-dropdown-item">
-                        <i class="fas fa-drafting-compass"></i>
                         <span>Team Planner</span>
                     </a>
                     <a href="wizbucks.html" class="nav-dropdown-item">
-                        <i class="fas fa-coins"></i>
                         <span>WizBucks</span>
                     </a>
                     <a href="pad.html" class="nav-dropdown-item">
-                        <i class="fas fa-receipt"></i>
                         <span>PAD</span>
                     </a>
                     <a href="kap.html" class="nav-dropdown-item">
-                        <i class="fas fa-trophy"></i>
                         <span>KAP</span>
                     </a>
                 </div>
@@ -97,22 +111,18 @@
             <div class="nav-item-dropdown">
                 <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                     <span>
-                        <i class="fas fa-table-list"></i>
                         <span>Draft</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="draftDropdownMenu">
                     <a href="draft.html" class="nav-dropdown-item">
-                        <i class="fas fa-list-ol"></i>
                         <span>Live Draft</span>
                     </a>
                     <a href="draft-preview.html" class="nav-dropdown-item">
-                        <i class="fas fa-eye"></i>
                         <span>Draft Preview</span>
                     </a>
                     <a href="draft-picks.html" class="nav-dropdown-item">
-                        <i class="fas fa-shopping-cart"></i>
                         <span>Draft Picks</span>
                     </a>
                 </div>
@@ -123,63 +133,33 @@
     <main class="container">
         <!-- Auth Required -->
         <div class="auth-required" id="authRequired" style="display: none;">
-            <i class="fas fa-lock"></i>
-            <p>Please log in to access your draft board</p>
-            <a href="login.html" class="btn-primary">Login</a>
+            <p>Sign in to see your draft board.</p>
+            <a href="login.html" class="board-btn board-btn-primary">Sign in</a>
         </div>
 
         <!-- Draft Board Content -->
         <div id="boardContent" style="display: none;">
             <div class="page-header">
-                <h2>MY DRAFT BOARD</h2>
+                <h2>My Draft Board</h2>
                 <p class="page-subtitle">Plan your picks and track targets</p>
             </div>
 
-            <!-- Board Controls -->
-            <div class="board-controls">
-                <div class="control-group">
-                    <button class="btn-primary" onclick="addPlayerToBoard()">
-                        <i class="fas fa-plus"></i> Add Player
-                    </button>
-                    <button class="btn-secondary" onclick="clearBoard()">
-                        <i class="fas fa-trash"></i> Clear Board
-                    </button>
-                    <button class="btn-secondary" onclick="saveBoard()">
-                        <i class="fas fa-save"></i> Save Board
-                    </button>
+            <!-- Which draft, and where it stands -->
+            <div class="board-meta">
+                <div class="draft-type-toggle" role="group" aria-label="Draft">
+                    <button class="draft-type-btn" type="button" data-type="keeper">Keeper draft</button>
+                    <button class="draft-type-btn" type="button" data-type="prospect">Prospect draft</button>
                 </div>
-                
-                <div class="filter-group">
-                    <select id="positionFilter" class="filter-select">
-                        <option value="">All Positions</option>
-                        <option value="C">C</option>
-                        <option value="1B">1B</option>
-                        <option value="2B">2B</option>
-                        <option value="SS">SS</option>
-                        <option value="3B">3B</option>
-                        <option value="CF">CF</option>
-                        <option value="OF">OF</option>
-                        <option value="DH">DH</option>
-                        <option value="SP">SP</option>
-                        <option value="RP">RP</option>
-                        <option value="P">P</option>
-                    </select>
-                    
-                    <div class="toggle-group">
-                        <label class="toggle-label">
-                            <input type="checkbox" id="hidePickedToggle" checked>
-                            <span>Hide Picked</span>
-                        </label>
-                    </div>
-                </div>
+                <div class="draft-phase-status" id="draftPhaseStatus">Pre-draft</div>
             </div>
 
-            <div class="board-meta">
-                <div class="draft-type-toggle">
-                    <button class="draft-type-btn" data-type="keeper">Keeper Draft</button>
-                    <button class="draft-type-btn" data-type="prospect">Prospect Draft</button>
+            <!-- Board actions -->
+            <div class="board-controls">
+                <div class="control-group">
+                    <button class="board-btn board-btn-primary" type="button" onclick="addPlayerToBoard()">Add player</button>
+                    <button class="board-btn" type="button" onclick="saveBoard()">Save board</button>
+                    <button class="board-btn board-btn-quiet" type="button" onclick="clearBoard()">Clear board</button>
                 </div>
-                <div class="draft-phase-status" id="draftPhaseStatus">Pre-Draft</div>
             </div>
 
             <!-- Draft Board Grid -->
@@ -187,38 +167,13 @@
                 <!-- Left: Your Rankings -->
                 <div class="board-section">
                     <div class="board-section-header">
-                        <h3><i class="fas fa-star"></i> MY TARGETS</h3>
+                        <h3>My targets</h3>
                         <span class="target-count" id="targetCount">0 players</span>
                     </div>
-                    
+
                     <div class="board-list" id="targetsList">
                         <div class="empty-board">
-                            <i class="fas fa-clipboard-list"></i>
-                            <p>Add players to your draft board</p>
-                            <button class="btn-primary" onclick="addPlayerToBoard()">
-                                <i class="fas fa-plus"></i> Add Player
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Discord board helpers -->
-                    <div class="board-help">
-                        <p style="font-size: 13px; color: var(--text-gray); margin-top: 12px;">
-                            Changes you make here are saved locally as you edit. When you click
-                            <strong>Save Board</strong>, your list is pushed to the bot repo so
-                            Discord <code>/board</code> and this page stay in sync. That sync may
-                            take a short delay (Git commit + deploy) before it shows up everywhere.
-                        </p>
-                        <div style="margin-top: 8px; font-size: 13px;">
-                            <strong>Discord commands for managing your board:</strong>
-                            <ul style="margin: 6px 0 0 18px; padding: 0; list-style: disc;">
-                                <li><code>/board</code> – View your current draft board (DM the bot).</li>
-                                <li><code>/add &lt;player&gt;</code> – Add a single prospect to your board (with fuzzy matching).</li>
-                                <li><code>/addmany &lt;players&gt;</code> – Bulk add prospects (comma‑separated list).</li>
-                                <li><code>/remove &lt;player&gt;</code> – Remove a player from your board.</li>
-                                <li><code>/move &lt;player&gt; &lt;position&gt;</code> – Move a player to a specific rank.</li>
-                                <li><code>/clear</code> – Clear your entire board.</li>
-                            </ul>
+                            <p>Your board is empty. Add players from the list of available players, or with Add player.</p>
                         </div>
                     </div>
                 </div>
@@ -226,23 +181,63 @@
                 <!-- Right: Available Players -->
                 <div class="board-section">
                     <div class="board-section-header">
-                        <h3><i class="fas fa-users"></i> AVAILABLE PLAYERS</h3>
-                        <div class="search-bar-small">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="availableSearch" placeholder="Search available players...">
-                        </div>
+                        <h3>Available players</h3>
                     </div>
-                    
+                    <div class="board-filters">
+                        <div class="search-bar-small">
+                            <input type="text" id="availableSearch" placeholder="Search available players..." aria-label="Search available players">
+                        </div>
+                        <select id="positionFilter" class="filter-select" aria-label="Position">
+                            <option value="">All Positions</option>
+                            <option value="C">C</option>
+                            <option value="1B">1B</option>
+                            <option value="2B">2B</option>
+                            <option value="SS">SS</option>
+                            <option value="3B">3B</option>
+                            <option value="CF">CF</option>
+                            <option value="OF">OF</option>
+                            <option value="DH">DH</option>
+                            <option value="SP">SP</option>
+                            <option value="RP">RP</option>
+                            <option value="P">P</option>
+                        </select>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="hidePickedToggle" checked>
+                            <span>Hide picked</span>
+                        </label>
+                    </div>
+
                     <div class="available-list" id="availableList"></div>
                 </div>
             </div>
 
             <!-- Watch List -->
             <div class="watch-list-section">
-                <h3><i class="fas fa-eye"></i> WATCH LIST</h3>
+                <h3>Watch list</h3>
                 <p class="section-subtitle">Players you're monitoring but haven't ranked yet</p>
                 <div class="watch-list" id="watchList"></div>
             </div>
+
+            <!-- Discord board helpers -->
+            <details class="board-help">
+                <summary>How saving works, and Discord commands</summary>
+                <div class="board-help-body">
+                    <p>
+                        Changes you make here are saved on this device as you edit. When you press
+                        <strong>Save board</strong>, your list is sent to the bot so Discord
+                        <code>/board</code> and this page stay in sync. That can take a short while
+                        to show up everywhere.
+                    </p>
+                    <ul>
+                        <li><code>/board</code> View your current draft board (DM the bot).</li>
+                        <li><code>/add &lt;player&gt;</code> Add one prospect to your board (close spellings are matched).</li>
+                        <li><code>/addmany &lt;players&gt;</code> Add several prospects (comma-separated list).</li>
+                        <li><code>/remove &lt;player&gt;</code> Remove a player from your board.</li>
+                        <li><code>/move &lt;player&gt; &lt;position&gt;</code> Move a player to a specific rank.</li>
+                        <li><code>/clear</code> Clear your entire board.</li>
+                    </ul>
+                </div>
+            </details>
         </div>
     </main>
 
@@ -251,9 +246,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Add Player to Draft Board</h3>
-                <button class="modal-close" onclick="closeAddPlayerModal()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <button class="modal-close" type="button" onclick="closeAddPlayerModal()" aria-label="Close">&times;</button>
             </div>
             
             <div class="modal-body">
@@ -279,16 +272,14 @@
             </div>
             
             <div class="modal-actions">
-                <button class="btn-secondary" onclick="closeAddPlayerModal()">Cancel</button>
-                <button class="btn-primary" onclick="confirmAddPlayer()" id="confirmAddBtn" disabled>
-                    <i class="fas fa-plus"></i> Add to Board
-                </button>
+                <button class="board-btn" type="button" onclick="closeAddPlayerModal()">Cancel</button>
+                <button class="board-btn board-btn-primary" type="button" onclick="confirmAddPlayer()" id="confirmAddBtn" disabled>Add to Board</button>
             </div>
         </div>
     </div>
 
     <!-- Bottom Navigation (mobile) -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Main">
         <a href="index.html" class="bottom-nav-item">
             <i class="fas fa-home"></i>
             <span>Home</span>
@@ -303,7 +294,7 @@
         </a>
         <a href="dashboard.html" class="bottom-nav-item">
             <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
+            <span>Office</span>
         </a>
         <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
             <i class="fas fa-bars"></i>
@@ -315,8 +306,9 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261211023727"></script>
-    <script src="js/auth.js?v=20261211023727"></script>
-    <script src="js/draft-board.js?v=20261211023727"></script>
+    <script src="js/main.js?v=20261212"></script>
+    <script src="js/site-search.js?v=20261212"></script>
+    <script src="js/auth.js?v=20261212"></script>
+    <script src="js/draft-board.js?v=20261212"></script>
 </body>
 </html>

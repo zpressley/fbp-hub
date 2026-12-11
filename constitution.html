@@ -10,10 +10,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-    <link rel="stylesheet" href="css/constitution.css?v=20261211023727">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211c">
+    <link rel="stylesheet" href="css/constitution.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
     <nav class="mobile-nav">
@@ -22,74 +24,86 @@
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-brand">
-                <h1>FBP HUB 3.0</h1>
+                <h1>FBP HUB 3.1</h1>
                 <p class="season-year">Est. 2012</p>
             </div>
             <div class="user-menu" id="userMenu">
                 <!-- Guest state -->
                 <button class="user-menu-toggle" id="userMenuToggle">
-                    <i class="fas fa-user-circle"></i>
                     <span>Menu</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="user-menu-dropdown" id="userMenuDropdown">
                     <a href="login.html">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Login
+                        Log in
                     </a>
                 </div>
             </div>
         </div>
                 <div class="nav-menu" id="navMenu">
             <a href="index.html" class="nav-link">
-                <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="constitution.html" class="nav-link active">
-                <i class="fas fa-scroll"></i>
-                <span>Constitution</span>
-            </a>
+            <div class="nav-item-dropdown" id="leagueDropdown">
+                <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+                    <span>
+                        <span>League</span>
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+                    <a href="standings.html" class="nav-dropdown-item">
+                        <span>Standings</span>
+                    </a>
+                    <a href="league-office.html" class="nav-dropdown-item">
+                        <span>League Office</span>
+                    </a>
+                    <a href="constitution.html" class="nav-dropdown-item">
+                        <span>Constitution</span>
+                    </a>
+                    <a href="season-dates.html" class="nav-dropdown-item">
+                        <span>Season Calendar</span>
+                    </a>
+                    <a href="history.html" class="nav-dropdown-item">
+                        <span>History</span>
+                    </a>
+                </div>
+            </div>
             <a href="players.html" class="nav-link">
-                <i class="fas fa-users"></i>
                 <span>Players</span>
             </a>
             <a href="rosters.html" class="nav-link">
-                <i class="fas fa-baseball-ball"></i>
                 <span>Rosters</span>
             </a>
-            <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+            <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
             <div class="nav-item-dropdown" id="frontOfficeDropdown">
                 <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                     <span>
-                        <i class="fas fa-briefcase"></i>
                         <span>Front Office</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                    <a href="dashboard.html" class="nav-dropdown-item">
+                        <span>My Front Office</span>
+                    </a>
                     <a href="trade.html" class="nav-dropdown-item">
-                        <i class="fas fa-handshake"></i>
                         <span>Trade Portal</span>
                     </a>
                     <a href="auction.html" class="nav-dropdown-item">
-                        <i class="fas fa-gavel"></i>
                         <span>Auction</span>
                     </a>
                     <a href="team-planner.html" class="nav-dropdown-item">
-                        <i class="fas fa-drafting-compass"></i>
                         <span>Team Planner</span>
                     </a>
                     <a href="wizbucks.html" class="nav-dropdown-item">
-                        <i class="fas fa-coins"></i>
                         <span>WizBucks</span>
                     </a>
                     <a href="pad.html" class="nav-dropdown-item">
-                        <i class="fas fa-receipt"></i>
                         <span>PAD</span>
                     </a>
                     <a href="kap.html" class="nav-dropdown-item">
-                        <i class="fas fa-trophy"></i>
                         <span>KAP</span>
                     </a>
                 </div>
@@ -97,22 +111,18 @@
             <div class="nav-item-dropdown">
                 <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                     <span>
-                        <i class="fas fa-table-list"></i>
                         <span>Draft</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="draftDropdownMenu">
                     <a href="draft.html" class="nav-dropdown-item">
-                        <i class="fas fa-list-ol"></i>
                         <span>Live Draft</span>
                     </a>
                     <a href="draft-preview.html" class="nav-dropdown-item">
-                        <i class="fas fa-eye"></i>
                         <span>Draft Preview</span>
                     </a>
                     <a href="draft-picks.html" class="nav-dropdown-item">
-                        <i class="fas fa-shopping-cart"></i>
                         <span>Draft Picks</span>
                     </a>
                 </div>
@@ -125,7 +135,7 @@
             <!-- Sticky Sidebar TOC (Desktop) -->
             <aside class="toc-sidebar" id="tocSidebar">
                 <div class="toc-header">
-                    <h3><i class="fas fa-list"></i> Table of Contents</h3>
+                    <h3>Contents</h3>
                     <button class="btn-toc-collapse" id="tocCollapseBtn" title="Collapse all">
                         <i class="fas fa-minus-square"></i>
                     </button>
@@ -148,11 +158,9 @@
 
                 <div class="toc-actions">
                     <button class="btn-toc-action" onclick="copyCurrentLink()">
-                        <i class="fas fa-link"></i>
-                        <span>Copy Link</span>
+                        <span>Copy link</span>
                     </button>
                     <button class="btn-toc-action" onclick="printConstitution()">
-                        <i class="fas fa-print"></i>
                         <span>Print</span>
                     </button>
                 </div>
@@ -178,6 +186,13 @@
                     </div>
                 </section>
 
+                <section class="preamble" id="overview" hidden>
+                    <h3>Overview</h3>
+                    <div class="preamble-text overview-text" id="overviewContent">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
                 <!-- Constitution Articles -->
                 <div id="constitutionContent">
                     <!-- Populated by JS from markdown -->
@@ -186,7 +201,7 @@
                 <!-- Footer -->
                 <footer class="constitution-footer">
                     <p>Last amended: January 1, 2026</p>
-                    <p>Questions? Contact the Commissioner's Office</p>
+                    <p>Questions go to the Commissioner's Office.</p>
                 </footer>
             </article>
         </div>
@@ -198,22 +213,22 @@
             <i class="fas fa-search"></i>
             <input type="text" id="mobileSearch" placeholder="Search constitution...">
             <span class="search-count" id="mobileSearchCount"></span>
-            <button class="close-search-btn" onclick="closeMobileSearch()">
+            <button class="close-search-btn" onclick="closeMobileSearch()" aria-label="Close search">
                 <i class="fas fa-times"></i>
             </button>
         </div>
         <div class="search-nav-btns" id="mobileSearchNav" style="display: none;">
-            <button onclick="prevSearchResult()" title="Previous"><i class="fas fa-chevron-up"></i> Prev</button>
-            <button onclick="nextSearchResult()" title="Next"><i class="fas fa-chevron-down"></i> Next</button>
-            <button onclick="clearSearchInput()" title="Clear"><i class="fas fa-eraser"></i> Clear</button>
+            <button onclick="prevSearchResult()" type="button">Previous</button>
+            <button onclick="nextSearchResult()" type="button">Next</button>
+            <button onclick="clearSearchInput()" type="button">Clear</button>
         </div>
     </div>
 
     <!-- Mobile TOC Overlay -->
     <div class="mobile-toc-overlay" id="mobileTocOverlay">
         <div class="mobile-toc-header">
-            <h3>Table of Contents</h3>
-            <button class="btn-close-mobile-toc" onclick="closeMobileToc()">
+            <h3>Contents</h3>
+            <button class="btn-close-mobile-toc" onclick="closeMobileToc()" aria-label="Close contents">
                 <i class="fas fa-times"></i>
             </button>
         </div>
@@ -224,23 +239,21 @@
 
     <!-- Mobile Floating Buttons -->
     <div class="mobile-float-buttons">
-        <button class="mobile-search-toggle" id="mobileSearchToggle" onclick="openMobileSearchDropdown()">
+        <button class="mobile-search-toggle" id="mobileSearchToggle" onclick="openMobileSearchDropdown()" aria-label="Search the constitution">
             <i class="fas fa-search"></i>
         </button>
         <button class="mobile-toc-toggle" id="mobileTocToggle" onclick="openMobileToc()">
-            <i class="fas fa-list"></i>
-            <span>TOC</span>
+            <span>Contents</span>
         </button>
     </div>
 
     <!-- Link Copied Toast -->
     <div class="toast" id="linkToast" style="display: none;">
-        <i class="fas fa-check-circle"></i>
-        <span>Link copied to clipboard!</span>
+        <span>Link copied.</span>
     </div>
 
     <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Main">
         <a href="index.html" class="bottom-nav-item">
             <i class="fas fa-home"></i>
             <span>Home</span>
@@ -255,7 +268,7 @@
         </a>
         <a href="dashboard.html" class="bottom-nav-item">
             <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
+            <span>Office</span>
         </a>
         <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
             <i class="fas fa-bars"></i>
@@ -267,10 +280,12 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="js/main.js?v=20261211023727"></script>
-    <script src="js/auth.js?v=20261211023727"></script>
-    <script src="js/constitution.js?v=20261211023727"></script>
+    <!-- Pinned: marked 16+ no longer ships marked.min.js, so the unversioned URL stopped resolving. -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script src="js/main.js?v=20261212"></script>
+    <script src="js/site-search.js?v=20261212"></script>
+    <script src="js/auth.js?v=20261212"></script>
+    <script src="js/constitution.js?v=20261212"></script>
     <script>
         if (typeof FBPHub !== 'undefined') {
             FBPHub.on('ready', () => {

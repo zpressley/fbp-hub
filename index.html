@@ -10,12 +10,14 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-    <link rel="stylesheet" href="css/homepage.css?v=20261211023727">
-    <link rel="stylesheet" href="css/transactions-feed.css?v=20261211023727">
-    <link rel="stylesheet" href="css/league.css?v=20261211023727">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211c">
+    <link rel="stylesheet" href="css/homepage.css?v=20261211c">
+    <link rel="stylesheet" href="css/transactions-feed.css?v=20261212e">
+    <link rel="stylesheet" href="css/league.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
     <!-- Navigation -->
@@ -25,74 +27,86 @@
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-brand">
-                <h1>FBP HUB 3.0</h1>
+                <h1>FBP HUB 3.1</h1>
                 <p class="season-year">Est. 2012</p>
             </div>
             <div class="user-menu" id="userMenu">
                 <!-- Guest state -->
                 <button class="user-menu-toggle" id="userMenuToggle">
-                    <i class="fas fa-user-circle"></i>
                     <span>Menu</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="user-menu-dropdown" id="userMenuDropdown">
                     <a href="login.html">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Login
+                        Log in
                     </a>
                 </div>
             </div>
         </div>
                 <div class="nav-menu" id="navMenu">
             <a href="index.html" class="nav-link active">
-                <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="constitution.html" class="nav-link">
-                <i class="fas fa-scroll"></i>
-                <span>Constitution</span>
-            </a>
+            <div class="nav-item-dropdown" id="leagueDropdown">
+                <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+                    <span>
+                        <span>League</span>
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+                    <a href="standings.html" class="nav-dropdown-item">
+                        <span>Standings</span>
+                    </a>
+                    <a href="league-office.html" class="nav-dropdown-item">
+                        <span>League Office</span>
+                    </a>
+                    <a href="constitution.html" class="nav-dropdown-item">
+                        <span>Constitution</span>
+                    </a>
+                    <a href="season-dates.html" class="nav-dropdown-item">
+                        <span>Season Calendar</span>
+                    </a>
+                    <a href="history.html" class="nav-dropdown-item">
+                        <span>History</span>
+                    </a>
+                </div>
+            </div>
             <a href="players.html" class="nav-link">
-                <i class="fas fa-users"></i>
                 <span>Players</span>
             </a>
             <a href="rosters.html" class="nav-link">
-                <i class="fas fa-baseball-ball"></i>
                 <span>Rosters</span>
             </a>
-            <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+            <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
             <div class="nav-item-dropdown" id="frontOfficeDropdown">
                 <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                     <span>
-                        <i class="fas fa-briefcase"></i>
                         <span>Front Office</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                    <a href="dashboard.html" class="nav-dropdown-item">
+                        <span>My Front Office</span>
+                    </a>
                     <a href="trade.html" class="nav-dropdown-item">
-                        <i class="fas fa-handshake"></i>
                         <span>Trade Portal</span>
                     </a>
                     <a href="auction.html" class="nav-dropdown-item">
-                        <i class="fas fa-gavel"></i>
                         <span>Auction</span>
                     </a>
                     <a href="team-planner.html" class="nav-dropdown-item">
-                        <i class="fas fa-drafting-compass"></i>
                         <span>Team Planner</span>
                     </a>
                     <a href="wizbucks.html" class="nav-dropdown-item">
-                        <i class="fas fa-coins"></i>
                         <span>WizBucks</span>
                     </a>
                     <a href="pad.html" class="nav-dropdown-item">
-                        <i class="fas fa-receipt"></i>
                         <span>PAD</span>
                     </a>
                     <a href="kap.html" class="nav-dropdown-item">
-                        <i class="fas fa-trophy"></i>
                         <span>KAP</span>
                     </a>
                 </div>
@@ -100,22 +114,18 @@
             <div class="nav-item-dropdown">
                 <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                     <span>
-                        <i class="fas fa-table-list"></i>
                         <span>Draft</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="draftDropdownMenu">
                     <a href="draft.html" class="nav-dropdown-item">
-                        <i class="fas fa-list-ol"></i>
                         <span>Live Draft</span>
                     </a>
                     <a href="draft-preview.html" class="nav-dropdown-item">
-                        <i class="fas fa-eye"></i>
                         <span>Draft Preview</span>
                     </a>
                     <a href="draft-picks.html" class="nav-dropdown-item">
-                        <i class="fas fa-shopping-cart"></i>
                         <span>Draft Picks</span>
                     </a>
                 </div>
@@ -128,160 +138,73 @@
         <!-- League rule changes from the last week (js/league-banner.js) -->
         <section class="container" id="ruleChangeBanners"></section>
 
-        <!-- Quick Navigation Tiles (Stats Integrated) -->
-        <section class="tiles-section">
-            <div class="tiles-container">
-                <div class="tiles-grid">
-                    <a href="players.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-search"></i>
-                        </div>
-                        <div class="tile-title">PLAYER DATABASE</div>
-                        <div class="tile-stat stat-number" id="totalPlayers">2,443</div>
-                        <div class="tile-label">Total Players</div>
-                    </a>
-                    
-                    <a href="rosters.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-baseball-ball"></i>
-                        </div>
-                        <div class="tile-title">TEAM ROSTERS</div>
-                        <div class="tile-stat stat-number">12</div>
-                        <div class="tile-label">FBP Teams</div>
-                    </a>
-                    
-                    <a href="wizbucks.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-coins"></i>
-                        </div>
-                        <div class="tile-title">WIZBUCKS LEDGER</div>
-                        <div class="tile-stat money-value" id="totalWizBucks">$730</div>
-                        <div class="tile-label">Total Currency</div>
-                    </a>
-                    
-                    <a href="kap.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-calculator"></i>
-                        </div>
-                        <div class="tile-title">SALARY CALCULATOR</div>
-                        <div class="tile-stat stat-number" id="totalProspects">$0</div>
-                        <div class="tile-label">Total Keeper WB</div>
-                    </a>
-                    
-                    <a href="standings.html" class="tile-card">
-                        <div class="tile-icon">
-                            <i class="fas fa-chart-line"></i>
-                        </div>
-                        <div class="tile-title">LIVE STANDINGS</div>
-                        <div class="tile-stat stat-number" id="liveRank">—</div>
-                        <div class="tile-label">Live Rank</div>
-                    </a>
-                    
-                    <a href="https://www.pantheonleagues.com/auction.html" class="tile-card" target="_blank" rel="noopener noreferrer">
-                        <div class="tile-icon">
-                            <i class="fas fa-gavel"></i>
-                        </div>
-                        <div class="tile-title">AUCTION</div>
-                        <div class="tile-stat money-value" id="auctionTotal">$0</div>
-                        <div class="tile-label">Active Bids</div>
-                    </a>
+        <!-- Logged-in manager view: team banner, needs-you list, roster.
+             Filled by js/home-manager.js; stays hidden for visitors. -->
+        <section class="container-generous home-manager" id="homeManager" hidden></section>
+
+        <!-- Visitors: one line on what this is and how in. Hidden once the
+             manager view is on (js/home-manager.js adds .home-manager-on). -->
+        <section class="container-generous home-guest">
+            <h2 class="home-guest-title">Fantasy Baseball Pantheon</h2>
+            <p class="home-guest-lede">Twelve managers, one dynasty league, every season since 2012. <a href="login.html">Log in with Discord</a> to see your team, your WizBucks and what needs you.</p>
+        </section>
+
+        <!-- The league: a ruled index of the main rooms, each with its figure
+             in a sentence. IDs are filled by js/homepage.js. -->
+        <section class="container-generous home-league">
+            <h2 class="home-h">The league</h2>
+            <ul class="league-index">
+                <li><a href="players.html"><span class="li-name">Player database</span><span class="li-fact"><span class="num" id="totalPlayers">2,443</span> players, keepers and prospects</span></a></li>
+                <li><a href="rosters.html"><span class="li-name">Team rosters</span><span class="li-fact"><span class="num">12</span> teams, by position</span></a></li>
+                <li><a href="wizbucks.html"><span class="li-name">WizBucks ledger</span><span class="li-fact"><span class="num" id="totalWizBucks">$730</span> across the league</span></a></li>
+                <li><a href="kap.html"><span class="li-name">Salary calculator</span><span class="li-fact"><span class="num" id="totalProspects">$0</span> in keeper salaries</span></a></li>
+                <li><a href="standings.html"><span class="li-name">Live standings</span><span class="li-fact" id="liveRankFact">All twelve teams, live<span id="liveRank" hidden>—</span></span></a></li>
+                <li><a href="https://www.pantheonleagues.com/auction.html" target="_blank" rel="noopener noreferrer"><span class="li-name">Prospect auction</span><span class="li-fact"><span class="num" id="auctionTotal">$0</span> in high bids</span></a></li>
+            </ul>
+        </section>
+
+        <!-- Calendar: the next deadlines, or the off-season line -->
+        <section class="container-generous">
+            <div class="deadline-banner" id="deadlineBanner">
+                <div class="deadline-content">
+                    <h2 class="deadline-title home-h" id="deadlineName">Calendar</h2>
+                    <p class="deadline-date" id="deadlineDate">Loading…</p>
+                    <ul class="deadline-list" id="deadlineList"></ul>
+                    <a href="season-dates.html" class="deadline-link">Full calendar</a>
                 </div>
             </div>
         </section>
 
-        <!-- Off-Season Dates / Upcoming Deadline -->
-        <section class="container">
-            <div class="deadline-banner" id="deadlineBanner">
-                <div class="deadline-icon">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
-                <div class="deadline-content">
-                    <div class="deadline-title" id="deadlineName">Loading...</div>
-                    <div class="deadline-date" id="deadlineDate">...</div>
-                    <ul class="deadline-list" id="deadlineList"></ul>
-                    <a href="season-dates.html" class="deadline-link">View full calendar →</a>
-                </div>
-            </div>
-        </section>
+        <!-- Newest League Office statement (js/league-office.js) -->
+        <section class="container-generous lo-latest" id="leagueOfficeLatest" hidden></section>
 
         <!-- Recent Transactions Feed (PRIORITY #1) -->
         <section class="container-generous">
             <div class="section-header">
-                <h3><i class="fas fa-exchange-alt"></i> RECENT LEAGUE ACTIVITY</h3>
-                <a href="transactions.html" class="view-all-link" id="activityViewAll">
-                    VIEW ALL TRANSACTIONS <i class="fas fa-arrow-right"></i>
-                </a>
+                <h3>Around the league</h3>
+                <a href="transactions.html" class="view-all-link" id="activityViewAll">All transactions</a>
             </div>
             
             <div class="activity-feed" id="activityFeed">
                 <div class="loading-message">
                     <div class="spinner"></div>
-                    <p>Loading recent activity...</p>
+                    <p>Loading recent moves…</p>
                 </div>
             </div>
         </section>
 
-        <!-- Historical Links -->
+        <!-- League history -->
         <section class="container-generous">
-            <div class="section-header">
-                <h3><i class="fas fa-history"></i> HISTORICAL LINKS</h3>
-            </div>
-            <div class="historical-links-grid">
-                <a class="historical-link" href="https://docs.google.com/spreadsheets/d/172eaArOcLoViepVh14sW3JLjyDGB3yfFVxVjIG9kEak/edit?gid=104372768#gid=104372768" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">FBP Hub 2.0</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/league/moneyball_est2012/2024" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2024 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/league/moneyball_est2012/2023" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2023 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/2022/b1/46724?pspid=782201796&amp;activity=league" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2022 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/league/moneyball_est2012/2021" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2021 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://tinyurl.com/2020leaguepage" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2020 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/2019/b1/4517" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2019 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/2018/b1/70077" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2018 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/2017/b1/15081" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2017 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/2016/b1/9042" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2016 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/2015/b1/25115" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2015 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/2014/b1/49387" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2014 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/2013/b1/35612" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2013 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://baseball.fantasysports.yahoo.com/2012/b1/83712" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">2012 Yahoo League Page</span>
-                </a>
-                <a class="historical-link" href="https://drive.google.com/drive/folders/1IZMwqnzdv7g7pqCo9tNPYfqmBanlO2p9?usp=sharing" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">Classic League Documents Folder</span>
-                </a>
-                <a class="historical-link" href="https://docs.google.com/spreadsheets/d/1gm8BCQocae_62XQaPDabaNOfwO1cVcTd3uyl4Z9ewIM/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
-                    <span class="historical-link-title">Historic Trade Records</span>
-                </a>
-            </div>
+            <a class="hx-home-link" href="history.html">
+                <span class="hx-home-xv" aria-hidden="true">XV</span>
+                <span class="hx-home-text"><strong>Fifteen years of the Pantheon</strong><span>Every season since 2012, the record book and the archive.</span></span>
+            </a>
         </section>
     </main>
 
     <!-- Bottom Navigation (mobile) -->
-    <nav class="bottom-nav">
-        <a href="index.html" class="bottom-nav-item is-active">
+    <nav class="bottom-nav" aria-label="Main">
+        <a href="index.html" class="bottom-nav-item is-active" aria-current="page">
             <i class="fas fa-home"></i>
             <span>Home</span>
         </a>
@@ -295,7 +218,7 @@
         </a>
         <a href="dashboard.html" class="bottom-nav-item">
             <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
+            <span>Office</span>
         </a>
         <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
             <i class="fas fa-bars"></i>
@@ -309,10 +232,13 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="js/main.js?v=20261211023727"></script>
-    <script src="js/auth.js?v=20261211023727"></script>
-    <script src="js/league-api.js?v=20261211023727"></script>
-    <script src="js/league-banner.js?v=20261211023727"></script>
-    <script type="module" src="js/homepage.js?v=20261211023727"></script>
+    <script src="js/main.js?v=20261212"></script>
+    <script src="js/site-search.js?v=20261212"></script>
+    <script src="js/auth.js?v=20261212"></script>
+    <script src="js/home-manager.js?v=20261212"></script>
+    <script src="js/league-office.js?v=20261212"></script>
+    <script src="js/league-api.js?v=20261212"></script>
+    <script src="js/league-banner.js?v=20261212"></script>
+    <script type="module" src="js/homepage.js?v=20261212"></script>
 </body>
 </html>

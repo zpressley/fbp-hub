@@ -10,10 +10,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-    <link rel="stylesheet" href="css/settings.css?v=20261211023727">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211c">
+    <link rel="stylesheet" href="css/settings.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
     <nav class="mobile-nav">
@@ -22,74 +24,86 @@
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-brand">
-                <h1>FBP HUB 3.0</h1>
+                <h1>FBP HUB 3.1</h1>
                 <p class="season-year">Est. 2012</p>
             </div>
             <div class="user-menu" id="userMenu">
                 <!-- Guest state -->
                 <button class="user-menu-toggle" id="userMenuToggle">
-                    <i class="fas fa-user-circle"></i>
                     <span>Menu</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="user-menu-dropdown" id="userMenuDropdown">
                     <a href="login.html">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Login
+                        Log in
                     </a>
                 </div>
             </div>
         </div>
                 <div class="nav-menu" id="navMenu">
             <a href="index.html" class="nav-link">
-                <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="constitution.html" class="nav-link">
-                <i class="fas fa-scroll"></i>
-                <span>Constitution</span>
-            </a>
+            <div class="nav-item-dropdown" id="leagueDropdown">
+                <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+                    <span>
+                        <span>League</span>
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+                    <a href="standings.html" class="nav-dropdown-item">
+                        <span>Standings</span>
+                    </a>
+                    <a href="league-office.html" class="nav-dropdown-item">
+                        <span>League Office</span>
+                    </a>
+                    <a href="constitution.html" class="nav-dropdown-item">
+                        <span>Constitution</span>
+                    </a>
+                    <a href="season-dates.html" class="nav-dropdown-item">
+                        <span>Season Calendar</span>
+                    </a>
+                    <a href="history.html" class="nav-dropdown-item">
+                        <span>History</span>
+                    </a>
+                </div>
+            </div>
             <a href="players.html" class="nav-link">
-                <i class="fas fa-users"></i>
                 <span>Players</span>
             </a>
             <a href="rosters.html" class="nav-link">
-                <i class="fas fa-baseball-ball"></i>
                 <span>Rosters</span>
             </a>
-            <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+            <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
             <div class="nav-item-dropdown" id="frontOfficeDropdown">
                 <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                     <span>
-                        <i class="fas fa-briefcase"></i>
                         <span>Front Office</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                    <a href="dashboard.html" class="nav-dropdown-item">
+                        <span>My Front Office</span>
+                    </a>
                     <a href="trade.html" class="nav-dropdown-item">
-                        <i class="fas fa-handshake"></i>
                         <span>Trade Portal</span>
                     </a>
                     <a href="auction.html" class="nav-dropdown-item">
-                        <i class="fas fa-gavel"></i>
                         <span>Auction</span>
                     </a>
                     <a href="team-planner.html" class="nav-dropdown-item">
-                        <i class="fas fa-drafting-compass"></i>
                         <span>Team Planner</span>
                     </a>
                     <a href="wizbucks.html" class="nav-dropdown-item">
-                        <i class="fas fa-coins"></i>
                         <span>WizBucks</span>
                     </a>
                     <a href="pad.html" class="nav-dropdown-item">
-                        <i class="fas fa-receipt"></i>
                         <span>PAD</span>
                     </a>
                     <a href="kap.html" class="nav-dropdown-item">
-                        <i class="fas fa-trophy"></i>
                         <span>KAP</span>
                     </a>
                 </div>
@@ -97,22 +111,18 @@
             <div class="nav-item-dropdown">
                 <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                     <span>
-                        <i class="fas fa-table-list"></i>
                         <span>Draft</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="draftDropdownMenu">
                     <a href="draft.html" class="nav-dropdown-item">
-                        <i class="fas fa-list-ol"></i>
                         <span>Live Draft</span>
                     </a>
                     <a href="draft-preview.html" class="nav-dropdown-item">
-                        <i class="fas fa-eye"></i>
                         <span>Draft Preview</span>
                     </a>
                     <a href="draft-picks.html" class="nav-dropdown-item">
-                        <i class="fas fa-shopping-cart"></i>
                         <span>Draft Picks</span>
                     </a>
                 </div>
@@ -123,190 +133,85 @@
     <main class="container">
         <!-- Auth Required -->
         <div class="auth-required" id="authRequired" style="display: none;">
-            <i class="fas fa-lock"></i>
-            <p>Please log in to access settings</p>
-            <a href="login.html" class="btn-primary">Login</a>
+            <p>Log in to choose your team's colours and logo, and the look of the site.</p>
+            <a href="login.html" class="btn-primary">Log in</a>
         </div>
 
         <!-- Settings Content -->
         <div id="settingsContent" style="display: none;">
             <div class="page-header">
-                <h2>TEAM SETTINGS</h2>
-                <p class="page-subtitle">Customize your team appearance</p>
+                <h2>Team Settings</h2>
+                <p class="page-subtitle">Colours, logo and the look of the site</p>
             </div>
 
-            <!-- Preview Card -->
-            <div class="preview-card" id="previewCard">
-                <h3>Live Preview</h3>
-                <div class="preview-team-banner" id="previewBanner">
-                    <div class="preview-team-name" id="previewTeamName">WIZ</div>
-                    <div class="preview-team-full" id="previewTeamFull">Whiz Kids</div>
-                </div>
-                <div class="preview-elements">
-                    <div class="preview-badge" id="previewBadge1">Primary Badge</div>
-                    <div class="preview-badge" id="previewBadge2">Secondary Badge</div>
-                    <div class="preview-accent" id="previewAccent1">Accent 1</div>
-                    <div class="preview-accent" id="previewAccent2">Accent 2</div>
-                    <div class="preview-accent" id="previewAccent3">Accent 3</div>
-                </div>
-            </div>
+            <!-- Team colours and logo -->
+            <div class="settings-section tc" id="teamColours">
+                <h3>Team colours</h3>
+                <p class="section-description">Your main colour can be anything. The second colour and accents come from the shelf: named colours worn by minor-league clubs. Player pages and your own Front Office wear them.</p>
 
-            <!-- Team Colors Form -->
-            <div class="settings-section">
-                <h3><i class="fas fa-palette"></i> Team Colors</h3>
-                <p class="section-description">Choose your team's signature colors. These will appear on player badges, team flags, and your dashboard.</p>
+                <div class="tc-preview" id="tcPreview" aria-label="Preview"></div>
 
                 <form id="teamColorsForm" onsubmit="return false;">
-                    <div class="color-input-grid">
-                        <!-- Primary Color -->
-                        <div class="color-input-group">
-                            <label class="color-label">
-                                <span class="label-text">Primary Color</span>
-                                <span class="label-required">Required</span>
-                            </label>
-                            <div class="color-input-wrapper">
-                                <input type="color" id="primaryColor" class="color-picker" value="#EF3E42">
-                                <input type="text" id="primaryColorHex" class="color-hex-input" value="#EF3E42" placeholder="#000000" pattern="^#[0-9A-Fa-f]{6}$">
-                                <button type="button" class="btn-reset-color" onclick="resetColor('primary')" title="Reset to default">
-                                    <i class="fas fa-undo"></i>
-                                </button>
+                    <div class="tc-logo">
+                        <div class="tc-label">Logo</div>
+                        <div class="tc-logo-row">
+                            <span id="tcLogoMark"></span>
+                            <div class="tc-logo-actions">
+                                <label class="btn-secondary tc-file">
+                                    <input type="file" id="tcLogoFile" accept="image/png,image/jpeg,image/webp" hidden>
+                                    Upload a logo
+                                </label>
+                                <button type="button" class="tc-link" id="tcLogoRemove" hidden>Remove</button>
                             </div>
-                            <p class="color-hint">Main team color (used for borders, headers, badges)</p>
                         </div>
+                        <p class="tc-hint" id="tcLogoHint">A square PNG or JPG works best. It is shown in a circle. No logo, and your team gets a plain circle in its main colour.</p>
+                    </div>
 
-                        <!-- Secondary Color -->
-                        <div class="color-input-group">
-                            <label class="color-label">
-                                <span class="label-text">Secondary Color</span>
-                                <span class="label-required">Required</span>
-                            </label>
-                            <div class="color-input-wrapper">
-                                <input type="color" id="secondaryColor" class="color-picker" value="#FFB612">
-                                <input type="text" id="secondaryColorHex" class="color-hex-input" value="#FFB612" placeholder="#000000" pattern="^#[0-9A-Fa-f]{6}$">
-                                <button type="button" class="btn-reset-color" onclick="resetColor('secondary')">
-                                    <i class="fas fa-undo"></i>
-                                </button>
-                            </div>
-                            <p class="color-hint">Secondary team color (used for accents, highlights)</p>
-                        </div>
-
-                        <!-- Accent 1 -->
-                        <div class="color-input-group">
-                            <label class="color-label">
-                                <span class="label-text">Accent Color 1</span>
-                                <span class="label-optional">Optional</span>
-                            </label>
-                            <div class="color-input-wrapper">
-                                <input type="color" id="accent1Color" class="color-picker" value="#1E88C7">
-                                <input type="text" id="accent1ColorHex" class="color-hex-input" value="#1E88C7" placeholder="#000000 (optional)">
-                                <button type="button" class="btn-clear-color" onclick="clearColor('accent1')" title="Clear">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </div>
-                            <p class="color-hint">Additional accent (charts, graphs, tertiary elements)</p>
-                        </div>
-
-                        <!-- Accent 2 -->
-                        <div class="color-input-group">
-                            <label class="color-label">
-                                <span class="label-text">Accent Color 2</span>
-                                <span class="label-optional">Optional</span>
-                            </label>
-                            <div class="color-input-wrapper">
-                                <input type="color" id="accent2Color" class="color-picker" value="#4CAF50">
-                                <input type="text" id="accent2ColorHex" class="color-hex-input" value="#4CAF50" placeholder="#000000 (optional)">
-                                <button type="button" class="btn-clear-color" onclick="clearColor('accent2')">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </div>
-                            <p class="color-hint">Additional accent</p>
-                        </div>
-
-                        <!-- Accent 3 -->
-                        <div class="color-input-group">
-                            <label class="color-label">
-                                <span class="label-text">Accent Color 3</span>
-                                <span class="label-optional">Optional</span>
-                            </label>
-                            <div class="color-input-wrapper">
-                                <input type="color" id="accent3Color" class="color-picker" value="#9C27B0">
-                                <input type="text" id="accent3ColorHex" class="color-hex-input" value="#9C27B0" placeholder="#000000 (optional)">
-                                <button type="button" class="btn-clear-color" onclick="clearColor('accent3')">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </div>
-                            <p class="color-hint">Additional accent</p>
+                    <div class="tc-main">
+                        <label class="tc-label" for="primaryColorHex">Main colour</label>
+                        <div class="tc-main-inputs">
+                            <input type="color" id="primaryColor" class="tc-picker" value="#862633" aria-label="Main colour picker">
+                            <input type="text" id="primaryColorHex" class="tc-hex" value="#862633" maxlength="7" autocomplete="off" spellcheck="false" inputmode="text">
                         </div>
                     </div>
 
-                    <!-- Preset Colors -->
-                    <div class="preset-colors">
-                        <h4>Quick Presets</h4>
-                        <div class="preset-buttons">
-                            <button type="button" class="btn-preset" onclick="applyPreset('rangers')">
-                                <span class="preset-swatch" style="background: linear-gradient(to right, #003278, #C0111F);"></span>
-                                Texas Rangers
-                            </button>
-                            <button type="button" class="btn-preset" onclick="applyPreset('dodgers')">
-                                <span class="preset-swatch" style="background: linear-gradient(to right, #005A9C, #EF3E42);"></span>
-                                LA Dodgers
-                            </button>
-                            <button type="button" class="btn-preset" onclick="applyPreset('yankees')">
-                                <span class="preset-swatch" style="background: linear-gradient(to right, #0C2340, #C4CED4);"></span>
-                                NY Yankees
-                            </button>
-                            <button type="button" class="btn-preset" onclick="applyPreset('braves')">
-                                <span class="preset-swatch" style="background: linear-gradient(to right, #CE1141, #13274F);"></span>
-                                Atlanta Braves
-                            </button>
-                            <button type="button" class="btn-preset" onclick="applyPreset('default')">
-                                <span class="preset-swatch" style="background: linear-gradient(to right, #EF3E42, #FFB612);"></span>
-                                FBP Default
-                            </button>
-                        </div>
-                    </div>
+                    <div class="tc-label" id="tcSlotsLabel">From the shelf</div>
+                    <div class="tc-slots" id="tcSlots" role="tablist" aria-labelledby="tcSlotsLabel"></div>
+                    <p class="tc-hint" id="tcHint"></p>
+                    <div class="tc-shelf" id="tcShelf" role="listbox" aria-label="Colour shelf"></div>
 
-                    <!-- Form Actions -->
                     <div class="form-actions">
-                        <button type="button" class="btn-secondary" onclick="resetToDefaults()">
-                            <i class="fas fa-undo"></i> Reset to Defaults
-                        </button>
-                        <button type="submit" class="btn-primary" onclick="saveTeamColors()">
-                            <i class="fas fa-save"></i> Save Team Colors
-                        </button>
+                        <button type="submit" class="btn btn-primary" id="tcSave" onclick="saveTeamColors()">Save team colours</button>
                     </div>
                 </form>
             </div>
 
             <!-- Website Theme -->
             <div class="settings-section">
-                <h3><i class="fas fa-palette"></i> Website Theme</h3>
-                <p class="section-description">Pick a color palette for the whole site — Team Planner included. Saved to your account, so it follows you to any device you log into.</p>
+                <h3>Website theme</h3>
+                <p class="section-description">The look of the whole site, colours and type. Tap one to try it on, then save. Your team colours are separate and never change the fonts.</p>
 
                 <div class="theme-grid" id="themeGrid"></div>
 
                 <div class="form-actions">
-                    <button type="button" class="btn-primary" onclick="saveSiteTheme()">
-                        <i class="fas fa-save"></i> Save Website Theme
-                    </button>
+                    <button type="button" class="btn btn-primary" onclick="saveSiteTheme()">Save website theme</button>
                 </div>
+                <p class="tb-save-note" id="themeSaveNote" role="status" aria-live="polite"></p>
             </div>
 
             <!-- Future Settings Placeholder -->
             <div class="settings-section">
-                <h3><i class="fas fa-sliders-h"></i> Additional Settings</h3>
-                <p class="section-description">More customization options coming soon</p>
+                <h3>Still in the workshop</h3>
+                <p class="section-description">Not built yet. Listed so nobody files a grievance.</p>
 
                 <div class="future-settings">
                     <div class="future-setting-item">
-                        <i class="fas fa-bell"></i>
-                        <span>Notification Preferences</span>
-                        <span class="coming-soon">Coming Soon</span>
+                        <span>Notification preferences</span>
+                        <span class="coming-soon">Later</span>
                     </div>
                     <div class="future-setting-item">
-                        <i class="fas fa-chart-line"></i>
-                        <span>Stats Display Options</span>
-                        <span class="coming-soon">Coming Soon</span>
+                        <span>Stats display options</span>
+                        <span class="coming-soon">Later</span>
                     </div>
                 </div>
             </div>
@@ -314,7 +219,7 @@
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Main">
         <a href="index.html" class="bottom-nav-item">
             <i class="fas fa-home"></i>
             <span>Home</span>
@@ -329,7 +234,7 @@
         </a>
         <a href="dashboard.html" class="bottom-nav-item">
             <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
+            <span>Office</span>
         </a>
         <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
             <i class="fas fa-bars"></i>
@@ -341,8 +246,9 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261211023727"></script>
-    <script src="js/auth.js?v=20261211023727"></script>
-    <script src="js/settings.js?v=20261211023727"></script>
+    <script src="js/main.js?v=20261212"></script>
+    <script src="js/site-search.js?v=20261212"></script>
+    <script src="js/auth.js?v=20261212"></script>
+    <script src="js/settings.js?v=20261211d"></script>
 </body>
 </html>

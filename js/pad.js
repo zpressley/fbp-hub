@@ -547,7 +547,6 @@ function displayProspects() {
     if (!PAD_STATE.myProspects || PAD_STATE.myProspects.length === 0) {
         container.innerHTML = `
             <div class="empty-message">
-                <i class="fas fa-inbox"></i>
                 <p>No prospects from 2025</p>
             </div>
         `;
@@ -566,12 +565,12 @@ function displayProspects() {
     container.innerHTML = sortedProspects.map(p => {
         const hasContract = p.contract_type !== null;
         const contractClass = p.contract_type ? p.contract_type.toLowerCase() : 'unassigned';
-        const contractLabel = p.contract_type || 'Unassigned';
+        const contractLabel = p.contract_type || 'No contract';
         const profileLink = window.createPlayerLink ? createPlayerLink(p) : '#';
         
         // 2026 transition: DC/PC/BC are FREE for legacy DC prospects
-        const dcLabel = p.legacy_dc ? 'DC (FREE)' : 'DC ($5)';
-        const pcLabel = p.legacy_dc ? 'PC (FREE)' : 'PC ($10)';
+        const dcLabel = p.legacy_dc ? 'DC, free' : 'DC $5';
+        const pcLabel = p.legacy_dc ? 'PC, free' : 'PC $10';
         const hasGlobalFreeBC = PAD_SEASON === 2026 && !PAD_STATE.freeBCUsed;
         // BC is free if:
         // - the prospect is a legacy DC (2026 transition), OR
@@ -581,11 +580,11 @@ function displayProspects() {
         const bcCost = isFreeBC ? 0 : 20;
         let bcLabel;
         if (bcCost === 0 && !p.legacy_dc && !p.free_bc_special && hasGlobalFreeBC) {
-            bcLabel = 'BC (FREE - 2026 First BC)';
+            bcLabel = 'BC, free';
         } else if (bcCost === 0) {
-            bcLabel = 'BC (FREE)';
+            bcLabel = 'BC, free';
         } else {
-            bcLabel = 'BC ($20)';
+            bcLabel = 'BC $20';
         }
         
         return `
@@ -611,35 +610,35 @@ function displayProspects() {
                         p.debuted
                             ? `
                                 <button class="btn-contract dc" disabled aria-disabled="true">
-                                    <i class="fas fa-ban"></i> Debuted \u2013 DC not available
+                                    Debuted \u2013 DC not available
                                 </button>
                                 <button class="btn-contract pc" onclick="assignContract('${p.upid}', 'PC')">
-                                    <i class="fas fa-star"></i> ${pcLabel}
+                                    ${pcLabel}
                                 </button>
                                 <button class="btn-contract bc" onclick="assignContract('${p.upid}', 'BC')">
-                                    <i class="fas fa-crown"></i> ${bcLabel}
+                                    ${bcLabel}
                                 </button>
                               `
                             : `
                                 <button class="btn-contract dc" onclick="assignContract('${p.upid}', 'DC')">
-                                    <i class="fas fa-user-plus"></i> ${dcLabel}
+                                    ${dcLabel}
                                 </button>
                                 <button class="btn-contract pc" onclick="assignContract('${p.upid}', 'PC')">
-                                    <i class="fas fa-star"></i> ${pcLabel}
+                                    ${pcLabel}
                                 </button>
                                 <button class="btn-contract bc" onclick="assignContract('${p.upid}', 'BC')">
-                                    <i class="fas fa-crown"></i> ${bcLabel}
+                                    ${bcLabel}
                                 </button>
                               `
                     ) : ''}
                     ${hasContract ? `
                         <button class="btn-remove-contract" onclick="removeContract('${p.upid}')">
-                            <i class="fas fa-times"></i> Remove
+                            Remove
                         </button>
                     ` : ''}
                     ${hasContract && p.contract_type === 'BC' && p.top_100_rank ? `
-                        <div style="flex: 1; text-align: center; color: var(--success); font-weight: 700; font-size: var(--text-sm); padding: var(--space-sm);">
-                            <i class="fas fa-check-circle"></i> ${p.legacy_dc ? 'FREE BC UPGRADE' : 'BC ASSIGNED'} (Top 100 #${p.top_100_rank})
+                        <div class="prospect-auto-note">
+                            ${p.legacy_dc ? 'Free BC upgrade' : 'BC assigned'} (Top 100 #${p.top_100_rank})
                         </div>
                     ` : ''}
                 </div>
@@ -679,7 +678,7 @@ function assignContract(upid, contractType) {
     const remaining = PAD_STATE.totalAvailable - calculateTotalSpend();
     
     if (remaining < cost) {
-        showToast(`Insufficient PAD balance ($${cost} required)`, 'error');
+        showToast(`Not enough PAD money left: this needs $${cost}.`, 'error');
         return;
     }
     
@@ -692,9 +691,9 @@ function assignContract(upid, contractType) {
     let costMsg = '';
     if (cost === 0) {
         if (prospect.legacy_dc) {
-            costMsg = ' (FREE - Legacy DC 2026 Transition)';
+            costMsg = ' (free: legacy DC, 2026 transition)';
         } else if (prospect.free_bc_special && contractType === 'BC') {
-            costMsg = ' (FREE - 2026 One-Time BC)';
+            costMsg = ' (free: first BC of 2026)';
         }
     } else {
         costMsg = ` ($${cost})`;
@@ -729,7 +728,7 @@ function upgradeContract(upid, targetContract) {
     const remaining = PAD_STATE.totalAvailable - calculateTotalSpend();
     
     if (remaining < cost) {
-        showToast(`Insufficient PAD balance ($${cost} required)`, 'error');
+        showToast(`Not enough PAD money left: this needs $${cost}.`, 'error');
         return;
     }
     
@@ -789,7 +788,7 @@ function adjustDCSlots(delta) {
     if (delta > 0) {
         const remaining = PAD_STATE.totalAvailable - calculateTotalSpend();
         if (remaining < 5) {
-            showToast('Insufficient PAD balance ($5 required)', 'error');
+            showToast('Not enough PAD money left: a DC slot needs $5.', 'error');
             return;
         }
     }
@@ -816,7 +815,7 @@ function addBCSlot() {
     const remaining = PAD_STATE.totalAvailable - calculateTotalSpend();
     
     if (remaining < 20) {
-        showToast('Insufficient PAD balance ($20 required)', 'error');
+        showToast('Not enough PAD money left: a BC slot needs $20.', 'error');
         return;
     }
     
@@ -866,13 +865,12 @@ function displayBCSlots() {
     container.innerHTML = PAD_STATE.bcSlots.map(slot => `
         <div class="bc-slot-item">
             <div class="bc-slot-label">
-                <i class="fas fa-star"></i>
                 BC Slot #${slot.number}
             </div>
             <div class="bc-slot-right">
                 <span class="bc-slot-cost">$20</span>
                 <button class="btn-remove-bc" onclick="removeBCSlot('${slot.id}')">
-                    <i class="fas fa-times"></i> Remove
+                    Remove
                 </button>
             </div>
         </div>
@@ -904,7 +902,7 @@ function updateSummary() {
         prospectsHTML.push(`
             <div class="summary-item">
                 <strong>DC Contracts (${dcContracts.length})</strong>
-                <div style="margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-sm);">
+                <div class="summary-item-sub">
                     ${dcContracts.map(p => p.name).join(', ')}
                 </div>
             </div>
@@ -915,7 +913,7 @@ function updateSummary() {
         prospectsHTML.push(`
             <div class="summary-item">
                 <strong>PC Contracts (${pcContracts.length})</strong>
-                <div style="margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-sm);">
+                <div class="summary-item-sub">
                     ${pcContracts.map(p => p.name).join(', ')}
                 </div>
             </div>
@@ -926,7 +924,7 @@ function updateSummary() {
         prospectsHTML.push(`
             <div class="summary-item">
                 <strong>BC Contracts (${bcPaid.length})</strong>
-                <div style="margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-sm);">
+                <div class="summary-item-sub">
                     ${bcPaid.map(p => p.name).join(', ')}
                 </div>
             </div>
@@ -937,7 +935,7 @@ function updateSummary() {
         prospectsHTML.push(`
             <div class="summary-item bc-auto">
                 <strong>BC Free Upgrades (${bcFree.length})</strong>
-                <div style="margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-sm);">
+                <div class="summary-item-sub">
                     ${bcFree.map(p => {
                         if (p.legacy_dc) {
                             return p.top_100_rank
@@ -955,10 +953,10 @@ function updateSummary() {
         prospectsHTML.push(`
             <div class="summary-item">
                 <strong>Dropped Prospects (${droppedProspects.length})</strong>
-                <div style="margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-sm);">
+                <div class="summary-item-sub">
                     ${droppedProspects.map(p => p.name).join(', ')}
                 </div>
-                <div style=\"margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-xs); opacity: 0.8;\">
+                <div class="summary-item-sub">
                     Still MLB rookie-eligible; if left uncontracted, these players will be dropped from your roster.
                 </div>
             </div>
@@ -969,10 +967,10 @@ function updateSummary() {
         prospectsHTML.push(`
             <div class="summary-item">
                 <strong>Converted to TC-R (${tcRProspects.length})</strong>
-                <div style="margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-sm);">
+                <div class="summary-item-sub">
                     ${tcRProspects.map(p => p.name).join(', ')}
                 </div>
-                <div style=\"margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-xs); opacity: 0.8;\">
+                <div class="summary-item-sub">
                     No longer MLB rookie-eligible; if left uncontracted, these players will be retained as TC-R.
                 </div>
             </div>
@@ -992,7 +990,7 @@ function updateSummary() {
         slotsHTML.push(`
             <div class="summary-item">
                 <strong>BC Slots: ${PAD_STATE.bcSlots.length}</strong>
-                <div style="margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-sm);">
+                <div class="summary-item-sub">
                     Rounds 1-2 (FYPD)
                 </div>
             </div>
@@ -1003,7 +1001,7 @@ function updateSummary() {
         slotsHTML.push(`
             <div class="summary-item">
                 <strong>DC Slots: ${PAD_STATE.dcSlots}</strong>
-                <div style="margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-sm);">
+                <div class="summary-item-sub">
                     Rounds 3+
                 </div>
             </div>
@@ -1027,12 +1025,12 @@ function updateSummary() {
     if (dcPaidCount > 0) rows.push(`<tr><td>DC Contracts (${dcPaidCount})</td><td>$${dcPaidCount * 5}</td></tr>`);
     if (pcPaidCount > 0) rows.push(`<tr><td>PC Contracts (${pcPaidCount})</td><td>$${pcPaidCount * 10}</td></tr>`);
     if (bcPaid.length > 0) rows.push(`<tr><td>BC Contracts (${bcPaid.length})</td><td>$${bcPaid.length * 20}</td></tr>`);
-    if (bcFree.length > 0) rows.push(`<tr><td>BC Free Upgrades (${bcFree.length})</td><td style="color: var(--success);">FREE</td></tr>`);
+    if (bcFree.length > 0) rows.push(`<tr><td>BC Free Upgrades (${bcFree.length})</td><td class="is-free">FREE</td></tr>`);
     if (PAD_STATE.dcSlots > 0) rows.push(`<tr><td>DC Draft Slots (${PAD_STATE.dcSlots})</td><td>$${PAD_STATE.dcSlots * 5}</td></tr>`);
     if (PAD_STATE.bcSlots.length > 0) rows.push(`<tr><td>BC Draft Slots (${PAD_STATE.bcSlots.length})</td><td>$${PAD_STATE.bcSlots.length * 20}</td></tr>`);
     
     if (rows.length === 0) {
-        rows.push('<tr><td colspan="2" style="text-align: center; color: var(--text-gray);">No allocations made</td></tr>');
+        rows.push('<tr><td colspan="2" class="summary-empty-cell">No allocations made</td></tr>');
     }
     
     tbody.innerHTML = rows.join('');
@@ -1142,15 +1140,15 @@ function showConfirmation() {
         <div class="confirmation-totals">
             <div class="confirmation-totals-row">
                 <span>Total Spend:</span>
-                <strong style="color: var(--primary-red);">$${total}</strong>
+                <strong class="is-spend">$${total}</strong>
             </div>
             <div class="confirmation-totals-row">
                 <span>Remaining:</span>
-                <strong style="color: var(--success);">$${remaining}</strong>
+                <strong class="is-remaining">$${remaining}</strong>
             </div>
             <div class="confirmation-totals-row total">
                 <span>Rollover to KAP:</span>
-                <strong style="color: var(--accent-yellow);">$${rollover}</strong>
+                <strong class="is-rollover">$${rollover}</strong>
             </div>
         </div>
     `;
@@ -1363,7 +1361,7 @@ async function confirmSubmit() {
         // Close modal and flip UI into submitted state.
         document.getElementById('confirmationModal').classList.remove('active');
         showSubmittedView();
-        showToast('✅ PAD submitted! Changes will be reflected in your roster soon.', 'success');
+        showToast('PAD submitted. Changes will be reflected in your roster soon.', 'success');
     } catch (e) {
         console.error('Error submitting PAD:', e);
         showToast('Unexpected error while submitting PAD. Please try again.', 'error');
@@ -1498,7 +1496,7 @@ function showSubmittedView() {
                 summaryItems.push(`
                     <div class="summary-item">
                         <strong>${type} Contracts (${names.length})</strong>
-                        <div style="margin-top: var(--space-xs); color: var(--text-gray); font-size: var(--text-sm);">
+                        <div class="summary-item-sub">
                             ${names.join(', ')}
                         </div>
                     </div>
@@ -1523,10 +1521,10 @@ function showSubmittedView() {
         }
         
         summaryItems.push(`
-            <div class="summary-item" style="border-left-color: var(--accent-yellow);">
+            <div class="summary-item">
                 <strong>Total Spend: $${submission.spending.total}</strong>
             </div>
-            <div class="summary-item" style="border-left-color: var(--success);">
+            <div class="summary-item">
                 <strong>Rollover to KAP: $${submission.spending.rollover}</strong>
             </div>
         `);

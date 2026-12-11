@@ -10,10 +10,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#EF3E42">
-    <link rel="stylesheet" href="css/styles.css?v=20261211023727">
-    <link rel="stylesheet" href="css/transactions.css?v=20261211023727">
+    <meta name="theme-color" content="#862633">
+    <link rel="stylesheet" href="css/styles.css?v=20261211c">
+    <link rel="stylesheet" href="css/transactions.css?v=20261212">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/hub31.css?v=20261212n">
+    <script src="js/theme-boot.js?v=20261211c"></script>
 </head>
 <body>
     <nav class="mobile-nav">
@@ -22,74 +24,86 @@
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-brand">
-                <h1>FBP HUB 3.0</h1>
+                <h1>FBP HUB 3.1</h1>
                 <p class="season-year">Est. 2012</p>
             </div>
             <div class="user-menu" id="userMenu">
                 <!-- Guest state -->
                 <button class="user-menu-toggle" id="userMenuToggle">
-                    <i class="fas fa-user-circle"></i>
                     <span>Menu</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="user-menu-dropdown" id="userMenuDropdown">
                     <a href="login.html">
-                        <i class="fas fa-sign-in-alt"></i>
-                        Login
+                        Log in
                     </a>
                 </div>
             </div>
         </div>
                 <div class="nav-menu" id="navMenu">
             <a href="index.html" class="nav-link">
-                <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="constitution.html" class="nav-link">
-                <i class="fas fa-scroll"></i>
-                <span>Constitution</span>
-            </a>
+            <div class="nav-item-dropdown" id="leagueDropdown">
+                <button class="nav-dropdown-toggle" id="leagueDropdownToggle">
+                    <span>
+                        <span>League</span>
+                    </span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="nav-dropdown-menu" id="leagueDropdownMenu">
+                    <a href="standings.html" class="nav-dropdown-item">
+                        <span>Standings</span>
+                    </a>
+                    <a href="league-office.html" class="nav-dropdown-item">
+                        <span>League Office</span>
+                    </a>
+                    <a href="constitution.html" class="nav-dropdown-item">
+                        <span>Constitution</span>
+                    </a>
+                    <a href="season-dates.html" class="nav-dropdown-item">
+                        <span>Season Calendar</span>
+                    </a>
+                    <a href="history.html" class="nav-dropdown-item">
+                        <span>History</span>
+                    </a>
+                </div>
+            </div>
             <a href="players.html" class="nav-link">
-                <i class="fas fa-users"></i>
                 <span>Players</span>
             </a>
             <a href="rosters.html" class="nav-link">
-                <i class="fas fa-baseball-ball"></i>
                 <span>Rosters</span>
             </a>
-            <a href="transactions.html" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
+            <a href="transactions.html" class="nav-link"><span>Transactions</span></a>
 
             <div class="nav-item-dropdown" id="frontOfficeDropdown">
                 <button class="nav-dropdown-toggle" id="frontOfficeDropdownToggle">
                     <span>
-                        <i class="fas fa-briefcase"></i>
                         <span>Front Office</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="frontOfficeDropdownMenu">
+                    <a href="dashboard.html" class="nav-dropdown-item">
+                        <span>My Front Office</span>
+                    </a>
                     <a href="trade.html" class="nav-dropdown-item">
-                        <i class="fas fa-handshake"></i>
                         <span>Trade Portal</span>
                     </a>
                     <a href="auction.html" class="nav-dropdown-item">
-                        <i class="fas fa-gavel"></i>
                         <span>Auction</span>
                     </a>
                     <a href="team-planner.html" class="nav-dropdown-item">
-                        <i class="fas fa-drafting-compass"></i>
                         <span>Team Planner</span>
                     </a>
                     <a href="wizbucks.html" class="nav-dropdown-item">
-                        <i class="fas fa-coins"></i>
                         <span>WizBucks</span>
                     </a>
                     <a href="pad.html" class="nav-dropdown-item">
-                        <i class="fas fa-receipt"></i>
                         <span>PAD</span>
                     </a>
                     <a href="kap.html" class="nav-dropdown-item">
-                        <i class="fas fa-trophy"></i>
                         <span>KAP</span>
                     </a>
                 </div>
@@ -97,22 +111,18 @@
             <div class="nav-item-dropdown">
                 <button class="nav-dropdown-toggle" id="draftDropdownToggle">
                     <span>
-                        <i class="fas fa-table-list"></i>
                         <span>Draft</span>
                     </span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="nav-dropdown-menu" id="draftDropdownMenu">
                     <a href="draft.html" class="nav-dropdown-item">
-                        <i class="fas fa-list-ol"></i>
                         <span>Live Draft</span>
                     </a>
                     <a href="draft-preview.html" class="nav-dropdown-item">
-                        <i class="fas fa-eye"></i>
                         <span>Draft Preview</span>
                     </a>
                     <a href="draft-picks.html" class="nav-dropdown-item">
-                        <i class="fas fa-shopping-cart"></i>
                         <span>Draft Picks</span>
                     </a>
                 </div>
@@ -122,70 +132,73 @@
 
     <main class="container">
         <div class="page-header">
-            <h2>PLAYER LOG</h2>
-            <p class="page-subtitle">Full transaction history across FBP seasons</p>
+            <h2>Player Log</h2>
+            <p class="page-subtitle">Every contract, roster and ownership change across FBP seasons</p>
         </div>
 
         <section class="player-log-filters" id="playerLogFilters">
             <div class="filter-row">
                 <div class="filter-group">
                     <label for="logSeasonFilter">Season</label>
-                    <select id="logSeasonFilter" class="team-select">
-                        <option value="">All</option>
+                    <select id="logSeasonFilter" >
+                        <option value="">Every season</option>
                     </select>
                 </div>
                 <div class="filter-group">
                     <label for="logOwnerFilter">Owner</label>
-                    <select id="logOwnerFilter" class="team-select">
-                        <option value="">All</option>
+                    <select id="logOwnerFilter" >
+                        <option value="">Every owner</option>
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label for="logTypeFilter">Update Type</label>
-                    <select id="logTypeFilter" class="team-select">
-                        <option value="">All</option>
+                    <label for="logTypeFilter">Kind of move</label>
+                    <select id="logTypeFilter" >
+                        <option value="">Every kind</option>
                     </select>
                 </div>
             </div>
-            <div class="filter-row">
+            <div class="filter-row single">
                 <div class="filter-group full-width">
-                    <label for="logSearch">Search (player, event, team)</label>
-                    <input id="logSearch" type="text" class="team-select" placeholder="Start typing to search..." />
+                    <label for="logSearch">Search players, events and teams</label>
+                    <input id="logSearch" type="text"  placeholder="Name, team or event" />
                 </div>
             </div>
         </section>
 
         <section class="player-log-table-section">
             <div class="player-log-meta">
-                <span id="logCountLabel">0 transactions</span>
+                <span id="logCountLabel">Loading&hellip;</span>
             </div>
             <div class="player-log-table-wrapper" id="playerLogTableWrapper">
                 <div class="loading-message" id="playerLogLoading">
                     <div class="spinner"></div>
-                    <p>Loading transaction history...</p>
+                    <p>Loading the log…</p>
                 </div>
                 <table class="player-log-table" id="playerLogTable" style="display: none;">
                     <thead>
                         <tr>
-                            <th>UPID</th>
-                            <th>Date</th>
-                            <th>Player</th>
-                            <th>Team</th>
-                            <th>POS</th>
-                            <th>Player Type</th>
-                            <th>Owner</th>
-                            <th>Type</th>
-                            <th>Contract / Years</th>
-                            <th>Event</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Player</th>
+                            <th scope="col">Event</th>
+                            <th scope="col">Owner</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">MLB</th>
+                            <th scope="col">Pos</th>
+                            <th scope="col">Roster</th>
+                            <th scope="col">Contract</th>
+                            <th scope="col">UPID</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
             </div>
+            <div class="player-log-more" id="playerLogMore" hidden>
+                <button type="button" id="playerLogMoreBtn">Show more</button>
+            </div>
         </section>
     </main>
 
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Main">
         <a href="index.html" class="bottom-nav-item">
             <i class="fas fa-home"></i>
             <span>Home</span>
@@ -200,7 +213,7 @@
         </a>
         <a href="dashboard.html" class="bottom-nav-item">
             <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
+            <span>Office</span>
         </a>
         <button class="bottom-nav-item" id="bottomMenuToggle" type="button">
             <i class="fas fa-bars"></i>
@@ -212,8 +225,10 @@
         <p><strong>Fantasy Baseball Pantheon</strong> &copy; 2012–2026</p>
     </footer>
 
-    <script src="js/main.js?v=20261211023727"></script>
-    <script src="js/auth.js?v=20261211023727"></script>
-    <script src="js/player_log.js?v=20261211023727"></script>
+    <script src="js/main.js?v=20261212"></script>
+    <script src="js/site-search.js?v=20261212"></script>
+    <script src="js/table-expand.js?v=20261211c"></script>
+    <script src="js/auth.js?v=20261212"></script>
+    <script src="js/player_log.js?v=20261212"></script>
 </body>
 </html>

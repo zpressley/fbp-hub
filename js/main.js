@@ -149,7 +149,8 @@ FBPHub.emit = function(eventName, payload) {
 // ---------------------------------------------------------------------
 // Website Theme
 // ---------------------------------------------------------------------
-// 5 predefined palettes, covering both CSS variable systems on the site:
+// Predefined palettes (Pennant light/dark for Hub 3.1, plus the five from
+// Hub 3.0), covering both CSS variable systems on the site:
 // the legacy styles.css tokens (--bg-charcoal, --primary-red, etc. -- every
 // page except Team Planner/Team Builder) and the team-planner.css /
 // team-builder.css tokens (--bg0-4, --red, --gold, etc). Applied by setting
@@ -158,11 +159,39 @@ FBPHub.emit = function(eventName, payload) {
 // applyTeamColorsGlobally). Saving a theme requires login (see
 // js/settings.js saveSiteTheme + fbp-trade-bot/api_settings.py
 // set_site_theme) -- this just handles *applying* whatever's already saved.
+// Font stacks per theme family. `label` is the face for abbreviations, tags
+// and table headers (new in Hub 3.1); older themes reuse their body face.
+const LEGACY_FONTS = {
+    hero: "'Montserrat', sans-serif", title: "'Barlow Condensed', sans-serif",
+    subhead: "'Barlow Condensed', sans-serif", body: "'Barlow Condensed', sans-serif",
+    mono: "'Roboto Mono', monospace", label: "'Barlow Condensed', sans-serif"
+};
+const PENNANT_FONTS = {
+    hero: "'Alfa Slab One', serif", title: "'Alfa Slab One', serif",
+    subhead: "'Graduate', serif", body: "'Bitter', serif",
+    mono: "'Bitter', serif", label: "'Graduate', serif"
+};
+
 const THEME_PALETTES = {
-    'red-gold': {
-        legacy: { bgPage: '#1C1C1C', panel: '#2B2B2B', accent: '#EF3E42', accent2: '#FFB612', text: '#EEEEEE', muted: '#999999', row: '#262626', rowAlt: '#212121', highlight: '#2F3A2B', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' },
-        planner: { bg0: '#1C1C1C', bg1: '#262626', bg2: '#2B2B2B', bg3: '#212121', bg4: '#2B2B2B', red: '#EF3E42', gold: '#FFB612', white: '#EEEEEE', dim: '#999999', highlight: '#2F3A2B', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' }
+    // Hub 3.1 (2027 season) -- "Pennant", chosen by league vote. `tokens`
+    // are the semantic colours the shared components use (see the token
+    // block at the top of css/styles.css); `legacy`/`planner` keep older
+    // page stylesheets readable until they are migrated.
+    'pennant': {
+        fonts: PENNANT_FONTS,
+        tokens: { page: '#F5EEDC', surface: '#FCF8EC', ink: '#231F1C', muted: '#6B625A', rule: 'rgba(35,31,28,0.18)', hover: 'rgba(35,31,28,0.06)', band: '#862633', onBand: '#F5EEDC', fillAccent: '#FEB200', onFillAccent: '#231F1C', textAccent: '#862633', textAccent2: '#154734', kicker: '#8A6410' },
+        legacy: { bgPage: '#F5EEDC', panel: '#FCF8EC', accent: '#862633', accent2: '#154734', text: '#231F1C', muted: '#6B625A', row: '#FCF8EC', rowAlt: '#F7F1E1', highlight: '#F3E3B5', buy: '#4A6A3A', sell: '#A3352B', hold: '#8A6C1A', watch: '#1C3D5A' },
+        planner: { bg0: '#F5EEDC', bg1: '#FCF8EC', bg2: '#FFFDF6', bg3: '#F7F1E1', bg4: '#FFFDF6', red: '#862633', gold: '#154734', white: '#231F1C', dim: '#6B625A', highlight: '#F3E3B5', buy: '#4A6A3A', sell: '#A3352B', hold: '#8A6C1A', watch: '#1C3D5A' }
     },
+    'pennant-dark': {
+        fonts: PENNANT_FONTS,
+        tokens: { page: '#211A18', surface: '#2C2320', ink: '#F5EEDC', muted: '#B5A99A', rule: 'rgba(245,238,220,0.16)', hover: 'rgba(245,238,220,0.07)', band: '#862633', onBand: '#F5EEDC', fillAccent: '#FEB200', onFillAccent: '#231F1C', textAccent: '#FEB200', textAccent2: '#6ECEB2', kicker: '#FEB200' },
+        legacy: { bgPage: '#211A18', panel: '#2C2320', accent: '#D4606F', accent2: '#FEB200', text: '#F5EEDC', muted: '#B5A99A', row: '#2C2320', rowAlt: '#261E1B', highlight: '#3D3220', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' },
+        planner: { bg0: '#211A18', bg1: '#2C2320', bg2: '#332A26', bg3: '#261E1B', bg4: '#332A26', red: '#D4606F', gold: '#FEB200', white: '#F5EEDC', dim: '#B5A99A', highlight: '#3D3220', buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' }
+    },
+    // 'red-gold' (Hub 3.0) is now the 2026 throwback below; the old id is an alias.
+    // The four palettes that follow are retired from the picker but still
+    // apply for any manager who saved one.
     'diamond-dusk': {
         legacy: { bgPage: '#12161F', panel: '#1B2230', accent: '#C97A3D', accent2: '#4FA8D8', text: '#E8ECF1', muted: '#7C8AA0', row: '#1A2029', rowAlt: '#161B23', highlight: '#223327', buy: '#2F6B4A', sell: '#7A3535', hold: '#6B5A2B', watch: '#2B4A6B' },
         planner: { bg0: '#12161F', bg1: '#1A2029', bg2: '#1B2230', bg3: '#161B23', bg4: '#1B2230', red: '#C97A3D', gold: '#4FA8D8', white: '#E8ECF1', dim: '#7C8AA0', highlight: '#223327', buy: '#2F6B4A', sell: '#7A3535', hold: '#6B5A2B', watch: '#2B4A6B' }
@@ -180,49 +209,376 @@ const THEME_PALETTES = {
         planner: { bg0: '#0B0F14', bg1: '#101720', bg2: '#131A22', bg3: '#0C1219', bg4: '#131A22', red: '#00B8D9', gold: '#FF6B35', white: '#D6E4EE', dim: '#5C7285', highlight: '#163024', buy: '#1F6B4A', sell: '#8A2B2B', hold: '#6B5A1F', watch: '#1F4A6B' }
     }
 };
-const DEFAULT_THEME = 'red-gold';
+// Default follows the device's light/dark preference until a manager picks.
+const DEFAULT_THEME = (typeof window !== 'undefined' && window.matchMedia
+    && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'pennant-dark' : 'pennant';
+
+// Pick ink or cream for text on a fill, by WCAG contrast.
+function themeTextOn(hex) {
+    const lum = (h) => {
+        const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255)
+            .map(v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    return ratio(hex, '#16130F') >= ratio(hex, '#F7F3E8') ? '#16130F' : '#F7F3E8';
+}
+// WCAG contrast ratio between two #RRGGBB colours.
+function themeContrast(a, b) {
+    const lum = (h) => {
+        const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255)
+            .map(v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const la = lum(a), lb = lum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+window.themeContrast = themeContrast;
 const THEME_STORAGE_KEY = 'fbp_site_theme';
+// Everything applyTheme set for the saved theme, replayed by js/theme-boot.js
+// in <head> so the next page paints in the right colours and type at once.
+const THEME_BOOT_KEY = 'fbp_site_theme_boot';
+
+// ---------------------------------------------------------------------
+// Throwback themes
+// ---------------------------------------------------------------------
+// Every past season's look (brand/themes.json -> throwbacks) as a full site
+// theme, each with its own type. A throwback is described by the roles its
+// colours play; buildThrowback() derives every other token and checks text
+// contrast, so a look is one row here rather than a hand-made palette.
+//   colours  the look's real colours, as listed in brand/themes.json
+//   roles    page / ink / band / fill are used as given. accent, accent2 and
+//            kicker are used as text, so they are nudged toward the ink until
+//            they reach 4.5:1 on the page. surface, muted, rule and hover are
+//            derived unless given.
+//   fonts    family names; stacks and on-demand loading are below.
+//   legacy / planner   optional overrides for the two older token systems.
+// Ids match brand/themes.json. Keep VALID_THEMES in fbp-trade-bot in step.
+const THEME_FONT_STACKS = {
+    'Alfa Slab One': "'Alfa Slab One', Rockwell, 'Roboto Slab', Georgia, serif",
+    'Ultra': "'Ultra', 'Alfa Slab One', 'Rockwell Extra Bold', Rockwell, Georgia, serif",
+    'Pacifico': "'Pacifico', 'Brush Script MT', 'Segoe Script', cursive",
+    'Arvo': "'Arvo', Rockwell, 'Roboto Slab', Georgia, serif",
+    'Roboto Slab': "'Roboto Slab', Rockwell, Georgia, serif",
+    'Montserrat': "'Montserrat', 'Arial Black', 'Helvetica Neue', Arial, sans-serif",
+    // Proxima Nova was the original; Figtree stands in where it is not installed.
+    'Figtree': "'Proxima Nova', 'Figtree', 'Helvetica Neue', Helvetica, Arial, sans-serif",
+    'Verdana': "Verdana, Geneva, 'DejaVu Sans', sans-serif",
+    'Acme': "'Acme', 'Trebuchet MS', 'Gill Sans', 'Helvetica Neue', Arial, sans-serif",
+    'Barlow Condensed': "'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif",
+    'Roboto Mono': "'Roboto Mono', Menlo, Consolas, monospace"
+};
+// Families that css/styles.css does not already import: fetched only while a
+// theme that uses them is active. Verdana is a system font.
+const THEME_WEBFONTS = {
+    'Figtree': 'Figtree:wght@400;600;700',
+    'Ultra': 'Ultra',
+    'Acme': 'Acme',
+    'Arvo': 'Arvo:wght@400;700',
+    'Roboto Slab': 'Roboto+Slab:wght@400;600;700',
+    // The Hub 3.0 faces, used only by the 2026 throwback and the retired
+    // palettes, so Pennant pages no longer download them.
+    'Montserrat': 'Montserrat:wght@900',
+    'Barlow Condensed': 'Barlow+Condensed:wght@400;600;700;800',
+    'Roboto Mono': 'Roboto+Mono:wght@400;700'
+};
+const LEGACY_FONT_HREF = 'https://fonts.googleapis.com/css2?family=' + THEME_WEBFONTS['Montserrat']
+    + '&family=' + THEME_WEBFONTS['Barlow Condensed'] + '&family=' + THEME_WEBFONTS['Roboto Mono'] + '&display=swap';
+const THEME_SCRIPT_FACES = ['Pacifico'];
+
+const THROWBACK_THEMES = [
+    { id: '2019', name: 'Draft Rankings', colours: ['#434343', '#F3F3F3', '#FF0000', '#FFFF00', '#00FFFF'],
+      roles: { page: '#434343', ink: '#F3F3F3', band: '#FF0000', fill: '#FFFF00', accent: '#FFFF00', accent2: '#00FFFF', kicker: '#00FFFF' },
+      fonts: { title: 'Alfa Slab One', text: 'Figtree', label: 'Figtree' } },
+    { id: '2020', name: 'The Draft', colours: ['#2C1D30', '#4285F4', '#F1592B', '#CEDEF9'],
+      roles: { page: '#2C1D30', ink: '#CEDEF9', band: '#4285F4', fill: '#F1592B', accent: '#F1592B', accent2: '#4285F4', kicker: '#F1592B' },
+      fonts: { title: 'Ultra', text: 'Verdana', label: 'Verdana' } },
+    // The board was blue with cream cells; cream cannot carry text on that
+    // blue (2.8:1), so cream is the page and the blue is the band. The ink is
+    // not in the look: it is the board blue taken down to a navy.
+    { id: '2021', name: 'Official Draft Board', colours: ['#4A86E8', '#4285F4', '#FF6D01', '#F7E4D7'],
+      roles: { page: '#F7E4D7', ink: '#14223B', band: '#4285F4', fill: '#FF6D01', accent: '#4A86E8', accent2: '#FF6D01', kicker: '#FF6D01' },
+      fonts: { title: 'Alfa Slab One', text: 'Figtree', label: 'Figtree' } },
+    { id: '2021-23', name: 'League Hub', colours: ['#002D62', '#D31145', '#79BDE8', '#FFE4CA'],
+      roles: { page: '#002D62', ink: '#FFE4CA', band: '#D31145', fill: '#79BDE8', accent: '#79BDE8', accent2: '#D31145', kicker: '#79BDE8' },
+      fonts: { title: 'Pacifico', text: 'Acme', label: 'Acme' } },
+    // Ink is the pale seafoam lifted halfway to white, so the seafoam itself
+    // stays available as an accent.
+    { id: '2022', name: 'Draft boards', colours: ['#042C5B', '#045494', '#78C1B8', '#BDE2DA'],
+      roles: { page: '#042C5B', ink: '#DEF1ED', band: '#045494', fill: '#78C1B8', accent: '#78C1B8', accent2: '#BDE2DA', kicker: '#78C1B8' },
+      fonts: { title: 'Alfa Slab One', text: 'Figtree', label: 'Figtree' } },
+    // Green led the 2024 board, but neither the black nor the lime reads as
+    // body text on it, so the black is the page and the green is the band.
+    // The look has no light colour; the ink is an off-white.
+    { id: '2024', name: 'Prospect Draft', colours: ['#017E63', '#252022', '#6CFF00'],
+      roles: { page: '#252022', ink: '#F2F5EE', band: '#017E63', fill: '#6CFF00', accent: '#6CFF00', accent2: '#017E63', kicker: '#6CFF00' },
+      fonts: { title: 'Pacifico', text: 'Acme', label: 'Acme' } },
+    // Two colours only: parchment and charcoal. The fill is a derived tan.
+    { id: '2024-hb', name: 'History Book', colours: ['#F3DFC1', '#484747'],
+      roles: { page: '#F3DFC1', ink: '#484747', band: '#484747', fill: '#D9C19A', accent: '#484747', accent2: '#484747' },
+      fonts: { title: 'Arvo', text: 'Arvo', label: 'Arvo' } },
+    // The grey is the secondary text; the ink is an off-white.
+    { id: '2023-26', name: 'Hub 2.0', colours: ['#3E3C3D', '#FCB040', '#D64045', '#BDBDBD'],
+      roles: { page: '#3E3C3D', ink: '#F4F2EE', muted: '#BDBDBD', band: '#D64045', fill: '#FCB040', accent: '#FCB040', accent2: '#D64045', kicker: '#FCB040' },
+      fonts: { title: 'Alfa Slab One', text: 'Roboto Slab', label: 'Roboto Slab' } },
+    // Hub 3.0, formerly the "red-gold" theme: same colours, and the id
+    // "red-gold" still resolves here (THEME_ALIASES).
+    { id: '2026', name: 'Hub 3.0', colours: ['#1C1C1C', '#2B2B2B', '#EF3E42', '#FFB612'],
+      roles: { page: '#1C1C1C', surface: '#2B2B2B', ink: '#EEEEEE', muted: '#999999', band: '#EF3E42', fill: '#FFB612', accent: '#EF3E42', accent2: '#FFB612', kicker: '#FFB612' },
+      fonts: { title: 'Montserrat', text: 'Barlow Condensed', label: 'Barlow Condensed', mono: 'Roboto Mono' },
+      // The values the red-gold theme shipped with, for the older page styles.
+      legacy: { accent: '#EF3E42', row: '#262626', rowAlt: '#212121', highlight: '#2F3A2B' },
+      planner: { bg1: '#262626', bg2: '#2B2B2B', bg3: '#212121', bg4: '#2B2B2B', red: '#EF3E42', highlight: '#2F3A2B' } }
+];
+// Older ids that now mean a throwback. A manager who saved one keeps it.
+const THEME_ALIASES = { 'red-gold': '2026' };
+// What to send the bot for a theme it knows under an older id.
+const THEME_SERVER_IDS = { '2026': 'red-gold' };
+
+function themeMix(a, b, t) {
+    const ch = (h, i) => parseInt(h.substr(i, 2), 16);
+    return '#' + [1, 3, 5].map(i => Math.round(ch(a, i) * (1 - t) + ch(b, i) * t)
+        .toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function themeRgba(hex, alpha) {
+    return `rgba(${[1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)).join(',')},${alpha})`;
+}
+/** Move `hex` toward `toward` until it reaches `target` contrast on every background. */
+function themeReadable(hex, backgrounds, toward, target) {
+    for (let t = 0; t <= 1.0001; t += 0.05) {
+        const c = themeMix(hex, toward, Math.min(t, 1));
+        if (backgrounds.every(bg => themeContrast(c, bg) >= target)) return c;
+    }
+    return toward;
+}
+/** Text colour for a fill: the theme's own ink or page if either reads, else ink/cream. */
+function themeOn(fill, candidates) {
+    const best = candidates.slice().sort((a, b) => themeContrast(b, fill) - themeContrast(a, fill))[0];
+    if (themeContrast(best, fill) >= 4.5) return best;
+    const soft = themeTextOn(fill);
+    if (themeContrast(soft, fill) >= 4.5) return soft;
+    // A mid-tone fill: plain black or white is the most it can carry.
+    return themeContrast('#000000', fill) >= themeContrast('#FFFFFF', fill) ? '#000000' : '#FFFFFF';
+}
+
+function buildThrowback(def) {
+    const R = def.roles;
+    const page = R.page, ink = R.ink;
+    const dark = themeTextOn(page) !== '#16130F';
+    const surface = R.surface || (dark ? themeMix(page, ink, 0.07) : themeMix(page, '#FFFFFF', 0.5));
+    const grounds = [page, surface];
+    const muted = themeReadable(R.muted || themeMix(ink, page, 0.35), grounds, ink, 4.5);
+    const text = (hex) => themeReadable(hex, grounds, ink, 4.5);
+    const accent = text(R.accent), accent2 = text(R.accent2 || R.accent);
+    const bandText = text(R.band);
+    const status = dark
+        ? { buy: '#2F6B3A', sell: '#7A2B2B', hold: '#5C5C1F', watch: '#2B4A6B' }
+        : { buy: '#4A6A3A', sell: '#A3352B', hold: '#8A6C1A', watch: '#1C3D5A' };
+    const rowAlt = themeMix(page, surface, 0.5);
+    const highlight = themeMix(surface, R.fill, 0.2);
+    const raised = themeMix(surface, dark ? ink : '#FFFFFF', dark ? 0.05 : 0.5);
+    // Older page stylesheets use these two both as fills and as text, so they
+    // get the text-safe versions.
+    const second = accent !== bandText ? accent : accent2;
+
+    const F = def.fonts;
+    const stack = (name) => THEME_FONT_STACKS[name] || `'${name}', sans-serif`;
+    const script = THEME_SCRIPT_FACES.includes(F.title);
+    const families = [F.title, F.text, F.label, F.mono].filter((f, i, all) => f && THEME_WEBFONTS[f] && all.indexOf(f) === i);
+
+    return {
+        throwback: true,
+        name: def.name,
+        colours: def.colours,
+        titleFont: F.title,
+        textFont: F.text,
+        scriptTitle: script,
+        fontHref: families.length
+            ? `https://fonts.googleapis.com/css2?${families.map(f => 'family=' + THEME_WEBFONTS[f]).join('&')}&display=swap`
+            : null,
+        fonts: {
+            hero: stack(F.title), title: stack(F.title), subhead: stack(F.label), label: stack(F.label),
+            body: stack(F.text), mono: stack(F.mono || F.text),
+            vintage: script ? stack(F.title) : stack(F.text)
+        },
+        tokens: {
+            page, surface, ink, muted,
+            rule: themeRgba(ink, dark ? 0.2 : 0.22), hover: themeRgba(ink, 0.07),
+            band: R.band, onBand: themeOn(R.band, [ink, page]),
+            fillAccent: R.fill, onFillAccent: themeOn(R.fill, [ink, page]),
+            textAccent: accent, textAccent2: accent2, kicker: R.kicker ? text(R.kicker) : muted
+        },
+        legacy: Object.assign({ bgPage: page, panel: surface, accent: bandText, accent2: second, text: ink, muted, row: surface, rowAlt, highlight }, status, def.legacy),
+        planner: Object.assign({ bg0: page, bg1: surface, bg2: raised, bg3: rowAlt, bg4: raised, red: bandText, gold: second, white: ink, dim: muted, highlight }, status, def.planner)
+    };
+}
+THROWBACK_THEMES.forEach((def) => { THEME_PALETTES[def.id] = buildThrowback(def); });
+Object.keys(THEME_ALIASES).forEach((old) => { THEME_PALETTES[old] = THEME_PALETTES[THEME_ALIASES[old]]; });
+
+/** The id a theme is known by now ("red-gold" -> "2026"); null if unknown. */
+function resolveThemeId(themeId) {
+    const id = THEME_ALIASES[themeId] || themeId;
+    return THEME_PALETTES[id] ? id : null;
+}
+window.resolveThemeId = resolveThemeId;
+
+/** Load (or drop) the one stylesheet of web fonts the active theme needs. */
+function loadThemeFonts(href) {
+    let link = document.getElementById('fbpThemeFonts');
+    if (!href) { if (link) link.remove(); return; }
+    if (link && link.getAttribute('href') === href) return;
+    if (!link) {
+        link = document.createElement('link');
+        link.id = 'fbpThemeFonts';
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+    }
+    link.href = href;
+}
+
 
 function applyTheme(themeId) {
-    const resolvedId = THEME_PALETTES[themeId] ? themeId : DEFAULT_THEME;
+    const resolvedId = resolveThemeId(themeId) || DEFAULT_THEME;
     const theme = THEME_PALETTES[resolvedId];
     const root = document.documentElement;
+    const vars = {};
+    const setVar = (name, value) => { root.style.setProperty(name, value); vars[name] = value; };
     const L = theme.legacy, P = theme.planner;
 
     // Legacy system (styles.css) -- every page except Team Planner/Builder
-    root.style.setProperty('--bg-page', L.bgPage);
-    root.style.setProperty('--bg-charcoal', L.panel);
-    root.style.setProperty('--row-bg', L.row);
-    root.style.setProperty('--row-alt-bg', L.rowAlt);
-    root.style.setProperty('--highlight-bg', L.highlight);
-    root.style.setProperty('--primary-red', L.accent);
-    root.style.setProperty('--accent-yellow', L.accent2);
-    root.style.setProperty('--text-white', L.text);
-    root.style.setProperty('--text-gray', L.muted);
-    root.style.setProperty('--success', L.buy);
-    root.style.setProperty('--warning', L.hold);
-    root.style.setProperty('--danger', L.sell);
-    root.style.setProperty('--info', L.watch);
+    setVar('--bg-page', L.bgPage);
+    setVar('--bg-charcoal', L.panel);
+    setVar('--row-bg', L.row);
+    setVar('--row-alt-bg', L.rowAlt);
+    setVar('--highlight-bg', L.highlight);
+    setVar('--primary-red', L.accent);
+    setVar('--accent-yellow', L.accent2);
+    setVar('--text-white', L.text);
+    setVar('--text-gray', L.muted);
+    setVar('--success', L.buy);
+    setVar('--warning', L.hold);
+    setVar('--danger', L.sell);
+    setVar('--info', L.watch);
 
     // team-planner.css / team-builder.css system
-    root.style.setProperty('--bg0', P.bg0);
-    root.style.setProperty('--bg1', P.bg1);
-    root.style.setProperty('--bg2', P.bg2);
-    root.style.setProperty('--bg3', P.bg3);
-    root.style.setProperty('--bg4', P.bg4);
-    root.style.setProperty('--red', P.red);
-    root.style.setProperty('--gold', P.gold);
-    root.style.setProperty('--white', P.white);
-    root.style.setProperty('--dim', P.dim);
-    root.style.setProperty('--highlight', P.highlight);
-    root.style.setProperty('--status-buy', P.buy);
-    root.style.setProperty('--status-sell', P.sell);
-    root.style.setProperty('--status-hold', P.hold);
-    root.style.setProperty('--status-watch', P.watch);
+    setVar('--bg0', P.bg0);
+    setVar('--bg1', P.bg1);
+    setVar('--bg2', P.bg2);
+    setVar('--bg3', P.bg3);
+    setVar('--bg4', P.bg4);
+    setVar('--red', P.red);
+    setVar('--gold', P.gold);
+    setVar('--white', P.white);
+    setVar('--dim', P.dim);
+    setVar('--highlight', P.highlight);
+    setVar('--status-buy', P.buy);
+    setVar('--status-sell', P.sell);
+    setVar('--status-hold', P.hold);
+    setVar('--status-watch', P.watch);
 
-    root.setAttribute('data-theme', resolvedId);
+    // Semantic tokens for the shared components. Themes that predate Hub 3.1
+    // have none of their own, so derive them from the legacy palette.
+    const T = theme.tokens || {
+        page: L.bgPage, surface: L.panel, ink: L.text, muted: L.muted,
+        rule: 'rgba(128,128,128,0.28)', hover: 'rgba(128,128,128,0.12)',
+        band: L.accent, onBand: themeTextOn(L.accent),
+        fillAccent: L.accent2, onFillAccent: themeTextOn(L.accent2),
+        textAccent: L.accent, textAccent2: L.accent2, kicker: L.accent2
+    };
+    setVar('--page', T.page);
+    setVar('--surface', T.surface);
+    setVar('--ink', T.ink);
+    setVar('--muted', T.muted);
+    setVar('--rule', T.rule);
+    setVar('--hover', T.hover);
+    setVar('--band', T.band);
+    setVar('--on-band', T.onBand);
+    setVar('--fill-accent', T.fillAccent);
+    setVar('--on-fill-accent', T.onFillAccent);
+    setVar('--text-accent', T.textAccent);
+    setVar('--text-accent2', T.textAccent2);
+    setVar('--kicker', T.kicker);
+
+    // Status colours that are safe as TEXT (see the top of css/hub31.css):
+    // each is nudged toward the ink until it reaches 4.5:1 on the page, the
+    // surface and the highlighted-row colour of whichever theme is active.
+    // --success / --danger / --warning above are fills, not text.
+    const mode = themeTextOn(T.page) === '#16130F' ? 'light' : 'dark';
+    const grounds = [T.page, T.surface, L.highlight].filter(h => /^#[0-9a-f]{6}$/i.test(h || ''));
+    const statusText = (light, darkHex) => themeReadable(mode === 'light' ? light : darkHex, grounds, T.ink, 4.5);
+    setVar('--ok-text', statusText('#1F6B36', '#7FD08A'));
+    setVar('--bad-text', statusText('#A3261E', '#FF9A8F'));
+    setVar('--warn-text', statusText('#7A5A0E', '#F0B429'));
+
+    // Browser chrome (phone address bar) wears the theme's band.
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme && /^#[0-9a-f]{6}$/i.test(T.band || '')) metaTheme.setAttribute('content', T.band);
+
+    const F = theme.fonts || LEGACY_FONTS;
+    setVar('--font-hero', F.hero);
+    setVar('--font-title', F.title);
+    setVar('--font-subhead', F.subhead);
+    setVar('--font-body', F.body);
+    setVar('--font-mono', F.mono);
+    setVar('--font-label', F.label);
+
+    setVar('--font-vintage', F.vintage || "'Pacifico', cursive");
+
+    // data-throwback switches on the flat Hub 3.1 shapes for throwbacks and
+    // data-title marks a script title face (see the end of css/hub31.css).
+    const attrs = {
+        'data-theme': resolvedId,
+        'data-mode': mode,
+        'data-throwback': theme.throwback ? resolvedId : null,
+        'data-title': theme.scriptTitle ? 'script' : null
+    };
+    Object.keys(attrs).forEach((name) => {
+        if (attrs[name] == null) root.removeAttribute(name); else root.setAttribute(name, attrs[name]);
+    });
+    const fontHref = theme.fontHref || (theme.fonts ? null : LEGACY_FONT_HREF);
+    loadThemeFonts(fontHref);
+
     FBPHub._currentTheme = resolvedId;
+    FBPHub._themeBoot = { id: resolvedId, vars, attrs, fontHref: fontHref };
+    return resolvedId;
 }
+
+/**
+ * Remember a theme on this device: the id (THEME_STORAGE_KEY) plus the
+ * resolved tokens for js/theme-boot.js. Call after applyTheme(themeId).
+ */
+function rememberTheme(themeId) {
+    const id = resolveThemeId(themeId);
+    if (!id) return;
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, id);
+        if (FBPHub._themeBoot && FBPHub._themeBoot.id === id) {
+            localStorage.setItem(THEME_BOOT_KEY, JSON.stringify(FBPHub._themeBoot));
+        }
+    } catch (e) {}
+}
+/** Apply a theme now and keep it on this device (History's "Wear this look"). */
+FBPHub.wearTheme = function (themeId) {
+    const id = resolveThemeId(themeId);
+    if (!id) return null;
+    applyTheme(id);
+    rememberTheme(id);
+    return id;
+};
+FBPHub.rememberTheme = rememberTheme;
+/** Name, colours and title face of a theme, for pickers. */
+FBPHub.themeInfo = function (themeId) {
+    const id = resolveThemeId(themeId);
+    const t = id && THEME_PALETTES[id];
+    if (!t) return null;
+    const T = t.tokens;
+    return {
+        id, throwback: !!t.throwback, name: t.name || id,
+        colours: t.colours || (T ? [T.page, T.band, T.fillAccent, T.textAccent2] : [t.legacy.bgPage, t.legacy.panel, t.legacy.accent, t.legacy.accent2]),
+        titleFont: t.titleFont || (t.fonts === PENNANT_FONTS ? 'Alfa Slab One' : 'Barlow Condensed'),
+        titleStack: (t.fonts || LEGACY_FONTS).title
+    };
+};
 
 // Instant paint: apply whatever theme localStorage remembers (or the
 // default) immediately, at script-execution time -- well before
@@ -232,6 +588,8 @@ function applyTheme(themeId) {
     let saved = null;
     try { saved = localStorage.getItem(THEME_STORAGE_KEY); } catch (e) {}
     applyTheme(saved || DEFAULT_THEME);
+    // Refresh what theme-boot.js replays, so a palette change ships with a deploy.
+    if (saved && resolveThemeId(saved)) rememberTheme(saved);
 })();
 
 /**
@@ -256,6 +614,18 @@ FBPHub.loadSiteTheme = async function () {
 
     let localTheme = null;
     try { localTheme = localStorage.getItem(THEME_STORAGE_KEY); } catch (e) {}
+
+    // Live settings are the account's own record, so a theme saved on another
+    // device follows the manager here.
+    const settings = await FBPHub.fetchLiveSettings();
+    if (settings && settings.live) {
+        const saved = settings.teams?.[team]?.site_theme;
+        if (saved && resolveThemeId(saved) && resolveThemeId(saved) !== resolveThemeId(localTheme || '')) {
+            applyTheme(saved);
+            rememberTheme(saved);
+        }
+        return;
+    }
     if (localTheme) return; // last save already reflected locally; synced copy can only lag behind it
 
     try {
@@ -263,9 +633,9 @@ FBPHub.loadSiteTheme = async function () {
         if (!response.ok) return;
         const synced = await response.json();
         const savedTheme = synced?.[team];
-        if (savedTheme && THEME_PALETTES[savedTheme]) {
+        if (savedTheme && resolveThemeId(savedTheme)) {
             applyTheme(savedTheme);
-            try { localStorage.setItem(THEME_STORAGE_KEY, savedTheme); } catch (e) {}
+            rememberTheme(savedTheme);
         }
     } catch (e) {
         console.warn('Site theme: no synced data/site_theme.json yet, using default');
@@ -334,6 +704,8 @@ function setupNavigation() {
     // Setup dropdown menus
     setupDraftDropdown();
     setupFrontOfficeDropdown();
+    setupLeagueDropdown();
+    setupAnniversaryLink();
     
     // Highlight active page
     highlightActivePage();
@@ -385,53 +757,26 @@ function updateUserMenuForAuth() {
     
     if (!user || !team) return;
     
-    // Update toggle button
+    // Update toggle button: the Discord avatar, or the team mark when the
+    // avatar can't load (see swapBrokenAvatar below).
     userMenuToggle.innerHTML = `
-        <img src="${authManager.getAvatarUrl(32)}" alt="${user.username}" class="user-avatar-small">
-        <span class="user-team-abbr">${team.abbreviation}</span>
-        <i class="fas fa-chevron-down"></i>
+        <img src="${authManager.getAvatarUrl(32)}" alt="" class="user-avatar-small" data-team="${fbpEscape(team.abbreviation)}">
+        <span class="user-team-abbr">${fbpEscape(team.abbreviation)}</span>
     `;
-    
-    // Update dropdown menu (only visible when logged in)
+    userMenuToggle.setAttribute('aria-label', `${team.abbreviation} menu`);
+    watchUserAvatar(userMenuToggle);
+
+    // Update dropdown menu (only visible when logged in). Words only.
     userMenuDropdown.innerHTML = `
-        <a href="dashboard.html">
-            <i class="fas fa-tachometer-alt"></i>
-            Dashboard
-        </a>
-        <a href="rosters.html?team=${team.abbreviation}">
-            <i class="fas fa-baseball-ball"></i>
-            My Roster
-        </a>
-        <a href="trade.html">
-            <i class="fas fa-handshake"></i>
-            Trade Portal
-        </a>
-        <a href="draft-board.html">
-            <i class="fas fa-clipboard-list"></i>
-            Draft Board
-        </a>
-        <a href="pad.html">
-            <i class="fas fa-receipt"></i>
-            PAD
-        </a>
-        <a href="kap.html">
-            <i class="fas fa-trophy"></i>
-            KAP
-        </a>
-        ${authManager.isAdmin && authManager.isAdmin() ? `
-            <a href="admin.html">
-                <i class="fas fa-shield-alt"></i>
-                Admin Portal
-            </a>
-        ` : ''}
-        <a href="settings.html">
-            <i class="fas fa-cog"></i>
-            Settings
-        </a>
-        <a href="#" id="headerLogout">
-            <i class="fas fa-sign-out-alt"></i>
-            Logout
-        </a>
+        <a href="dashboard.html">Front Office</a>
+        <a href="rosters.html?team=${team.abbreviation}">My roster</a>
+        <a href="trade.html">Trade Portal</a>
+        <a href="draft-board.html">Draft board</a>
+        <a href="pad.html">PAD</a>
+        <a href="kap.html">KAP</a>
+        ${authManager.isAdmin && authManager.isAdmin() ? `<a href="admin.html">Admin Portal</a>` : ''}
+        <a href="settings.html">Settings</a>
+        <a href="#" id="headerLogout">Log out</a>
     `;
 
     const headerLogout = document.getElementById('headerLogout');
@@ -442,6 +787,36 @@ function updateUserMenuForAuth() {
         });
     }
 }
+
+/**
+ * The user menu shows the manager's Discord avatar. When that image can't
+ * load (blocked host, deleted avatar) it becomes the team mark instead of a
+ * broken-image icon. Also covers the copy of the menu that js/auth.js draws.
+ */
+function swapBrokenAvatar(img) {
+    if (!img || !img.classList || !img.classList.contains('user-avatar-small') || !img.parentNode) return;
+    let abbr = img.getAttribute('data-team') || '';
+    if (!abbr) {
+        const label = img.parentNode.querySelector('.user-team-abbr');
+        abbr = label ? label.textContent.trim() : '';
+    }
+    if (!abbr && typeof authManager !== 'undefined' && authManager.getTeam) abbr = authManager.getTeam()?.abbreviation || '';
+    if (!abbr || typeof teamLogoHTML !== 'function') { img.style.display = 'none'; return; }
+    const holder = document.createElement('span');
+    holder.innerHTML = teamLogoHTML(abbr, 28);
+    const mark = holder.firstElementChild;
+    if (mark) { mark.classList.add('user-mark'); mark.setAttribute('aria-hidden', 'true'); img.replaceWith(mark); }
+}
+function watchUserAvatar(root) {
+    (root || document).querySelectorAll('img.user-avatar-small').forEach((img) => {
+        if (img.complete && img.naturalWidth === 0) swapBrokenAvatar(img);
+    });
+}
+document.addEventListener('error', (e) => {
+    const t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList.contains('user-avatar-small')) swapBrokenAvatar(t);
+}, true);
+window.addEventListener('load', () => watchUserAvatar(document));
 
 /**
  * Setup draft dropdown navigation
@@ -500,13 +875,56 @@ function setupFrontOfficeDropdown() {
 }
 
 /**
+ * Setup League dropdown navigation (standings, league office,
+ * constitution, calendar, history)
+ */
+function setupLeagueDropdown() {
+    const dropdownToggle = document.getElementById('leagueDropdownToggle');
+    const dropdownMenu = document.getElementById('leagueDropdownMenu');
+    const navMenu = document.getElementById('navMenu');
+
+    if (!dropdownToggle || !dropdownMenu) return;
+
+    dropdownToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdownToggle.classList.toggle('open');
+        dropdownMenu.classList.toggle('active');
+    });
+
+    dropdownMenu.querySelectorAll('.nav-dropdown-item').forEach(item => {
+        item.addEventListener('click', () => {
+            if (window.innerWidth < 768 && navMenu) {
+                navMenu.classList.remove('active');
+            }
+        });
+    });
+}
+
+/**
+ * The XV anniversary mark beside the logo is a link to the league history.
+ * (Without JavaScript the mark is still drawn by CSS, just not clickable.)
+ */
+function setupAnniversaryLink() {
+    const brand = document.querySelector('.nav-brand');
+    if (!brand || brand.querySelector('.nav-xv')) return;
+    const link = document.createElement('a');
+    link.className = 'nav-xv';
+    link.href = 'history.html';
+    link.textContent = 'XV';
+    link.setAttribute('aria-label', 'Fifteen years of FBP: league history');
+    brand.appendChild(link);
+    document.documentElement.classList.add('has-xv-link');
+}
+
+/**
  * Highlight the active navigation link
  */
 function highlightActivePage() {
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
     const navLinks = document.querySelectorAll('.nav-link');
     const draftPages = ['draft.html', 'draft-preview.html', 'draft-picks.html', 'draft-board.html'];
-    const frontOfficePages = ['trade.html', 'auction.html', 'team-planner.html', 'wizbucks.html', 'pad.html', 'kap.html'];
+    const frontOfficePages = ['dashboard.html', 'trade.html', 'auction.html', 'team-planner.html', 'wizbucks.html', 'pad.html', 'kap.html'];
+    const leaguePages = ['standings.html', 'league-office.html', 'constitution.html', 'season-dates.html', 'history.html'];
     
     // Handle regular nav links
     navLinks.forEach(link => {
@@ -541,6 +959,20 @@ function highlightActivePage() {
     if (foToggle && frontOfficePages.includes(currentPage)) {
         foToggle.classList.add('active');
     }
+
+    const leagueToggle = document.getElementById('leagueDropdownToggle');
+    if (leagueToggle && leaguePages.includes(currentPage)) {
+        leagueToggle.classList.add('active');
+    }
+
+    // Phone tab bar: the same five tabs on every page; light the one we are on.
+    document.querySelectorAll('.bottom-nav a.bottom-nav-item').forEach(item => {
+        const itemPage = (item.getAttribute('href') || '').split('?')[0];
+        const on = itemPage === currentPage
+            || (itemPage === 'dashboard.html' && frontOfficePages.includes(currentPage));
+        item.classList.toggle('is-active', on);
+        if (on) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
+    });
 }
 
 /**
@@ -878,7 +1310,73 @@ function formatRelativeTime(dateString) {
 /**
  * Load team colors from data/team_colors.json + localStorage overrides
  */
+/**
+ * Live team settings from the bot (Postgres): every team's colours, website
+ * theme and logo version. One request per page, shared by the colour loader
+ * and the theme loader. When the bot cannot answer (settings not switched
+ * on yet, or it is down) the last good copy kept on this device is used,
+ * and failing that the callers fall back to the synced JSON files.
+ * Resolves to { teams, live } or null.
+ */
+const LIVE_SETTINGS_KEY = 'fbp_team_settings_live';
+FBPHub.fetchLiveSettings = function() {
+    if (FBPHub._liveSettings) return FBPHub._liveSettings;
+    FBPHub._liveSettings = (async () => {
+        const base = FBPHub.config.apiBase;
+        if (base) {
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+            try {
+                const r = await fetch(`${base}/api/settings/teams`, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+                if (r.ok) {
+                    const teams = await r.json();
+                    if (teams && typeof teams === 'object' && !Array.isArray(teams)) {
+                        try { localStorage.setItem(LIVE_SETTINGS_KEY, JSON.stringify({ at: Date.now(), teams })); } catch (e) {}
+                        return { teams, live: true };
+                    }
+                }
+            } catch (e) { /* bot unreachable: use the last good copy */ }
+            finally { if (timer) clearTimeout(timer); }
+        }
+        try {
+            const kept = JSON.parse(localStorage.getItem(LIVE_SETTINGS_KEY) || 'null');
+            if (kept && kept.teams) return { teams: kept.teams, live: false };
+        } catch (e) {}
+        return null;
+    })();
+    return FBPHub._liveSettings;
+};
+
+/** Where a team's logo is served from, for a given logo version. */
+function teamLogoURL(teamAbbr, version) {
+    return `${FBPHub.config.apiBase}/api/settings/team-logo/${encodeURIComponent(teamAbbr)}?v=${encodeURIComponent(version)}`;
+}
+window.teamLogoURL = teamLogoURL;
+
+/**
+ * Load team colours and logos. Live settings from the bot win; without them,
+ * data/team_colors.json + content/data team logos + this device's own saves.
+ */
 FBPHub.loadTeamColors = async function() {
+    const settings = await FBPHub.fetchLiveSettings();
+    if (settings) {
+        const colors = {}, logos = {};
+        for (const [abbr, t] of Object.entries(settings.teams)) {
+            if (!t) continue;
+            if (t.primary) colors[abbr] = { primary: t.primary, secondary: t.secondary, accent1: t.accent1, accent2: t.accent2, accent3: t.accent3 };
+            if (t.logo_version) logos[abbr] = teamLogoURL(abbr, t.logo_version);
+        }
+        // Hand-added logos still count for teams the database has none for.
+        try {
+            const r = await fetch('content/team-logos.json');
+            if (r.ok) for (const [abbr, src] of Object.entries(await r.json())) if (!logos[abbr]) logos[abbr] = src;
+        } catch (e) { /* none */ }
+        FBPHub.data.teamColors = colors;
+        FBPHub.data.teamLogos = logos;
+        FBPHub.data.teamSettingsLive = settings.live;
+        return;
+    }
+
     let jsonColors = {};
     try {
         const response = await fetch(`${FBPHub.config.dataPath}team_colors.json`);
@@ -902,7 +1400,92 @@ FBPHub.loadTeamColors = async function() {
     }
 
     FBPHub.data.teamColors = merged;
+
+    // Team logos: content/team-logos.json (hand-added), data/team_logos.json
+    // (uploaded through the bot) + this device's uploads.
+    let logos = {};
+    for (const src of ['content/team-logos.json', `${FBPHub.config.dataPath}team_logos.json`]) {
+        try {
+            const r = await fetch(src);
+            if (r.ok) Object.assign(logos, await r.json());
+        } catch (e) { /* no logos yet */ }
+    }
+    try {
+        Object.assign(logos, JSON.parse(localStorage.getItem('team_logos') || '{}'));
+    } catch (e) { /* ignore */ }
+    FBPHub.data.teamLogos = logos || {};
 };
+
+/** The colour shelf (named minor-league club colours) from brand/themes.json. */
+FBPHub.loadShelf = function() {
+    if (!FBPHub._shelf) {
+        FBPHub._shelf = fetch('brand/themes.json')
+            .then(r => (r.ok ? r.json() : {}))
+            .then(d => ({ shelf: d.shelf || [], lockBelow: (d.teamColours || {}).lockBelowContrast || 1.5 }))
+            .catch(() => ({ shelf: [], lockBelow: 1.5 }));
+    }
+    return FBPHub._shelf;
+};
+
+/**
+ * Has this team chosen its colours under the 2027 rules? True when its
+ * second colour is on the shelf. Needs the shelf from FBPHub.loadShelf().
+ */
+FBPHub.teamColoursCurrent = function(teamAbbr, shelf) {
+    const c = FBPHub.data.teamColors?.[teamAbbr];
+    if (!c || !c.secondary) return false;
+    const on = new Set((shelf || []).map(x => String(x.hex).toUpperCase()));
+    return on.has(String(c.secondary).toUpperCase());
+};
+
+/**
+ * A team's mark: its logo in a circle, or a plain circle in its main
+ * colour carrying the abbreviation when it has no logo.
+ */
+function teamLogoHTML(teamAbbr, size) {
+    const px = size || 48;
+    const abbr = fbpEscape(teamAbbr || '');
+    const logo = FBPHub.data.teamLogos?.[teamAbbr];
+    const dim = `width:${px}px;height:${px}px;`;
+    const served = typeof logo === 'string' && logo.startsWith(`${FBPHub.config.apiBase}/api/settings/team-logo/`)
+        && /^[A-Za-z0-9:\/._?=%+-]+$/.test(logo);
+    if (logo && (served || /^(data:image\/(png|jpeg|webp);base64,|content\/logos\/)[A-Za-z0-9+\/=._-]+$/.test(logo))) {
+        return `<span class="team-mark has-logo" style="${dim}"><img src="${logo}" alt="${abbr} logo"></span>`;
+    }
+    const primary = FBPHub.data.teamColors?.[teamAbbr]?.primary;
+    const ok = primary && /^#[0-9a-f]{6}$/i.test(primary);
+    const fill = ok ? primary : getTeamColor(teamAbbr);
+    return `<span class="team-mark" style="${dim}background:${fill};color:${teamChipColours(teamAbbr).text};font-size:${Math.round(px * 0.3)}px">${abbr}</span>`;
+}
+window.teamLogoHTML = teamLogoHTML;
+
+/**
+ * The league's signature: the hand-operated scoreboard. Numbers that matter
+ * (records, scores, WizBucks) hang in slots, one plate per figure.
+ *   slotHTML('165')                      -> one plate
+ *   scoreboardHTML([{label:'Season', plates:['165','234','21'], keys:['W','L','T']}, ...])
+ */
+function slotHTML(value, cls) {
+    return `<span class="slot${cls ? ' ' + cls : ''}">${fbpEscape(value == null || value === '' ? '–' : value)}</span>`;
+}
+function scoreboardHTML(cols, opts) {
+    const o = opts || {};
+    const body = cols.map((c) => {
+        const plates = (c.plates || []).map((v, i) =>
+            `<span class="sb-plate">${slotHTML(v)}${c.keys && c.keys[i] ? `<span class="sb-key">${fbpEscape(c.keys[i])}</span>` : ''}</span>`).join('');
+        const inner = `<span class="sb-label">${fbpEscape(c.label)}</span><span class="sb-plates">${plates}</span>`;
+        return c.href ? `<a class="sb-col" href="${fbpEscape(c.href)}">${inner}</a>` : `<span class="sb-col">${inner}</span>`;
+    }).join('');
+    return `<div class="scoreboard${o.cls ? ' ' + o.cls : ''}"${o.label ? ` role="group" aria-label="${fbpEscape(o.label)}"` : ''}>${body}</div>`;
+}
+/** "165-234-21" -> ['165','234','21'] */
+function recordPlates(rec) {
+    const parts = String(rec || '').split('-').map((x) => x.trim()).filter(Boolean);
+    return parts.length ? parts : ['–'];
+}
+window.slotHTML = slotHTML;
+window.scoreboardHTML = scoreboardHTML;
+window.recordPlates = recordPlates;
 
 /**
  * Get fallback team color when no custom colors are configured
@@ -933,20 +1516,112 @@ function getTeamColor(teamAbbr) {
  * Font styling is provided by the global .team-badge class so badges
  * match the FBP HUB 3.0 title treatment.
  */
-function createTeamBadge(teamAbbr) {
-    if (!teamAbbr) return '';
+function fbpEscape(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
-    const colors = FBPHub.data.teamColors?.[teamAbbr];
-    if (colors && colors.primary) {
-        const textColor = colors.secondary || '#FFFFFF';
-        const style = `background-color: ${colors.primary}; color: ${textColor};`;
-        return `<span class="team-badge" style="${style}">${teamAbbr}</span>`;
+/** Link to a team's page (its roster, in its colours). */
+function teamHref(teamAbbr) {
+    return `rosters.html?team=${encodeURIComponent(teamAbbr || '')}`;
+}
+
+/** True when the abbreviation is one of the league's teams. */
+function isLeagueTeam(teamAbbr) {
+    if (!teamAbbr) return false;
+    if (typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[teamAbbr]) return true;
+    return !!FBPHub.data.teamColors?.[teamAbbr];
+}
+
+/** Team abbreviation as a plain text link (no badge). */
+function teamLinkHTML(teamAbbr, label) {
+    const text = fbpEscape(label || teamAbbr || '');
+    if (!isLeagueTeam(teamAbbr)) return text;
+    return `<a class="team-link" href="${teamHref(teamAbbr)}">${text}</a>`;
+}
+
+let _fbpNameIndex = null;
+let _fbpNameIndexCount = 0;
+function fbpPlayerByName(name) {
+    const players = FBPHub.data.players;
+    if (!Array.isArray(players) || !players.length) return null;
+    if (!_fbpNameIndex || _fbpNameIndexCount !== players.length) {
+        const idx = new Map();
+        players.forEach(p => {
+            const key = String(p.name || '').trim().toLowerCase();
+            if (!key) return;
+            // Names shared by two players are ambiguous: link by name instead.
+            idx.set(key, idx.has(key) ? null : p);
+        });
+        _fbpNameIndexCount = players.length;
+        _fbpNameIndex = idx;
     }
+    return _fbpNameIndex.get(String(name || '').trim().toLowerCase()) || null;
+}
 
-    // Fallback to static color map and base CSS styling
-    const fallback = getTeamColor(teamAbbr);
-    const style = `background-color: ${fallback}; color: #FFFFFF;`;
-    return `<span class="team-badge" style="${style}">${teamAbbr}</span>`;
+/** Link to a player's page. Accepts a player record or just a name. */
+function playerHref(playerOrName) {
+    let upid = '', name = '';
+    if (playerOrName && typeof playerOrName === 'object') {
+        upid = playerOrName.upid || '';
+        name = playerOrName.name || playerOrName.player_name || '';
+    } else {
+        name = String(playerOrName || '');
+    }
+    if (!upid && name) upid = fbpPlayerByName(name)?.upid || '';
+    if (upid) return `player-profile.html?upid=${encodeURIComponent(upid)}`;
+    if (name) return `player-profile.html?name=${encodeURIComponent(name)}`;
+    return '';
+}
+
+/** Player name as a link to the player page. */
+function playerLinkHTML(playerOrName, className) {
+    const name = (playerOrName && typeof playerOrName === 'object')
+        ? (playerOrName.name || playerOrName.player_name || '')
+        : String(playerOrName || '');
+    const href = playerHref(playerOrName);
+    if (!href) return fbpEscape(name);
+    const cls = 'player-link' + (className ? ' ' + className : '');
+    return `<a class="${cls}" href="${href}">${fbpEscape(name)}</a>`;
+}
+
+window.teamHref = teamHref;
+window.teamLinkHTML = teamLinkHTML;
+window.playerHref = playerHref;
+window.playerLinkHTML = playerLinkHTML;
+
+/**
+ * A team chip's colours: the team's main colour as the fill and a label
+ * that always reads on it (4.5:1 or better). The team's second colour is
+ * the label only when it reaches 4.5:1 on the fill; otherwise ink or cream,
+ * and on a mid-tone that carries neither, plain black or white.
+ */
+function teamChipColours(teamAbbr) {
+    const hexOk = (h) => /^#[0-9a-f]{6}$/i.test(h || '');
+    const colors = FBPHub.data.teamColors?.[teamAbbr];
+    const fill = (colors && hexOk(colors.primary)) ? colors.primary : getTeamColor(teamAbbr);
+    let text = (colors && hexOk(colors.primary) && hexOk(colors.secondary)) ? colors.secondary : null;
+    if (!text || themeContrast(fill, text) < 4.5) text = themeTextOn(fill);
+    if (themeContrast(fill, text) < 4.5) {
+        text = themeContrast('#000000', fill) >= themeContrast('#FFFFFF', fill) ? '#000000' : '#FFFFFF';
+    }
+    return { fill, text };
+}
+/** Inline style for a team chip: "background-color: #...; color: #...;" */
+function teamChipStyle(teamAbbr) {
+    const c = teamChipColours(teamAbbr);
+    return `background-color: ${c.fill}; color: ${c.text};`;
+}
+window.teamChipColours = teamChipColours;
+window.teamChipStyle = teamChipStyle;
+
+function createTeamBadge(teamAbbr, options) {
+    if (!teamAbbr) return '';
+    const linked = !(options && options.link === false) && isLeagueTeam(teamAbbr);
+    const open = linked ? `a href="${teamHref(teamAbbr)}"` : 'span';
+    const close = linked ? 'a' : 'span';
+    return `<${open} class="team-badge" style="${teamChipStyle(teamAbbr)}">${teamAbbr}</${close}>`;
 }
 
 /**

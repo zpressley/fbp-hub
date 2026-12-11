@@ -215,15 +215,15 @@ function keeperRowHtml(k) {
     const il = canILTag(k), rat = canRaT(k);
     return `<tr class="${k.dropped ? 'dropped' : ''}${k.added ? ' added' : ''}">
         <td><span class="td-pos">${k.pos}</span></td>
-        <td class="td-name">${k.name}${k.added ? ' <span class="badge b-new">NEW</span>' : ''}
+        <td class="td-name">${playerLinkHTML(k)}${k.added ? ' <span class="badge b-new">NEW</span>' : ''}
             ${k.fromTeam ? `<span class="from-tag">via ${k.fromTeam}</span>` : ''}</td>
         <td>${k.team || ''}</td>
-        <td><span class="badge ${badgeClass(eff)}">${eff}</span>${k.rat ? ' <span class="badge ct-fc" style="border-color:var(--red)">RaT</span>' : ''}</td>
+        <td><span class="badge ${badgeClass(eff)}">${eff}</span>${k.rat ? ' <span class="badge rat-mark">RaT</span>' : ''}</td>
         <td class="cost">$${playerCost(k)}</td>
         <td class="c"><button class="tool-btn ${k.il ? 'on' : ''}" ${il ? '' : 'disabled'} onclick="toggleIL('${k.upid}')" title="IL Tag">IL</button></td>
         <td class="c"><button class="tool-btn ${k.rat ? 'on rat' : ''}" ${rat ? '' : 'disabled'} onclick="toggleRat('${k.upid}')" title="Reduce a Tier">RaT</button></td>
         <td class="c">${k.dropped
-            ? `<span class="link-x" onclick="toggleDrop('${k.upid}')" title="Undo"><i class="fas fa-rotate-left"></i></span>`
+            ? `<span class="link-x" onclick="toggleDrop('${k.upid}')" title="Undo">Undo</span>`
             : `<span class="link-x" onclick="toggleDrop('${k.upid}')" title="Drop"><i class="fas fa-xmark"></i></span>`}</td>
     </tr>`;
 }
@@ -231,19 +231,19 @@ function keeperCardHtml(k) {
     const eff = effectiveTier(k);
     const il = canILTag(k), rat = canRaT(k);
     return `<div class="crow ${k.dropped ? 'dropped' : ''}${k.added ? ' added' : ''}">
-        <div class="crow-top">
-            <span class="crow-pos">${k.pos}</span>
-            <span class="crow-name">${k.name}${k.added ? ' <span class="badge b-new">NEW</span>' : ''}</span>
-            <span class="crow-cost">$${playerCost(k)}</span>
-        </div>
-        <div class="crow-sub">
-            <span class="badge ${badgeClass(eff)}">${eff}</span>${k.rat ? ' <span class="badge ct-fc" style="border-color:var(--red)">RaT</span>' : ''}
-            <span class="crow-team">${k.team || ''}${k.fromTeam ? ' · via ' + k.fromTeam : ''}</span>
-            <div class="crow-tools">
-                <button class="mini-tool ${k.il ? 'on' : ''}" ${il ? '' : 'disabled'} onclick="toggleIL('${k.upid}')">IL</button>
-                <button class="mini-tool ${k.rat ? 'on rat' : ''}" ${rat ? '' : 'disabled'} onclick="toggleRat('${k.upid}')">RaT</button>
-                <button class="mini-tool drop" onclick="toggleDrop('${k.upid}')"><i class="fas fa-${k.dropped ? 'rotate-left' : 'xmark'}"></i></button>
+        <div class="crow-main">
+            <div class="crow-name">${playerLinkHTML(k)}${k.added ? ' <span class="badge b-new">NEW</span>' : ''}</div>
+            <div class="crow-meta">
+                <span class="crow-pos">${k.pos}</span>
+                <span class="badge ${badgeClass(eff)}">${eff}</span>${k.rat ? ' <span class="badge rat-mark">RaT</span>' : ''}
+                <span class="crow-team">${k.team || ''}${k.fromTeam ? ' · via ' + k.fromTeam : ''}</span>
             </div>
+        </div>
+        <span class="crow-cost">$${playerCost(k)}</span>
+        <div class="crow-tools">
+            <button class="mini-tool ${k.il ? 'on' : ''}" ${il ? '' : 'disabled'} onclick="toggleIL('${k.upid}')" title="IL Tag" aria-pressed="${k.il ? 'true' : 'false'}">IL</button>
+            <button class="mini-tool ${k.rat ? 'on rat' : ''}" ${rat ? '' : 'disabled'} onclick="toggleRat('${k.upid}')" title="Reduce a Tier" aria-pressed="${k.rat ? 'true' : 'false'}">RaT</button>
+            <button class="mini-tool drop${k.dropped ? ' is-undo' : ''}" onclick="toggleDrop('${k.upid}')" aria-label="${k.dropped ? 'Undo drop' : 'Drop'}"><i class="fas fa-${k.dropped ? 'rotate-left' : 'xmark'}"></i></button>
         </div>
     </div>`;
 }
@@ -270,13 +270,13 @@ function prospectRowHtml(p) {
         : '';
     return `<tr class="${p.dropped ? 'dropped' : ''}${p.added ? ' added' : ''}">
         <td><span class="td-pos">${p.pos}</span></td>
-        <td class="td-name">${p.name}${p.added ? ' <span class="badge b-new">NEW</span>' : ''}
+        <td class="td-name">${playerLinkHTML(p)}${p.added ? ' <span class="badge b-new">NEW</span>' : ''}
             ${p.fromTeam ? `<span class="from-tag">via ${p.fromTeam}</span>` : ''}</td>
         <td>${p.team || ''}</td>
         <td><span class="badge ${badgeClass(p.tier)}">${p.tier}</span>${isFree ? ' <span class="badge free-badge" title="Top 100 on Nov 1 — free keep">FREE KEEP</span>' : ''}</td>
         <td class="cost">${isFree ? '<span class="free-cost">FREE</span>' : '$' + prospectCost(p)}</td>
         <td class="c">${top100Btn}${p.dropped
-            ? `<span class="link-x" onclick="toggleProspectDrop('${p.upid}')" title="Undo"><i class="fas fa-rotate-left"></i></span>`
+            ? `<span class="link-x" onclick="toggleProspectDrop('${p.upid}')" title="Undo">Undo</span>`
             : `<span class="link-x" onclick="toggleProspectDrop('${p.upid}')" title="Drop"><i class="fas fa-xmark"></i></span>`}</td>
     </tr>`;
 }
@@ -287,18 +287,18 @@ function prospectCardHtml(p) {
         ? `<button class="mini-tool top100 ${p.top100 ? 'on' : ''}" onclick="toggleProspectTop100('${p.upid}')" title="Top 100 on Nov 1 — free BC keep">T100</button>`
         : '';
     return `<div class="crow ${p.dropped ? 'dropped' : ''}${p.added ? ' added' : ''}">
-        <div class="crow-top">
-            <span class="crow-pos">${p.pos}</span>
-            <span class="crow-name">${p.name}${p.added ? ' <span class="badge b-new">NEW</span>' : ''}</span>
-            <span class="crow-cost">${isFree ? '<span class="free-cost">FREE</span>' : '$' + prospectCost(p)}</span>
-        </div>
-        <div class="crow-sub">
-            <span class="badge ${badgeClass(p.tier)}">${p.tier}</span>${isFree ? ' <span class="badge free-badge">FREE</span>' : ''}
-            <span class="crow-team">${p.team || ''}${p.fromTeam ? ' · via ' + p.fromTeam : ''}</span>
-            <div class="crow-tools">
-                ${top100Btn}
-                <button class="mini-tool drop" onclick="toggleProspectDrop('${p.upid}')"><i class="fas fa-${p.dropped ? 'rotate-left' : 'xmark'}"></i></button>
+        <div class="crow-main">
+            <div class="crow-name">${playerLinkHTML(p)}${p.added ? ' <span class="badge b-new">NEW</span>' : ''}</div>
+            <div class="crow-meta">
+                <span class="crow-pos">${p.pos}</span>
+                <span class="badge ${badgeClass(p.tier)}">${p.tier}</span>${isFree ? ' <span class="badge free-badge">FREE</span>' : ''}
+                <span class="crow-team">${p.team || ''}${p.fromTeam ? ' · via ' + p.fromTeam : ''}</span>
             </div>
+        </div>
+        <span class="crow-cost">${isFree ? '<span class="free-cost">FREE</span>' : '$' + prospectCost(p)}</span>
+        <div class="crow-tools">
+            ${top100Btn}
+            <button class="mini-tool drop${p.dropped ? ' is-undo' : ''}" onclick="toggleProspectDrop('${p.upid}')" aria-label="${p.dropped ? 'Undo drop' : 'Drop'}"><i class="fas fa-${p.dropped ? 'rotate-left' : 'xmark'}"></i></button>
         </div>
     </div>`;
 }
@@ -336,15 +336,15 @@ function renderPicks() {
         }
         const fromLabel = pk.added ? `hypothetically via ${pk.originalOwner}` : 'your pick';
         return `<div class="pick-chip ${taxed ? 'taxed' : ''} ${pk.added ? 'new' : ''} ${pk.dropped ? 'dropped' : ''}">
-            ${taxed ? '<div class="taxflag">TAXED</div>' : ''}
             <div class="rd">RD${pk.round}</div>
+            ${taxed ? '<div class="taxflag">Taxed</div>' : ''}
             <div class="from-tag">${pk.dropped ? 'traded away' : fromLabel}</div>
             ${buyinHtml}
             ${pk.added
-                ? `<span class="link-x" onclick="removeAddedPick(${i})" title="Remove"><i class="fas fa-xmark"></i></span>`
+                ? `<span class="link-x" onclick="removeAddedPick(${i})" title="Remove" aria-label="Remove">&times;</span>`
                 : (pk.dropped
-                    ? `<span class="link-x" onclick="togglePickDrop(${i})" title="Undo"><i class="fas fa-rotate-left"></i></span>`
-                    : `<span class="link-x" onclick="togglePickDrop(${i})" title="Model trading this away"><i class="fas fa-xmark"></i></span>`)}
+                    ? `<span class="link-x" onclick="togglePickDrop(${i})" title="Undo">Undo</span>`
+                    : `<span class="link-x" onclick="togglePickDrop(${i})" title="Model trading this away" aria-label="Model trading this away">&times;</span>`)}
         </div>`;
     }).join('');
 }
@@ -371,12 +371,12 @@ function renderSummary() {
     if (card && val) {
         card.classList.remove('warn', 'danger', 'ok');
         if (taxable > MAX_TAXABLE_SPEND) {
-            val.textContent = 'Over max ($435)';
+            val.textContent = 'over the $435 maximum';
             card.classList.add('danger');
         } else {
             const b = getBracket(taxable);
-            if (!b.rounds.length) { val.textContent = 'None'; card.classList.add('ok'); }
-            else { val.textContent = 'RD ' + b.rounds[0] + '–' + b.rounds[b.rounds.length - 1]; card.classList.add('warn'); }
+            if (!b.rounds.length) { val.textContent = 'none'; card.classList.add('ok'); }
+            else { val.textContent = 'rounds ' + b.rounds[0] + '–' + b.rounds[b.rounds.length - 1] + ' taxed'; card.classList.add('warn'); }
         }
     }
     const wb = getWizbucksBalance(TP_STATE.team);
@@ -411,7 +411,7 @@ function renderPad() {
     const status = document.getElementById('padStatus');
     if (status) {
         status.textContent = total > balance ? `Over budget by $${total - balance} — drop a prospect or slot to fit.` : 'Within budget.';
-        status.style.color = total > balance ? 'var(--red)' : 'var(--dimmer)';
+        status.classList.toggle('is-over', total > balance);
     }
 }
 
@@ -488,7 +488,7 @@ function renderWbProjection() {
     if (!out) return;
     const b = TP_STATE.projectedBracket && BRACKET_ALLOTMENTS[TP_STATE.projectedBracket];
     if (!b) {
-        out.innerHTML = `<div class="hint" style="align-self:auto">Pick a projected finish above to preview next year's potential PAD and KAP allotment.</div>`;
+        out.innerHTML = `<div class="hint">Pick a projected finish above to preview next year's potential PAD and KAP allotment.</div>`;
         return;
     }
     const bonusNote = (bonuses, currency) => bonuses.length
@@ -588,7 +588,7 @@ function filterPlayerPicker() {
         const tier = kind === 'prospect' ? prospectTierFor(p) : (normalizeContract(p.years_simple) || 'TC-1');
         const checked = TP_STATE.picker.selected.has(upid);
         return `<div class="picker-row" onclick="togglePickerSelect('${upid}')">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <label>
                 <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation();togglePickerSelect('${upid}')">
                 <span>${p.name} <span class="picker-meta">${p.position || ''} · ${p.team || 'FA'} · ${p.FBP_Team || 'unowned'}</span></span>
             </label>
@@ -661,7 +661,7 @@ function filterPickPicker() {
         const key = r.round + ':' + r.team;
         const checked = TP_STATE.picker.selected.has(key);
         return `<div class="picker-row" onclick="togglePickPickerSelect('${key}')">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <label>
                 <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation();togglePickPickerSelect('${key}')">
                 <span>RD${r.round} <span class="picker-meta">hypothetically from ${r.teamName} (${r.team})</span></span>
             </label>
@@ -844,12 +844,19 @@ function initTeamPlannerPage() {
         const teamSelect = document.getElementById('teamSelect');
         const params = new URLSearchParams(window.location.search);
         let defaultTeam = params.get('team');
-        if (!defaultTeam && typeof authManager !== 'undefined') {
-            try { defaultTeam = authManager.getTeam?.()?.abbreviation || null; } catch (e) {}
+        let loggedIn = false;
+        if (typeof authManager !== 'undefined') {
+            try { loggedIn = !!authManager.getTeam?.()?.abbreviation; } catch (e) {}
+            if (!defaultTeam && loggedIn) {
+                try { defaultTeam = authManager.getTeam().abbreviation; } catch (e) {}
+            }
         }
+        // The "no login required" note only makes sense to a visitor.
+        const noLoginHint = document.getElementById('noLoginHint');
+        if (noLoginHint) noLoginHint.hidden = loggedIn;
 
         if (teamSelect) {
-            teamSelect.innerHTML = '<option value="">— Select Team —</option>' +
+            teamSelect.innerHTML = '<option value="">Choose a team</option>' +
                 getTeamOptions().map(t => `<option value="${t.abbr}">${t.name} (${t.abbr})</option>`).join('');
             teamSelect.addEventListener('change', (e) => onTeamSelect(e.target.value));
             if (defaultTeam) teamSelect.value = defaultTeam;

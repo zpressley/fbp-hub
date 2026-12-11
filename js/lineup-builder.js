@@ -257,12 +257,12 @@
     const c25 = _selectedSeason === 2025 ? ' active' : '';
     const c26 = _selectedSeason === 2026 ? ' active' : '';
     return `<div class="lb-season-picker">
-      <span class="lb-season-label">MLB Stats</span>
+      <span class="lb-season-label">MLB stats</span>
       <button class="lb-season-btn${c24}" data-season="2024">2024</button>
       <button class="lb-season-btn${c25}" data-season="2025">2025</button>
       <button class="lb-season-btn${c26}" data-season="2026">2026</button>
-      <span class="lb-save-indicator" id="lbSaveIndicator" style="opacity:0;color:#22c55e;font-size:0.8rem;margin-left:12px;transition:opacity 0.3s ease;">
-        <i class="fas fa-check-circle"></i> Saved
+      <span class="lb-save-indicator" id="lbSaveIndicator" style="opacity:0;">
+        Saved
       </span>
     </div>`;
   }
@@ -270,7 +270,7 @@
   // ── Batters section ────────────────────────────────────────────
   function renderBattersSection(batters, allAssigned) {
 
-    let html = '<div class="lb-section-hdr"><i class="fas fa-baseball-ball"></i> Batters</div>';
+    let html = '<div class="lb-section-hdr">Batters</div>';
     html += '<div class="lb-scroll-container" data-section="batters">';
     
     // Header row
@@ -312,7 +312,7 @@
     html += renderPlayerOptions(slot.label, player, allAssigned);
     html += '</select>';
     if (player) {
-      html += renderPlayerMeta(player);
+      html += renderPlayerMeta(player, false, true);
     }
     html += '</div>';
     
@@ -341,7 +341,7 @@
   // ── Pitchers section
   function renderPitchersSection(pitchers, allAssigned) {
 
-    let html = '<div class="lb-section-hdr lb-section-pitch"><i class="fas fa-baseball"></i> Pitchers</div>';
+    let html = '<div class="lb-section-hdr lb-section-pitch">Pitchers</div>';
     html += '<div class="lb-scroll-container" data-section="pitchers">';
     
     // Header row
@@ -382,7 +382,7 @@
     html += renderPlayerOptions(slot.label, player, allAssigned);
     html += '</select>';
     if (player) {
-      html += renderPlayerMeta(player);
+      html += renderPlayerMeta(player, false, true);
     }
     html += '</div>';
     
@@ -422,13 +422,13 @@
   // ── Bench section ───────────────────────────────────────────────
   function renderBenchSection(benchPlayers) {
     if (!benchPlayers || benchPlayers.length === 0) {
-      return '<div class="lb-section-hdr lb-section-bench"><i class="fas fa-chair"></i> Bench</div><div class="lb-empty-bench">All players assigned to positions</div>';
+      return '<div class="lb-section-hdr lb-section-bench">Bench</div><div class="lb-empty-bench">All players assigned to positions</div>';
     }
 
     const benchBatters  = benchPlayers.filter(p => !isPitcher(p));
     const benchPitchers = benchPlayers.filter(p => isPitcher(p));
 
-    let html = '<div class="lb-section-hdr lb-section-bench"><i class="fas fa-chair"></i> Bench</div>';
+    let html = '<div class="lb-section-hdr lb-section-bench">Bench</div>';
 
     if (benchBatters.length) {
       html += '<div class="lb-scroll-container" data-section="bench-bat">';
@@ -517,7 +517,18 @@
     return html;
   }
 
-  function renderPlayerMeta(player, showPos = false) {
+  // Small link to the selected player's page. The lineup slots are <select>
+  // dropdowns, so the name itself cannot be a link; this sits beside it and
+  // is rebuilt with the row whenever the selection changes.
+  function renderSlotLink(player) {
+    if (!player || typeof window.playerHref !== 'function') return '';
+    const href = window.playerHref(player);
+    if (!href) return '';
+    const label = `View ${player.name || 'player'} player page`;
+    return `<a class="lb-slot-link" href="${esc(href)}" aria-label="${esc(label)}" title="${esc(label)}">View</a>`;
+  }
+
+  function renderPlayerMeta(player, showPos = false, withLink = false) {
     const contract = player.years_simple || '';
     const cls = contract ? contractClass(contract) : '';
     const posInfo = showPos ? `${esc(player.position || '')} · ` : '';
@@ -536,6 +547,7 @@
     }
 
     html += `<span class="lb-inline-team">${posInfo}${esc(player.team || '')}</span>`;
+    if (withLink) html += renderSlotLink(player);
     html += '</div>';
     return html;
   }
@@ -571,18 +583,18 @@
       dc: prospects.filter(p => (p.contract_type || '').toLowerCase().includes('development')),
     };
 
-    let html = '<div class="lb-section-hdr lb-section-farm"><i class="fas fa-seedling"></i> Farm System</div>';
+    let html = '<div class="lb-section-hdr lb-section-farm">Farm system</div>';
     html += '<div class="lb-farm-groups">';
 
     for (const [type, list] of Object.entries(groups)) {
       if (list.length === 0) continue;
       html += `<div class="lb-farm-group">`;
-      html += `  <div class="lb-farm-hdr ${type}">${type.toUpperCase()} <span class="lb-farm-count">(${list.length})</span></div>`;
+      html += `  <div class="lb-farm-hdr ${type}">${{ bc: 'Blue chip', pc: 'Purchased', dc: 'Development' }[type]} (${type.toUpperCase()}) <span class="lb-farm-count slot slot-sm">${list.length}</span></div>`;
       html += `  <div class="lb-farm-players">`;
       for (const p of list) {
         html += `<div class="lb-farm-row">`;
         html += `  <span class="lb-farm-pos">${esc(p.position || '')}</span>`;
-        html += `  <span class="lb-farm-name">${esc(p.name)}</span>`;
+        html += `  <span class="lb-farm-name">${typeof window.playerLinkHTML === 'function' ? window.playerLinkHTML(p) : esc(p.name)}</span>`;
         html += `  <span class="lb-farm-org">${esc(p.team || '')}</span>`;
         if (p.pipeline_rank) html += `  <span class="lb-farm-rank">${esc(p.pipeline_rank)}</span>`;
         html += `</div>`;

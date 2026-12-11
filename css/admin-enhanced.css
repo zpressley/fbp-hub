@@ -20,8 +20,8 @@
 
 /* Bulk Action Toolbar */
 .bulk-action-toolbar {
-    background-color: rgba(66, 165, 245, 0.1);
-    border: 2px solid rgba(66, 165, 245, 0.3);
+    background-color: var(--hover);
+    border: 2px solid var(--ink);
     border-radius: var(--radius-md);
     padding: var(--space-md) var(--space-lg);
     margin-bottom: var(--space-lg);
@@ -34,7 +34,7 @@
 .bulk-selection-info {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: #64B5F6;
+    color: var(--ink);
     font-size: var(--text-sm);
 }
 
@@ -78,7 +78,7 @@
 }
 
 .add-player-section {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-xl);
     margin-bottom: var(--space-lg);
@@ -114,7 +114,7 @@
     gap: var(--space-md);
     margin-top: var(--space-lg);
     padding-top: var(--space-lg);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--rule);
 }
 
 .enrich-hint {
@@ -132,9 +132,9 @@
 }
 
 .enrichment-loading {
-    border-color: #2196F3;
-    background-color: rgba(33, 150, 243, 0.1);
-    color: #64B5F6;
+    border-color: var(--ink);
+    background-color: var(--hover);
+    color: var(--ink);
     text-align: center;
     padding: var(--space-xl);
 }
@@ -146,15 +146,15 @@
 }
 
 .enrichment-success {
-    border-color: var(--success);
-    background-color: rgba(76, 175, 80, 0.1);
+    border-color: var(--ok-text, var(--text-accent2));
+    background-color: var(--hover);
 }
 
 .enrichment-header {
     display: flex;
     align-items: center;
     gap: var(--space-sm);
-    color: var(--success);
+    color: var(--ok-text, var(--text-accent2));
     margin-bottom: var(--space-md);
     font-weight: 700;
 }
@@ -175,13 +175,13 @@
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-sm);
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
     font-size: var(--text-sm);
 }
 
 .enrichment-field i {
-    color: var(--success);
+    color: var(--ok-text, var(--text-accent2));
     min-width: 20px;
 }
 
@@ -203,9 +203,9 @@
 }
 
 .enrichment-empty {
-    border-color: #FF9800;
-    background-color: rgba(255, 152, 0, 0.1);
-    color: #FFA726;
+    border-color: var(--ink);
+    background-color: var(--hover);
+    color: var(--warn-text, var(--kicker));
     text-align: center;
     padding: var(--space-lg);
 }
@@ -217,9 +217,9 @@
 }
 
 .enrichment-error {
-    border-color: var(--danger);
-    background-color: rgba(244, 67, 54, 0.1);
-    color: #EF5350;
+    border-color: var(--bad-text, var(--text-accent));
+    background-color: var(--hover);
+    color: var(--bad-text, var(--text-accent));
     text-align: center;
     padding: var(--space-lg);
 }
@@ -232,8 +232,8 @@
 
 /* Duplicate Warning */
 .duplicate-warning {
-    background-color: rgba(255, 152, 0, 0.1);
-    border: 2px solid #FF9800;
+    background-color: var(--hover);
+    border: 2px solid var(--ink);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-top: var(--space-md);
@@ -241,19 +241,19 @@
 
 .duplicate-warning i {
     font-size: var(--text-xl);
-    color: #FF9800;
+    color: var(--warn-text, var(--kicker));
     margin-right: var(--space-sm);
 }
 
 .duplicate-warning strong {
     display: block;
-    color: #FFA726;
+    color: var(--warn-text, var(--kicker));
     margin-bottom: var(--space-md);
     font-size: var(--text-base);
 }
 
 .duplicate-entry {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);
     margin: var(--space-xs) 0;
@@ -271,7 +271,7 @@
 .bulk-preview-list {
     max-height: 300px;
     overflow-y: auto;
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
     padding: var(--space-md);
     margin-bottom: var(--space-lg);
@@ -279,7 +279,7 @@
 
 .bulk-preview-item {
     padding: var(--space-sm) var(--space-md);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--rule);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -302,7 +302,7 @@
 
 .bulk-graduation-options,
 .bulk-contract-options {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     padding: var(--space-lg);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-lg);
@@ -317,8 +317,8 @@
 }
 
 .bulk-release-warning {
-    background-color: rgba(244, 67, 54, 0.1);
-    border: 2px solid var(--danger);
+    background-color: var(--hover);
+    border: 2px solid var(--ink);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     text-align: center;
@@ -327,7 +327,7 @@
 
 .bulk-release-warning i {
     font-size: var(--text-2xl);
-    color: var(--danger);
+    color: var(--bad-text, var(--text-accent));
     display: block;
     margin-bottom: var(--space-sm);
 }
@@ -339,9 +339,9 @@
 .alt-names-section {
     margin-top: var(--space-lg);
     padding: var(--space-lg);
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--rule);
 }
 
 .alt-names-section h4 {
@@ -371,28 +371,28 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
-    background-color: rgba(66, 165, 245, 0.15);
-    border: 1px solid rgba(66, 165, 245, 0.3);
-    border-radius: 999px;
+    background-color: var(--hover);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-pill);
     padding: 4px 10px;
     font-size: var(--text-sm);
-    color: #90CAF9;
+    color: var(--ink);
     font-weight: 600;
 }
 
 .alt-name-remove {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--muted);
     cursor: pointer;
     padding: 0 2px;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1;
     transition: color 0.15s;
 }
 
 .alt-name-remove:hover {
-    color: var(--danger);
+    color: var(--bad-text, var(--text-accent));
 }
 
 .alt-names-add {
@@ -422,15 +422,15 @@
 
 /* UPID Card */
 .upid-card {
-    background-color: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--hover);
+    border: 1px solid var(--rule);
     border-radius: var(--radius-md);
     overflow: hidden;
     transition: border-color 0.15s;
 }
 
 .upid-card:hover {
-    border-color: rgba(255, 255, 255, 0.15);
+    border-color: var(--rule);
 }
 
 .upid-card-header {
@@ -443,7 +443,7 @@
 }
 
 .upid-card-header:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: var(--hover);
 }
 
 .upid-card-main {
@@ -459,7 +459,7 @@
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-gray);
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--hover);
     padding: 2px 8px;
     border-radius: var(--radius-sm);
     white-space: nowrap;
@@ -488,32 +488,32 @@
 
 /* UPID Badges */
 .upid-badge {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     white-space: nowrap;
 }
 
 .alt-badge {
-    background-color: rgba(66, 165, 245, 0.15);
-    color: #64B5F6;
-    border: 1px solid rgba(66, 165, 245, 0.3);
+    background-color: var(--hover);
+    color: var(--ink);
+    border: 1px solid var(--ink);
 }
 
 .dupe-badge {
-    background-color: rgba(255, 152, 0, 0.15);
-    color: #FFA726;
-    border: 1px solid rgba(255, 152, 0, 0.3);
+    background-color: var(--hover);
+    color: var(--warn-text, var(--kicker));
+    border: 1px solid var(--ink);
 }
 
 /* UPID Card Detail (expanded) */
 .upid-card-detail {
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--rule);
     padding: var(--space-lg);
-    background-color: rgba(0, 0, 0, 0.15);
+    background-color: var(--hover);
 }
 
 .upid-detail-section {
@@ -561,7 +561,7 @@
     display: flex;
     gap: var(--space-sm);
     padding-top: var(--space-md);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--rule);
     margin-top: var(--space-md);
 }
 
@@ -569,9 +569,9 @@
 .upid-merge-search {
     margin-top: var(--space-md);
     padding: var(--space-lg);
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-md);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--rule);
 }
 
 .upid-edit-form h5,
@@ -616,14 +616,14 @@
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-md);
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background-color 0.15s;
 }
 
 .upid-merge-target:hover {
-    background-color: rgba(66, 165, 245, 0.15);
+    background-color: var(--hover);
 }
 
 .upid-merge-target strong {
@@ -633,8 +633,8 @@
 
 /* Add UPID Form */
 .upid-add-form {
-    background-color: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(66, 165, 245, 0.3);
+    background-color: var(--hover);
+    border: 1px solid var(--ink);
     border-radius: var(--radius-md);
     padding: var(--space-lg);
     margin-bottom: var(--space-lg);
@@ -755,3 +755,32 @@
         width: 100%;
     }
 }
+
+
+/* ── Hub 3.1 flat pass (see css/admin.css) ───────────────────── */
+.bulk-action-toolbar {
+    background: transparent; border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule);
+    border-radius: 0; padding: 10px 0;
+}
+.bulk-selection-info { font-family: var(--font-label); font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); }
+.add-player-section, .enrichment-container, .enrichment-loading, .enrichment-success, .enrichment-empty, .enrichment-error,
+.duplicate-warning, .bulk-release-warning, .bulk-graduation-options, .bulk-contract-options, .alt-names-section,
+.upid-card, .upid-edit-form, .upid-merge-search, .upid-add-form, .upid-merge-target {
+    background: transparent; border-radius: 0; box-shadow: none;
+}
+.enrichment-loading, .enrichment-success, .enrichment-empty, .enrichment-error, .duplicate-warning, .bulk-release-warning {
+    border: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); padding-left: 0; padding-right: 0;
+}
+.upid-card { border: 0; border-bottom: 1px solid var(--rule); }
+.alt-name-tag, .upid-badge, .alt-badge, .dupe-badge { background: transparent; border: 1px solid var(--rule); border-radius: 0; color: var(--ink); }
+.dupe-badge { border-color: var(--ink); color: var(--warn-text, var(--kicker)); }
+@media (max-width: 767px) {
+    .bulk-action-toolbar { flex-direction: column; align-items: stretch; }
+    .bulk-action-buttons > button { flex: 1 1 45%; }
+}
+@media (max-width: 767px) {
+    .player-result-checkbox { min-width: 40px; min-height: 40px; justify-content: center; }
+    .admin-tab-content input.bulk-checkbox { width: 24px; height: 24px; }
+}
+.search-header h3 { font-family: var(--font-title); font-weight: 400; letter-spacing: 0; color: var(--ink); }
+.search-header { align-items: flex-end; border-bottom: 0; }

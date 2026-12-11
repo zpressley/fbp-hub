@@ -1,17 +1,21 @@
 /**
- * FBP Hub – Auction Portal  v3
+ * FBP Hub – Auction Portal  v3.1
  * ─────────────────────────────────────────────────────────────────────────────
  * Constitution Art 5 Sec 4 enforced on the frontend:
  *
- *   OB  • Mon 3pm – Tue 6:00am  · min $10  · 1 per team per week
- *   CB  • Tue 6:00am – Fri 9:00pm  · min current high + $5  · 1 per team per prospect per day
+ *   OB  • Mon 3pm – end of day Tue  · min $10  · 1 per team per week
+ *   CB  • Wed 12:00am – Fri 9:00pm  · min current high + $5  · 1 per team per prospect per day
  *        · Lower-seeded team (worse record) may priority-match at current high amount
- *   Match/Forfeit  • Saturday only, OB manager only
+ *   Match/Forfeit  • Sat 12:00am – Sun 10:00am, OB manager only
  *   Processing     • Sunday — read-only results view
  *
  * UPID is the canonical prospect identifier stored in bids.
  * Player names are resolved from combined_players.json for display only.
  *
+ * Bid records (data/auction_current.json → bids[]):
+ *   { team: 'WAR', prospect_id: '<UPID>', amount: 15, bid_type: 'OB' | 'CB', timestamp: ISO }
+ *
+ * Phones get one ruled block per prospect; desktop gets the full team grid.
  * Column order derived from standings.json rank (worst → best).
  * Left = highest rank number = worst record = highest CB tiebreak priority.
  */
@@ -33,9 +37,8 @@
   let _modal    = { prospectId: null, prospectName: null };
   let _tick     = null;
   let _obEligible = [];  // sorted eligible prospects for OB search
-  let _teamColorData = {};     // loaded from team_colors.json
-  let _badgeColorCache = {};   // memoized computed badge colors
-  let _detailPanelLastFocused = null;
+  let _loadError = false;        // auction state could not be fetched
+  let _searchCloseBound = false; // outside-click handler for the OB search is bound once
 
   // ── Fetch helpers ────────────────────────────────────────────────────────────
   async function fetchJSON(path) {
@@ -43,18 +46,6 @@
       const r = await fetch(path, { cache: 'no-store' });
       return r.ok ? await r.json() : null;
     } catch { return null; }
-  }
-
-  async function loadTeamColors() {
-    try {
-      const r = await fetch(`${DATA}team_colors.json`, { cache: 'no-store' });
-      if (!r.ok) return;
-      const data = await r.json();
-      if (data && typeof data === 'object') {
-        _teamColorData = data;
-        _badgeColorCache = {}; // clear memoization
-      }
-    } catch { /* keep fallback */ }
   }
 
   async function loadAuctionState() {
@@ -67,42 +58,26 @@
     return fetchJSON(`${DATA}auction_current.json`);
   }
 
-  function _lum(hex) {
-    hex = hex.replace('#', '');
-    const [r, g, b] = [0, 2, 4].map(i => {
-      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  /** Resolves once main.js has loaded standings, the WizBucks wallet and managers. */
+  function whenHubReady() {
+    const hub = window.FBPHub;
+    if (!hub || (hub.data?.standings && hub.data?.wizbucks)) return Promise.resolve();
+    return new Promise(resolve => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      if (typeof hub.on === 'function') hub.on('ready', finish);
+      setTimeout(finish, 6000);
     });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  }
-
-  function _contrast(hex) {
-    const bg = 0.0118; // luminance of #1e1e1e
-    const fg = _lum(hex);
-    return fg > bg ? (fg + 0.05) / (bg + 0.05) : (bg + 0.05) / (fg + 0.05);
-  }
-
-  function _pickBadgeColor(teamColors) {
-    const candidates = [
-      teamColors.primary,
-      teamColors.secondary,
-      teamColors.accent1,
-      teamColors.accent2,
-      teamColors.accent3,
-    ].filter(Boolean);
-    const readable = candidates.find(c => _contrast(c) >= 3.5);
-    if (readable) return readable;
-    return candidates.reduce((best, c) => _contrast(c) > _contrast(best) ? c : best, candidates[0]);
   }
 
   async function loadAll() {
-    await loadTeamColors();
     const [auc, players, wb] = await Promise.all([
       loadAuctionState(),
       fetchJSON(`${DATA}combined_players.json`),
       fetchJSON(`${DATA}wizbucks.json`),
     ]);
 
+    _loadError = !auc;
     _state    = auc     || { phase: 'off_week', bids: [] };
     _phase    = _state.phase || 'off_week';
     _wizbucks = wb      || {};
@@ -144,109 +119,18 @@
     return p?.position || '';
   }
 
-  function getAuctionPlayerDetailPlaceholderHTML() {
-    return `<div class="auc-player-detail-placeholder"><i class="fas fa-hand-pointer"></i><p>Click a player name to view details</p></div>`;
+  /** Prospect name as a link to the player page (global helper from js/main.js). */
+  function prospectLink(pid) {
+    const p = _byUpid[String(pid)];
+    if (p && typeof window.playerLinkHTML === 'function') return window.playerLinkHTML(p);
+    return esc(resolveName(pid));
   }
 
-  function resolveProfileLink(player) {
-    if (typeof window.createPlayerLink === 'function') {
-      try {
-        const link = window.createPlayerLink(player);
-        if (link) return link;
-      } catch { /* fallback */ }
-    }
-    const params = new URLSearchParams();
-    if (player?.upid) params.set('upid', String(player.upid));
-    else params.set('name', String(player?.name || ''));
-    return `player-profile.html?${params.toString()}`;
-  }
-
-  function openAuctionPlayerDetail(prospectId) {
-    const panel = document.getElementById('auctionPlayerDetailPanel');
-    if (!panel) return;
-
-    const player = _byUpid[String(prospectId)];
-    if (!player) return;
-
-    if (document.activeElement instanceof HTMLElement) {
-      _detailPanelLastFocused = document.activeElement;
-    }
-
-    const position = player.position || 'N/A';
-    const mlbTeam = player.team || 'FA';
-    const type = player.player_type === 'MLB' ? 'Keeper' : 'Prospect';
-    const owner = player.FBP_Team || player.manager || 'Free Agent';
-    const profileLink = resolveProfileLink(player);
-
-    panel.innerHTML = `
-      <div class="auc-player-detail-header">
-        <button type="button" class="auc-player-detail-close" aria-label="Close player details">
-          <i class="fas fa-times"></i> CLOSE
-        </button>
-        <div class="auc-player-detail-name">${esc(player.name || '')}</div>
-        <div class="auc-player-detail-title">${esc(position)} - ${esc(mlbTeam)}</div>
-        <div class="auc-player-detail-actions">
-          <a href="${esc(profileLink)}" class="auc-player-profile-link">
-            <i class="fas fa-user"></i>
-            View Full Profile
-          </a>
-        </div>
-      </div>
-      <div class="auc-player-detail-content">
-        <div class="auc-player-detail-section">
-          <h3>PLAYER INFORMATION</h3>
-          <div class="auc-player-info-grid">
-            <div class="auc-player-info-item">
-              <div class="auc-player-info-label">Position</div>
-              <div class="auc-player-info-value">${esc(position)}</div>
-            </div>
-            <div class="auc-player-info-item">
-              <div class="auc-player-info-label">MLB Team</div>
-              <div class="auc-player-info-value">${esc(mlbTeam)}</div>
-            </div>
-            <div class="auc-player-info-item">
-              <div class="auc-player-info-label">Player Type</div>
-              <div class="auc-player-info-value">${esc(type)}</div>
-            </div>
-            <div class="auc-player-info-item">
-              <div class="auc-player-info-label">FBP Manager</div>
-              <div class="auc-player-info-value">${esc(owner)}</div>
-            </div>
-          </div>
-        </div>
-      </div>`;
-
-    panel.classList.add('active');
-    panel.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('auc-detail-open');
-
-    const closeBtn = panel.querySelector('.auc-player-detail-close');
-    closeBtn?.addEventListener('click', closeAuctionPlayerDetail);
-    closeBtn?.focus();
-  }
-
-  function closeAuctionPlayerDetail() {
-    const panel = document.getElementById('auctionPlayerDetailPanel');
-    if (!panel || !panel.classList.contains('active')) return;
-    panel.classList.remove('active');
-    panel.setAttribute('aria-hidden', 'true');
-    panel.innerHTML = getAuctionPlayerDetailPlaceholderHTML();
-    document.body.classList.remove('auc-detail-open');
-    if (_detailPanelLastFocused && typeof _detailPanelLastFocused.focus === 'function') {
-      _detailPanelLastFocused.focus();
-    }
-    _detailPanelLastFocused = null;
-  }
-
-  function bindAuctionProspectLinks(root) {
-    if (!root) return;
-    root.querySelectorAll('.auc-prospect-trigger').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const pid = btn.dataset.pid;
-        if (!pid) return;
-        openAuctionPlayerDetail(pid);
-      });
-    });
+  /** Team tag linking to the team's roster (global helper from js/main.js). */
+  function teamTag(abbr) {
+    if (!abbr) return '';
+    if (typeof window.createTeamBadge === 'function') return window.createTeamBadge(abbr);
+    return esc(abbr);
   }
 
   function getMyTeam() {
@@ -258,12 +142,29 @@
   }
 
   // ── WizBucks ───────────────────────────────────────────────────────────────
-  function getBalance(abbr) {
-    if (!abbr) return 0;
-    const wiz  = _wizbucks;
+  /**
+   * CRITICAL: balances come from the WizBucks wallet, data/wizbucks.json
+   * (see CRITICAL_RULES.md). The wallet is keyed by full team name; managers.json
+   * is used only to turn an abbreviation into that name, never for amounts.
+   * Returns null when the wallet has no entry, so a missing balance is shown
+   * as unknown instead of as $0.
+   */
+  function getWalletBalance(abbr) {
+    if (!abbr) return null;
+    const wallet = (_wizbucks && Object.keys(_wizbucks).length) ? _wizbucks : (window.FBPHub?.data?.wizbucks || {});
     const meta = (window.FBPHub?.data?.managers?.teams || {})[abbr];
-    const name = meta?.name;
-    return Number(wiz[abbr] ?? (name && wiz[name]) ?? 0);
+    const name = meta?.name || (typeof TEAM_NAMES !== 'undefined' ? TEAM_NAMES[abbr] : null);
+    const val  = (name != null ? wallet[name] : undefined) ?? wallet[abbr];
+    return typeof val === 'number' ? val : null;
+  }
+
+  function getBalance(abbr) {
+    return getWalletBalance(abbr) ?? 0;
+  }
+
+  function fmtBalance(abbr) {
+    const v = getWalletBalance(abbr);
+    return v === null ? '—' : `$${v}`;
   }
 
   function computeCommitted(abbr, bids) {
@@ -356,47 +257,139 @@
   }
 
   // ── Phase rendering ────────────────────────────────────────────────────────
+  // Window ends, as [weekday (0 = Sunday), hour] in Eastern time.
+  const PHASE_ENDS = {
+    ob_window: { dow: 3, hour: 0,  label: 'Closes end of day Tue ET' },
+    cb_window: { dow: 5, hour: 21, label: 'Closes Fri 9:00pm ET' },
+    ob_final:  { dow: 0, hour: 10, label: 'Closes Sun 10:00am ET' },
+  };
+
+  /** Milliseconds until the next [weekday, hour] on the Eastern clock. */
+  function msUntilET(dow, hour) {
+    const parts = {};
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', hourCycle: 'h23',
+      year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
+    }).formatToParts(new Date()).forEach(p => { parts[p.type] = Number(p.value); });
+    // The Eastern wall clock, held in a UTC date so the arithmetic ignores the viewer's own zone.
+    const now    = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+    const today  = new Date(now).getUTCDay();
+    let target   = Date.UTC(parts.year, parts.month - 1, parts.day + ((dow - today + 7) % 7), hour, 0, 0);
+    if (target <= now) target += 7 * 86400000;
+    return target - now;
+  }
+
+  function fmtCountdown(ms) {
+    const mins = Math.max(0, Math.floor(ms / 60000));
+    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    if (d > 0) return `${d}d ${h}h left`;
+    if (h > 0) return `${h}h ${m}m left`;
+    return `${m}m left`;
+  }
+
+  function renderCountdown() {
+    const el = document.getElementById('phaseCountdown');
+    if (!el) return;
+    const end = _loadError ? null : PHASE_ENDS[_phase];
+    const ms  = end ? msUntilET(end.dow, end.hour) : null;
+    // A window never has more than five days to run; anything longer means the
+    // published phase and the clock disagree, so show the closing time alone.
+    renderBoard();
+    if (!end) { el.textContent = ''; el.hidden = true; return; }
+    el.hidden = false;
+    // The clock itself hangs on the board; this line says when the window shuts.
+    el.innerHTML = ms !== null && ms <= 5 * 86400000
+      ? `<span class="auc-countdown-label">${esc(end.label)}</span><span class="auc-sr"> (${esc(fmtCountdown(ms))})</span>`
+      : `<span class="auc-countdown-label">${esc(end.label)}</span>`;
+  }
+
+  /**
+   * The auction's scoreboard: time left in the open window, then the signed-in
+   * team's balance (from the wallet), what its leading bids commit, and what is
+   * left to bid with. Presentation only; the figures are the ones renderWBBar used.
+   */
+  function renderBoard() {
+    const el = document.getElementById('aucBoard');
+    if (!el || typeof window.scoreboardHTML !== 'function') return;
+    const cols = [];
+    const end = _loadError ? null : PHASE_ENDS[_phase];
+    const ms  = end ? msUntilET(end.dow, end.hour) : null;
+    if (ms !== null && ms <= 5 * 86400000) {
+      const mins = Math.max(0, Math.floor(ms / 60000));
+      const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+      cols.push(d > 0
+        ? { label: 'Closes in', plates: [String(d), String(h)], keys: ['Days', 'Hrs'] }
+        : { label: 'Closes in', plates: [String(h), String(m).padStart(2, '0')], keys: ['Hrs', 'Min'] });
+    }
+    if (_myTeam) {
+      const balance   = getWalletBalance(_myTeam);
+      const committed = computeCommitted(_myTeam, _state?.bids || []);
+      cols.push({ label: 'Balance', plates: [balance === null ? '—' : `$${balance}`], href: 'wizbucks.html' });
+      cols.push({ label: 'Committed', plates: [`$${committed}`] });
+      cols.push({ label: 'Available', plates: [balance === null ? '—' : `$${Math.max(0, balance - committed)}`] });
+    }
+    el.innerHTML = cols.length
+      ? window.scoreboardHTML(cols, { label: _myTeam ? `${_myTeam} auction scoreboard` : 'Auction clock', cls: 'auc-board' })
+      : '';
+  }
+
   function renderPhase() {
     const banner  = document.getElementById('phaseBanner');
-    const iconEl  = document.getElementById('phaseIcon');
     const titleEl = document.getElementById('phaseTitle');
     const subEl   = document.getElementById('phaseSub');
     if (!banner) return;
 
     const cfgs = {
-      ob_window:  { cls:'phase-ob',    icon:'fas fa-circle-dot', title:'\u{1F7E2} Originating Bid Window Open',    sub:'Mon 3pm \u2013 Tue 6:00am ET \u00B7 Min $10 \u00B7 1 OB per team per week' },
-      cb_window:  { cls:'phase-cb',    icon:'fas fa-swords',     title:'\u{1F7E1} Challenge Bid Window Open',       sub:'Tue 6:00am \u2013 Fri 9:00pm ET \u00B7 Min current high +$5 \u00B7 1 CB per prospect per day' },
-      ob_final:   { cls:'phase-match', icon:'fas fa-handshake',  title:'\u{1F7E3} Match / Forfeit Window',          sub:'Sat \u2013 Sun 2pm ET \u00B7 OB managers: match the high challenge bid or forfeit' },
-      processing: { cls:'phase-proc',  icon:'fas fa-gears',      title:'\u{1F535} Processing Results',              sub:'Sunday \u00B7 Results being finalized \u00B7 Transactions page will update' },
-      off_week:   { cls:'phase-off',   icon:'fas fa-moon',       title:'No Auction This Week',               sub:'Portal opens Monday at 3pm ET during the regular season' },
+      ob_window:  { cls:'phase-ob',    title:'Opening bids are open',       sub:'$10 minimum, one opening bid per team this week' },
+      cb_window:  { cls:'phase-cb',    title:'Challenges are open',         sub:'Raise the high bid by $5 or more, one challenge per prospect a day' },
+      ob_final:   { cls:'phase-match', title:'Match or forfeit',            sub:'Opening bidders: match the high challenge or let the prospect go' },
+      processing: { cls:'phase-proc',  title:'Results are being processed', sub:'Winners post to Transactions once the commissioner signs off' },
+      off_week:   { cls:'phase-off',   title:'No auction this week',        sub:'The portal opens Monday at 3pm ET during the regular season' },
+      error:      { cls:'phase-off',   title:'Auction status unavailable',  sub:'The auction data could not be loaded. Refresh to try again.' },
     };
-    const cfg = cfgs[_phase] || cfgs.off_week;
+    const key = _loadError ? 'error' : (cfgs[_phase] ? _phase : 'off_week');
+    const cfg = cfgs[key];
     banner.className  = 'auc-phase-banner ' + cfg.cls;
-    if (iconEl)  iconEl.innerHTML    = `<i class="${cfg.icon}"></i>`;
     if (titleEl) titleEl.textContent = cfg.title;
     if (subEl)   subEl.textContent   = cfg.sub;
+
+    banner.querySelectorAll('.auc-sched-item').forEach(item => {
+      const on = !_loadError && item.dataset.phase === _phase;
+      item.classList.toggle('is-current', on);
+      if (on) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
+    });
+    renderCountdown();
   }
 
   // ── WB bar ─────────────────────────────────────────────────────────────────
   function renderWBBar() {
     const bar = document.getElementById('wbBar');
     if (!bar) return;
-    bar.style.display = 'flex';
+    bar.style.display = '';
 
     const loginPrompt = document.getElementById('wbLoginPrompt');
+    bar.classList.toggle('is-guest', !_myTeam);
     if (_myTeam) {
       if (loginPrompt) loginPrompt.style.display = 'none';
       const bids      = _state?.bids || [];
-      const balance   = getBalance(_myTeam);
+      const balance   = getWalletBalance(_myTeam);
       const committed = computeCommitted(_myTeam, bids);
-      const available = Math.max(0, balance - committed);
-      setText('wbTeamLabel', _myTeam);
-      setText('wbTotal',     `$${balance}`);
+      const teamEl    = document.getElementById('wbTeamLabel');
+      if (teamEl) teamEl.innerHTML = teamTag(_myTeam);
       setText('wbCommitted', `$${committed}`);
-      setText('wbAvailable', `$${available}`);
+      renderBoard();
+      if (balance === null) {
+        // No wallet entry: say so instead of showing a balance of $0.
+        setText('wbTotal', '—');
+        setText('wbAvailable', '—');
+      } else {
+        setText('wbTotal', `$${balance}`);
+        setText('wbAvailable', `$${Math.max(0, balance - committed)}`);
+      }
     } else {
       if (loginPrompt) loginPrompt.style.display = '';
-      ['wbTeamLabel','wbTotal','wbCommitted','wbAvailable'].forEach(id => setText(id, '\u2014'));
+      ['wbTeamLabel','wbTotal','wbCommitted','wbAvailable'].forEach(id => setText(id, '—'));
+      renderBoard();
     }
   }
 
@@ -405,135 +398,202 @@
     if (el) el.textContent = val;
   }
 
-  // ── Main grid ──────────────────────────────────────────────────────────────
-  function renderGrid() {
-    const wrapper = document.getElementById('auctionGridWrapper');
-    const loading = document.getElementById('auctionLoading');
-    if (loading) loading.style.display = 'none';
-    if (!wrapper) return;
+  // ── Lots ───────────────────────────────────────────────────────────────────
+  /** One record per prospect up for auction, with everything both layouts need. */
+  function buildLots(bids) {
+    return getActiveProspectIds(bids).map(pid => {
+      const ob     = getOB(pid, bids);
+      const winner = computeWinner(pid, bids);
+      const obTeam = ob?.team || '';
+      const teams  = [...new Set(bids.filter(b => String(b.prospect_id) === pid).map(b => b.team))];
+      const teamBids = teams.map(t => getTeamBid(pid, t, bids)).filter(Boolean)
+        .sort((a, b) => (Number(b.amount) - Number(a.amount)) || (_priority.indexOf(a.team) - _priority.indexOf(b.team)));
+      const myBid  = _myTeam ? getTeamBid(pid, _myTeam, bids) : null;
+      const canBid = canBidOnProspect(pid, bids);
+      const highCB = winner && winner.team !== obTeam ? winner : null;
 
-    const bids        = _state?.bids || [];
-    const prospectIds = getActiveProspectIds(bids);
-    const cols        = _priority;
+      let status = null;
+      if (_myTeam && winner?.team === _myTeam) {
+        status = { kind: 'lead', text: `You lead at $${winner.amount}` };
+      } else if (myBid && winner) {
+        status = { kind: 'outbid', text: `Outbid at $${winner.amount} · your bid $${myBid.amount}` };
+      }
 
-    if (_phase === 'off_week') {
-      wrapper.innerHTML = `<div class="auc-off-week"><i class="fas fa-moon"></i><p>No auction this week. Check back Monday at 3pm ET.</p></div>`;
-      return;
-    }
+      // Why this team cannot challenge right now (challenge window only)
+      let blocked = '';
+      if (_phase === 'cb_window' && _myTeam && !canBid && obTeam !== _myTeam) {
+        if (isFridaySpoiler(_myTeam, pid, bids)) blocked = 'Friday bids need an earlier challenge on this prospect';
+        else if (alreadyCBToday(_myTeam, pid, bids)) blocked = 'You have already challenged this prospect today';
+      }
 
-    if (_phase === 'processing') {
-      renderProcessingView(wrapper, bids, prospectIds);
-      return;
-    }
-
-    // Header
-    let hdr = `<th class="th-rank">#</th><th class="th-team">Team</th><th class="th-balance">WB Bal</th><th class="th-spend">Committed</th><th class="th-claim">Prospect</th><th class="th-time">OB Time</th>`;
-    cols.forEach((abbr, i) => {
-      hdr += `<th class="th-bid"><div class="th-team-badge"><span class="th-team-abbr" style="${badgeStyle(abbr)}">${abbr}</span><span class="th-priority">P${i+1}</span></div></th>`;
+      return { pid, ob, obTeam, winner, teamBids, myBid, canBid, highCB, status, blocked,
+               isMine: !!_myTeam && obTeam === _myTeam, pos: resolvePos(pid) };
     });
-    hdr += `<th class="th-bid" style="min-width:90px;color:rgba(170,170,170,.25);font-size:.58rem;letter-spacing:.5px;">SAT</th>`;
+  }
 
-    // Body — prospect_id (UPID) is the key; names resolved for display
+  function bidButtonHTML(lot, cls) {
+    return `<button type="button" class="${cls}" data-bid="${esc(lot.pid)}">${lot.myBid ? 'Raise' : 'Challenge'}</button>`;
+  }
+
+  function matchButtonsHTML(lot) {
+    return `<button type="button" class="auc-match-btn" data-pid="${esc(lot.pid)}" data-action="match">Match $${lot.highCB.amount}</button>` +
+           `<button type="button" class="auc-forfeit-btn" data-pid="${esc(lot.pid)}" data-action="forfeit">Forfeit</button>`;
+  }
+
+  /** Phone and tablet: one ruled block per prospect, bids listed high to low. */
+  function lotListHTML(lots) {
+    return `<div class="auc-lots">` + lots.map(lot => {
+      const pos = lot.pos ? `<span class="prospect-pos">${esc(lot.pos)}</span>` : '';
+      const bidsHTML = lot.teamBids.map(b => {
+        const lead = lot.winner?.team === b.team;
+        return `<li class="auc-lot-bid${lead ? ' winning' : ''}${b.team === _myTeam ? ' mine' : ''}">
+          ${teamTag(b.team)}<span class="auc-bid-amount">$${esc(b.amount)}</span><span class="auc-bid-marker">${esc(b.bid_type)}</span>${lead ? '<span class="auc-lot-lead">leads</span>' : ''}
+        </li>`;
+      }).join('');
+
+      let actions = '';
+      if (_phase === 'cb_window' && lot.canBid) actions = bidButtonHTML(lot, 'auc-lot-btn');
+      else if (lot.blocked) actions = `<span class="auc-lot-note">${esc(lot.blocked)}</span>`;
+      else if (_phase === 'ob_final' && lot.isMine) {
+        actions = lot.highCB ? matchButtonsHTML(lot) : `<span class="auc-lot-note">No challengers. Your opening bid stands.</span>`;
+      }
+
+      return `<article class="auc-lot${lot.isMine ? ' my-row' : ''}">
+        <div class="auc-lot-head">
+          <div class="auc-lot-name">${pos}${prospectLink(lot.pid)}</div>
+          <div class="auc-lot-high"><span class="auc-lot-high-label">High bid</span>${typeof window.slotHTML === 'function' ? window.slotHTML(lot.winner ? '$' + lot.winner.amount : '–') : `<span class="auc-lot-high-amt">${lot.winner ? '$' + esc(lot.winner.amount) : '–'}</span>`}</div>
+        </div>
+        <div class="auc-lot-meta">Opened by ${teamTag(lot.obTeam)}<span class="auc-lot-time">${lot.ob?.timestamp ? esc(fmtTime(lot.ob.timestamp)) : ''}</span></div>
+        ${lot.status ? `<div class="auc-lot-status ${lot.status.kind}">${esc(lot.status.text)}</div>` : ''}
+        <ul class="auc-lot-bids">${bidsHTML}</ul>
+        ${actions ? `<div class="auc-lot-actions">${actions}</div>` : ''}
+      </article>`;
+    }).join('') + `</div>`;
+  }
+
+  /** Desktop: the full grid, one column per team in priority order. */
+  function gridTableHTML(lots) {
+    const cols     = _priority;
+    const showSat  = _phase === 'ob_final' && lots.some(l => l.isMine);
+
+    let hdr = `<th class="th-claim">Prospect</th><th class="th-team">OB by</th><th class="th-balance">WB Bal</th><th class="th-spend">Committed</th><th class="th-time">OB Time</th>`;
+    cols.forEach((abbr, i) => {
+      hdr += `<th class="th-bid${abbr === _myTeam ? ' my-col' : ''}"><div class="th-team-badge">${teamTag(abbr)}<span class="th-priority">P${i + 1}</span></div></th>`;
+    });
+    if (showSat) hdr += `<th class="th-sat">Saturday</th>`;
+
+    const bids = _state?.bids || [];
     let body = '';
-    for (const pid of prospectIds) {
-      const ob      = getOB(pid, bids);
-      const winner  = computeWinner(pid, bids);
-      const obTeam  = ob?.team || '';
-      const obRank  = cols.indexOf(obTeam) + 1;
-      const obBal   = getBalance(obTeam);
-      const obCom   = computeCommitted(obTeam, bids);
-      const name    = resolveName(pid);
-      const pos     = resolvePos(pid);
-      const posStr  = pos ? `<span class="prospect-pos">${esc(pos)}</span>` : '';
-      const time    = ob?.timestamp ? fmtTime(ob.timestamp) : '\u2013';
-      const isMyRow = obTeam === _myTeam;
-
-      body += `<tr class="${isMyRow ? 'my-row' : ''}">
-        <td class="td-rank">${obRank || '\u2013'}</td>
-        <td class="td-team">${esc(obTeam)}</td>
-        <td class="td-balance">$${obBal}</td>
-        <td class="td-spend">$${obCom}</td>
-        <td class="td-claim">${posStr}<button type="button" class="prospect-name auc-prospect-trigger" data-pid="${esc(pid)}">${esc(name)}</button></td>
-        <td class="td-time">${time}</td>`;
+    for (const lot of lots) {
+      body += `<tr class="${lot.isMine ? 'my-row' : ''}">
+        <td class="td-claim">${lot.pos ? `<span class="prospect-pos">${esc(lot.pos)}</span>` : ''}${prospectLink(lot.pid)}</td>
+        <td class="td-team">${teamTag(lot.obTeam)}</td>
+        <td class="td-balance">${fmtBalance(lot.obTeam)}</td>
+        <td class="td-spend">$${computeCommitted(lot.obTeam, bids)}</td>
+        <td class="td-time">${lot.ob?.timestamp ? esc(fmtTime(lot.ob.timestamp)) : '–'}</td>`;
 
       for (const team of cols) {
-        const bid      = getTeamBid(pid, team, bids);
-        const isWinner = winner?.team === team;
-        const isMyBid  = team === _myTeam && !!bid;
-        const canClick = team === _myTeam && canBidOnProspect(pid, bids);
-
-        let cls = 'auc-bid-cell' + (isWinner ? ' winning' : isMyBid ? ' my-bid' : '') + (canClick ? ' clickable' : '');
-        const content = bid
-          ? `<span class="auc-bid-amount">$${bid.amount}</span><span class="auc-bid-marker">${bid.bid_type}</span>`
-          : `<span class="auc-bid-empty">\u2013</span>`;
-
-        body += `<td class="${cls}" data-pid="${esc(pid)}" data-team="${esc(team)}">${content}</td>`;
+        const bid      = lot.teamBids.find(b => b.team === team);
+        const isWinner = lot.winner?.team === team;
+        const mine     = team === _myTeam;
+        const cls = 'auc-bid-cell' + (isWinner ? ' winning' : '') + (mine ? ' my-col' : '') + (mine && bid && !isWinner ? ' my-bid' : '');
+        let content = bid
+          ? `<span class="auc-bid-amount">$${esc(bid.amount)}</span><span class="auc-bid-marker">${esc(bid.bid_type)}</span>`
+          : `<span class="auc-bid-empty">–</span>`;
+        if (mine && _phase === 'cb_window' && lot.canBid) {
+          content = (bid ? content : '') + bidButtonHTML(lot, 'auc-cell-btn');
+        }
+        body += `<td class="${cls}"${isWinner ? ' title="Leading bid"' : ''}>${content}</td>`;
       }
 
-      // Saturday match/forfeit
-      if (_phase === 'ob_final' && obTeam === _myTeam) {
-        const highCB = winner && winner.team !== obTeam ? winner : null;
-        body += highCB
-          ? `<td class="auc-match-cell"><button class="auc-match-btn" data-pid="${esc(pid)}" data-action="match">\u2705 Match $${highCB.amount}</button><button class="auc-forfeit-btn" data-pid="${esc(pid)}" data-action="forfeit">\u274C Forfeit</button></td>`
-          : `<td><span style="color:rgba(170,170,170,.25);font-size:.7rem;">No challengers</span></td>`;
-      } else {
-        body += `<td></td>`;
+      if (showSat) {
+        body += lot.isMine
+          ? (lot.highCB ? `<td class="auc-match-cell">${matchButtonsHTML(lot)}</td>` : `<td class="auc-match-cell"><span class="auc-lot-note">No challengers</span></td>`)
+          : `<td></td>`;
       }
-
       body += `</tr>`;
     }
 
-    // New OB row — uses UPID as option value, displays name
-    const myHasOB = bids.some(b => b.team === _myTeam && b.bid_type === 'OB');
-    let newRow = '';
-    if (_phase === 'ob_window' && _myTeam && !myHasOB) {
-      const activeUpids = new Set(prospectIds);
-      _obEligible = _players
-        .filter(p => p.upid && !activeUpids.has(String(p.upid)))
-        .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-      const emptyCols = cols.map(() => '<td></td>').join('');
-      newRow = `<tr class="auc-new-prospect-row">
-        <td></td><td class="td-team">${esc(_myTeam)}</td><td></td><td></td>
-        <td class="td-claim">
-          <div class="auc-prospect-search-wrap">
-            <input type="text" class="auc-prospect-search" id="newProspectSearch" placeholder="Search prospect\u2026" autocomplete="off">
-            <input type="hidden" id="newProspectUpid">
-            <div class="auc-prospect-results" id="prospectResults"></div>
-          </div>
-        </td>
-        <td></td>${emptyCols.slice(0,-4)}
-        <td colspan="4" style="text-align:right;padding-right:10px;">
-          <button class="auc-add-ob-btn" id="placeNewOB"><i class="fas fa-gavel"></i> Place OB</button>
-        </td>
-        <td></td>
-      </tr>`;
-    }
-
-    // Footer totals
-    let foot = `<td></td><td colspan="3" style="text-align:right;font-size:.68rem;color:rgba(170,170,170,.3);text-transform:uppercase;letter-spacing:.5px;">Challenge Totals</td><td></td><td></td>`;
+    let foot = `<td colspan="5" class="td-total-label">Leading totals</td>`;
     for (const team of cols) {
-      const total = prospectIds.reduce((s, pid) => {
-        const w = computeWinner(pid, bids);
-        return w?.team === team ? s + w.amount : s;
-      }, 0);
-      const cls = 'td-total' + (total > 0 ? ' has-total' : '') + (team === _myTeam ? ' my-bid' : '');
-      foot += `<td class="${cls}">${total > 0 ? '$' + total : '$0'}</td>`;
+      const total = lots.reduce((s, lot) => lot.winner?.team === team ? s + lot.winner.amount : s, 0);
+      foot += `<td class="td-total${total > 0 ? ' has-total' : ''}${team === _myTeam ? ' my-col' : ''}">$${total}</td>`;
     }
-    foot += `<td></td>`;
+    if (showSat) foot += `<td></td>`;
 
-    wrapper.innerHTML = `
-      <div class="auc-scroll-hint"><i class="fas fa-arrows-left-right"></i> Scroll to see all teams</div>
+    return `<div class="auc-table-scroll">
       <table class="auc-table">
         <thead><tr>${hdr}</tr></thead>
-        <tbody>${body}${newRow}</tbody>
+        <tbody>${body}</tbody>
         <tfoot><tr>${foot}</tr></tfoot>
-      </table>`;
+      </table>
+    </div>`;
+  }
 
-    bindAuctionProspectLinks(wrapper);
+  /** Opening-bid entry: one search field and one button, the same on every screen. */
+  function obFormHTML(bids, lots) {
+    if (_phase !== 'ob_window' || !_myTeam) return '';
+    const myOB = bids.find(b => b.team === _myTeam && b.bid_type === 'OB');
+    if (myOB) {
+      return `<div class="auc-ob-form is-done"><div class="auc-ob-form-title">Your opening bid is in</div>
+        <p class="auc-ob-form-sub">${prospectLink(myOB.prospect_id)} at $${esc(myOB.amount)}. Each team places one opening bid a week.</p></div>`;
+    }
+    const activeUpids = new Set(lots.map(l => l.pid));
+    _obEligible = _players
+      .filter(p => p.upid && !activeUpids.has(String(p.upid)))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    return `<div class="auc-ob-form">
+      <label class="auc-ob-form-title" for="newProspectSearch">Place your opening bid</label>
+      <p class="auc-ob-form-sub">One per team each week, $10 minimum. Search for an unowned prospect.</p>
+      <div class="auc-ob-form-row">
+        <div class="auc-prospect-search-wrap">
+          <input type="text" class="auc-prospect-search" id="newProspectSearch" placeholder="Search prospect…" autocomplete="off">
+          <input type="hidden" id="newProspectUpid">
+          <div class="auc-prospect-results" id="prospectResults"></div>
+        </div>
+        <button type="button" class="auc-add-ob-btn" id="placeNewOB">Place bid</button>
+      </div>
+    </div>`;
+  }
+
+  // ── Main grid ──────────────────────────────────────────────────────────────
+  function renderGrid() {
+    const wrapper = document.getElementById('auctionGridWrapper');
+    if (!wrapper) return;
+
+    if (_loadError) {
+      wrapper.innerHTML = `<div class="auc-empty" role="alert"><p class="auc-empty-title">The auction could not be loaded</p>
+        <p>Check your connection and try again. No bids have been changed.</p>
+        <button type="button" class="auc-lot-btn" id="auctionRetry">Try again</button></div>`;
+      document.getElementById('auctionRetry')?.addEventListener('click', refresh);
+      return;
+    }
+
+    const bids = _state?.bids || [];
+
+    if (_phase === 'off_week') {
+      wrapper.innerHTML = `<div class="auc-empty"><p class="auc-empty-title">No auction this week</p><p>Check back Monday at 3pm ET during the regular season.</p></div>`;
+      return;
+    }
+
+    const lots = buildLots(bids);
+
+    if (_phase === 'processing') {
+      renderProcessingView(wrapper, lots);
+      return;
+    }
+
+    const empty = _phase === 'ob_window'
+      ? 'No opening bids yet this week.'
+      : 'No prospects were opened for bidding this week.';
+
+    wrapper.innerHTML = obFormHTML(bids, lots) + (lots.length
+      ? lotListHTML(lots) + gridTableHTML(lots)
+      : `<div class="auc-empty"><p class="auc-empty-title">${empty}</p></div>`);
 
     // Events — pass UPID as pid, resolve name for display
-    wrapper.querySelectorAll('.auc-bid-cell.clickable').forEach(cell => {
-      cell.addEventListener('click', () => openBidModal(cell.dataset.pid, resolveName(cell.dataset.pid), 'CB'));
+    wrapper.querySelectorAll('[data-bid]').forEach(btn => {
+      btn.addEventListener('click', () => openBidModal(btn.dataset.bid, resolveName(btn.dataset.bid), 'CB'));
     });
     document.getElementById('placeNewOB')?.addEventListener('click', () => {
       const upid = document.getElementById('newProspectUpid')?.value;
@@ -546,27 +606,21 @@
     });
   }
 
-  function renderProcessingView(wrapper, bids, prospectIds) {
-    let rows = prospectIds.map(pid => {
-      const w = computeWinner(pid, bids);
-      const name = resolveName(pid);
-      return `<tr>
-        <td class="td-claim"><button type="button" class="prospect-name auc-prospect-trigger" data-pid="${esc(pid)}">${esc(name)}</button></td>
-        <td class="td-team" style="color:${w ? '#22c55e' : 'rgba(170,170,170,.3)'}">${w ? esc(w.team) : '\u2013'}</td>
-        <td class="td-balance">${w ? '$' + w.amount : '\u2013'}</td>
-      </tr>`;
-    }).join('');
+  function renderProcessingView(wrapper, lots) {
+    const rows = lots.map(lot => `<tr class="${lot.winner?.team === _myTeam ? 'my-row' : ''}">
+        <td class="td-claim">${lot.pos ? `<span class="prospect-pos">${esc(lot.pos)}</span>` : ''}${prospectLink(lot.pid)}</td>
+        <td class="td-team">${lot.winner ? teamTag(lot.winner.team) : '–'}</td>
+        <td class="td-balance">${lot.winner ? '$' + esc(lot.winner.amount) : '–'}</td>
+      </tr>`).join('');
     wrapper.innerHTML = `
-      <div style="padding:6px 0 4px;font-family:var(--font-title);font-size:.72rem;color:rgba(170,170,170,.35);letter-spacing:.5px;text-transform:uppercase;">Processing \u2014 Results will appear in Transactions</div>
-      <table class="auc-table" style="min-width:280px;">
+      <p class="auc-results-note">Leading bids at the close. Final results post to <a href="transactions.html">Transactions</a>.</p>
+      <table class="auc-results-table">
         <thead><tr><th class="th-claim">Prospect</th><th class="th-team">Winner</th><th class="th-balance">Amount</th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="3" style="color:rgba(170,170,170,.3);text-align:center;padding:30px;">No bids this week</td></tr>'}</tbody>
+        <tbody>${rows || '<tr><td colspan="3" class="auc-results-empty">No bids this week</td></tr>'}</tbody>
       </table>`;
-
-    bindAuctionProspectLinks(wrapper);
   }
 
-  // ── Prospect search (OB row) ─────────────────────────────────────────────────────
+  // ── Prospect search (OB form) ────────────────────────────────────────────────
   function _bindProspectSearch() {
     const input   = document.getElementById('newProspectSearch');
     const hidden  = document.getElementById('newProspectUpid');
@@ -583,12 +637,19 @@
 
     input.addEventListener('focus', () => {
       if (input.value.trim()) _showResults(input.value.trim());
+      // On phones, lift the form to the top so the results clear the keyboard and tab bar
+      if (window.innerWidth < 768) input.closest('.auc-ob-form')?.scrollIntoView({ block: 'start' });
     });
 
-    // Close on outside click
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.auc-prospect-search-wrap')) results.style.display = 'none';
-    });
+    // Close on outside click (bound once; the form is re-rendered on refresh)
+    if (!_searchCloseBound) {
+      _searchCloseBound = true;
+      document.addEventListener('click', e => {
+        if (e.target.closest('.auc-prospect-search-wrap')) return;
+        const open = document.getElementById('prospectResults');
+        if (open) open.style.display = 'none';
+      });
+    }
 
     function _showResults(q) {
       if (!q) { results.style.display = 'none'; return; }
@@ -604,10 +665,10 @@
       }
 
       results.innerHTML = hits.map(p =>
-        `<div class="auc-sr-item" data-upid="${esc(String(p.upid))}">
+        `<button type="button" class="auc-sr-item" data-upid="${esc(String(p.upid))}">
           <span class="auc-sr-name">${esc(p.name)}</span>
           ${p.position ? `<span class="auc-sr-pos">${esc(p.position)}</span>` : ''}
-        </div>`
+        </button>`
       ).join('');
       results.style.display = 'block';
 
@@ -674,10 +735,11 @@
     if (btnCB) { btnCB.disabled = !allowCB; btnCB.classList.toggle('active', activeType === 'CB'); }
 
     setText('bidModalProspect', prospectName);
+    // Start from the minimum each time, not the amount left over from another prospect
+    const amtReset = document.getElementById('bidAmount');
+    if (amtReset) amtReset.value = '';
     refreshModalInfo(prospectId, activeType, bids);
 
-    const errEl = document.getElementById('bidModalError');
-    if (errEl) errEl.style.display = 'none';
     document.getElementById('bidModal').style.display = 'flex';
     document.getElementById('bidAmount')?.focus();
   }
@@ -694,7 +756,7 @@
 
     if (bidType === 'OB') {
       minAmt = 10;
-      info = 'Originating bid \u00B7 $10 minimum \u00B7 \u26A0\uFE0F Committed bids cannot be removed.';
+      info = 'Originating bid \u00B7 $10 minimum \u00B7 Committed bids cannot be removed.';
     } else {
       const high = winner?.amount ?? (ob ? Number(ob.amount) : 10);
       // Priority match: a lower-seeded team (earlier in _priority = worse record)
@@ -710,7 +772,7 @@
         info = `Current high: $${high} \u00B7 Minimum raise: $5 \u2192 bid at least $${minAmt}`;
       }
       if (myBid) info += ` \u00B7 Your current bid: $${myBid.amount}`;
-      info += ' \u00B7 \u26A0\uFE0F Committed bids cannot be removed.';
+      info += ' \u00B7 Committed bids cannot be removed.';
     }
 
     let available = _myTeam ? Math.max(0, getBalance(_myTeam) - computeCommitted(_myTeam, bids)) : 0;
@@ -721,7 +783,17 @@
     }
     const maxAmt = Math.max(minAmt, Math.floor(available / 5) * 5);
 
-    if (hintEl)  hintEl.textContent  = `$5 increments \u00B7 min $${minAmt} \u00B7 max $${maxAmt}`;
+    // Not enough WizBucks for the minimum: say so before the manager tries to submit.
+    const short     = available < minAmt;
+    const submitBtn = document.getElementById('bidSubmitBtn');
+    const errEl     = document.getElementById('bidModalError');
+    if (submitBtn) submitBtn.disabled = short;
+    if (short) showErr(errEl, `The minimum bid is $${minAmt} and you have $${available} available.`);
+    else if (errEl) errEl.style.display = 'none';
+
+    if (hintEl)  hintEl.textContent  = short
+      ? `$5 increments \u00B7 min $${minAmt}`
+      : `$5 increments \u00B7 min $${minAmt} \u00B7 max $${maxAmt}`;
     if (infoEl)  infoEl.textContent  = info;
     if (amtEl) {
       amtEl.min   = minAmt;
@@ -762,7 +834,7 @@
     if (!token) { window.location.href = 'login.html'; return; }
 
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting\u2026';
+    btn.textContent = 'Placing\u2026';
 
     try {
       const res = await fetch(`${API}/api/auction/bid`, {
@@ -776,13 +848,16 @@
       }
       document.getElementById('bidModal').style.display = 'none';
       if (typeof window.showToast === 'function')
-        window.showToast(`\u2705 ${bidType} of $${amount} placed on ${_modal.prospectName}`);
+        window.showToast(`Bid placed: $${amount} ${bidType} on ${_modal.prospectName}`);
       await refresh();
     } catch (err) {
-      showErr(errEl, String(err.message || err));
+      // A network failure arrives as a bare TypeError; tell the manager what it means.
+      showErr(errEl, err instanceof TypeError
+        ? 'Could not reach the auction server. Your bid was not placed. Try again.'
+        : String(err.message || err));
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-gavel"></i> Submit Bid';
+      btn.textContent = 'Place bid';
     }
   }
 
@@ -790,8 +865,8 @@
   async function handleMatchForfeit(prospectId, action) {
     if (!_myTeam) return;
     const name = resolveName(prospectId);
-    const label = action === 'match' ? 'MATCH' : 'FORFEIT';
-    if (!confirm(`Confirm ${label} for ${name}?\nThis cannot be undone.`)) return;
+    const label = action === 'match' ? 'Match the high bid' : 'Forfeit';
+    if (!confirm(`${label} for ${name}?\nThis cannot be undone.`)) return;
 
     const session = typeof authManager !== 'undefined' ? authManager.getSession?.() : null;
     const token   = session?.token;
@@ -808,7 +883,7 @@
         throw new Error(body.detail || body.error || `HTTP ${res.status}`);
       }
       if (typeof window.showToast === 'function')
-        window.showToast(action === 'match' ? `\u2705 Matched bid for ${name}` : `\u274C Forfeited ${name}`);
+        window.showToast(action === 'match' ? `Matched bid for ${name}` : `Forfeited ${name}`);
       await refresh();
     } catch (err) {
       alert('Error: ' + (err.message || err));
@@ -823,21 +898,18 @@
     renderGrid();
   }
 
+  /** The 30-second refresh must not wipe a bid the manager is in the middle of entering. */
+  function isEntering() {
+    if (document.getElementById('bidModal')?.style.display === 'flex') return true;
+    const search = document.getElementById('newProspectSearch');
+    return !!search && (document.activeElement === search || !!search.value);
+  }
+
   // ── Utils ──────────────────────────────────────────────────────────────────
   // No hardcoded fallback — priority is always derived from standings at load time
 
-  function badgeStyle(abbr) {
-    if (!_badgeColorCache[abbr]) {
-      const teamColors = _teamColorData[abbr];
-      const color = teamColors ? _pickBadgeColor(teamColors) : '#EF3E42';
-      _badgeColorCache[abbr] = color;
-    }
-    const c = _badgeColorCache[abbr];
-    return `color:${c};background:${c}24;border-color:${c}4D`;
-  }
-
   function esc(s) {
-    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
   function fmtTime(ts) {
@@ -853,31 +925,27 @@
     if (el) { el.textContent = msg; el.style.display = 'block'; }
   }
 
+  function closeBidModal() {
+    const modal = document.getElementById('bidModal');
+    if (modal) modal.style.display = 'none';
+  }
+
   // ── Init ───────────────────────────────────────────────────────────────────
   window.initAuctionPage = async function initAuctionPage() {
+    // Standings (column order) and the WizBucks wallet come from main.js
+    await whenHubReady();
     await refresh();
 
     if (_tick) clearInterval(_tick);
-    _tick = setInterval(refresh, 30000);
+    _tick = setInterval(() => { if (isEntering()) renderCountdown(); else refresh(); }, 30000);
 
-    document.getElementById('bidModalClose')?.addEventListener('click', () => {
-      document.getElementById('bidModal').style.display = 'none';
-    });
+    document.getElementById('bidModalClose')?.addEventListener('click', closeBidModal);
     document.getElementById('bidModal')?.addEventListener('click', e => {
-      if (e.target.id === 'bidModal') document.getElementById('bidModal').style.display = 'none';
-    });
-    document.getElementById('auctionPlayerDetailPanel')?.addEventListener('click', e => {
-      if (e.target === e.currentTarget) closeAuctionPlayerDetail();
+      if (e.target.id === 'bidModal') closeBidModal();
     });
 
     document.addEventListener('keydown', e => {
-      if (e.key !== 'Escape') return;
-      const bidModal = document.getElementById('bidModal');
-      if (bidModal?.style.display === 'flex') {
-        bidModal.style.display = 'none';
-        return;
-      }
-      closeAuctionPlayerDetail();
+      if (e.key === 'Escape') closeBidModal();
     });
     document.getElementById('bidSubmitBtn')?.addEventListener('click', submitBid);
 
@@ -899,7 +967,5 @@
       input.value = Math.min(max, Math.max(min, val));
     });
   };
-
-  window.closeAuctionPlayerDetail = closeAuctionPlayerDetail;
 
 })();

@@ -155,7 +155,7 @@ async function showContractPurchaseModal() {
                                 <div class="upgrade-option ${canAfford ? '' : 'insufficient-funds'}" 
                                      ${canAfford ? `onclick="selectContractUpgrade('${p.upid}', '${p.upgradeType}', ${p.upgradeCost}, '${p.newContract}')"` : ''}>
                                     <div class="upgrade-player-info">
-                                        <div class="upgrade-player-name">${p.name}</div>
+                                        <div class="upgrade-player-name">${playerLinkHTML(p)}</div>
                                         <div class="upgrade-player-meta">${p.position || 'N/A'} - ${p.team || 'FA'}</div>
                                     </div>
                                     <div class="upgrade-action">

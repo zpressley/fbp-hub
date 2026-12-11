@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>FBP Brand Guide · Hub 3.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Pacifico&family=Graduate&family=Bitter:wght@400;600;700&display=swap">
+<style>
+/* Draft brand guide. Self-contained: nothing here is loaded by the live site. */
+:root{
+  --f-title:'Alfa Slab One',serif; --f-script:'Pacifico',cursive; --f-label:'Graduate',serif; --f-text:'Bitter',serif;
+  --page:#F5EEDC; --surface:#FCF8EC; --ink:#231F1C; --muted:#6B625A; --rule:rgba(35,31,28,.18);
+  --band:#862633; --on-band:#F5EEDC; --accent:#FEB200; --on-accent:#231F1C; --highlight:#862633; --kicker:#8A6410; --script:#154734;
+  --logo:url(fbp-logo-black.png);
+}
+[data-mode="dark"]{
+  --page:#211A18; --surface:#2C2320; --ink:#F5EEDC; --muted:#B5A99A; --rule:rgba(245,238,220,.16);
+  --highlight:#FEB200; --kicker:#FEB200; --script:#6ECEB2; --logo:url(fbp-logo-white.png);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.55 var(--f-text)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+header{display:flex;align-items:center;gap:18px;padding:28px 0 22px;border-bottom:3px solid var(--ink)}
+.logo{width:84px;height:82px;background:var(--logo) center/contain no-repeat;flex:none}
+.kicker{font:400 13px var(--f-label);letter-spacing:.08em;color:var(--kicker);text-transform:uppercase}
+h1{font:400 clamp(34px,6vw,58px)/1.02 var(--f-title);margin:2px 0 0}
+.script{font:400 clamp(20px,3vw,28px)/1.2 var(--f-script);color:var(--script)}
+.xv{margin-left:auto;border:3px solid var(--ink);padding:6px 12px 5px;text-align:center;font:400 40px/1 var(--f-title);flex:none}
+.xv small{display:block;font:400 10px var(--f-label);letter-spacing:.1em;margin-top:4px}
+.mode{position:fixed;right:14px;bottom:14px;font:400 13px var(--f-label);letter-spacing:.06em;background:var(--ink);color:var(--page);border:0;padding:10px 14px;cursor:pointer;z-index:5}
+h2{font:400 30px/1.1 var(--f-title);margin:54px 0 6px}
+h2+p.lede{margin-top:0;color:var(--muted);max-width:68ch}
+h3{font:400 14px var(--f-label);letter-spacing:.08em;text-transform:uppercase;margin:26px 0 8px;color:var(--kicker)}
+p{max-width:72ch}
+ul{max-width:72ch;padding-left:20px}
+li{margin:4px 0}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.xv{display:none}body{font-size:16px}table{font-size:14px}thead th{font-size:10px;padding:7px 4px;letter-spacing:0}td{padding:8px 4px}table th:nth-child(3),table td:nth-child(3){display:none}.spec>div{overflow-wrap:anywhere}.spec>div:nth-child(2){font-size:clamp(18px,7vw,44px)!important}.logo{width:60px;height:58px}}
+.tok{height:84px;padding:8px 10px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--rule)}
+.tok b{font:400 13px var(--f-label);letter-spacing:.05em;text-transform:uppercase}
+.tok i{font:12px ui-monospace,Menlo,monospace;font-style:normal;opacity:.85}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+thead th{background:var(--band);color:var(--on-band);font:400 13px var(--f-label);letter-spacing:.05em;padding:8px 10px;text-align:left}
+td{padding:9px 10px;border-bottom:1px solid var(--rule);background:var(--surface)}
+td.n,th.n{text-align:right}
+td.st{font:400 14px var(--f-label)} td.st.vc{color:var(--highlight)}
+td.nm{font-weight:600}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.tag{font:400 14px var(--f-label);padding:3px 10px;border:2px solid var(--ink)}
+.tag.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.spec{border-top:1px solid var(--rule);padding:14px 0}
+.spec small{font:400 12px var(--f-label);letter-spacing:.08em;color:var(--kicker);text-transform:uppercase;display:block;margin-bottom:4px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw{height:86px;padding:8px 9px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.sw b{font:400 12px var(--f-label);letter-spacing:.04em;text-transform:uppercase}
+.sw span{font:600 13px var(--f-text)} .sw i{font:11px ui-monospace,Menlo,monospace;font-style:normal;opacity:.85}
+.sw em{position:absolute;top:6px;right:8px;font:400 10px var(--f-label);font-style:normal;letter-spacing:.08em}
+.team{padding:16px 18px 14px}
+.team .hd{display:flex;align-items:center;gap:12px}
+.team .ring{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 15px var(--f-label);flex:none}
+.team .tn{font:400 26px/1.05 var(--f-title)}
+.team .bar{margin-top:12px;padding:6px 10px;font:400 12px var(--f-label);letter-spacing:.05em;display:flex;justify-content:space-between}
+.team .row{padding:7px 10px;display:flex;justify-content:space-between;font-weight:600;border-bottom:1px solid}
+.tb{padding:14px 16px}
+.tb .t{font-size:26px;line-height:1.1}
+.tb .x{font-size:14px;margin-top:4px}
+.chips{display:flex;height:18px;margin-top:10px} .chips span{flex:1}
+.note{font-size:14px;color:var(--muted)}
+footer{margin-top:60px;border-top:3px solid var(--ink);padding-top:14px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<button class="mode" id="mode" type="button">Switch to dark</button>
+<div class="wrap">
+
+<header>
+  <div class="logo" role="img" aria-label="FBP crossed-bats logo"></div>
+  <div>
+    <div class="kicker">Fantasy Baseball Pantheon · Est. 2012 · Brand guide, draft</div>
+    <h1>Hub 3.1 · Pennant</h1>
+    <div class="script">Fifteen years of Pantheon</div>
+  </div>
+  <div class="xv" aria-label="Fifteenth anniversary mark">XV<small>2012–2027</small></div>
+</header>
+
+<h2>The story</h2>
+<p>Two guys in an NC State dorm room started a league in 2012. Twelve teams, for the twelve gods of the Pantheon. It is a dynasty league that has outlasted moves, jobs and several state lines, and it tracks its own history obsessively.</p>
+<h3>Voice</h3>
+<ul>
+  <li>Over-serious on purpose. The seriousness is the joke.</li>
+  <li>Teams speak as front offices. The commissioner addresses a league of thousands, not eleven other guys.</li>
+  <li>Statements, embargoes and rulings are written straight and never explained.</li>
+  <li>Stats first: 20 by 20 categories, no wins, losses or saves.</li>
+</ul>
+
+<h2>What never changes</h2>
+<p class="lede">The league has no permanent colour. Each season gets an official look, and past seasons stay available as throwback themes.</p>
+<ul>
+  <li><b>The crossed-bats logo</b> is the only constant. Use it in one colour, all ink or all cream, so it sits on any theme and any team colour.</li>
+  <li><b>Est. 2012</b> appears with the name wherever the logo does.</li>
+  <li><b>Tables stay tables.</b> Structure comes from rules and type, not boxes, shadows or coloured edge stripes.</li>
+</ul>
+
+<h2>The 2027 look: Pennant</h2>
+<p class="lede">Chosen by league vote. The voted cream and warm-black pages, with accents in named minor league colours. Use the button at the bottom right to switch.</p>
+<div class="grid g4" id="tokens"></div>
+
+<h3>In use</h3>
+<div class="tags"><span class="tag on">WAR</span><span class="tag">WIZ</span><span class="tag">HAM</span><span class="tag">B2J</span><span class="tag">DMN</span></div>
+<table>
+  <thead><tr><th>Status</th><th>Starting pitcher</th><th>Team</th><th class="n">IP</th><th class="n">K</th><th class="n">ERA</th></tr></thead>
+  <tbody>
+    <tr><td class="st vc">VC 1</td><td class="nm">Garrett Crochet</td><td>BOS</td><td class="n">205.1</td><td class="n">255</td><td class="n">2.59</td></tr>
+    <tr><td class="st">TC 1</td><td class="nm">Hunter Greene</td><td>CIN</td><td class="n">107.2</td><td class="n">132</td><td class="n">2.76</td></tr>
+    <tr><td class="st">TC 2</td><td class="nm">Kris Bubic</td><td>LAD</td><td class="n">116.1</td><td class="n">116</td><td class="n">2.55</td></tr>
+  </tbody>
+</table>
+
+<h3>The club colours in it</h3>
+<div class="grid g4" id="snap"></div>
+
+<h2>Type</h2>
+<p class="lede">Four jobs, four faces. All are free on Google Fonts.</p>
+<div class="spec"><small>Title · Alfa Slab One</small><div style="font:400 44px/1.05 var(--f-title)">Country Fried Lamb</div><div class="note">Team names, page titles, the XV mark. It is wide: long names drop a size or wrap to two lines on phones.</div></div>
+<div class="spec"><small>Script · Pacifico</small><div style="font:400 30px/1.2 var(--f-script);color:var(--script)">Fifteen years of Pantheon</div><div class="note">One short line per page at most.</div></div>
+<div class="spec"><small>Labels · Graduate</small><div style="font:400 20px var(--f-label);letter-spacing:.05em">WAR · WIZ · HAM · STARTING PITCHER · VC 1</div><div class="note">Abbreviations, tags, table headers. Never below 12px.</div></div>
+<div class="spec"><small>Text and numbers · Bitter</small><div style="font-size:19px">The Weekend Warriors organisation has no comment at this time. 165-234-21 · 205.1 IP · 2.59 ERA</div><div class="note">Player names in semibold. Numbers use tabular figures so columns line up.</div></div>
+
+<h2>The XV mark</h2>
+<p>2027 is the fifteenth anniversary. The mark is "XV" in the title face inside a ruled box with "2012–2027" beneath, in the page ink. It sits in the site header and on team banners for the season.</p>
+
+<h2>Team colours</h2>
+<p class="lede">Player pages and a manager's own pages take that team's colours fully. A manager's site theme is separate and rides with them everywhere else.</p>
+<ul>
+  <li>A manager picks any main colour. Text on it switches between ink and cream by measured contrast.</li>
+  <li>The second colour and accents come from the shelf below. A shelf colour is locked only when it is nearly the same as the main colour.</li>
+  <li>Text set on a shelf colour also switches between ink and cream.</li>
+  <li>Logos are uploaded per team. Without a usable one, a circle with the abbreviation stands in.</li>
+  <li>At the Hub 3.1 launch every manager picks colours again and uploads a logo.</li>
+</ul>
+<div class="grid g2" id="teams"></div>
+
+<h2>The shelf</h2>
+<p class="lede">One or two colours per family, each named for the club it comes from. Swatches marked CHECK still need confirming against the club's own style guide.</p>
+<div class="swatches" id="shelf"></div>
+
+<h2>Throwback themes</h2>
+<p class="lede">Every past look comes back as a full theme: its colours and its fonts across the whole site.</p>
+<div class="grid g2" id="throw"></div>
+
+<footer>Draft. Colours and fonts for past years were read from the league's own spreadsheets. Minor league colour values were gathered from search extracts of reference sites and are not yet confirmed. Data for this page lives in <code>brand/themes.json</code>.</footer>
+</div>
+
+<script>
+(function(){
+  const root=document.documentElement, btn=document.getElementById('mode');
+  const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+  const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const on=h=>cr(h,'#16130F')>=cr(h,'#F7F3E8')?'#16130F':'#F7F3E8';
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let data=null;
+
+  function tokens(){
+    const m=data.modes[root.dataset.mode];
+    const show=['page','surface','ink','band','accent','highlight','script','muted'];
+    document.getElementById('tokens').innerHTML=show.map(k=>{
+      const v=m[k]; return '<div class="tok" style="background:'+v+';color:'+on(v)+'"><b>'+k+'</b><i>'+v+'</i></div>';}).join('');
+  }
+  function render(){
+    tokens();
+    document.getElementById('snap').innerHTML=data.clubColours.map(s=>
+      '<div class="sw" style="background:'+s.hex+';color:'+on(s.hex)+'">'+(s.check?'<em>CHECK</em>':'')+'<b>'+esc(s.club)+'</b><span>'+esc(s.colour)+' · '+esc(s.role)+'</span><i>'+s.hex+'</i></div>').join('');
+    document.getElementById('shelf').innerHTML=data.shelf.map(s=>
+      '<div class="sw" style="background:'+s.hex+';color:'+on(s.hex)+'">'+(s.check?'<em>CHECK</em>':'')+'<b>'+esc(s.club)+'</b><span>'+esc(s.colour)+'</span><i>'+s.hex+'</i></div>').join('');
+    const lock=data.teamColours.lockBelowContrast;
+    const teams=[['WAR','Weekend Warriors','#038123','#FFD100'],['DMN','The Damn Yankees','#F9FBFF','#0C2340'],['SAD','not much of a donkey','#7D99C9','#041E42'],['RV','Rick Vaughn','#D50032','#C4CED4']];
+    document.getElementById('teams').innerHTML=teams.map(t=>{
+      const p=t[2], s=t[3], ink=on(p), open=data.shelf.filter(x=>cr(x.hex,p)>=lock).length;
+      return '<div class="team" style="background:'+p+';color:'+ink+'"><div class="hd"><div class="ring" style="background:'+s+';color:'+on(s)+'">'+t[0]+'</div><div><div class="tn">'+esc(t[1])+'</div></div></div>'+
+        '<div class="bar" style="background:'+s+';color:'+on(s)+'"><span>STARTING PITCHER</span><span>ERA</span></div>'+
+        '<div class="row" style="border-color:'+ink+'33"><span>Garrett Crochet</span><span>2.59</span></div>'+
+        '<div class="note" style="color:'+ink+';opacity:.85;margin-top:8px">'+open+' of '+data.shelf.length+' shelf colours open to this team</div></div>';}).join('');
+    const fonts={'Alfa Slab One':"'Alfa Slab One',serif",'Pacifico':"'Pacifico',cursive",'Arvo':'Arvo,serif','Ultra':'Ultra,serif','Montserrat':'Montserrat,sans-serif'};
+    document.getElementById('throw').innerHTML=data.throwbacks.map(t=>{
+      const bg=t.colours[0], fg=on(bg);
+      return '<div class="tb" style="background:'+bg+';color:'+fg+'"><div class="kicker" style="color:'+fg+';opacity:.8">'+esc(t.id)+'</div><div class="t" style="font-family:'+(fonts[t.title]||'inherit')+'">'+esc(t.name)+'</div><div class="x">'+esc(t.title)+' / '+esc(t.text)+'</div><div class="chips">'+t.colours.map(c=>'<span style="background:'+c+'"></span>').join('')+'</div></div>';}).join('');
+  }
+  btn.addEventListener('click',()=>{
+    root.dataset.mode=root.dataset.mode==='light'?'dark':'light';
+    btn.textContent='Switch to '+(root.dataset.mode==='light'?'dark':'light');
+    if(data) tokens();
+  });
+  fetch('themes.json').then(r=>r.json()).then(d=>{data=d;render();}).catch(()=>{
+    document.getElementById('shelf').textContent='Could not load themes.json. Serve this folder over HTTP to see the data-driven sections.';
+  });
+})();
+</script>
+</body>
+</html>

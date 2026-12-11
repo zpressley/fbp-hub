@@ -120,7 +120,7 @@ function displayBuyinCards() {
                 statusEl.classList.add('active');
                 btnEl.classList.add('purchased');
                 btnEl.disabled = true;
-                btnEl.innerHTML = '<i class="fas fa-check-circle"></i> All Purchased';
+                btnEl.textContent = 'All paid';
                 cardEl?.classList.add('purchased');
                 btnEl.onclick = null;
             } else {
@@ -148,7 +148,7 @@ function displayBuyinCards() {
 
                 if (targetPick) {
                     const pickNum = targetPick?.pick ?? null;
-                    btnEl.innerHTML = `<i class="fas fa-shopping-cart"></i> Purchase Pick #${pickNum} (${purchasedCount}/${status.picks.length})`;
+                    btnEl.textContent = `Pay for pick ${pickNum} (${purchasedCount} of ${status.picks.length} paid)`;
                     btnEl.onclick = (e) => {
                         try { e?.preventDefault?.(); } catch (err) {}
                         try { e?.stopPropagation?.(); } catch (err) {}
@@ -161,11 +161,11 @@ function displayBuyinCards() {
                     if (unpurchasedPicks.length > 0) {
                         btnEl.disabled = true;
                         btnEl.classList.add('purchased');
-                        btnEl.innerHTML = '<i class="fas fa-lock"></i> Not eligible (pick traded away)';
+                        btnEl.innerHTML = 'Not eligible (pick traded away)';
                         btnEl.onclick = null;
                     } else {
                         // Safety: ambiguous state; don't guess.
-                        btnEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Cannot determine pick (${purchasedCount}/${status.picks.length})`;
+                        btnEl.textContent = `Pick unknown (${purchasedCount} of ${status.picks.length} paid)`;
                         btnEl.onclick = (e) => {
                             try { e?.preventDefault?.(); } catch (err) {}
                             try { e?.stopPropagation?.(); } catch (err) {}
@@ -180,16 +180,16 @@ function displayBuyinCards() {
             }
         } else if (status.purchased) {
             // Single pick, already purchased
-            statusEl.textContent = 'Already Purchased';
+            statusEl.textContent = 'Paid';
             statusEl.classList.add('active');
             btnEl.classList.add('purchased');
             btnEl.disabled = true;
-            btnEl.innerHTML = '<i class="fas fa-check-circle"></i> Purchased';
+            btnEl.textContent = 'Paid';
             cardEl?.classList.add('purchased');
             btnEl.onclick = null;
         } else {
             // Single pick, not purchased
-            statusEl.textContent = 'Not Purchased';
+            statusEl.textContent = 'Not paid';
             statusEl.classList.remove('active');
             btnEl.classList.remove('purchased');
             cardEl?.classList.remove('purchased');
@@ -200,11 +200,11 @@ function displayBuyinCards() {
             if (!canPurchase) {
                 btnEl.disabled = true;
                 btnEl.classList.add('purchased');
-                btnEl.innerHTML = '<i class="fas fa-lock"></i> Not eligible (pick traded away)';
+                btnEl.innerHTML = 'Not eligible (pick traded away)';
                 btnEl.onclick = null;
             } else {
                 btnEl.disabled = false;
-                btnEl.innerHTML = '<i class="fas fa-shopping-cart"></i> Purchase';
+                btnEl.textContent = 'Pay';
 
                 // Attach click handler (pass pick number if available)
                 btnEl.onclick = (e) => {
@@ -274,10 +274,10 @@ function showPickSelectionModal(round, picks, cost) {
     modal.innerHTML = `
         <div class="modal-content">
             <div class="modal-header">
-                <h2><i class="fas fa-list"></i> Select Pick to Purchase</h2>
+                <h2>Which pick?</h2>
             </div>
             <div class="modal-body">
-                <p>You have multiple picks in Round ${round}. Select which pick to purchase:</p>
+                <p>You hold more than one round ${round} pick. Pick the one to pay for.</p>
                 
                 <div class="pick-selection-list">
                     ${picks.map(pick => {
@@ -289,11 +289,11 @@ function showPickSelectionModal(round, picks, cost) {
                                 <div class="pick-info">
                                     <strong>Pick #${pick.pick}</strong>
                                     ${traded ? `<span class="pick-origin">(from ${pick.original_owner})</span>` : ''}
-                                    ${isPurchased ? '<span class="pick-status purchased"><i class="fas fa-check"></i> Purchased</span>' : ''}
+                                    ${isPurchased ? '<span class="pick-status purchased">Paid</span>' : ''}
                                 </div>
                                 ${!isPurchased ? `
                                     <button class="btn-primary btn-sm" onclick="purchaseBuyinFromKAP(${round}, ${cost}, ${pick.pick}); closePickSelectionModal();">
-                                        <i class="fas fa-shopping-cart"></i> Purchase - $${cost}
+                                        Pay $${cost}
                                     </button>
                                 ` : ''}
                             </div>
@@ -303,7 +303,7 @@ function showPickSelectionModal(round, picks, cost) {
             </div>
             <div class="modal-actions">
                 <button class="btn-secondary" onclick="closePickSelectionModal()">
-                    <i class="fas fa-times"></i> Cancel
+                    Cancel
                 </button>
             </div>
         </div>
@@ -338,45 +338,45 @@ function showBuyinConfirmationModal(round, cost, kapBalance, pickNumber = null) 
     modal.innerHTML = `
         <div class="modal-content">
             <div class="modal-header">
-                <h2><i class="fas fa-exclamation-triangle"></i> Confirm Buy-In Purchase</h2>
+                <h2>Pay a buy-in</h2>
             </div>
             <div class="modal-body">
                 <div class="modal-warning">
-                    <strong>⚠️ This purchase is immediate and NON-REFUNDABLE</strong>
+                    <strong>This is paid now and cannot be refunded</strong>
                     <p>The buy-in will be purchased now, not when you submit KAP.</p>
                 </div>
                 
-                <div class="modal-info">
-                    <p><strong>Round ${round} Buy-In${pickNumber ? ` - Pick #${pickNumber}` : ''}</strong></p>
-                    <p>Cost: <strong>$${cost}</strong> (taxable)</p>
-                    <p>Your KAP Balance: <strong>$${kapBalance}</strong></p>
-                    <p>Remaining After Purchase: <strong>$${kapBalance - cost}</strong></p>
-                </div>
+                <p class="kap-modal-pick"><strong>Round ${round} buy-in${pickNumber ? `, pick ${pickNumber}` : ''}</strong> (taxable)</p>
+                ${typeof scoreboardHTML === 'function' ? scoreboardHTML([
+                    { label: 'Cost', plates: ['$' + cost] },
+                    { label: 'KAP balance', plates: ['$' + kapBalance] },
+                    { label: 'After', plates: [(kapBalance - cost < 0 ? '\u2212$' : '$') + Math.abs(kapBalance - cost)] },
+                ], { label: 'Buy-in cost and balance', cls: 'kap-modal-board' }) : `<p>Cost $${cost}. Balance $${kapBalance}.</p>`}
                 
                 <div class="buyin-effects">
-                    <h4>Effects:</h4>
+                    <h4>What it does</h4>
                     <ul>
-                        <li><i class="fas fa-minus-circle"></i> Deducted from WizBucks wallet immediately</li>
-                        <li><i class="fas fa-plus-circle"></i> Added to taxable spend</li>
-                        <li><i class="fas fa-lock-open"></i> Enables trading picks in Round ${round}</li>
-                        <li><i class="fas fa-exclamation"></i> Removes Round ${29 - getTotalBuyins() - 1} from available picks</li>
+                        <li>Comes out of your WizBucks wallet now</li>
+                        <li>Counts as taxable spend</li>
+                        <li>Lets you trade your round ${round} pick</li>
+                        <li>Removes round ${29 - getTotalBuyins() - 1} from your available picks</li>
                     </ul>
                 </div>
                 
                 ${kapBalance < cost ? `
                     <div class="modal-error">
-                        <strong>❌ Insufficient WizBucks</strong>
-                        <p>You need $${cost} but only have $${kapBalance} available.</p>
+                        <strong>Not enough WizBucks</strong>
+                        <p>This buy-in costs $${cost} and you have $${kapBalance}. Free up money in the earlier steps first.</p>
                     </div>
                 ` : ''}
             </div>
             <div class="modal-actions">
                 <button class="btn-secondary" onclick="closeBuyinModal()">
-                    <i class="fas fa-times"></i> Cancel
+                    Cancel
                 </button>
                 <button class="btn-primary" ${kapBalance < cost ? 'disabled' : ''} 
                         onclick="confirmBuyinPurchase(${round}, ${cost}, ${pickNumber || 'null'})">
-                    <i class="fas fa-check"></i> Confirm Purchase
+                    Pay $${cost}
                 </button>
             </div>
         </div>
@@ -403,7 +403,7 @@ window.confirmBuyinPurchase = async function(round, cost, pickNumber = null) {
         confirmBtn = document.querySelector('#kapBuyinModal .btn-primary');
         if (confirmBtn) {
             confirmBtn.disabled = true;
-            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            confirmBtn.textContent = 'Paying…';
         }
     } catch (e) {}
 
@@ -506,7 +506,7 @@ window.confirmBuyinPurchase = async function(round, cost, pickNumber = null) {
         try {
             if (confirmBtn) {
                 confirmBtn.disabled = false;
-                confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Purchase';
+                confirmBtn.textContent = `Pay $${cost}`;
             }
         } catch (e) {}
     }
@@ -589,7 +589,6 @@ function showSuccessToast(message) {
     const toast = document.createElement('div');
     toast.className = 'toast-notification success';
     toast.innerHTML = `
-        <i class="fas fa-check-circle"></i>
         <span>${message}</span>
     `;
     

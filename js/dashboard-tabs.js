@@ -197,10 +197,10 @@
           window.LineupBuilder.wireEvents(preview, _team);
         }
       } else {
-        setHTML(preview, '<div class="dash-empty"><i class="fas fa-exclamation-circle"></i>Could not load roster</div>');
+        setHTML(preview, '<div class="dash-empty">The roster did not load. Reload the page.</div>');
       }
     } else {
-      setHTML(preview, '<div class="dash-empty"><i class="fas fa-exclamation-circle"></i>Roster builder not available</div>');
+      setHTML(preview, '<div class="dash-empty">The roster could not be drawn. Reload the page.</div>');
     }
     requestAnimationFrame(updatePanelHeight);
   }
@@ -219,11 +219,11 @@
     const phase   = auc?.phase || 'off_week';
 
     const cfgs = {
-      ob_window:  { cls:'phase-ob',    title:'🟢 OB Window Open',       sub:'Mon 3pm – Tue EOD ET · Min $10' },
-      cb_window:  { cls:'phase-cb',    title:'🟡 Challenge Bid Window',  sub:'Wed – Fri 9pm ET · Min high +$5' },
-      ob_final:   { cls:'phase-match', title:'🟣 Match / Forfeit Window', sub:'Saturday · OB managers decide' },
-      processing: { cls:'phase-proc',  title:'🔵 Processing Results',    sub:'Sunday · Transactions page will update' },
-      off_week:   { cls:'phase-off',   title:'No Auction This Week',     sub:'Opens Monday 3pm ET' },
+      ob_window:  { cls:'phase-ob',    title:'Opening bids are open',   sub:'Mon 3pm – end of day Tue ET · Min $10' },
+      cb_window:  { cls:'phase-cb',    title:'Challenge bids are open', sub:'Wed 12am – Fri 9pm ET · Min high +$5' },
+      ob_final:   { cls:'phase-match', title:'Match or forfeit',        sub:'Sat – Sun 10am ET · Opening bidders decide' },
+      processing: { cls:'phase-proc',  title:'Processing results',      sub:'Sunday · Transactions page will update' },
+      off_week:   { cls:'phase-off',   title:'No auction this week',    sub:'Opens Monday 3pm ET' },
     };
     const cfg = cfgs[phase] || cfgs.off_week;
 
@@ -246,7 +246,7 @@
 
     if (!myBids.length) {
       if (myBidsEl) myBidsEl.className = 'dash-bids-empty';
-      setHTML(myBidsEl, '<div class="dash-empty"><i class="fas fa-gavel"></i>No bids this week</div>');
+      setHTML(myBidsEl, '<div class="dash-empty">No bids this week. Bid on the auction portal.</div>');
     } else {
       setHTML(myBidsEl, myBids.map(b => {
         const typeCls = b.bid_type === 'OB' ? 'ob' : 'cb';
@@ -265,7 +265,7 @@
     )];
 
     if (phase === 'off_week' || !activeProspects.length) {
-      setHTML(allBidsEl, '<div class="dash-empty"><i class="fas fa-moon"></i>No active auction</div>');
+      setHTML(allBidsEl, '<div class="dash-empty">No auction is running this week.</div>');
     } else {
       setHTML(allBidsEl, activeProspects.map(pid => {
         const highest = bids
@@ -301,7 +301,7 @@
     }
 
     if (!window._dashLoadTxn) {
-      setHTML(feedEl, '<div class="dash-empty"><i class="fas fa-exclamation-circle"></i>Transactions unavailable</div>');
+      setHTML(feedEl, '<div class="dash-empty">Transactions unavailable</div>');
       return;
     }
 
@@ -312,7 +312,7 @@
       _txnEvents = await window._dashLoadTxn();
       renderTxnFeed();
     } catch (e) {
-      setHTML(feedEl, '<div class="dash-empty"><i class="fas fa-exclamation-circle"></i>Could not load transactions</div>');
+      setHTML(feedEl, '<div class="dash-empty">Could not load transactions</div>');
     }
     requestAnimationFrame(updatePanelHeight);
   }
@@ -433,14 +433,14 @@
 
     if (targetsEl) {
       if (!_board.length) {
-        setHTML(targetsEl, '<div class="dash-empty"><i class="fas fa-clipboard-list"></i>Add players to your board</div>');
+        setHTML(targetsEl, '<div class="dash-empty">Add players from the list to track them.</div>');
       } else {
         setHTML(targetsEl, _board.map(p => `
           <div class="dash-board-item" data-upid="${esc(p.upid)}">
             <span class="dash-board-rank">${p.rank}</span>
-            <span class="dash-board-name">${esc(p.name)}</span>
+            <span class="dash-board-name">${playerLinkHTML(p)}</span>
             <span class="dash-board-pos">${esc(p.pos)}</span>
-            <button class="dash-avail-add dash-board-remove" title="Remove" data-upid="${esc(p.upid)}">
+            <button class="dash-avail-add dash-board-remove" title="Remove" aria-label="Remove from watch list" data-upid="${esc(p.upid)}">
               <i class="fas fa-times"></i>
             </button>
           </div>
@@ -461,14 +461,14 @@
 
     if (availEl) {
       if (!displayed.length) {
-        setHTML(availEl, '<div class="dash-empty"><i class="fas fa-search"></i>No players found</div>');
+        setHTML(availEl, '<div class="dash-empty">No players found</div>');
       } else {
         setHTML(availEl, displayed.slice(0, 60).map(p => `
           <div class="dash-avail-item">
-            <button class="dash-avail-add" title="Add to board" data-upid="${esc(String(p.upid || ''))}">
+            <button class="dash-avail-add" title="Add to board" aria-label="Add to watch list" data-upid="${esc(String(p.upid || ''))}">
               <i class="fas fa-plus"></i>
             </button>
-            <span class="dash-board-name">${esc(p.name || '')}</span>
+            <span class="dash-board-name">${playerLinkHTML(p)}</span>
             <span class="dash-board-pos">${esc(p.position || '')}</span>
           </div>
         `).join(''));
@@ -574,10 +574,17 @@
     const gridBottom = document.getElementById('dashQAGridBottom');
     const section = document.getElementById('dashQASection');
     const sectionBottom = document.getElementById('dashQABottomSection');
+    if (sectionBottom) sectionBottom.style.display = 'block';
+
+    // Hub 3.1: the Front Office desk replaces the quick-action buttons.
+    const desk = document.getElementById('frontOfficeDesk');
+    if (desk && window.FBPFrontOffice && _team) {
+      await window.FBPFrontOffice.init(desk, _team);
+      return;
+    }
     if (!grid) return;
 
     if (section) section.style.display = 'block';
-    if (sectionBottom) sectionBottom.style.display = 'block';
 
     let showPad = false;
     let showKap = false;
@@ -725,29 +732,40 @@
     const abbr = _team?.abbreviation;
     const nameEl = document.getElementById('dashTeamName');
     const metaEl = document.getElementById('dashTeamMeta');
-    const recEl  = document.getElementById('dashMatchupRec');
     const vsEl   = document.getElementById('dashMatchupVs');
 
     if (nameEl) nameEl.textContent = _team?.name || _team?.abbreviation || '—';
-    const wb = getWBBalance(abbr);
-    const wbStr = wb !== 0 ? ` · WB: $${wb}` : '';
-    if (metaEl) metaEl.textContent = `${abbr || ''} · FBP 2026${wbStr}`;
 
+    // A manager's own space wears the team's colours: a flat banner in the
+    // team's main colour, text picked for contrast, and the team mark.
+    const header = document.getElementById('dashHeader');
+    const primary = window.FBPHub?.data?.teamColors?.[abbr]?.primary;
+    if (header && primary && /^#[0-9a-f]{6}$/i.test(primary) && typeof themeTextOn === 'function') {
+      header.style.background = primary;
+      header.style.color = themeTextOn(primary);
+    }
+    const markEl = document.getElementById('dashTeamMark');
+    if (markEl && abbr && typeof teamLogoHTML === 'function') markEl.innerHTML = teamLogoHTML(abbr, 56);
+
+    // CRITICAL: WizBucks balance comes from the wallet (see CRITICAL_RULES.md)
+    const wallet = window.FBPHub?.data?.wizbucks;
+    const wb = (wallet && typeof wallet[_team?.name] === 'number') ? wallet[_team.name] : getWBBalance(abbr);
+    const boardEl = document.getElementById('dashBoard');
+    const board = [];
     try {
       const standings = await fetchJ('standings.json');
-      if (standings?.standings) {
-        const entry = standings.standings.find(s => String(s.team).toUpperCase() === (abbr || '').toUpperCase());
-        if (entry) {
-          // Show live record (W-L-T this week) as a link to standings
-          if (recEl) {
-            recEl.innerHTML = `<a href="standings.html" style="color:inherit;text-decoration:none;">${entry.live_record || entry.record || '—'}</a>`;
-          }
-          if (vsEl) {
-            vsEl.textContent = entry.opponent ? `vs ${entry.opponent} · ${entry.score}-${entry.opponent_score}` : '';
-          }
+      const entry = standings?.standings?.find(s => String(s.team).toUpperCase() === (abbr || '').toUpperCase());
+      if (entry) {
+        // This week's W-L-T and the season record, on the scoreboard.
+        if (entry.live_record) board.push({ label: 'This week', plates: recordPlates(entry.live_record), keys: ['W', 'L', 'T'], href: 'standings.html' });
+        board.push({ label: 'Season', plates: recordPlates(entry.record), keys: ['W', 'L', 'T'], href: 'standings.html' });
+        if (vsEl) {
+          vsEl.textContent = entry.opponent ? `This week vs ${entry.opponent} · ${entry.score}-${entry.opponent_score}` : '';
         }
       }
     } catch {}
+    board.push({ label: 'WizBucks', plates: ['$' + wb], href: 'wizbucks.html' });
+    if (boardEl && typeof scoreboardHTML === 'function') boardEl.innerHTML = scoreboardHTML(board, { label: (_team?.name || '') + ' scoreboard', cls: 'sb-under' });
   }
 
   // ── Utility ────────────────────────────────────────────────────

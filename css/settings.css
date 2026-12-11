@@ -5,7 +5,7 @@
 /* Preview Card */
 .preview-card {
     background-color: var(--bg-charcoal);
-    border: var(--border-width-thick) solid var(--primary-red);
+    border: var(--border-width-thick) solid var(--box);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-2xl);
@@ -75,35 +75,37 @@
 }
 
 /* Settings Section */
+/* A settings section is a ruled block on the page, not a box: an ink rule
+   on top, the title, then the controls at the full width of the column. */
 .settings-section {
-    background-color: var(--bg-charcoal);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-lg);
-    padding: var(--space-2xl);
-    margin-bottom: var(--space-2xl);
+    background: transparent;
+    border: 0;
+    border-top: 3px solid var(--ink);
+    border-radius: 0;
+    padding: 16px 0 0;
+    margin-bottom: 40px;
 }
 
 .settings-section h3 {
     font-family: var(--font-title);
-    font-weight: 700;
-    color: var(--text-white);
-    font-size: var(--text-xl);
-    margin-bottom: var(--space-sm);
-    letter-spacing: 1px;
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
+    font-weight: 400;
+    color: var(--ink);
+    font-size: 1.35rem;
+    line-height: 1.15;
+    margin-bottom: 6px;
+    letter-spacing: 0;
 }
 
 .settings-section h3 i {
-    color: var(--primary-red);
+    display: none;
 }
 
 .section-description {
-    color: var(--text-gray);
-    margin-bottom: var(--space-2xl);
-    font-size: var(--text-sm);
-    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    max-width: 62ch;
 }
 
 /* Color Input Grid */
@@ -138,7 +140,7 @@
     font-size: var(--text-xs);
     color: var(--primary-red);
     padding: 2px 8px;
-    background-color: rgba(239, 62, 66, 0.2);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
     font-weight: 700;
 }
@@ -148,7 +150,7 @@
     font-size: var(--text-xs);
     color: var(--text-gray);
     padding: 2px 8px;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--hover);
     border-radius: var(--radius-sm);
 }
 
@@ -161,7 +163,7 @@
 .color-picker {
     width: 80px;
     height: 50px;
-    border: 3px solid var(--primary-red);
+    border: 3px solid var(--box);
     border-radius: var(--radius-md);
     cursor: pointer;
     background-color: transparent;
@@ -169,14 +171,14 @@
 }
 
 .color-picker:hover {
-    border-color: var(--accent-yellow);
+    border-color: var(--box-hover);
     transform: scale(1.05);
 }
 
 .color-hex-input {
     flex: 1;
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -187,14 +189,14 @@
 }
 
 .color-hex-input:focus {
-    border-color: var(--primary-red);
+    border-color: var(--box);
     outline: none;
 }
 
 .btn-reset-color,
 .btn-clear-color {
-    background-color: rgba(255, 255, 255, 0.1);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-gray);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -211,7 +213,7 @@
 .btn-clear-color:hover {
     background-color: var(--primary-red);
     color: white;
-    border-color: var(--primary-red);
+    border-color: var(--box);
 }
 
 .color-hint {
@@ -222,7 +224,7 @@
 
 /* Preset Colors */
 .preset-colors {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--hover);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin-bottom: var(--space-2xl);
@@ -243,8 +245,8 @@
 }
 
 .btn-preset {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -259,15 +261,15 @@
 }
 
 .btn-preset:hover {
-    border-color: var(--accent-yellow);
-    background-color: rgba(255, 182, 18, 0.1);
+    border-color: var(--box-hover);
+    background-color: var(--highlight-bg);
 }
 
 .preset-swatch {
     width: 40px;
     height: 30px;
     border-radius: var(--radius-sm);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid var(--rule);
 }
 
 /* Website Theme picker */
@@ -279,8 +281,8 @@
 }
 
 .theme-swatch-btn {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+    background-color: var(--hover);
+    border: var(--border-width) solid var(--rule);
     color: var(--text-white);
     padding: var(--space-md);
     border-radius: var(--radius-md);
@@ -293,13 +295,13 @@
 }
 
 .theme-swatch-btn:hover {
-    border-color: var(--accent-yellow);
-    background-color: rgba(255, 182, 18, 0.1);
+    border-color: var(--box-hover);
+    background-color: var(--highlight-bg);
 }
 
 .theme-swatch-btn.selected {
-    border-color: var(--accent-yellow);
-    box-shadow: 0 0 0 2px rgba(255, 182, 18, 0.3);
+    border-color: var(--box-hover);
+    box-shadow: var(--shadow-off, 0 0 0 2px rgba(255, 182, 18, 0.3));
 }
 
 .theme-swatch-preview {
@@ -307,7 +309,7 @@
     height: 36px;
     border-radius: var(--radius-sm);
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid var(--rule);
 }
 
 .theme-swatch-preview span {
@@ -329,49 +331,51 @@
 /* Form Actions */
 .form-actions {
     display: flex;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: var(--space-md);
-    padding-top: var(--space-xl);
-    border-top: var(--border-width) solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid var(--rule);
 }
 
 /* Future Settings */
 .future-settings {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
+    border-top: 1px solid var(--rule);
 }
 
 .future-setting-item {
-    background-color: rgba(0, 0, 0, 0.3);
-    border: var(--border-width) solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-md);
-    padding: var(--space-lg);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 12px 0;
     display: flex;
     align-items: center;
     gap: var(--space-md);
-    opacity: 0.6;
 }
 
 .future-setting-item i {
-    color: var(--text-gray);
-    font-size: var(--text-lg);
+    display: none;
 }
 
 .future-setting-item span:first-of-type {
     flex: 1;
     font-family: var(--font-body);
     font-weight: 600;
-    color: var(--text-white);
+    color: var(--muted);
 }
 
 .coming-soon {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-gray);
-    padding: 3px 8px;
-    background-color: rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+    padding: 0;
+    background: none;
+    border-radius: 0;
 }
 
 /* ============================================
@@ -409,3 +413,6 @@
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* The page header already ends in an ink rule; the first section does not draw a second. */
+.page-header + .settings-section { border-top: 0; padding-top: 0; }

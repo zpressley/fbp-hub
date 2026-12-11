@@ -96,9 +96,9 @@
     if (!player || !player.name) return '';
 
     const links = [
-      { url: bbrefUrl(player),     cls: 'ext-link--bbref', label: 'BBRef' },
-      { url: fangraphsUrl(player), cls: 'ext-link--fg',    label: 'FG' },
-      { url: mlbUrl(player),       cls: 'ext-link--mlb',   label: 'MLB' },
+      { url: bbrefUrl(player),     cls: 'ext-link--bbref', label: 'Baseball-Reference' },
+      { url: fangraphsUrl(player), cls: 'ext-link--fg',    label: 'FanGraphs' },
+      { url: mlbUrl(player),       cls: 'ext-link--mlb',   label: 'MLB.com' },
     ];
 
     const yUrl = yahooUrl(player);
