@@ -796,65 +796,49 @@
 
             <!-- Tab: UPID Database -->
             <div class="admin-tab-content" id="upid-tab">
-                <div class="upid-section">
-                    <div class="search-header">
-                        <div>
-                            <h3>UPID Database</h3>
-                            <p class="section-subtitle">Search, manage alternate names, and approved duplicates</p>
-                        </div>
-                        <button class="btn-primary" onclick="toggleUpidAddForm()">
-                            Add UPID
-                        </button>
-                    </div>
+                <!-- The UPID registry (js/admin-registry.js). One player, one UPID. -->
+                <div class="league-admin-section">
+                    <h3><i class="fas fa-id-card"></i> UPID registry</h3>
+                    <p class="league-admin-note">
+                        One player, one UPID. Players a feed sent that could not be matched wait here for you;
+                        nothing gets a new UPID unless you create it.
+                    </p>
+                    <div id="registryStatus"></div>
 
-                    <!-- Add UPID Form (hidden by default) -->
-                    <div class="upid-add-form" id="upidAddForm" style="display: none;">
-                        <h4>Create New UPID Record</h4>
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label>Name *</label>
-                                <input type="text" id="upidAddName" class="form-input" placeholder="Player name" required>
-                            </div>
-                            <div class="form-group">
-                                <label>Team</label>
-                                <input type="text" id="upidAddTeam" class="form-input" placeholder="MLB team abbreviation">
-                            </div>
-                            <div class="form-group">
-                                <label>Position</label>
-                                <input type="text" id="upidAddPos" class="form-input" placeholder="e.g. SS, OF, SP">
-                            </div>
-                        </div>
-                        <div class="upid-add-actions">
-                            <button class="btn-secondary" onclick="toggleUpidAddForm()">
-                                Cancel
-                            </button>
-                            <button class="btn-primary" onclick="createUpidRecord()">
-                                Create
-                            </button>
-                        </div>
-                    </div>
+                    <h4>Needs review <span id="registryQueueCount"></span></h4>
+                    <div id="registryQueue"></div>
 
-                    <div class="search-controls">
-                        <div class="search-bar-admin">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="upidSearchInput" placeholder="Search by name or UPID...">
-                        </div>
-                        <div class="filter-row">
-                            <label class="checkbox-label" style="margin-left: var(--space-sm);">
-                                <input type="checkbox" id="upidDupesOnly">
-                                <span>Approved Duplicates Only</span>
-                            </label>
-                            <button class="btn-sm btn-primary" onclick="executeUpidSearch()">
-                                Search
-                            </button>
-                        </div>
-                    </div>
+                    <h4>Suspected duplicates <span id="registryDupesCount"></span></h4>
+                    <div id="registryDupes"></div>
 
-                    <div class="search-results-meta">
-                        <span id="upidResultsCount">Search to see results</span>
-                    </div>
+                    <h4>Find a player</h4>
+                    <form class="registry-search" id="registrySearchForm">
+                        <input class="league-input" id="registrySearchInput" type="search"
+                               placeholder="Name, UPID, or a Yahoo / MLB / FanGraphs ID" autocomplete="off">
+                        <button class="league-btn" type="submit">Search</button>
+                    </form>
+                    <div id="registryResults"></div>
 
-                    <div class="upid-results" id="upidResults"></div>
+                    <h4>Add a player</h4>
+                    <p class="league-admin-note">Search first. This is refused if the name or any ID is already on record.</p>
+                    <form class="registry-add" id="registryAddForm">
+                        <input class="league-input" name="name" placeholder="Name" required>
+                        <input class="league-input" name="team" placeholder="MLB team (NYY)">
+                        <input class="league-input" name="position" placeholder="Position (SS)">
+                        <select class="league-input" name="player_type">
+                            <option value="MLB">MLB</option>
+                            <option value="Farm">Prospect</option>
+                        </select>
+                        <input class="league-input" name="mlb_id" placeholder="MLB ID" inputmode="numeric">
+                        <input class="league-input" name="yahoo_id" placeholder="Yahoo ID" inputmode="numeric">
+                        <input class="league-input" name="fangraphs_id" placeholder="FanGraphs ID">
+                        <label class="registry-check">
+                            <input type="checkbox" name="different_player">
+                            A different player with the same name as one on record
+                        </label>
+                        <button class="league-btn" type="submit">Create UPID</button>
+                    </form>
+                    <div id="registryAddStatus"></div>
                 </div>
             </div>
 
@@ -1292,6 +1276,7 @@
     <script src="js/admin-auction.js?v=20261212154647"></script>
     <script src="js/league-api.js?v=20261212154647"></script>
     <script src="js/admin-league.js?v=20261212154647"></script>
+    <script src="js/admin-registry.js?v=20261212154647"></script>
     <script>
         // On a phone the admin tabs scroll sideways; keep the chosen one in view.
         document.querySelectorAll('.admin-tab').forEach(function (tab) {
