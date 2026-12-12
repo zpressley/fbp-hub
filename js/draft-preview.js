@@ -210,7 +210,10 @@ function updateDraftStatus() {
         return;
     }
     
-    const today = new Date().toISOString().split('T')[0];
+    // Today's local calendar date (toISOString would give the UTC date, a day
+    // ahead every evening in Eastern time).
+    const _now = new Date();
+    const today = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
     const keeperDate = PREVIEW_STATE.seasonDates.keeper_draft;
     const prospectDate = PREVIEW_STATE.seasonDates.prospect_draft;
     

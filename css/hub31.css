@@ -2457,9 +2457,99 @@ body .league-cal-row, body .league-rule, body .league-proposal {
 body .league-btn {
   font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none;
   min-height: 40px; border-radius: 0; box-shadow: none;
+  /* The theme's band colour with its paired text, readable in every theme. */
+  background-color: var(--band); color: var(--on-band); border: 2px solid var(--band);
+  padding: 6px 16px;
 }
+body .league-btn:hover:not(:disabled) { background-color: var(--ink); border-color: var(--ink); color: var(--page); }
+/* Drop: an ink outline with the status red as text, not red on red. */
+body .league-btn.danger { background-color: transparent; color: var(--bad-text); border-color: var(--ink); }
+body .league-btn.danger:hover:not(:disabled) { background-color: var(--hover); color: var(--bad-text); border-color: var(--ink); }
 body .league-input { border-radius: 0; min-height: 40px; }
 body .league-calendar-public { margin-bottom: 18px; }
 body .league-calendar-public .season-date-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 body .league-calendar-public .season-date-name { font-weight: 700; color: var(--ink); }
 body .league-calendar-public .season-date-date { color: var(--muted); font-size: .92rem; }
+
+/* === Phone polish: page fixes === */
+/* Season Calendar, "Next season": the admin calendar uses the season list's
+   rows (js/season-dates.js). A range needs a wider date column, so the
+   weekday drops under the date; a time sits under the window's name. */
+.sd-list--cal .sd-row { grid-template-columns: 8.5em minmax(0, 1fr); }
+.sd-list--cal .sd-date { white-space: normal; }
+.sd-list--cal .sd-dow { display: block; margin-left: 0; white-space: nowrap; }
+.sd-list--cal .sd-when { display: block; font-size: .85rem; color: var(--muted); }
+/* === Phone polish: shell and lists === */
+/* Tab bar: a tap shows at once, and Menu stays lit while its sheet is open,
+   the same way the current page's tab is marked. */
+.bottom-nav-item { transition: background-color .08s linear, color .08s linear; touch-action: manipulation; }
+.bottom-nav-item:active { background-color: color-mix(in srgb, var(--ink) 13%, transparent); color: var(--ink); }
+.bottom-nav-item.is-open,
+.bottom-nav-item[aria-expanded="true"] { color: var(--ink); box-shadow: inset 0 3px 0 var(--band); background-color: var(--hover); }
+
+/* Team menu: a caret says the button opens a list; it flips when open. */
+.user-menu-toggle > i.user-menu-caret {
+    display: inline-block !important;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-left: -2px;
+    transition: transform .15s ease;
+}
+.user-menu-toggle[aria-expanded="true"] > i.user-menu-caret { transform: rotate(180deg); color: var(--ink); }
+.user-menu-toggle[aria-expanded="true"] { background-color: var(--hover); }
+.user-menu-toggle:active { background-color: var(--hover); }
+/* Logged out: one plain link, no box. */
+.user-menu-login {
+    display: inline-flex; align-items: center;
+    min-height: 40px; padding: 4px 6px;
+    color: var(--ink);
+    font-family: var(--font-body); font-weight: 700; font-size: 0.95rem;
+    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px;
+    text-decoration-color: var(--rule);
+    white-space: nowrap;
+}
+.user-menu-login:hover, .user-menu-login:focus-visible { text-decoration-color: var(--ink); background-color: var(--hover); }
+
+/* Player names in lists read one step larger (about 1.5px) than before. */
+body .roster-name, body .roster-name a { font-size: 0.95rem; }
+body .hm-name a { font-size: 1rem; }
+body a.player-list-name { font-size: 1.1rem; }
+body .txn-player-name { font-size: 1.02rem; }
+body .txn-card .txn-headline a.player-link { font-size: 1.1rem; }
+body .player-log-table td.log-player { font-size: 0.97rem; }
+body .keeper-stats-table tbody tr td.sticky-col-name .prospect-name-link { font-size: 0.92rem; }
+body .keeper-stats-table tbody tr td.sticky-col-name .prospect-name-link.long-name-shrink,
+body .keeper-stats-table tbody tr td.sticky-col-name .prospect-name-link.long-name { font-size: 0.86rem; }
+body .board-player-name { font-size: 1.03rem; }
+body .lb-bench-name, body .lb-farm-name, body .lb-farm-name a { font-size: 1rem; }
+body .lb-player-select { font-size: 0.95rem; }
+body #dashboardApp .dash-board-name, body #dashboardApp .dash-board-name a { font-size: 1.02rem; }
+body .td-name { font-size: 1rem; }
+body .crow-name { font-size: 1.02rem; }
+body main .trade-asset-name { font-size: 1rem; }
+body .modal .player-result-name { font-size: 1.02rem; }
+body .auc-lot-name { font-size: 1.18rem; }
+
+/* Phones: a player name is a 40px-tall target without making rows taller.
+   An invisible box, centred on the name and as wide as it, takes the tap.
+   Table rows that hold a name are at least 40px tall, so a name's box never
+   reaches into the next row's. */
+@media (max-width: 767px) {
+    a.player-link, a.prospect-name-link, a.preview-name-link, .hm-name a, .roster-name a { position: relative; }
+    a.player-link::after, a.prospect-name-link::after, a.preview-name-link::after, .hm-name a::after, .roster-name a::after {
+        content: '';
+        position: absolute;
+        left: 0; right: 0; top: 50%;
+        height: max(100%, 40px);
+        transform: translateY(-50%);
+    }
+    tbody tr:has(a.player-link, a.prospect-name-link, a.preview-name-link, .hm-name a, .roster-name a) > td { height: 40px; }
+    /* Auction winners stack one per line: each line is 40px. */
+    .txn-auction-row { min-height: 40px; }
+    /* The home feed's names already use a 40px box of their own. */
+    #activityFeed a.player-link::after { content: none; }
+}
+/* League notices and admin sub-headings: no stripe, no tracked capitals. */
+body .league-msg { border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink); padding: 10px 0; }
+body .league-msg.error { color: var(--bad-text, var(--text-accent)); font-weight: 600; }
+body .league-admin-section h4 { font-family: var(--font-title); font-size: 1.15rem; letter-spacing: 0; text-transform: none; border-bottom: 3px solid var(--ink); padding-bottom: 4px; }

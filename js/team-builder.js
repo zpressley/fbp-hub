@@ -23,7 +23,52 @@ const RAT_REDUCE = {
   'VC 1':  null,   // cannot reduce to TC
 };
 
-const BASE_YEAR = 2026;
+// The first season shown: the coming KAP. Contracts in combined_players.json
+// are what a keeper costs at the next KAP, so column one is that season.
+// Worked out from data/season_dates.json in init(); this guess (the next
+// calendar year once October comes) covers a failed load.
+let BASE_YEAR = (() => { const d = new Date(); return d.getMonth() >= 9 ? d.getFullYear() + 1 : d.getFullYear(); })();
+
+/** The coming season from season_dates.json: its own year until KAP closes, then the next. */
+async function resolveBaseYear() {
+  try {
+    const res = await fetch('./data/season_dates.json', { cache: 'no-store' });
+    if (!res.ok) return;
+    const sd = await res.json();
+    const year = parseInt(sd.season_year, 10);
+    if (!year) return;
+    const end = sd.kap_end_date ? new Date(sd.kap_end_date + 'T23:59:59') : null;
+    BASE_YEAR = (end && !isNaN(end) && Date.now() > end.getTime()) ? year + 1 : year;
+  } catch (e) { /* keep the date-based guess */ }
+}
+
+/** Write the season years into the tabs, column heads and graduation pickers. */
+function applySeasonLabels() {
+  document.querySelectorAll('#seasonTabs .s-tab').forEach(t => { t.textContent = BASE_YEAR + parseInt(t.dataset.yr, 10); });
+  document.querySelectorAll('[data-yr-label]').forEach(el => {
+    el.textContent = `${BASE_YEAR + parseInt(el.dataset.yrLabel, 10)}${el.dataset.yrSuffix || ''}`;
+  });
+  ['keeperTotalCost', 'keeperTotal1', 'keeperTotal2', 'keeperTotal3'].forEach((id, i) => {
+    document.getElementById(id)?.setAttribute('data-label', String(BASE_YEAR + i));
+  });
+  document.querySelectorAll('[data-grad-opt]').forEach(o => { o.textContent = gradOptionLabel(parseInt(o.dataset.gradOpt, 10)); });
+}
+
+function gradOptionLabel(offset) {
+  if (offset === 0) return `${BASE_YEAR} (this season)`;
+  if (offset === 3) return `${BASE_YEAR + 3} or later`;
+  return String(BASE_YEAR + offset);
+}
+
+/**
+ * The season offset a prospect graduates in, or Infinity when no graduation
+ * year is set (he stays a prospect in every season shown). A prospect only
+ * joins the keeper count, and KAP spend, once the manager picks a year.
+ */
+function gradOffset(p) {
+  const g = parseInt(p.gradYear, 10);
+  return Number.isNaN(g) ? Infinity : g;
+}
 
 function contractInfo(c) {
   return CONTRACT_DATA[c] || { cost:0, tier:'?', next:c, ilDiscount:0, ratEligible:false, ilEligible:false };
@@ -114,7 +159,7 @@ function prospectAnnualCost(padChoice, isTop100, isDebutYear) {
 // ── App State ─────────────────────────────────────────────────────────────
 let state = {
   team: '',
-  viewYear: 1,    // open on the current season (BASE_YEAR + 1)
+  viewYear: 0,
   keepers: [],    // { id, name, pos, contract, il, ratCount, dropped, simulated }
   prospects: [],  // { id, name, pos, padChoice, isTop100, gradYear, dropped, simulated, isDebut }
   budget: {
@@ -164,8 +209,8 @@ function getKAPTaxableSpend(yearOffset = 0) {
       // graduated prospect doesn't cost KAP in that year, costs TC R KAP next year
     }
     // Prospects that graduated before this year now cost keeper salary
-    if (parseInt(p.gradYear) < yearOffset && parseInt(p.gradYear) >= 0) {
-      const seasonsAfterGrad = yearOffset - parseInt(p.gradYear);
+    if (gradOffset(p) < yearOffset && gradOffset(p) >= 0) {
+      const seasonsAfterGrad = yearOffset - gradOffset(p);
       const gradContract = prospectGradContract(p.padChoice);
       const contract = futureContract(gradContract, seasonsAfterGrad);
       total += contractInfo(contract).cost;
@@ -191,7 +236,7 @@ function getKAPSpend(yearOffset = 0) {
   });
   // Add graduated prospects' keeper costs for years after graduation
   getActiveProspects().forEach(p => {
-    const grad = parseInt(p.gradYear);
+    const grad = gradOffset(p);
     if (grad >= 0 && grad < yearOffset) {
       const seasonsAfterGrad = yearOffset - grad;
       const gradContract = prospectGradContract(p.padChoice);
@@ -213,7 +258,7 @@ function getPADSpend(yearOffset = 0) {
       total += base + debutExtra;
     } else {
       // Future years: renewal cost (BC free if top100, DC/PC renew at same cost)
-      const grad = parseInt(p.gradYear);
+      const grad = gradOffset(p);
       if (grad > yearOffset) {
         // Still a prospect
         if (p.padChoice === 'BC' && p.isTop100) {
@@ -229,6 +274,11 @@ function getPADSpend(yearOffset = 0) {
 
 // ── Render ────────────────────────────────────────────────────────────────
 function render() {
+  if (!state.team) {
+    showEmpty('Choose a team', 'Pick a team above to see its keeper salaries, draft tax and prospects, season by season.');
+    return;
+  }
+  hideEmpty();
   renderBudget();
   renderOverviewCards();
   renderKeepers();
@@ -303,7 +353,9 @@ function renderOverviewCards() {
     const left = budget - kap;
     const taxable = kap - (yr === 0 ? state.budget.ratBudget * 75 : 0);
     const tax = getKAPTaxBrackets(taxable);
-    const keeperCount = getActiveKeepers().length + getActiveProspects().filter(p => parseInt(p.gradYear) < yr).length;
+    // Under a keeper contract that season: every keeper (contracts run until
+    // the player is let go) plus prospects set to graduate before it.
+    const keeperCount = getActiveKeepers().length + getActiveProspects().filter(p => gradOffset(p) < yr).length;
     const isActive = yr === state.viewYear;
     const taxStr = tax.length ? `Rounds ${tax[0]}–${tax[tax.length - 1]}` : 'None';
     const taxCls = tax.length ? 'red' : 'green';
@@ -447,7 +499,7 @@ function renderProspects() {
     const padCost = PROSPECT_COSTS[p.padChoice] || 10;
     const debutExtra = (p.padChoice === 'DC' && p.isDebut) ? 10 : 0;
     const totalPadCost = padCost + debutExtra;
-    const gradYr = parseInt(p.gradYear);
+    const gradYr = gradOffset(p);
     const gradContract = prospectGradContract(p.padChoice);
     const gradContractCss = tierClass(gradContract);
     const simTag = p.simulated ? `<span class="status-badge sb-sim">+ sim</span>` : '';
@@ -485,10 +537,8 @@ function renderProspects() {
       <td class="td-cost">${dropped ? '—' : `$${totalPadCost}${bcFree}`}</td>
       <td class="c-grad" data-label="Grad">
         ${!dropped ? `<select class="grad-sel" onchange="updateGradYear(${p.id}, this.value)">
-          <option value="0" ${gradYr===0?'selected':''}>2026 (this yr)</option>
-          <option value="1" ${gradYr===1?'selected':''}>2027</option>
-          <option value="2" ${gradYr===2?'selected':''}>2028</option>
-          <option value="3" ${gradYr===3?'selected':''}>2029+</option>
+          <option value="" ${gradYr===Infinity?'selected':''}>Not yet</option>
+          ${[0,1,2,3].map(o => `<option value="${o}" ${gradYr===o?'selected':''}>${gradOptionLabel(o)}</option>`).join('')}
         </select>` : '—'}
       </td>
       <td class="c-becomes" data-label="Becomes">
@@ -556,7 +606,7 @@ function updateProspectTop100(id, val) {
 
 function updateGradYear(id, val) {
   const p = state.prospects.find(p => p.id === id);
-  if (p) { p.gradYear = parseInt(val); render(); }
+  if (p) { p.gradYear = val === '' ? null : parseInt(val, 10); render(); }
 }
 
 function setViewYear(yr) {
@@ -574,10 +624,10 @@ function normalizeContract(raw) {
 
 // ── Load team from data ────────────────────────────────────────────────────
 async function loadTeam(abbr) {
+  if (!abbr) return;
   state.team = abbr;
   state.keepers = [];
   state.prospects = [];
-  if (!abbr) { render(); return; } // back to "Choose a team": show no team's players
 
   try {
     const res = await fetch('./data/combined_players.json', { cache: 'no-store' });
@@ -617,7 +667,7 @@ async function loadTeam(abbr) {
         state.prospects.push({
           id: uid(), name: p.name, pos: p.position || '?',
           currentStatus: padChoice, padChoice,
-          isTop100: false, isDebut: false, gradYear: 3, // stays a prospect until the manager picks a graduation year
+          isTop100: false, isDebut: false, gradYear: null,
           dropped: false, simulated: false
         });
       }
@@ -627,30 +677,26 @@ async function loadTeam(abbr) {
     state.keepers.sort((a,b) => contractInfo(b.contract).cost - contractInfo(a.contract).cost);
   } catch (e) {
     console.warn('Could not load team data:', e);
-    // Load demo data for preview
-    loadDemoData(abbr);
+    showEmpty('The rosters did not load', 'Check your connection, then choose the team again.');
+    return;
   }
   render();
 }
 
-function loadDemoData(abbr) {
-  // Demo keepers for testing
-  const demoKeepers = [
-    { contract:'FC 2+', name:'Ronald Acuña Jr.', pos:'OF' },
-    { contract:'FC 1',  name:'Yordan Alvarez',   pos:'DH' },
-    { contract:'VC 2',  name:'Trea Turner',      pos:'SS' },
-    { contract:'VC 1',  name:'Spencer Strider',  pos:'SP' },
-    { contract:'TC 2',  name:'Jackson Chourio',  pos:'OF' },
-    { contract:'TC 1',  name:'Corbin Carroll',   pos:'OF' },
-    { contract:'TC R',  name:'Jackson Holliday', pos:'SS' },
-  ];
-  const demoProspects = [
-    { padChoice:'BC', name:'Wyatt Langford',  pos:'OF', gradYear:1 },
-    { padChoice:'PC', name:'Chase Burns',     pos:'SP', gradYear:0 },
-    { padChoice:'DC', name:'Walker Jenkins',  pos:'OF', gradYear:2 },
-  ];
-  state.keepers = demoKeepers.map(k => ({ id:uid(), ...k, originalContract:k.contract, il:false, ratCount:0, dropped:false, simulated:false }));
-  state.prospects = demoProspects.map(p => ({ id:uid(), ...p, currentStatus:p.padChoice, isTop100:false, isDebut:false, dropped:false, simulated:false }));
+/** No team yet (or its roster failed to load): one message, no numbers. */
+function showEmpty(title, text) {
+  const app = document.querySelector('main.app');
+  app?.classList.add('is-empty');
+  const box = document.getElementById('tbEmpty');
+  if (box) box.hidden = false;
+  if (title) document.getElementById('tbEmptyTitle').textContent = title;
+  if (text) document.getElementById('tbEmptyText').textContent = text;
+}
+
+function hideEmpty() {
+  document.querySelector('main.app')?.classList.remove('is-empty');
+  const box = document.getElementById('tbEmpty');
+  if (box) box.hidden = true;
 }
 
 // ── Add player modal ──────────────────────────────────────────────────────
@@ -766,7 +812,8 @@ document.getElementById('modalSubmit').addEventListener('click', () => {
     const name = document.getElementById('addPName').value.trim();
     const pos  = document.getElementById('addPPos').value;
     const pad  = document.getElementById('addPContract').value;
-    const grad = parseInt(document.getElementById('addPGrad').value);
+    const gv = document.getElementById('addPGrad').value;
+    const grad = gv === '' ? null : parseInt(gv, 10);
     if (!name) { document.getElementById('addPName').focus(); return; }
     state.prospects.push({ id:uid(), name, pos, currentStatus:pad, padChoice:pad, isTop100:false, isDebut:false, gradYear:grad, dropped:false, simulated:true });
   }
@@ -798,6 +845,12 @@ document.getElementById('seasonTabs').addEventListener('click', e => {
 
 // ── Team select ──────────────────────────────────────────────────────────
 document.getElementById('teamSelect').addEventListener('change', e => {
+  if (!e.target.value) {
+    state.team = ''; state.keepers = []; state.prospects = [];
+    saveToLocal();
+    render();
+    return;
+  }
   loadTeam(e.target.value);
 });
 
@@ -806,7 +859,7 @@ document.getElementById('btnReset').addEventListener('click', () => {
   // Reset all modifications but keep players
   state.keepers.forEach(k => { k.il = false; k.ratCount = 0; k.dropped = false; });
   state.keepers = state.keepers.filter(k => !k.simulated);
-  state.prospects.forEach(p => { p.dropped = false; p.isDebut = false; p.isTop100 = false; p.gradYear = 3; });
+  state.prospects.forEach(p => { p.dropped = false; p.isDebut = false; p.isTop100 = false; p.gradYear = null; });
   state.prospects = state.prospects.filter(p => !p.simulated);
   state.budget = { bracket: document.getElementById('bsBracket').value, seasonRollover:0, padRollover:0, consolBonus:0, elimBonus:0, ratBudget:0 };
   document.getElementById('bsSeasonRoll').value = 0;
@@ -818,7 +871,7 @@ document.getElementById('btnReset').addEventListener('click', () => {
 });
 
 // ── LocalStorage persistence ──────────────────────────────────────────────
-const TB_SCHEMA_VERSION = 3; // bump when CONTRACT_DATA keys or saved defaults change
+const TB_SCHEMA_VERSION = 3; // bump when CONTRACT_DATA keys or defaults change (3: prospects no longer default to graduating next season)
 
 function saveToLocal() {
   try { localStorage.setItem('fbp_teambuilder', JSON.stringify({ state, timestamp: Date.now(), version: TB_SCHEMA_VERSION })); } catch(e) {}
@@ -849,25 +902,21 @@ function loadFromLocal() {
 }
 
 // ── Init ─────────────────────────────────────────────────────────────────
-(function init() {
-  // Try to restore from auth (logged-in team)
+(async function init() {
+  await resolveBaseYear();
+  applySeasonLabels();
+
+  // A signed-in manager starts on his own team; a visitor chooses one.
+  let authTeam = '';
   if (typeof authManager !== 'undefined') {
-    try {
-      const team = authManager.getTeam?.();
-      if (team?.abbreviation) {
-        document.getElementById('teamSelect').value = team.abbreviation;
-        state.team = team.abbreviation;
-      }
-    } catch(e) {}
+    try { authTeam = authManager.getTeam?.()?.abbreviation || ''; } catch(e) {}
   }
 
-  if (!loadFromLocal()) {
-    // Load team from data if authenticated; otherwise stay empty until a team is chosen
-    if (state.team) {
-      loadTeam(state.team);
-      return; // loadTeam calls render()
-    }
+  const restored = loadFromLocal();
+  if ((!restored || !state.team) && authTeam) {
+    document.getElementById('teamSelect').value = authTeam;
+    loadTeam(authTeam); // renders when the roster is in
+    return;
   }
-
-  setViewYear(state.viewYear); // marks the season tab, then renders
+  setViewYear(state.viewYear || 0); // sets the active tab and renders
 })();

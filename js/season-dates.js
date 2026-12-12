@@ -15,22 +15,27 @@ async function renderLeagueCalendar() {
     } catch (err) {
         return;
     }
-    const set = data.entries.filter(e => e.opens_at);
+    const set = (data.entries || []).filter(e => e.opens_at)
+        .sort((a, b) => new Date(a.opens_at) - new Date(b.opens_at));
     if (!set.length) return;
-    // An entry that opens and closes at midnight Eastern is a span of whole
-    // days, so show the dates without "12:00 AM ET".
-    const isMidnightET = iso => new Date(iso).toLocaleTimeString('en-US', {
-        timeZone: 'America/New_York', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit'
-    }) === '00:00:00';
-    document.getElementById('leagueCalendarContainer').innerHTML = set.map(e => {
-        const withTime = !(isMidnightET(e.opens_at) && isMidnightET(e.closes_at));
+    // WizBucks installments (APA, PTDA and the like) are paid on one day: show
+    // a single date, not an open and close.
+    const isPayment = (e) => /^(apa|ptda)$/i.test(e.window || '')
+        || /allotment|installment|payment/i.test(e.label || '')
+        || e.opens_at === e.closes_at;
+    // Same look as the season list below: the date and weekday in the left
+    // column, the window beside it, with a time only when it is not midnight.
+    const rows = set.map(e => {
+        const when = LeagueAPI.formatETRange(e.opens_at, e.closes_at, { season: data.season, single: isPayment(e) });
+        if (!when) return '';
         return `
-        <div class="season-date-row">
-            <div class="season-date-name">${LeagueAPI.esc(e.label)}</div>
-            <div class="season-date-date">${LeagueAPI.esc(LeagueAPI.formatET(e.opens_at, withTime))} to ${LeagueAPI.esc(LeagueAPI.formatET(e.closes_at, withTime))}</div>
-        </div>
-    `;
+            <li class="sd-row">
+                <time class="sd-date" datetime="${LeagueAPI.esc(e.opens_at)}">${LeagueAPI.esc(when.date)}<span class="sd-dow">${LeagueAPI.esc(when.dow)}</span></time>
+                <span class="sd-name">${LeagueAPI.esc(e.label)}${when.time ? `<span class="sd-when">${LeagueAPI.esc(when.time)}</span>` : ''}</span>
+            </li>`;
     }).join('');
+    if (!rows.trim()) return;
+    document.getElementById('leagueCalendarContainer').innerHTML = `<ol class="sd-list sd-list--cal">${rows}</ol>`;
     card.hidden = false;
 }
 

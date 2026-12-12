@@ -157,6 +157,15 @@ function displayQuickStats() {
     const totalPlayersEl = document.getElementById('totalPlayers');
     if (totalPlayersEl) totalPlayersEl.textContent = players.length.toLocaleString();
 
+    // Salary row: managers go to their KAP calculator; visitors (and anyone
+    // signed out) get the Team Builder, which works for any team without a login.
+    const salaryLink = document.getElementById('salaryCalcLink');
+    if (salaryLink && typeof authManager !== 'undefined' && authManager.isAuthenticated?.()) {
+        salaryLink.href = 'kap.html';
+        const nameEl = document.getElementById('salaryCalcName');
+        if (nameEl) nameEl.textContent = 'Salary calculator';
+    }
+
     const salaryTileEl = document.getElementById('totalProspects');
     if (salaryTileEl && players.length) {
         let total = 0;
