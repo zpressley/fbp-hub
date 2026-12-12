@@ -407,3 +407,66 @@
 .league-closed .rule-banner-icon {
     color: var(--danger);
 }
+
+/* Admin: the UPID registry tab (js/admin-registry.js). */
+.registry-search,
+.registry-add,
+.registry-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+.registry-search .league-input,
+.registry-add .league-input {
+    flex: 1 1 160px;
+}
+
+.registry-check {
+    flex: 1 1 100%;
+}
+
+.registry-group {
+    margin-bottom: var(--space-md);
+    padding: var(--space-md);
+    border: var(--border-width) solid var(--border-color, currentColor);
+    border-radius: var(--radius-md);
+}
+
+.registry-group-head {
+    margin-bottom: var(--space-sm);
+}
+
+.registry-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-sm);
+}
+
+.registry-card {
+    margin-bottom: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--bg-charcoal);
+    border-radius: var(--radius-md);
+}
+
+.registry-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm);
+}
+
+.registry-name {
+    font-weight: 700;
+}
+
+.registry-facts {
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+
+.registry-actions {
+    margin-top: var(--space-sm);
+}
