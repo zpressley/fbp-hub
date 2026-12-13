@@ -22,15 +22,9 @@
         } catch (e) { return null; }
     }
 
-    /** "2021-23" -> [2021, 2022, 2023]; "2024-hb" -> [2024]; "2019" -> [2019] */
+    /** The seasons a look was live (js/main.js keeps the list of corrections). */
     function yearsOf(id) {
-        const m = String(id).match(/^(\d{4})(?:-(\d{2}))?(?:-|$)/);
-        if (!m) return [];
-        const from = +m[1];
-        const to = m[2] ? Math.floor(from / 100) * 100 + +m[2] : from;
-        const out = [];
-        for (let y = from; y <= to; y++) out.push(y);
-        return out;
+        return throwbackYears(id).years;
     }
 
     function looksByYear(themes) {
@@ -58,7 +52,7 @@
         const info = h && h.themeInfo && h.themeInfo(h._currentTheme);
         return info && !/^pennant/.test(info.id) ? info : null;
     }
-    const yearLabel = (id) => String(id).replace(/-(\d{2})$/, '–$1').replace(/-[a-z]+$/, '');
+    const yearLabel = (id) => throwbackYears(id).label;
 
     function wearButtonHTML(look) {
         const h = hub();

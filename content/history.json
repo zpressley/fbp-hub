@@ -172,7 +172,164 @@
       "champion_abbr": "WAR"
     }
   ],
-  "records": [],
+  "records": [
+    {
+      "record": "Most titles",
+      "holder": "Kyle (Whiz Kids)",
+      "value": "4",
+      "season": "2013, 2014, 2015, 2025"
+    },
+    {
+      "record": "Most runner-up finishes",
+      "holder": "Derek (Rizzo's Hizzos)",
+      "value": "4",
+      "season": "2013, 2015, 2016, 2017"
+    },
+    {
+      "record": "Lowest seed to win the title",
+      "holder": "Whiz Kids, Jepordizers, Andromedans",
+      "value": "5th seed",
+      "season": "2015, 2016, 2019"
+    },
+    {
+      "record": "Most home runs, season",
+      "holder": "Andromedans",
+      "value": "296",
+      "season": 2017
+    },
+    {
+      "record": "Most runs, season",
+      "holder": "Blue Crew",
+      "value": "920",
+      "season": 2017
+    },
+    {
+      "record": "Most RBI, season",
+      "holder": "Rizzo's Hizzos",
+      "value": "927",
+      "season": 2016
+    },
+    {
+      "record": "Most steals, season",
+      "holder": "not much of a donkey",
+      "value": "173",
+      "season": 2024
+    },
+    {
+      "record": "Best batting average, season",
+      "holder": "Rizzo's Hizzos",
+      "value": ".293",
+      "season": 2016
+    },
+    {
+      "record": "Lowest ERA, season",
+      "holder": "The Bluke Blokes",
+      "value": "2.95",
+      "season": 2024
+    },
+    {
+      "record": "Most quality starts, season",
+      "holder": "Holy Goldschmidt",
+      "value": "144",
+      "season": 2015
+    },
+    {
+      "record": "Most pitching strikeouts, season",
+      "holder": "Andromedans",
+      "value": "1,893",
+      "season": 2019
+    },
+    {
+      "record": "Most home runs, week",
+      "holder": "The Natural",
+      "value": "25",
+      "season": "2016, week 9"
+    },
+    {
+      "record": "Most runs, week",
+      "holder": "La Flama Blanca",
+      "value": "56",
+      "season": "2023, week 20"
+    },
+    {
+      "record": "Most RBI, week",
+      "holder": "The Natural",
+      "value": "63",
+      "season": "2016, week 9"
+    },
+    {
+      "record": "Most steals, week",
+      "holder": "The Scumbag Club, 925ers, Whiz Kids",
+      "value": "15",
+      "season": "2023, 2023, 2025"
+    },
+    {
+      "record": "Best batting average, week",
+      "holder": "Btwn2Jackies",
+      "value": ".381",
+      "season": "2019, week 9"
+    },
+    {
+      "record": "Lowest ERA, week",
+      "holder": "The Ice Cream Man",
+      "value": "0.34",
+      "season": "2016, week 20"
+    },
+    {
+      "record": "Most quality starts, week",
+      "holder": "THE O&A SHOW",
+      "value": "13",
+      "season": "2014, week 21"
+    },
+    {
+      "record": "Most home runs, two-week period",
+      "holder": "Angel Dust",
+      "value": "26",
+      "season": "2017 All-Star break"
+    },
+    {
+      "record": "Most runs, two-week period or longer",
+      "holder": "La Flama Blanca",
+      "value": "67",
+      "season": "2024 opening weeks"
+    },
+    {
+      "record": "Most RBI, two-week period",
+      "holder": "Rick Vaughn",
+      "value": "78",
+      "season": "2023 All-Star break"
+    },
+    {
+      "record": "Most quality starts, two-week period",
+      "holder": "The mighty Uptons",
+      "value": "14",
+      "season": "2013 All-Star break"
+    },
+    {
+      "record": "Biggest shutout",
+      "holder": "La Flama Blanca over Andromedans",
+      "value": "19-0",
+      "season": "2026, week 3"
+    },
+    {
+      "record": "Only other shutout",
+      "holder": "Whiz Kids over Rick Vaughn",
+      "value": "18-0",
+      "season": "2026, week 13"
+    },
+    {
+      "record": "Champs' Champ: player on the most title teams",
+      "holder": "Chris Sale",
+      "value": "5",
+      "season": "2013, 2014, 2017, 2019, 2021"
+    },
+    {
+      "record": "Cursed: most finals without a title",
+      "holder": "Stephen Strasburg, Zack Greinke, Kenley Jansen, Jon Lester, Kris Bryant",
+      "value": "3 finals each",
+      "season": ""
+    }
+  ],
   "archive_links": [
     {
       "label": "FBP Hub 2.0",

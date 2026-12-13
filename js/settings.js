@@ -71,7 +71,7 @@ function loadSiteThemeUI() {
         </button>`;
     };
     // "2021-23" -> "2021–23", "2024-hb" -> "2024"
-    const yearLabel = (id) => id.replace(/-(\d{2})$/, '–$1').replace(/-[a-z]+$/, '');
+    const yearLabel = (id) => throwbackYears(id).label;
     const throwbacks = (typeof THROWBACK_THEMES !== 'undefined' ? THROWBACK_THEMES : []).slice()
         .sort((a, b) => b.id.localeCompare(a.id));
     const retired = RETIRED_THEME_NAMES[selectedTheme]

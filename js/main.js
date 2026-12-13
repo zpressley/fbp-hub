@@ -254,6 +254,27 @@ const THEME_BOOT_KEY = 'fbp_site_theme_boot';
 //   fonts    family names; stacks and on-demand loading are below.
 //   legacy / planner   optional overrides for the two older token systems.
 // Ids match brand/themes.json. Keep VALID_THEMES in fbp-trade-bot in step.
+// The seasons a look was actually live, where that is not what its id says.
+// The ids stay as they are (they are saved in managers' settings and checked
+// by the bot). League Hub was dropped when Hub 2.0 arrived, and Hub 2.0 when
+// Hub 3.0 arrived, so neither runs into its successor's first season.
+const THROWBACK_LIVE_YEARS = {
+    '2021-23': [2021, 2022],
+    '2023-26': [2023, 2025],
+};
+
+/** A look's seasons: { years: [2023, 2024, 2025], label: '2023–25' }. */
+function throwbackYears(id) {
+    const m = String(id).match(/^(\d{4})(?:-(\d{2}))?(?:-|$)/);
+    if (!m) return { years: [], label: String(id) };
+    let from = +m[1];
+    let to = m[2] ? Math.floor(from / 100) * 100 + +m[2] : from;
+    if (THROWBACK_LIVE_YEARS[id]) [from, to] = THROWBACK_LIVE_YEARS[id];
+    const years = [];
+    for (let y = from; y <= to; y++) years.push(y);
+    return { years, label: from === to ? String(from) : `${from}–${String(to).slice(2)}` };
+}
+
 const THEME_FONT_STACKS = {
     'Alfa Slab One': "'Alfa Slab One', Rockwell, 'Roboto Slab', Georgia, serif",
     'Ultra': "'Ultra', 'Alfa Slab One', 'Rockwell Extra Bold', Rockwell, Georgia, serif",
