@@ -4,8 +4,8 @@
   "description": "Fantasy Baseball Pantheon - 12-Team Dynasty League Hub",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a1a1a",
-  "theme_color": "#EF3E42",
+  "background_color": "#F5EEDC",
+  "theme_color": "#862633",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

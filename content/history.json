@@ -282,6 +282,12 @@
       "season": "2014, week 21"
     },
     {
+      "record": "Most pitching strikeouts, week",
+      "holder": "Weekend Warriors",
+      "value": "125",
+      "season": "2019, week 19"
+    },
+    {
       "record": "Most home runs, two-week period",
       "holder": "Angel Dust",
       "value": "26",
@@ -304,6 +310,12 @@
       "holder": "The mighty Uptons",
       "value": "14",
       "season": "2013 All-Star break"
+    },
+    {
+      "record": "Most pitching strikeouts, two-week period",
+      "holder": "Andromedans",
+      "value": "151",
+      "season": "2019 All-Star break"
     },
     {
       "record": "Biggest shutout",

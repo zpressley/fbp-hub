@@ -398,6 +398,10 @@
                     <button class="view-toggle-btn active" data-view="league" type="button">League</button>
                     <button class="view-toggle-btn" data-view="divisional" type="button">Divisional</button>
                 </div>
+                <div class="standings-view-toggle" id="seasonToggle" hidden>
+                    <button class="view-toggle-btn active" data-part="regular" type="button">Regular season</button>
+                    <button class="view-toggle-btn" data-part="playoffs" type="button">Playoffs</button>
+                </div>
                 <button class="view-toggle-btn" id="leadersToggle" type="button" aria-pressed="false">Leaders</button>
                 <div class="leaders-legend" id="leadersLegend"></div>
             </div>
@@ -522,6 +526,40 @@
             ? `Final ${seasonDates.season_year || ''} standings`.replace('  ', ' ')
             : `Week ${data.week || '?'} · Updated ${data.date || '?'}`;
 
+        // Off-season: the table shows each team's whole season instead of the last
+        // week played, with a switch between the regular season and the playoffs.
+        // content/season-<year>.json is built once the season ends
+        // (scripts/build_season_summary.py in the bot repo).
+        let season = null;
+        if (seasonOver) {
+            try {
+                const res = await fetch(`./content/season-${seasonDates.season_year}.json`, { cache: 'no-cache' });
+                season = res.ok ? await res.json() : null;
+            } catch { season = null; }
+        }
+        const seasonMode = !!(season && season.regular && season.regular.length);
+        let seasonPart = 'regular';
+
+        function showSeasonPart() {
+            const playoffs = seasonPart === 'playoffs';
+            data.standings = season[seasonPart].map(t => {
+                const [w, l, tied] = t.record.split('-').map(Number);
+                const categories = {};
+                (data.stat_categories || []).forEach(c => { categories[c.display_name] = t.categories_by_id[c.stat_id] ?? '—'; });
+                return {
+                    team: t.team, manager: t.team, categories,
+                    overall_live_record: t.record,
+                    overall_live_win_pct: (w + 0.5 * tied) / Math.max(1, w + l + tied),
+                    // Playoffs: the order is the final finish, not the record over two weeks.
+                    fixed_rank: playoffs ? t.finish : null,
+                };
+            });
+            const weeks = season[seasonPart][0]?.weeks;
+            document.getElementById('standingsMeta').textContent = playoffs
+                ? `${season.season} playoffs · ${weeks} weeks, consolation games included · ordered by final finish`
+                : `${season.season} regular season · ${weeks} weeks · full-season totals`;
+        }
+
         // Get user team for highlighting
         let myTeam = null;
         try {
@@ -536,7 +574,8 @@
         const batCats = pitchIdx > 0 ? cats.slice(0, pitchIdx) : cats;
         const pitchCats = pitchIdx > 0 ? cats.slice(pitchIdx) : [];
         const allCats = [...batCats, ...pitchCats];
-        const totalCols = 6 + allCats.length; // LR, Team, Record, GB, vs, Score + categories
+        // LR, Team, Record, GB + categories, and vs + Score while the season is on
+        const totalCols = (seasonMode ? 4 : 6) + allCats.length;
 
         // Sort / view state
         let sortKey = 'live_rank';
@@ -569,6 +608,9 @@
         }
 
         function buildDerivedRankMap(rows) {
+            if (rows.length && rows.every(r => r.fixed_rank)) {
+                return new Map(rows.map(r => [r.team, r.fixed_rank]));
+            }
             const ranked = [...rows].sort((a, b) => {
                 const pa = computeOverallPct(a);
                 const pb = computeOverallPct(b);
@@ -632,8 +674,10 @@
             html += `<th class="th-team" data-sort="team">Team</th>`;
             html += `<th class="th-record" data-sort="live_win_pct">Record</th>`;
             html += `<th class="th-gb" data-sort="gb">GB</th>`;
-            html += `<th data-sort="opponent">vs</th>`;
-            html += `<th data-sort="score">Score</th>`;
+            if (!seasonMode) {
+                html += `<th data-sort="opponent">vs</th>`;
+                html += `<th data-sort="score">Score</th>`;
+            }
 
             batCats.forEach((c, i) => {
                 const cls = (i === 0 ? ' th-bat-start' : '') + (c.display_only ? ' th-display' : '');
@@ -696,14 +740,16 @@
             html += `<td class="td-rank">${rank}</td>`;
             html += `<td class="td-team"><a class="td-team-abbr" href="rosters.html?team=${encodeURIComponent(s.team)}">${s.team}</a></td>`;
             html += `<td class="td-record">${computeOverallRecord(s)}</td>`;
-            html += `<td class="td-gb">${(s.gb || 0) <= 0.05 ? '—' : s.gb.toFixed(1)}</td>`;
-            html += `<td class="td-opponent">${s.opponent ? (typeof teamLinkHTML === 'function' ? teamLinkHTML(s.opponent) : s.opponent) : '—'}</td>`;
-            html += `<td class="td-score"><span class="win">${w}</span>-<span class="loss">${l}</span>-<span class="tie">${t}</span></td>`;
+            html += `<td class="td-gb">${s.fixed_rank || (s.gb || 0) <= 0.05 ? '—' : s.gb.toFixed(1)}</td>`;
+            if (!seasonMode) {
+                html += `<td class="td-opponent">${s.opponent ? (typeof teamLinkHTML === 'function' ? teamLinkHTML(s.opponent) : s.opponent) : '—'}</td>`;
+                html += `<td class="td-score"><span class="win">${w}</span>-<span class="loss">${l}</span>-<span class="tie">${t}</span></td>`;
+            }
 
             const catCell = (c, i, startCls) => {
                 const cls = (i === 0 ? ` ${startCls}` : '') + (c.display_only ? ' td-display' : '');
                 const val = s.categories?.[c.display_name] ?? '—';
-                let extra = c.display_name === 'IP' ? ipRiskClass(val) : '';
+                let extra = (c.display_name === 'IP' && !seasonMode) ? ipRiskClass(val) : '';
                 // League leader wins the color if a team is both (it always is,
                 // within its own division) -- division-only leaders get the 2nd color.
                 if (showLeaders) {
@@ -920,7 +966,22 @@
             renderBody();
         });
 
-        renderMatchups();
+        // Regular season / Playoffs (off-season only)
+        document.getElementById('seasonToggle')?.addEventListener('click', e => {
+            const btn = e.target.closest('.view-toggle-btn');
+            if (!btn) return;
+            seasonPart = btn.dataset.part;
+            document.querySelectorAll('#seasonToggle .view-toggle-btn').forEach(b => b.classList.toggle('active', b === btn));
+            showSeasonPart();
+            renderBody();
+        });
+
+        if (seasonMode) {
+            document.getElementById('seasonToggle').hidden = false;
+            showSeasonPart();
+        } else {
+            renderMatchups();
+        }
         renderHead();
         renderBody();
     })();

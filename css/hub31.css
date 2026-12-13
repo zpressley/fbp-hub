@@ -108,15 +108,6 @@ a:hover { color: var(--ink); }
     white-space: nowrap;
 }
 .season-year { color: var(--text-accent2); font-style: normal; font-size: 0.8rem; white-space: nowrap; }
-/* XV anniversary mark, 2027 season themes only */
-html[data-theme^="pennant"] .nav-brand::after,
-html:not([data-theme]) .nav-brand::after {
-    content: 'XV';
-    font: 400 1.05rem/1 var(--font-title);
-    border: 2px solid var(--ink);
-    padding: 3px 6px 2px;
-    margin-left: 4px;
-}
 /* The links read like the contents line of a ballpark programme: words in
    the body face, no icons, and a quiet ink underline under the page you
    are on. Icons stay in the markup for older themes; they are hidden here. */
@@ -1385,23 +1376,41 @@ html.ss-open { overflow: hidden; }
 }
 
 /* ------------------------------------------------------------------
-   League menu, and the XV mark as a link to the history
+   League menu
    ------------------------------------------------------------------ */
 .nav-menu > #leagueDropdown { order: 2; }
 .nav-menu .nav-dropdown-menu a { order: 0; }
-html.has-xv-link .nav-brand::after { content: none !important; }
-.nav-xv { display: none; }
-html[data-theme^="pennant"] .nav-xv,
-html:not([data-theme]) .nav-xv {
+/* ------------------------------------------------------------------
+   Footer (js/main.js setupFooter): the full crest, the league in a
+   sentence, a site map in four ruled lists, and the XV mark, which
+   links to the history. No boxes: rules and type only.
+   ------------------------------------------------------------------ */
+.site-footer { text-align: left; padding: 32px var(--gutter) 28px; }
+.footer-inner { max-width: var(--width); margin: 0 auto; display: grid; gap: 28px; grid-template-columns: minmax(200px, 280px) 1fr; }
+.footer-crest { display: block; width: 148px; height: 142px; background: var(--logo) left center / contain no-repeat; }
+.site-footer .footer-name { font: 400 1.25rem/1.15 var(--font-title); color: var(--ink); margin: 12px 0 6px; }
+.site-footer .footer-detail { color: var(--muted); margin: 0 0 14px; max-width: 30ch; }
+.footer-xv {
   display: inline-block;
-  font: 400 1.05rem/1 var(--font-title);
+  font: 400 1.35rem/1 var(--font-title);
   color: var(--ink);
   border: 2px solid var(--ink);
-  padding: 3px 6px 2px;
-  margin-left: 4px;
+  padding: 5px 9px 4px;
   text-decoration: none;
 }
-.nav-xv:hover, .nav-xv:focus-visible { background: var(--ink); color: var(--page); }
+.footer-xv:hover, .footer-xv:focus-visible { background: var(--ink); color: var(--page); }
+.footer-nav { display: grid; gap: 20px 24px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.footer-heading { font: 700 1rem/1.2 var(--font-body, inherit); color: var(--ink); margin: 0 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.footer-group ul { list-style: none; margin: 0; padding: 0; }
+.footer-group li { border-bottom: 1px solid var(--rule); }
+.footer-group a { display: block; padding: 9px 0; color: var(--ink); text-decoration: none; }
+.footer-group a:hover, .footer-group a:focus-visible { text-decoration: underline; }
+.site-footer .footer-legal { max-width: var(--width); margin: 24px auto 0; color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 820px) {
+  .footer-inner { grid-template-columns: 1fr; }
+  .footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+body.auth-page .footer-nav { display: none; }
 
 /* ------------------------------------------------------------------
    League Office feed (js/league-office.js)
@@ -1569,7 +1578,6 @@ html:not([data-theme]) .nav-xv {
   .hx-hero { gap: 14px; padding-bottom: 18px; }
   .hx-season { grid-template-columns: 1fr; gap: 6px; padding: 14px 0; }
   .hx-year { font-size: 1.6rem; }
-  .nav-xv { font-size: .95rem; padding: 3px 5px 2px; }
 }
 
 /* ------------------------------------------------------------------
@@ -2400,8 +2408,6 @@ body #settingsContent #tcSave:disabled { opacity: 1; }
 
 /* Header controls reach 40px on phones without changing how they look. */
 @media (max-width: 768px) {
-  .nav-xv { position: relative; }
-  .nav-xv::after { content: ""; position: absolute; inset: -8px -2px; }
   #userMenuToggle { min-height: 40px; }
 }
 /* === Rollout: money pages ===

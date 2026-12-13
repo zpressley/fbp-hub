@@ -740,7 +740,7 @@ function setupNavigation() {
     setupDraftDropdown();
     setupFrontOfficeDropdown();
     setupLeagueDropdown();
-    setupAnniversaryLink();
+    setupFooter();
     
     // Highlight active page
     highlightActivePage();
@@ -966,19 +966,39 @@ function setupLeagueDropdown() {
 }
 
 /**
- * The XV anniversary mark beside the logo is a link to the league history.
- * (Without JavaScript the mark is still drawn by CSS, just not clickable.)
+ * The footer on every page: the full crest, what the league is, where
+ * everything lives, and the XV anniversary mark as a link to the history.
+ * Pages ship a one-line <footer class="site-footer">; this fills it in.
  */
-function setupAnniversaryLink() {
-    const brand = document.querySelector('.nav-brand');
-    if (!brand || brand.querySelector('.nav-xv')) return;
-    const link = document.createElement('a');
-    link.className = 'nav-xv';
-    link.href = 'history.html';
-    link.textContent = 'XV';
-    link.setAttribute('aria-label', 'Fifteen years of FBP: league history');
-    brand.appendChild(link);
-    document.documentElement.classList.add('has-xv-link');
+function setupFooter() {
+    const footer = document.querySelector('.site-footer');
+    if (!footer || footer.dataset.built) return;
+    footer.dataset.built = '1';
+    const groups = [
+        ['League', [['standings.html', 'Standings'], ['league-office.html', 'League office'], ['season-dates.html', 'Season calendar'],
+                    ['constitution.html', 'Constitution'], ['history.html', 'History and records']]],
+        ['Players', [['players.html', 'Players'], ['rosters.html', 'Rosters'], ['transactions.html', 'Transactions'], ['player-log.html', 'Player log']]],
+        ['Draft', [['draft.html', 'Draft room'], ['draft-preview.html', 'Draft preview'], ['draft-picks.html', 'Draft picks'], ['draft-board.html', 'Draft board']]],
+        ['Front office', [['dashboard.html', 'My team'], ['trade.html', 'Trade portal'], ['auction.html', 'Prospect auction'],
+                          ['team-builder.html', 'Team builder'], ['wizbucks.html', 'WizBucks'], ['settings.html', 'Settings']]],
+    ];
+    footer.innerHTML = `
+        <div class="footer-inner">
+            <div class="footer-club">
+                <a class="footer-crest" href="index.html" aria-label="FBP Hub home"></a>
+                <p class="footer-name">Fantasy Baseball Pantheon</p>
+                <p class="footer-detail">A twelve-team dynasty league, playing since 2012. The 2027 season is its fifteenth.</p>
+                <a class="footer-xv" href="history.html" aria-label="Fifteen years of FBP: league history">XV</a>
+            </div>
+            <nav class="footer-nav" aria-label="Site map">
+                ${groups.map(([title, links]) => `
+                    <div class="footer-group">
+                        <h2 class="footer-heading">${title}</h2>
+                        <ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>
+                    </div>`).join('')}
+            </nav>
+        </div>
+        <p class="footer-legal">Fantasy Baseball Pantheon &copy; 2012–2026. Not affiliated with Major League Baseball or Yahoo.</p>`;
 }
 
 /**
