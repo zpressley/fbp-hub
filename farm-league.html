@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FBP Farm League</title>
+<meta name="description" content="A proposal for a minor league fantasy season if the majors lock out, with a real 2026 week you can play through.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#862633">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Graduate&family=Bitter:wght@400;600;700&family=Pacifico&display=swap">
+<style>
+/* Layout: one column of ruled, flat sections like a game programme; a green scoreboard is the one loud object and it follows the reader through the week. */
+:root{
+  --page:#F5EEDC; --surface:#FCF8EC; --ink:#231F1C; --muted:#6B625A; --rule:rgba(35,31,28,.18); --wash:rgba(35,31,28,.06);
+  --band:#862633; --on-band:#F5EEDC; --gold:#FEB200; --on-gold:#231F1C; --accent:#862633; --green:#154734; --kicker:#8A6410;
+  --board:#173B2C; --board-edge:#0E271C; --plate:#0B1C14; --chalk:#F3EFE2; --chalk-dim:#BFC9BE; --lamp:#FEB200;
+  --f-title:'Alfa Slab One',Rockwell,Georgia,serif; --f-label:'Graduate',Rockwell,Georgia,serif; --f-body:'Bitter',Georgia,serif; --f-script:'Pacifico',cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#211A18;--surface:#2C2320;--ink:#F5EEDC;--muted:#B5A99A;--rule:rgba(245,238,220,.16);--wash:rgba(245,238,220,.07);--accent:#FEB200;--green:#6ECEB2;--kicker:#FEB200;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#211A18;--surface:#2C2320;--ink:#F5EEDC;--muted:#B5A99A;--rule:rgba(245,238,220,.16);--wash:rgba(245,238,220,.07);--accent:#FEB200;--green:#6ECEB2;--kicker:#FEB200;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:56px;border-top:1px solid var(--rule)}
+h1,h2,h3{font-family:var(--f-title);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,8vw,4.6rem)}
+h2{font-size:clamp(1.8rem,5.2vw,2.9rem);margin-bottom:14px}
+h3{font-family:var(--f-body);font-weight:700;font-size:1.2rem;line-height:1.25;margin-bottom:6px}
+p{margin:0 0 14px;max-width:64ch}
+.kicker{font-family:var(--f-label);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kicker);margin-bottom:10px}
+.script{font-family:var(--f-script);color:var(--accent);font-size:1.5rem;line-height:1.2}
+.lead{font-size:1.15rem}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+/* hero */
+.hero{background:var(--band);color:var(--on-band);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:48px}
+.hero .kicker{color:var(--gold)}
+.hero p{font-size:1.2rem;max-width:52ch;margin-top:16px}
+.hero .script{color:var(--gold)}
+/* big figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:22px 0}
+.fig{padding:16px 14px;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0}
+.fig b{display:block;font-family:var(--f-title);font-weight:400;font-size:2.5rem;line-height:1;color:var(--accent)}
+.fig span{display:block;font-size:.95rem;margin-top:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.two>*{min-width:0}
+ul.plain{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.plain li{padding-left:22px;position:relative}
+ul.plain li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:10px;background:var(--gold);transform:rotate(45deg)}
+.panel{background:var(--surface);border:1px solid var(--rule);padding:18px}
+.tag{font-family:var(--f-label);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border:1px solid currentColor;white-space:nowrap}
+.tag.sit{color:var(--accent)} .tag.in{background:var(--gold);color:var(--on-gold);border-color:var(--gold)} .tag.lv{color:var(--muted)}
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th{font-family:var(--f-label);font-weight:400;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-align:right;padding:7px 8px;background:var(--band);color:var(--on-band)}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+tr.sum td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+/* scoreboard */
+.board{background:var(--board);color:var(--chalk);border:5px solid var(--board-edge);padding:10px 14px}
+.board .row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:5px 0;border-bottom:1px solid rgba(243,239,226,.18)}
+.board .row:last-of-type{border-bottom:0}
+.board .tm{font-family:var(--f-title);font-size:1.15rem;line-height:1.1}
+.board .sub{font-size:.82rem;color:var(--chalk-dim);font-variant-numeric:tabular-nums}
+.board .sc{font-family:var(--f-title);font-size:2.1rem;line-height:1;background:var(--plate);color:var(--lamp);min-width:1.6em;text-align:center;padding:5px 8px;font-variant-numeric:tabular-nums}
+.board .cap{font-family:var(--f-label);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding-block:8px;background:var(--page)}
+/* controls */
+button{font-family:var(--f-label);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:9px 14px;cursor:pointer;border-radius:0}
+button:hover{background:var(--wash)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--band);color:var(--on-band);border-color:var(--band)}
+button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap}
+.seg button{margin-right:-2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.ctl>*{min-width:0;max-width:100%}
+select{max-width:100%;min-width:0;font-family:var(--f-body);font-size:.95rem;padding:8px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:0}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:10px 0}
+.days button{padding:8px 2px;font-size:.72rem}
+.now{font-family:var(--f-body);font-weight:700;font-size:1.3rem}
+.clock{font-family:var(--f-label);letter-spacing:.08em;color:var(--kicker);text-transform:uppercase;font-size:.85rem}
+/* lineup card */
+.card{display:grid;gap:0;border-top:2px solid var(--ink)}
+.slot{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--rule);min-height:52px}
+.slot .p{font-family:var(--f-label);font-size:.85rem;color:var(--kicker)}
+.slot .who{min-width:0}
+.slot .nm{font-weight:700}
+.slot .nm.out{text-decoration:line-through;color:var(--muted);font-weight:400}
+.slot .ln{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.slot .val{font-family:var(--f-title);font-size:1.15rem;font-variant-numeric:tabular-nums;text-align:right;min-width:3.2em}
+.slot.swap{background:var(--wash);animation:slide .5s ease}
+@keyframes slide{from{transform:translateX(18px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.slot.swap{animation:none}}
+.start{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--rule)}
+.start.drop{color:var(--muted)}
+.start .val{font-family:var(--f-title);font-variant-numeric:tabular-nums}
+.pos{color:var(--green)} .neg{color:var(--accent)}
+.bar{height:22px;display:flex;border:1px solid var(--rule);margin:4px 0 12px}
+.bar i{display:block;height:100%;font-style:normal;font-size:.72rem;color:var(--on-band);text-align:center;line-height:22px;overflow:hidden;font-family:var(--f-label)}
+.bar i:nth-child(1){background:#C9A227;color:#231F1C}.bar i:nth-child(2){background:#B5651D}.bar i:nth-child(3){background:#862633}.bar i:nth-child(4){background:#154734}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;margin-bottom:12px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px}
+.legend span:nth-child(1)::before{background:#C9A227}.legend span:nth-child(2)::before{background:#B5651D}.legend span:nth-child(3)::before{background:#862633}.legend span:nth-child(4)::before{background:#154734}
+.eq{font-family:var(--f-title);font-size:clamp(1.1rem,3.6vw,1.7rem);line-height:1.3;padding:18px;border:2px solid var(--ink);background:var(--surface);text-align:center}
+.eq em{font-style:normal;color:var(--accent)}
+dl.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0;margin:18px 0;border-top:2px solid var(--ink)}
+dl.set div{padding:14px 12px;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+dl.set dt{font-family:var(--f-label);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--kicker)}
+dl.set dd{margin:4px 0 0;font-size:1rem}
+dl.set dd b{font-family:var(--f-body);font-weight:700;font-size:1.15rem;display:block}
+.note{font-size:.9rem;color:var(--muted)}
+footer{padding-block:40px;border-top:2px solid var(--ink);font-size:.9rem;color:var(--muted)}
+
+/* per-player tables, Yahoo style */
+table.pl td,table.pl th{padding:6px 7px;white-space:nowrap}
+table.pl td:nth-child(2),table.pl th:nth-child(2){text-align:left;white-space:normal;min-width:170px}
+table.pl#starts td:last-child{white-space:normal;min-width:84px;font-size:.85rem}
+table.pl td.p{font-family:var(--f-label);font-size:.8rem;color:var(--kicker)}
+table.pl .out{text-decoration:line-through;color:var(--muted);font-weight:400;display:block;font-size:.85rem}
+table.pl tr.swap td{background:var(--wash)}
+table.pl tr.wait td{color:var(--muted)}
+table.pl tr.dropd td{color:var(--muted)}
+table.pl td.tot{font-weight:700}
+table.pl tr.sub th{background:transparent;color:var(--kicker);border-bottom:2px solid var(--ink);text-align:left}
+.pos{color:var(--green)} .neg{color:var(--accent)}
+/* phone: stat columns fold into a line under the name, and the pinned scoreboard shrinks */
+.chips{font-size:.8rem;color:var(--muted);margin-top:3px;line-height:1.4;font-variant-numeric:tabular-nums}
+.chips b{font-weight:600;color:var(--ink)}
+.chips .st{display:block;margin-top:2px}
+@media (max-width:640px){
+  body{font-size:16px}
+  section{padding-block:40px}
+  table.pl td,table.pl th{white-space:normal;padding:7px 5px}
+  table.pl td:nth-child(2),table.pl th:nth-child(2){min-width:0}
+  table.pl td:first-child{width:34px}
+  table.pl td.tot{white-space:nowrap;text-align:right;vertical-align:top}
+  .board{border-width:4px;padding:7px 10px}
+  .board .cap{font-size:.62rem;margin-bottom:2px}
+  .board .row{padding:3px 0;gap:8px}
+  .board .tm{font-size:1rem}
+  .board .sub{font-size:.7rem}
+  .board .sc{font-size:1.6rem;padding:3px 6px}
+  .sticky{padding-block:6px}
+  .sticky .ctl{gap:6px;flex-wrap:nowrap}
+  .sticky .ctl button{padding:7px 10px;font-size:.72rem}
+  #reset{display:none}
+  .now{font-size:1rem}
+  .clock{font-size:.66rem}
+  .fig b{font-size:2rem}
+  .log li{grid-template-columns:70px 1fr auto;gap:8px}
+  dl.set div{border-right:0}
+}
+/* auction story */
+.auc{border:2px solid var(--ink);background:var(--surface);padding:18px}
+.auc .who{font-family:var(--f-label);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--kicker)}
+.log{list-style:none;margin:14px 0;padding:0;border-top:2px solid var(--ink)}
+.log li{display:grid;grid-template-columns:92px 1fr auto;gap:10px;padding:9px 4px;border-bottom:1px solid var(--rule);align-items:baseline}
+.log li .t{font-family:var(--f-label);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.log li .amt{font-weight:700;font-variant-numeric:tabular-nums}
+.log li.you{background:var(--wash)}
+.log li:last-child{animation:slide .45s ease}
+@media (prefers-reduced-motion:reduce){.log li:last-child{animation:none}}
+input[type=number]{font-family:var(--f-body);font-size:1rem;padding:8px;border:2px solid var(--ink);background:var(--page);color:var(--ink);width:5.5em;border-radius:0}
+.verdict{font-weight:700;font-size:1.1rem;margin:10px 0 0}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <div class="kicker">Fantasy Baseball Pantheon · a proposal for the lockout</div>
+  <h1>If the majors lock out, we play the farm.</h1>
+  <p>A one-season league built on the minor leagues. Real prospects, real games, scores that look like baseball. And a week you can run from your phone in two minutes.</p>
+  <div class="script">Set it Monday. Check the score all week.</div>
+</div></header>
+
+<main>
+<section><div class="wrap">
+  <div class="kicker">The catch with minor league baseball</div>
+  <h2>Nobody plays every day down there.</h2>
+  <p class="lead">Minor league clubs rest guys constantly. Catchers split time. Prospects get days off. If you had to chase that yourself, this league would be a second job.</p>
+  <p>We checked every game of the 2026 season:</p>
+  <div class="figs">
+    <div class="fig"><b>75%</b><span>of his club's games is all a regular hitter plays</span></div>
+    <div class="fig"><b>61%</b><span>for catchers</span></div>
+    <div class="fig"><b>2.8</b><span>of your nine starters sit on a normal day</span></div>
+    <div class="fig"><b>4%</b><span>of days all nine of your starters are in the lineup</span></div>
+  </div>
+  <p>Keeping a nine-man lineup full by hand would take <b>about 11 swaps a week</b>, on nearly every day. A manager who never looked would give up more than a run a week, in a game where the average score is 4.5.</p>
+  <p class="script">So the site does it for you.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">How we fixed it</div>
+  <h2>Starters, backups, and the best five starts.</h2>
+  <div class="two">
+    <div>
+      <h3>Hitters: name your backups once</h3>
+      <p>You carry 16 hitters. Nine start, seven back them up, in the order you choose. When a starter isn't in his club's lineup, your first backup who is playing steps in. No click needed. You get a Discord ping telling you what happened.</p>
+      <p>That fills <b>49 of your 54 lineup spots</b> in an average week without you touching anything.</p>
+    </div>
+    <div>
+      <h3>Pitchers: your best five starts count</h3>
+      <p>Eight starters give you about seven starts a week. The site counts your best five. A blow-up outing usually just falls off the bottom.</p>
+      <p>All five count, good or bad, so pitching still matters. It decides about half the games.</p>
+    </div>
+  </div>
+  <div class="figs">
+    <div class="fig"><b>0</b><span>decisions you have to make on a game day</span></div>
+    <div class="fig"><b>1</b><span>lineup order to set, whenever you like</span></div>
+    <div class="fig"><b>1 hr</b><span>before first pitch, lineups hit the feed and backups are in</span></div>
+  </div>
+  <p class="muted">Want to be hands-on? You still can: change your order any day, work the pickup auctions, make trades. You just don't have to.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">The score</div>
+  <h2>Your hitters score points. Their pitchers take them off. Every 100 is a run.</h2>
+  <div class="eq"><em>Points your hitters earned</em> − <em>points their pitchers took off</em><br>every 100 points = 1 run on the board</div>
+  <p style="margin-top:16px">It scores like fantasy football. Your hitters pile up points, the other team's pitchers knock points off, and whatever is left turns into runs. Both teams start at 0-0 and the final looks like a ballgame.</p>
+  <div class="two">
+    <div>
+      <h3>Your hitters</h3>
+      <ul class="plain">
+        <li>Single <b>9</b> · double <b>12</b> · triple <b>15</b></li>
+        <li>Solo home run <b>30</b></li>
+        <li>Stolen base <b>10</b> · walk <b>4</b></li>
+        <li>Strikeout <b>−4</b> · any other out <b>−1</b></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Their pitchers</h3>
+      <ul class="plain">
+        <li>Strikeout <b>10</b> · any other out <b>3</b></li>
+        <li>Clean inning (three up, three down) <b>25</b> on top</li>
+        <li>Walk <b>−7</b> · single allowed <b>−5</b></li>
+        <li>Earned run <b>−10</b> · home run allowed about <b>−30</b> all in</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:16px">In an average week a lineup scores about <b>760 points</b> and the staff across from it takes about <b>310</b> back off. That's a 4-run week. A great staff takes off 500. A bad one hands you points.</p>
+  <div class="figs">
+    <div class="fig"><b>4.5</b><span>runs is the average score</span></div>
+    <div class="fig"><b>1 in 4</b><span>games decided by less than a run</span></div>
+    <div class="fig"><b>1 in 10</b><span>games has a shutout</span></div>
+    <div class="fig"><b>50/50</b><span>hitting and pitching decide about half each</span></div>
+  </div>
+  <p class="note">Runs are whole: 539 points is 5 runs. The leftover points break ties, so nothing ends level. Numbers are from replaying the full 2026 minor league season with twelve drafted teams.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Why points and not categories</div>
+  <h2>Because nobody plays the same number of games.</h2>
+  <p class="lead">Our dynasty league runs on 20 categories. That works when every team plays every day. The minors don't.</p>
+  <div class="two">
+    <div>
+      <h3>The schedule is uneven</h3>
+      <ul class="plain">
+        <li>A minor league club plays <b>5.7 days a week</b> on average, and fewer than six in <b>1 week out of 4</b>. Rain, travel, breaks.</li>
+        <li>A regular hitter is in <b>3 of every 4</b> of those games.</li>
+        <li>So two rosters can have very different amounts of baseball in the same week. Counting categories like hits and strikeouts mostly reward whoever got more games in.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Points fix that, and stay simple</h3>
+      <ul class="plain">
+        <li>One number to follow. You look at a score, not a 20-row grid.</li>
+        <li>Whole numbers you already understand from football: a single is 9, a homer is 30, a hundred makes a run.</li>
+        <li>Every stat still matters. The point values are built from our own 20 categories, and they pick the same winner as the categories <b>84% of the time</b>.</li>
+        <li>You can still see every category behind the score. One tap.</li>
+      </ul>
+    </div>
+  </div>
+  <h2 style="margin:32px 0 0;padding-top:22px;border-top:2px solid var(--ink)">Light enough to keep running on the side, even if the majors come back.</h2>
+</div></section>
+
+<section id="week"><div class="wrap">
+  <div class="kicker">Play a real week</div>
+  <h2>Two rosters, one week of summer 2026.</h2>
+  <p>These are real minor leaguers and their real box scores from the week of <span id="wkname"></span>. Step through it and watch what you would have seen. Nobody on either team touches their lineup all week.</p>
+
+  <div class="sticky"><div class="board" aria-live="polite">
+    <div class="cap"><span id="capL"></span><span id="capR"></span></div>
+    <div class="row"><div><div class="tm" id="tm0"></div><div class="sub" id="sub0"></div></div><div class="sc" id="sc0">0</div></div>
+    <div class="row"><div><div class="tm" id="tm1"></div><div class="sub" id="sub1"></div></div><div class="sc" id="sc1">0</div></div>
+  </div>
+  <div class="ctl" style="margin:8px 0 0">
+    <button class="primary" id="next">Next ▸</button>
+    <button id="prev">◂ Back</button>
+    <button id="reset">Start over</button>
+    <span><span class="now" id="now"></span> <span class="clock" id="clock"></span></span>
+  </div></div>
+  <div class="days" id="days"></div>
+  <p id="story" class="lead"></p>
+
+  <div class="ctl">
+    <span class="kicker" style="margin:0">Showing</span>
+    <div class="seg" id="teamseg"></div>
+    <span class="kicker" style="margin:0">Numbers as</span>
+    <div class="seg" id="viewseg">
+      <button data-v="stats" aria-pressed="false">Stats</button><button data-v="weighted" aria-pressed="false">Weighted</button><button data-v="runs" aria-pressed="true">Points</button>
+    </div>
+  </div>
+  <p class="note" id="viewnote"></p>
+
+  <h3 id="cardh" style="margin-top:8px">Lineup</h3>
+  <div class="tw"><table class="pl" id="card"></table></div>
+  <p class="note" id="benchnote" style="margin-top:8px"></p>
+
+  <h3 style="margin-top:28px" id="pith">Pitching</h3>
+  <p class="note" id="startnote"></p>
+  <div class="tw"><table class="pl" id="starts"></table></div>
+
+  <h3 style="margin-top:28px">Both teams, side by side</h3>
+  <p class="note">The team totals from the tables above, for both sides. In Points, the bottom lines are the scoreboard.</p>
+  <div class="tw"><table id="feed"></table></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Four levels, one league</div>
+  <h2>Why a Single-A strikeout isn't a Triple-A strikeout.</h2>
+  <p class="lead">We use all four full-season levels. The players at the bottom are facing weaker competition, so the same line means less.</p>
+  <div class="two">
+    <div>
+      <h3>What the numbers say</h3>
+      <ul class="plain">
+        <li>When a pitcher moves up one level, his strikeouts drop 12–19%. Every step.</li>
+        <li><b>16 of the best strikeout rates were in Single-A, only 6 were in Triple-A</b> (ranking the 50 best strikeout rates of 2026).</li>
+        <li>Without weighted stats, Single-A pitching would be ranked highest, since they're beating up on teenagers.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The risk of no weights</h3>
+      <ul class="plain">
+        <li><b>You'd have to scout the hardest league to follow.</b> The best arms to own would be in Single-A, where there's the least coverage and the most roster churn.</li>
+        <li><b>Your ace would get worse for being good.</b> He earns a promotion, his numbers drop at the next level, and you're punished for drafting well.</li>
+        <li><b>Lineups post latest down there.</b> One Single-A game in five had its lineup up less than 30 minutes before first pitch.</li>
+        <li>Weights make a good week in Triple-A and a good week in Single-A worth about the same, so you can just draft good players.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:22px">Our weights</h3>
+  <div class="figs">
+    <div class="fig"><b>6</b><span>seasons of minor league data, 2021 to 2026</span></div>
+    <div class="fig"><b>3.67M</b><span>plate appearances across the four levels</span></div>
+    <div class="fig"><b>3,000+</b><span>players measured at two levels in the same season</span></div>
+  </div>
+  <div class="tw"><table>
+    <tr><th>What it's worth</th><th>Single-A</th><th>High-A</th><th>Double-A</th><th>Triple-A</th></tr>
+    <tr><td>A hitter's production</td><td>93%</td><td>96%</td><td>99%</td><td>100%</td></tr>
+    <tr><td>A pitcher's strikeout</td><td>85%</td><td>89%</td><td>94%</td><td>100%</td></tr>
+    <tr><td>A pitcher's outs and clean innings</td><td>89%</td><td>92%</td><td>95%</td><td>100%</td></tr>
+    <tr><td>Damage a pitcher allows</td><td>+13%</td><td>+9%</td><td>+6%</td><td>as is</td></tr>
+  </table></div>
+  <p class="note" style="margin-top:10px">We measured how the same players' numbers change when they move up a level, then set the weights so every level is worth rostering. We'd look at them again after four weeks of real play, then leave them alone.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">The league</div>
+  <h2>The settings we're proposing.</h2>
+  <dl class="set">
+    <div><dt>Who's in the pool</dt><dd><b>AAA, AA, High-A, Single-A</b>Every player at the four full-season levels.</dd></div>
+    <div><dt>Your five keepers</dt><dd><b>5 from your FBP farm</b>They can be traded, not dropped. Your dynasty roster doesn't change.</dd></div>
+    <div><dt>The draft</dt><dd><b>Snake, 3-minute clock</b>Everyone else is a full redraft.</dd></div>
+    <div><dt>Draft position</dt><dd><b>Bid for your slot</b>An auction decides the order, paid from your season budget.</dd></div>
+    <div><dt>Budget</dt><dd><b>$100 for the season</b>Its own money. Nothing to do with WizBucks.</dd></div>
+    <div><dt>Pickups</dt><dd><b>Free unless contested</b>Claim a player at $0. Nobody bids in 24 hours, he's yours. Somebody does, it's a three-day auction and you can match.</dd></div>
+    <div><dt>Need him now?</dt><dd><b>Hidden buyout</b>Post a secret price. If nobody tops it by tomorrow, he's yours.</dd></div>
+    <div><dt>Rosters</dt><dd><b>28 players</b>16 hitters and 12 pitchers, and that split is fixed. No more than three from one minor league club.</dd></div>
+    <div><dt>Lineup</dt><dd><b>C 1B 2B SS 3B CF OF OF UT</b>Ten starts at a position makes a player eligible there.</dd></div>
+    <div><dt>Pitching</dt><dd><b>Best 5 starts + 3 reliever spots</b>Any pitcher can sit in a reliever spot, but an outing of 3+ innings from there doesn't count. No saves, holds or quality starts.</dd></div>
+    <div><dt>The week</dt><dd><b>Head-to-head, Tue–Sun</b>The minors are off on Monday.</dd></div>
+    <div><dt>Playoffs</dt><dd><b>Top four, two weeks</b>One season. Nothing carries over.</dd></div>
+  </dl>
+  <div class="two" style="margin-top:22px">
+    <div>
+      <h3>What hitters earn</h3>
+      <div class="tw"><table id="hv"></table></div>
+    </div>
+    <div>
+      <h3>What pitchers take off</h3>
+      <div class="tw"><table id="pv"></table></div>
+      <p class="note" style="margin-top:8px">A clean inning is three up, three down: no hit, no walk, no hit batter.</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px">These come from our own 20 categories. Each value is what that stat has been worth toward winning a week in the dynasty league, turned into points.</p>
+</div></section>
+
+<section id="auction"><div class="wrap">
+  <div class="kicker">Picking up a player</div>
+  <h2>Free if nobody wants him. An auction if somebody does.</h2>
+  <p class="lead">There are no waivers. Every pickup starts as a $0 claim, and every manager has $100 for the season.</p>
+  <div class="auc">
+    <div class="who">You want</div>
+    <h3 style="font-size:1.4rem">John Rave · CF/OF · Triple-A Omaha</h3>
+    <p class="note" id="aucsub"></p>
+    <ol class="log" id="auclog"></ol>
+    <p id="aucsay" class="lead" aria-live="polite"></p>
+    <div class="ctl" id="aucctl"></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">What we need from you</div>
+  <h2>Tell us if you're in.</h2>
+  <ul class="plain">
+    <li><b>Would you play?</b> It only runs if the majors don't.</li>
+    <li><b>What should the winner get?</b> That's the one setting still wide open.</li>
+    <li><b>Anything look off?</b> The values and weights above are a starting point, tested on last season.</li>
+  </ul>
+  <p class="script" style="margin-top:20px">Fun to play. Hard to mess up.</p>
+</div></section>
+</main>
+<footer><div class="wrap"><p><a href="index.html" style="color:inherit;font-weight:700">← Back to the FBP Hub</a></p>Player stats are real 2026 minor league box scores from MLB's public stats feed. The two rosters were drafted by a simulation on 2025 numbers; team names are borrowed for the example. Nothing here is built yet.</div></footer>
+
+<script>
+const D = {"week":"2026-06-29","days":["2026-06-30","2026-07-01","2026-07-02","2026-07-03","2026-07-04","2026-07-05"],"W":{"A":100,"B":0.01,"clean_w":25,"HIT_W":{"hits":7,"totalBases":3,"homeRuns":2,"runs":5,"rbi":5,"baseOnBalls":4,"stolenBases":10,"atBats":-1,"strikeOuts":-3},"BAD":{"earnedRuns":-10,"homeRuns":-10,"totalBases":-2,"hits":-3},"WALK":-7,"K_W":7,"OUT_W":3,"LH":{"A":0.9321697517861577,"A+":0.9619001716077047,"AA":0.9932883883792687,"AAA":1.0},"LA":{"A":1.129243234657234,"A+":1.091392883061106,"AA":1.0567218052587208,"AAA":1.0},"LK":{"A":0.8480926088488114,"A+":0.8921121404456347,"AA":0.9397796374952974,"AAA":1.0}},"check":[5.981994230517816,4.058492225784544],"teams":[{"hit":[{"n":"Brendan Jones","pos":["CF","OF"],"lv":"AA","club":"Pensacola Blue Wahoos","d":{"0":[5,0,0,0,0,0,0,5,0],"2":[4,1,0,0,0,0,1,0,1],"3":[4,0,0,0,0,0,0,1,0],"4":[4,1,0,0,0,0,0,1,1],"5":[3,0,0,0,0,0,1,1,0]}},{"n":"Homer Bush Jr.","pos":["CF","OF"],"lv":"AAA","club":"Durham Bulls","d":{"1":[1,1,0,1,0,0,3,0,1],"2":[3,1,1,0,0,0,0,1,1],"3":[4,0,0,0,0,0,0,1,0],"4":[4,0,0,0,0,0,0,3,0]}},{"n":"C\u00e9sar Prieto","pos":["2B","SS","3B"],"lv":"AAA","club":"Memphis Redbirds","d":{"0":[2,0,0,1,0,0,0,0,0],"2":[5,0,0,0,0,0,0,1,0],"4":[3,0,0,0,0,0,1,1,0],"5":[2,0,0,1,0,0,1,0,0]}},{"n":"Vimael Mach\u00edn","pos":["1B","2B","3B","OF"],"lv":"AAA","club":"Albuquerque Isotopes","d":{"0":[4,2,1,1,0,0,0,1,2],"2":[4,1,0,2,0,0,0,1,3],"3":[3,1,1,0,0,0,2,0,1],"4":[3,0,0,0,0,1,1,1,0]}},{"n":"Euribiel Angeles","pos":["2B","SS","3B"],"lv":"AA","club":"Midland RockHounds","d":{}},{"n":"Hendry Mendez","pos":["OF"],"lv":"AAA","club":"St. Paul Saints","d":{"0":[5,1,0,0,0,0,0,1,1],"1":[4,0,0,0,0,0,0,1,0],"3":[3,0,0,1,0,0,0,0,0],"4":[3,2,0,0,0,0,0,0,2]}},{"n":"Yohandy Morales","pos":["1B","3B"],"lv":"AAA","club":"Rochester Red Wings","d":{"0":[4,2,1,1,0,0,0,0,3],"1":[4,1,0,0,0,0,0,1,1],"2":[4,1,1,5,1,0,0,1,4],"3":[5,3,2,1,0,0,0,1,4],"4":[3,0,1,0,0,0,1,1,0],"5":[4,0,0,0,0,0,0,0,0]}},{"n":"Leo Bernal","pos":["C"],"lv":"AAA","club":"Memphis Redbirds","d":{"0":[4,1,1,1,0,0,0,0,1],"2":[4,2,2,0,0,1,0,0,3],"3":[4,1,1,3,1,0,1,0,4],"4":[3,1,0,0,0,0,1,0,1]}},{"n":"Aron Estrada","pos":["2B","OF"],"lv":"AA","club":"Chesapeake Baysox","d":{"0":[3,1,0,1,0,0,1,0,1],"1":[5,1,0,1,0,0,0,0,1],"2":[5,4,2,4,1,0,0,1,8],"3":[4,2,1,0,0,0,1,0,2],"4":[4,1,1,0,0,0,1,1,1]}},{"n":"Ryan Ignoffo","pos":["C"],"lv":"AA","club":"Pensacola Blue Wahoos","d":{"0":[4,0,1,0,0,1,0,1,0],"2":[5,3,0,0,0,0,0,0,4],"4":[3,0,0,0,0,0,1,0,0],"5":[2,0,0,1,0,0,0,0,0]}},{"n":"Gavin Conticello","pos":["CF","OF"],"lv":"AA","club":"Amarillo Sod Poodles","d":{"0":[2,1,1,0,0,0,2,1,1],"1":[4,0,0,0,0,0,0,1,0],"2":[3,2,1,0,0,0,1,1,3],"3":[4,0,0,0,0,0,0,1,0],"4":[4,0,0,0,0,0,0,3,0]}},{"n":"Lucas Spence","pos":["CF","OF"],"lv":"AAA","club":"Sugar Land Space Cowboys","d":{"0":[4,0,0,0,0,0,0,2,0],"1":[4,2,1,0,0,0,0,2,4],"2":[4,0,0,0,0,0,0,1,0],"3":[3,0,0,1,0,0,0,2,0],"4":[1,0,0,1,0,1,1,0,0],"5":[3,1,1,0,0,1,1,1,1]}},{"n":"Marcos Casta\u00f1on","pos":["2B","3B"],"lv":"AAA","club":"El Paso Chihuahuas","d":{"0":[3,0,0,0,0,0,1,0,0],"1":[4,1,0,1,0,0,0,1,2],"4":[4,0,0,0,0,0,0,0,0],"5":[5,3,2,3,1,0,0,0,6]}},{"n":"Clark Elliott","pos":["OF"],"lv":"AA","club":"Midland RockHounds","d":{"0":[3,1,0,1,0,0,0,2,1],"1":[4,1,0,1,0,0,0,1,3],"2":[4,2,1,1,0,0,1,1,2],"3":[4,0,0,0,0,0,0,1,0],"4":[3,1,0,0,0,0,2,1,1],"5":[1,0,2,1,0,1,2,1,0]}},{"n":"Carlos Jorge","pos":["CF","OF"],"lv":"AAA","club":"Louisville Bats","d":{"0":[5,2,0,4,0,0,0,3,3],"1":[3,1,2,0,0,0,1,2,1],"2":[4,1,1,0,0,2,1,0,1],"3":[4,1,1,0,0,1,0,0,1],"4":[4,0,0,0,0,0,0,0,0],"5":[4,0,0,0,0,0,0,2,0]}},{"n":"Alfonsin Rosario","pos":["CF","OF"],"lv":"AA","club":"Akron RubberDucks","d":{"0":[4,1,1,1,0,0,0,1,3],"1":[4,2,2,2,1,0,1,0,6],"2":[5,3,3,2,1,1,0,0,6],"3":[3,3,0,1,0,0,0,0,6],"4":[5,2,1,0,0,0,0,2,2],"5":[4,1,1,1,1,0,1,1,4]}}],"sp":[{"n":"Jack Wenninger","lv":"AAA","club":"Syracuse Mets","apps":[{"d":4,"gs":1,"outs":21,"k":5,"h":1,"bb":4,"er":0,"hr":0,"tb":1,"cl":3,"lv":"AAA"}]},{"n":"Josh Hartle","lv":"AA","club":"Akron RubberDucks","apps":[{"d":2,"gs":1,"outs":7,"k":2,"h":9,"bb":3,"er":6,"hr":0,"tb":13,"cl":0,"lv":"AA"}]},{"n":"Jacob Bresnahan","lv":"A+","club":"Eugene Emeralds","apps":[{"d":3,"gs":1,"outs":19,"k":3,"h":2,"bb":3,"er":0,"hr":0,"tb":3,"cl":3,"lv":"A+"}]},{"n":"Connor Wietgrefe","lv":"AAA","club":"Indianapolis Indians","apps":[{"d":1,"gs":1,"outs":18,"k":3,"h":6,"bb":0,"er":4,"hr":2,"tb":14,"cl":3,"lv":"AAA"}]},{"n":"Trevor Harrison","lv":"A+","club":"Bowling Green Hot Rods","apps":[{"d":4,"gs":1,"outs":15,"k":4,"h":6,"bb":2,"er":5,"hr":1,"tb":11,"cl":2,"lv":"A+"}]},{"n":"Carson Whisenhunt","lv":"AAA","club":"Sacramento River Cats","apps":[{"d":1,"gs":1,"outs":15,"k":1,"h":7,"bb":3,"er":6,"hr":2,"tb":15,"cl":0,"lv":"AAA"}]},{"n":"Seth Lonsway","lv":"AAA","club":"Sacramento River Cats","apps":[{"d":4,"gs":1,"outs":9,"k":0,"h":3,"bb":6,"er":4,"hr":0,"tb":3,"cl":1,"lv":"AAA"}]},{"n":"Ismael Agreda","lv":"A+","club":"Hub City Spartanburgers","apps":[{"d":4,"gs":0,"outs":12,"k":7,"h":2,"bb":2,"er":1,"hr":0,"tb":2,"cl":1,"lv":"A+"}]}],"rp":[{"n":"Wander Suero","lv":"AAA","club":"Las Vegas Aviators","apps":[{"d":0,"gs":0,"outs":4,"k":3,"h":0,"bb":0,"er":0,"hr":0,"tb":0,"cl":1,"lv":"AAA"},{"d":3,"gs":0,"outs":3,"k":1,"h":0,"bb":0,"er":0,"hr":0,"tb":0,"cl":1,"lv":"AAA"},{"d":5,"gs":0,"outs":3,"k":0,"h":2,"bb":2,"er":0,"hr":0,"tb":3,"cl":0,"lv":"AAA"}]},{"n":"Tyler Cleveland","lv":"AA","club":"Arkansas Travelers","apps":[{"d":2,"gs":0,"outs":6,"k":2,"h":1,"bb":2,"er":0,"hr":0,"tb":1,"cl":0,"lv":"AA"},{"d":5,"gs":0,"outs":3,"k":3,"h":2,"bb":0,"er":0,"hr":0,"tb":2,"cl":0,"lv":"AA"}]},{"n":"Carson Hobbs","lv":"AA","club":"Tulsa Drillers","apps":[{"d":3,"gs":0,"outs":6,"k":0,"h":2,"bb":0,"er":0,"hr":0,"tb":2,"cl":0,"lv":"AA"},{"d":5,"gs":0,"outs":4,"k":3,"h":1,"bb":0,"er":0,"hr":0,"tb":1,"cl":1,"lv":"AA"}]},{"n":"Colby Martin","lv":"AA","club":"Pensacola Blue Wahoos","apps":[{"d":2,"gs":0,"outs":3,"k":1,"h":5,"bb":1,"er":5,"hr":1,"tb":8,"cl":0,"lv":"AA"},{"d":5,"gs":0,"outs":5,"k":2,"h":1,"bb":2,"er":1,"hr":0,"tb":1,"cl":0,"lv":"AA"}]}]},{"hit":[{"n":"Clay Dungan","pos":["2B","SS","3B","CF","OF"],"lv":"AAA","club":"El Paso Chihuahuas","d":{"0":[4,2,2,1,0,0,0,1,2],"3":[3,1,0,0,0,0,0,0,1]}},{"n":"Junior Perez","pos":["CF","OF"],"lv":"AAA","club":"Charlotte Knights","d":{}},{"n":"Carson Roccaforte","pos":["CF","OF"],"lv":"AA","club":"Northwest Arkansas Naturals","d":{"0":[4,1,0,0,0,0,0,0,1],"1":[4,1,1,0,0,0,0,0,1],"2":[3,2,0,0,0,1,1,0,2],"3":[4,3,1,3,1,0,1,0,6],"4":[4,1,1,0,0,0,0,1,2],"5":[3,1,1,0,0,0,0,0,1]}},{"n":"Blake Burke","pos":["1B"],"lv":"AA","club":"Biloxi Shuckers","d":{"5":[5,4,1,7,1,1,0,1,9]}},{"n":"LuJames Groover","pos":["3B"],"lv":"AAA","club":"Reno Aces","d":{}},{"n":"Aroon Escobar","pos":["2B"],"lv":"AA","club":"Reading Fightin Phils","d":{"0":[4,2,2,0,0,0,1,1,2],"1":[5,1,1,1,0,0,1,2,1],"2":[4,2,2,0,0,0,1,0,2],"3":[4,0,0,0,0,0,0,2,0],"4":[4,1,1,0,0,0,0,1,1],"5":[2,0,0,0,0,0,0,1,0]}},{"n":"Lisbel Diaz","pos":["CF","OF"],"lv":"A","club":"San Jose Giants","d":{"0":[3,0,0,0,0,0,2,1,0],"1":[3,2,1,0,0,0,1,1,2],"2":[4,1,1,2,1,0,0,0,4],"3":[4,0,0,0,0,0,0,0,0],"4":[5,3,4,4,2,0,1,0,9],"5":[5,0,0,0,0,0,0,3,0]}},{"n":"Eduardo Tait","pos":["C"],"lv":"A+","club":"Cedar Rapids Kernels","d":{"0":[4,0,0,0,0,0,0,2,0],"1":[4,0,0,1,0,0,0,3,0],"2":[3,1,1,0,0,0,1,0,2],"3":[5,1,1,0,0,0,0,1,1],"4":[4,2,2,0,0,0,0,2,3],"5":[5,1,1,0,0,0,0,2,1]}},{"n":"Dustin Harris","pos":["CF","OF"],"lv":"AAA","club":"Charlotte Knights","d":{"0":[4,3,2,1,1,0,1,0,7],"1":[2,0,0,1,0,1,2,1,0]}},{"n":"Harold Coll","pos":["2B","SS","3B"],"lv":"A+","club":"Tri-City Dust Devils","d":{"0":[4,1,0,0,0,0,0,1,1],"1":[4,1,1,2,1,0,0,1,4],"2":[5,1,0,0,0,0,0,2,1],"3":[3,0,0,1,0,0,1,1,0],"4":[3,1,1,1,1,1,1,1,4],"5":[4,2,2,0,0,0,1,0,2]}},{"n":"Caden Connor","pos":["1B","OF"],"lv":"AAA","club":"Charlotte Knights","d":{"1":[3,1,0,0,0,0,0,1,1],"2":[3,2,1,0,0,0,1,0,2],"3":[5,1,0,0,0,0,0,2,2],"4":[5,3,1,0,0,0,0,0,4],"5":[3,1,0,0,0,0,2,0,1]}},{"n":"Tatem Levins","pos":["C"],"lv":"AAA","club":"Durham Bulls","d":{"0":[3,1,1,0,0,0,1,0,2],"1":[3,0,1,0,0,0,1,0,0],"2":[2,0,1,0,0,0,2,0,0],"4":[3,3,0,0,0,0,1,0,3]}},{"n":"Wuilfredo Antunez","pos":["OF"],"lv":"AA","club":"Akron RubberDucks","d":{"0":[4,0,0,0,0,0,0,0,0],"2":[5,1,1,2,0,0,0,2,2],"4":[4,0,0,0,0,0,1,3,0],"5":[4,1,0,0,0,0,0,2,1]}},{"n":"Zac Veen","pos":["OF"],"lv":"AAA","club":"Albuquerque Isotopes","d":{"0":[5,1,1,1,1,0,0,0,4],"1":[5,0,0,0,0,0,0,2,0],"2":[4,0,0,0,0,0,0,1,0],"4":[5,3,0,0,0,0,0,2,6],"5":[5,2,2,3,2,0,0,0,8]}},{"n":"Keith Jones II","pos":["OF"],"lv":"AA","club":"Frisco RoughRiders","d":{"0":[3,2,2,3,1,0,1,1,5],"1":[4,1,1,0,0,0,0,3,1],"2":[4,1,0,1,0,0,0,3,1],"5":[3,0,0,0,0,0,1,1,0]}},{"n":"Jefferson Rojas","pos":["2B","SS"],"lv":"AA","club":"Knoxville Smokies","d":{"0":[5,3,3,1,0,2,0,0,3],"1":[4,0,0,0,0,0,0,0,0],"2":[4,1,0,0,0,0,0,1,2],"3":[4,0,0,0,0,0,0,0,0],"4":[2,0,2,0,0,1,2,1,0],"5":[3,1,0,2,0,0,0,0,1]}}],"sp":[{"n":"Elmer Rodr\u00edguez","lv":"AAA","club":"Scranton/Wilkes-Barre RailRiders","apps":[{"d":2,"gs":1,"outs":19,"k":6,"h":8,"bb":2,"er":3,"hr":1,"tb":11,"cl":1,"lv":"AAA"}]},{"n":"Michael Forret","lv":"AAA","club":"Durham Bulls","apps":[{"d":2,"gs":1,"outs":15,"k":5,"h":3,"bb":2,"er":2,"hr":0,"tb":4,"cl":3,"lv":"AAA"}]},{"n":"Juaron Watts-Brown","lv":"AA","club":"Chesapeake Baysox","apps":[{"d":1,"gs":1,"outs":16,"k":4,"h":6,"bb":2,"er":2,"hr":1,"tb":9,"cl":1,"lv":"AA"}]},{"n":"Austin Cates","lv":"AA","club":"New Hampshire Fisher Cats","apps":[{"d":2,"gs":1,"outs":12,"k":4,"h":7,"bb":4,"er":6,"hr":1,"tb":11,"cl":0,"lv":"AA"}]},{"n":"Noah Hall","lv":"A+","club":"Brooklyn Cyclones","apps":[{"d":1,"gs":0,"outs":16,"k":8,"h":1,"bb":5,"er":0,"hr":0,"tb":1,"cl":1,"lv":"A+"}]},{"n":"Kade Morris","lv":"AAA","club":"Las Vegas Aviators","apps":[]},{"n":"Sean Boyle","lv":"AAA","club":"El Paso Chihuahuas","apps":[{"d":0,"gs":1,"outs":15,"k":4,"h":9,"bb":1,"er":6,"hr":2,"tb":20,"cl":1,"lv":"AAA"},{"d":5,"gs":1,"outs":15,"k":7,"h":7,"bb":0,"er":2,"hr":1,"tb":12,"cl":1,"lv":"AAA"}]},{"n":"Dylan DeLucia","lv":"AA","club":"Akron RubberDucks","apps":[{"d":4,"gs":1,"outs":5,"k":2,"h":7,"bb":5,"er":8,"hr":2,"tb":14,"cl":0,"lv":"AA"}]}],"rp":[{"n":"Hayden Harris","lv":"AAA","club":"Gwinnett Stripers","apps":[{"d":1,"gs":0,"outs":2,"k":0,"h":0,"bb":2,"er":0,"hr":0,"tb":0,"cl":0,"lv":"AAA"},{"d":4,"gs":0,"outs":6,"k":5,"h":2,"bb":1,"er":0,"hr":0,"tb":2,"cl":0,"lv":"AAA"}]},{"n":"Jack Sellinger","lv":"AA","club":"Pensacola Blue Wahoos","apps":[{"d":1,"gs":0,"outs":5,"k":2,"h":3,"bb":3,"er":3,"hr":0,"tb":3,"cl":0,"lv":"AA"},{"d":4,"gs":0,"outs":3,"k":0,"h":2,"bb":2,"er":4,"hr":0,"tb":3,"cl":1,"lv":"AA"}]},{"n":"Benny Thompson","lv":"A+","club":"Tri-City Dust Devils","apps":[{"d":0,"gs":0,"outs":3,"k":1,"h":0,"bb":1,"er":0,"hr":0,"tb":0,"cl":0,"lv":"A+"},{"d":3,"gs":0,"outs":2,"k":1,"h":7,"bb":1,"er":6,"hr":1,"tb":11,"cl":0,"lv":"A+"},{"d":5,"gs":0,"outs":3,"k":1,"h":0,"bb":0,"er":0,"hr":0,"tb":0,"cl":1,"lv":"A+"}]},{"n":"Saul Teran","lv":"AA","club":"Reading Fightin Phils","apps":[{"d":3,"gs":0,"outs":5,"k":0,"h":0,"bb":0,"er":0,"hr":0,"tb":0,"cl":1,"lv":"AA"}]}]}],"fa":[{"n":"Sammy Stafura","pos":["2B","SS"],"lv":"A+","club":"Greensboro Grasshoppers","d":{"0":[4,2,2,3,1,1,0,1,6],"1":[5,2,1,5,1,0,0,1,6],"2":[6,4,4,4,1,0,0,1,8],"3":[5,3,2,2,1,1,0,2,6],"4":[4,2,2,2,0,0,0,0,2]}},{"n":"Roc Riggio","pos":["2B"],"lv":"AA","club":"Hartford Yard Goats","d":{"0":[4,3,1,1,1,0,0,0,6],"1":[4,3,1,1,1,1,1,0,7],"2":[3,0,0,0,0,0,3,2,0],"3":[4,2,0,0,0,0,1,0,3],"4":[2,0,1,0,0,0,3,1,0],"5":[5,1,1,2,1,0,0,1,4]}},{"n":"Duce Gourson","pos":["1B","2B","3B"],"lv":"AA","club":"Altoona Curve","d":{"0":[3,2,1,0,0,1,2,0,2],"1":[3,0,1,0,0,0,2,0,0],"2":[4,3,2,4,1,3,1,0,6],"3":[4,1,1,0,0,0,0,2,1],"4":[3,0,0,0,0,0,1,2,0],"5":[4,0,0,0,0,0,0,3,0]}},{"n":"Andres Valor","pos":["OF"],"lv":"A","club":"Jupiter Hammerheads","d":{"0":[3,0,0,0,0,0,1,2,0],"2":[3,1,1,0,0,0,2,0,2],"3":[3,1,1,2,1,2,1,2,4],"4":[3,0,1,0,0,1,0,2,0],"5":[3,2,1,2,1,0,1,1,5]}},{"n":"Eddie Micheletti Jr.","pos":["OF"],"lv":"AA","club":"New Hampshire Fisher Cats","d":{"1":[5,2,0,1,0,0,0,0,2],"2":[3,1,0,0,0,0,1,0,2],"3":[5,2,2,1,1,0,0,0,7],"4":[5,2,0,0,0,0,0,1,3],"5":[2,1,1,0,0,0,2,1,1]}},{"n":"Jose Meza","pos":["1B","OF"],"lv":"A+","club":"Great Lakes Loons","d":{"0":[4,1,1,0,0,0,1,0,1],"2":[4,1,0,0,0,0,0,1,1],"3":[5,1,1,1,0,0,0,2,2],"4":[7,5,2,4,1,0,0,1,9],"5":[4,1,1,1,0,0,0,1,3]}},{"n":"Owen Carey","pos":["CF","OF"],"lv":"A+","club":"Rome Emperors","d":{"0":[5,3,1,3,1,0,0,1,7],"1":[4,2,2,1,0,0,0,1,2],"2":[4,1,2,1,1,0,1,1,4],"3":[2,0,0,0,0,0,0,1,0],"5":[3,1,0,0,0,0,1,1,2]}},{"n":"Michael Stefanic","pos":["2B","SS","3B"],"lv":"AAA","club":"Las Vegas Aviators","d":{"0":[6,3,2,0,0,0,0,0,3],"2":[4,2,0,2,0,0,0,0,3],"3":[6,2,1,1,0,0,0,0,2],"4":[4,1,0,0,0,0,0,0,2],"5":[3,1,2,1,0,1,2,1,2]}}]};
+const W = D.W, SLOTS = ['C','1B','2B','SS','3B','CF','OF','OF','UT'], DAY = ['Tue','Wed','Thu','Fri','Sat','Sun'];
+const TEAMS = ['Weekend Warriors','Whiz Kids'];
+const HK = ['atBats','hits','runs','rbi','homeRuns','stolenBases','baseOnBalls','strikeOuts','totalBases'];
+const HLBL = {hits:'Hits',totalBases:'Total bases',homeRuns:'Home runs',runs:'Runs scored',rbi:'RBI',baseOnBalls:'Walks',stolenBases:'Stolen bases',atBats:'At-bats',strikeOuts:'Strikeouts'};
+const HORDER = ['hits','totalBases','homeRuns','runs','rbi','baseOnBalls','stolenBases','atBats','strikeOuts'];
+const PLBL = [['cl','Clean innings'],['k','Strikeouts'],['outs','Outs'],['h','Hits allowed'],['tb','Total bases allowed'],['bb','Walks + hit batters'],['er','Earned runs'],['hr','Home runs allowed']];
+const PW = {cl:W.clean_w,k:W.K_W,outs:W.OUT_W,h:W.BAD.hits,tb:W.BAD.totalBases,bb:W.WALK,er:W.BAD.earnedRuns,hr:W.BAD.homeRuns};
+let step = 0, team = 0, view = 'runs';
+const $ = id => document.getElementById(id);
+const fits = (p, s) => s === 'UT' || p.pos.includes(s) || (s === 'OF' && p.pos.includes('CF'));
+const f2 = x => (x >= 0 ? '+' : '−') + Math.abs(Math.round(x * 100));      // runs in, whole points out
+const pts = x => (Math.round(x * 100) || 0).toLocaleString('en-US');
+const fmt = (x, d) => x.toFixed(d);
+
+function hw(k, lv){ return W.HIT_W[k] > 0 ? W.LH[lv] : 1 }
+function hitRuns(line, lv){ return HK.reduce((s, k, i) => s + W.HIT_W[k] * line[i] * hw(k, lv), 0) / W.A }
+function pw(k, lv){ return k === 'k' ? W.LK[lv] : (k === 'cl' || k === 'outs') ? 1 / W.LA[lv] : W.LA[lv] }
+function pitRuns(a){ return PLBL.reduce((s, [k]) => s + PW[k] * a[k] * pw(k, a.lv), 0) * W.B }
+
+function nine(t){                       // the manager's first choice at each spot, in roster order
+  const left = D.teams[t].hit.slice(), out = [];
+  SLOTS.forEach(s => { const i = left.findIndex(p => fits(p, s)); out.push(i < 0 ? null : left.splice(i, 1)[0]) });
+  return {start: out, bench: left};
+}
+function lineup(t, d){                  // who actually counts on day d: starter if he plays, else first backup who does
+  const n = nine(t), bench = n.bench.slice();
+  return SLOTS.map((s, i) => {
+    const st = n.start[i];
+    if (st && st.d[d]) return {slot: s, starter: st, who: st};
+    const j = bench.findIndex(p => fits(p, s) && p.d[d]);
+    return {slot: s, starter: st, who: j < 0 ? null : bench.splice(j, 1)[0]};
+  });
+}
+const dayOf = () => Math.min(5, Math.floor(step / 3)), phase = () => step >= 18 ? 2 : step % 3;
+const done = d => d < dayOf() || (d === dayOf() && phase() === 2);   // is day d final yet
+
+function pitching(t){
+  const cand = [], rel = [];
+  D.teams[t].sp.forEach(p => p.apps.forEach(a => { if (a.gs && done(a.d)) cand.push({p, a, v: pitRuns(a)}) }));
+  D.teams[t].rp.filter(p => p.apps.length).slice(0, 3).forEach(p => p.apps.forEach(a => {
+    if (!done(a.d)) return;
+    if (!(a.outs >= 9 || a.gs)) rel.push({p, a, v: pitRuns(a)});      // 3+ innings from a reliever spot does not count
+  }));
+  cand.sort((x, y) => y.v - x.v);
+  cand.forEach((c, i) => c.keep = i < 5);
+  return {cand, rel};
+}
+function totals(t){
+  const h = {}, hwt = {}, hr = {}; HK.forEach(k => h[k] = hwt[k] = hr[k] = 0);
+  for (let d = 0; d < 6; d++) if (done(d)) lineup(t, d).forEach(x => { if (!x.who) return; const l = x.who.d[d], lv = x.who.lv;
+    HK.forEach((k, i) => { h[k] += l[i]; hwt[k] += l[i] * hw(k, lv); hr[k] += W.HIT_W[k] * l[i] * hw(k, lv) / W.A }) });
+  const p = {}, pwt = {}, pr = {}; PLBL.forEach(([k]) => p[k] = pwt[k] = pr[k] = 0);
+  const P = pitching(t);
+  P.cand.filter(c => c.keep).concat(P.rel).forEach(c => PLBL.forEach(([k]) => { p[k] += c.a[k]; pwt[k] += c.a[k] * pw(k, c.a.lv); pr[k] += PW[k] * c.a[k] * pw(k, c.a.lv) * W.B }));
+  const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  return {h, hwt, hr, p, pwt, pr, earned: sum(hr), off: sum(pr)};
+}
+function score(){ const a = totals(0), b = totals(1); return [a, b, a.earned - b.off, b.earned - a.off] }
+
+function ip(o){ return Math.floor(o / 3) + (o % 3 ? '.' + o % 3 : '') }
+function lvtag(lv){ return '<span class="tag lv">' + lv + '</span>' }
+const HCOL = [['AB','atBats'],['H','hits'],['R','runs'],['RBI','rbi'],['HR','homeRuns'],['SB','stolenBases'],['BB','baseOnBalls'],['K','strikeOuts'],['TB','totalBases']];
+const PCOL = [['IP','outs'],['H','h'],['ER','er'],['BB','bb'],['K','k'],['HR','hr'],['TB','tb'],['CL','cl']];
+function sgn(v){ return '<span class="' + (v >= 0 ? 'pos' : 'neg') + '">' + f2(v) + '</span>' }
+function hcells(l, lv){            // one hitter line in the chosen view
+  return HCOL.map(([, k]) => { const v = l[HK.indexOf(k)], w = hw(k, lv);
+    return '<td>' + (view === 'stats' ? v : view === 'weighted' ? (v * w).toFixed(w === 1 ? 0 : 1) : (v ? f2(W.HIT_W[k] * v * w / W.A) : '·')) + '</td>' }).join('');
+}
+function pcells(a){
+  return PCOL.map(([, k]) => { const v = a[k], w = pw(k, a.lv);
+    return '<td>' + (view === 'stats' ? (k === 'outs' ? ip(v) : v) : view === 'weighted' ? (k === 'outs' ? ip(Math.round(v * w)) : (v * w).toFixed(1)) : (v ? f2(PW[k] * v * w * W.B) : '·')) + '</td>' }).join('');
+}
+
+const NARROW = window.matchMedia('(max-width: 640px)');
+function compact(table, nStat, hasStatus){      // phone: fold the stat cells into one line under the player's name
+  if (!NARROW.matches) return;
+  let labels = [];
+  [...table.rows].forEach(tr => {
+    const c = [...tr.cells];
+    if (c[0].tagName === 'TH' && c.length >= nStat + 3) { labels = c.slice(2, 2 + nStat).map(x => x.textContent); c.slice(2, 2 + nStat).forEach(x => x.remove()); if (hasStatus) c[c.length - 1].remove(); return }
+    if (c.length < nStat + 3) { if (c[0].colSpan > 1) c[0].colSpan = 3; return }
+    const bits = c.slice(2, 2 + nStat).map((x, i) => [labels[i], x.textContent.trim()]).filter(([l, v]) => v && v !== '·' && !(v === '0' && l !== 'AB' && l !== 'IP'));
+    let extra = bits.length ? '<div class="chips">' + bits.map(([l, v]) => l + ' <b>' + v + '</b>').join(' · ') + '</div>' : '';
+    if (hasStatus) { const st = c[c.length - 1]; if (st.innerHTML.trim()) extra += '<div class="chips"><span class="st">' + st.innerHTML + '</span></div>'; st.remove() }
+    c[1].insertAdjacentHTML('beforeend', extra);
+    c.slice(2, 2 + nStat).forEach(x => x.remove());
+  });
+}
+NARROW.addEventListener('change', () => render());
+function render(){
+  const d = dayOf(), ph = phase(), [a, b, sa, sb] = score(), fin = step >= 18;
+  $('wkname').textContent = new Date(D.days[0] + 'T12:00').toLocaleDateString('en-US', {month: 'long', day: 'numeric'});
+  $('tm0').textContent = TEAMS[0]; $('tm1').textContent = TEAMS[1];
+  $('sc0').textContent = Math.max(0, Math.floor(sa)); $('sc1').textContent = Math.max(0, Math.floor(sb));
+  $('sub0').textContent = 'hitters ' + pts(a.earned) + ' − their pitchers ' + pts(b.off) + ' = ' + pts(sa) + ' pts';
+  $('sub1').textContent = 'hitters ' + pts(b.earned) + ' − their pitchers ' + pts(a.off) + ' = ' + pts(sb) + ' pts';
+  $('capL').textContent = fin ? 'Final' : DAY[d] + ' · ' + ['morning', 'lineups posted', 'games final'][ph];
+  $('capR').textContent = fin ? (sa > sb ? TEAMS[0] : TEAMS[1]) + ' win' : 'Week in progress';
+  $('now').textContent = fin ? 'Sunday night' : ['Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][d];
+  $('clock').textContent = fin ? 'final' : ['8:30 AM', 'about an hour before first pitch', 'games final'][ph];
+  const L = lineup(team, d), sit = L.filter(x => !x.starter || !x.starter.d[d]).length, cov = L.filter(x => x.who && x.who !== x.starter).length;
+  $('story').textContent = fin ? 'That\'s the week. ' + (sa > sb ? TEAMS[0] : TEAMS[1]) + ' take it ' + Math.max(0, Math.floor(Math.max(sa, sb))) + '–' + Math.max(0, Math.floor(Math.min(sa, sb))) + '. Flip between Stats, Weighted and Points to see what built it.'
+    : ph === 0 ? 'Morning. Your nine starters are set. Nothing for you to do.'
+    : ph === 1 ? (sit ? sit + ' of the ' + TEAMS[team] + ' starters ' + (sit === 1 ? 'is' : 'are') + ' not in tonight\'s lineups. ' + (cov ? cov + ' backup' + (cov === 1 ? ' steps' : 's step') + ' in automatically.' : 'No backup is playing at those spots tonight.') : 'All nine starters are in the lineup tonight. That doesn\'t happen often.')
+    : 'Games are final. The box scores are in and the scoreboard has moved.';
+  $('next').disabled = fin; $('prev').disabled = step === 0;
+  $('days').innerHTML = DAY.map((x, i) => '<button data-d="' + i + '" aria-pressed="' + (i === d && !fin) + '">' + x + '</button>').join('');
+  $('teamseg').innerHTML = TEAMS.map((x, i) => '<button data-t="' + i + '" aria-pressed="' + (i === team) + '">' + x + '</button>').join('');
+  document.querySelectorAll('#viewseg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === view));
+  $('viewnote').textContent = view === 'stats' ? 'Stats: the raw box score numbers, the way you see them in Yahoo today.' : view === 'weighted' ? 'Weighted: after the level adjustment. A Single-A hit counts as ' + W.LH.A.toFixed(2) + ' of a hit. Outs and strikeouts against a hitter are not discounted.' : 'Points: what each stat was worth. Every 100 points is a run on the scoreboard.';
+
+  // lineup, one row per spot, every category in line
+  $('cardh').textContent = TEAMS[team] + ' lineup · ' + DAY[d] + (ph === 2 ? '' : ph === 1 ? ' (lineups posted)' : ' (morning)');
+  const empty = HCOL.map(() => '<td></td>').join('');
+  let h = '<tr><th>Pos</th><th>Player</th>' + HCOL.map(c => '<th>' + c[0] + '</th>').join('') + '<th>Pts</th></tr>', dayRuns = 0;
+  L.forEach(x => {
+    const st = x.starter, playing = st && st.d[d], who = ph > 0 ? x.who : st, swapped = ph > 0 && !playing;
+    let name = '';
+    if (swapped) name += '<span class="out">' + (st ? st.n : 'Empty') + '</span>';
+    name += who ? '<b>' + who.n + '</b> ' + lvtag(who.lv) + (swapped ? ' <span class="tag in">Backup in</span>' : '') : '<span class="tag sit">No backup playing</span>';
+    let cells = empty, tot = '';
+    if (ph === 2 && who && who.d[d]) { cells = hcells(who.d[d], who.lv); const v = hitRuns(who.d[d], who.lv); dayRuns += v; tot = sgn(v) }
+    h += '<tr class="' + (swapped ? 'swap' : '') + '"><td class="p">' + x.slot + '</td><td>' + name + '</td>' + cells + '<td class="tot">' + tot + '</td></tr>';
+  });
+  if (ph === 2) h += '<tr class="sum"><td></td><td>' + DAY[d] + ' total</td>' + HCOL.map(([, k]) => { let t = 0; L.forEach(x => { if (x.who && x.who.d[d]) { const v = x.who.d[d][HK.indexOf(k)], w = hw(k, x.who.lv); t += view === 'stats' ? v : view === 'weighted' ? v * w : W.HIT_W[k] * v * w / W.A } }); return '<td>' + (view === 'stats' ? t : view === 'weighted' ? t.toFixed(1) : f2(t)) + '</td>' }).join('') + '<td class="tot">' + sgn(dayRuns) + '</td></tr>';
+  $('card').innerHTML = h; compact($('card'), HCOL.length, false);
+  $('benchnote').textContent = 'Backups, in order: ' + nine(team).bench.map(p => p.n + ' (' + (p.pos.join('/') || 'UT') + ')').join(', ') + '.';
+
+  // pitching: every starter and when he goes, then the three relievers
+  const P = pitching(team), kept = new Map(P.cand.map(c => [c.a, c]));
+  let t = '<tr><th>Day</th><th>Starter</th>' + PCOL.map(c => '<th>' + c[0] + '</th>').join('') + '<th>Pts</th><th></th></tr>';
+  const rows = [];
+  D.teams[team].sp.forEach(p => { const st = p.apps.filter(x => x.gs); if (!st.length) rows.push({p, a: null, d: 9}); st.forEach(x => rows.push({p, a: x, d: x.d})) });
+  rows.sort((x, y) => x.d - y.d);
+  rows.forEach(r => {
+    const blank = PCOL.map(() => '<td></td>').join('');
+    if (!r.a) { t += '<tr class="wait"><td>–</td><td><b>' + r.p.n + '</b> ' + lvtag(r.p.lv) + '</td>' + blank + '<td></td><td>No start this week</td></tr>'; return }
+    const c = kept.get(r.a);
+    if (!c) { t += '<tr class="wait"><td>' + DAY[r.d] + '</td><td><b>' + r.p.n + '</b> ' + lvtag(r.a.lv) + (r.long ? ' <span class="tag lv">long relief</span>' : '') + '</td>' + blank + '<td></td><td>' + (r.d === d && ph < 2 ? 'Tonight' : 'To come') + '</td></tr>'; return }
+    t += '<tr class="' + (c.keep ? '' : 'dropd') + '"><td>' + DAY[r.d] + '</td><td><b>' + r.p.n + '</b> ' + lvtag(r.a.lv) + (r.long ? ' <span class="tag lv">long relief</span>' : '') + '</td>' + pcells(r.a) + '<td class="tot">' + sgn(c.v) + '</td><td>' + (c.keep ? '<span class="tag in">Counts</span>' : '<span class="tag lv">Dropped</span>') + '</td></tr>';
+  });
+  t += '<tr class="sub"><th colspan="' + (PCOL.length + 4) + '">Relievers · three spots, held all week · any of your 12 pitchers can sit here, but an outing of 3+ innings from a reliever spot doesn\'t count</th></tr>';
+  D.teams[team].rp.filter(p => p.apps.length).slice(0, 3).forEach(p => {
+    const mine = p.apps;
+    if (!mine.length) t += '<tr class="wait"><td>–</td><td><b>' + p.n + '</b> ' + lvtag(p.lv) + '</td>' + PCOL.map(() => '<td></td>').join('') + '<td></td><td></td></tr>';
+    mine.forEach(x => { const on = done(x.d), long = x.gs || x.outs >= 9;
+      if (long && on) { t += '<tr class="dropd"><td>' + DAY[x.d] + '</td><td><b>' + p.n + '</b> ' + lvtag(x.lv) + '</td>' + pcells(x) + '<td></td><td>3+ innings: doesn\'t count</td></tr>'; return }
+      t += '<tr class="' + (on ? '' : 'wait') + '"><td>' + DAY[x.d] + '</td><td><b>' + p.n + '</b> ' + lvtag(x.lv) + '</td>' + (on ? pcells(x) + '<td class="tot">' + sgn(pitRuns(x)) + '</td><td></td>' : PCOL.map(() => '<td></td>').join('') + '<td></td><td>' + (x.d === d && ph < 2 ? 'Tonight' : 'To come') + '</td>') + '</tr>' });
+  });
+  $('starts').innerHTML = t; compact($('starts'), PCOL.length, true);
+  const made = P.cand.length, tot = rows.filter(r => r.a).length;
+  $('pith').textContent = TEAMS[team] + ' pitching · the week';
+  $('startnote').textContent = made + ' of ' + tot + ' starts in so far. The best five count' + (made > 5 ? '; the rest are dropped.' : '.') + ' These points come off the other team\'s total.';
+  feed(a, b, sa, sb);
+}
+function feed(a, b, sa, sb){
+  const pick = (t, kind, k) => view === 'stats' ? fmt(t[kind][k], 0) : view === 'weighted' ? fmt(t[kind + 'wt'][k], 1) : f2(t[kind + 'r'][k]);
+  let h = '<tr><th>Hitting</th><th>' + TEAMS[0] + '</th><th>' + TEAMS[1] + '</th></tr>';
+  HORDER.forEach(k => h += '<tr><td>' + HLBL[k] + '</td><td>' + pick(a, 'h', k) + '</td><td>' + pick(b, 'h', k) + '</td></tr>');
+  if (view === 'runs') h += '<tr class="sum"><td>Hitters earned</td><td>' + pts(a.earned) + '</td><td>' + pts(b.earned) + '</td></tr>';
+  else if (view === 'stats') h += '<tr class="sum"><td>Batting average</td><td>' + (a.h.atBats ? (a.h.hits / a.h.atBats).toFixed(3).slice(1) : '–') + '</td><td>' + (b.h.atBats ? (b.h.hits / b.h.atBats).toFixed(3).slice(1) : '–') + '</td></tr>';
+  h += '<tr><th>Pitching</th><th>' + TEAMS[0] + '</th><th>' + TEAMS[1] + '</th></tr>';
+  PLBL.forEach(([k, lbl]) => h += '<tr><td>' + lbl + '</td><td>' + pick(a, 'p', k) + '</td><td>' + pick(b, 'p', k) + '</td></tr>');
+  if (view === 'runs') { h += '<tr class="sum"><td>Pitchers took off the other team</td><td>' + pts(a.off) + '</td><td>' + pts(b.off) + '</td></tr>';
+    h += '<tr class="sum"><td>Net points (own hitters − other pitchers)</td><td>' + pts(sa) + '</td><td>' + pts(sb) + '</td></tr>';
+    h += '<tr class="sum"><td>Runs on the board (every 100 points)</td><td>' + Math.max(0, Math.floor(sa)) + '</td><td>' + Math.max(0, Math.floor(sb)) + '</td></tr>' }
+  else if (view === 'stats') { const era = t => t.p.outs ? (27 * t.p.er / t.p.outs).toFixed(2) : '–'; h += '<tr class="sum"><td>ERA</td><td>' + era(a) + '</td><td>' + era(b) + '</td></tr>' }
+  $('feed').innerHTML = h;
+}
+function values(){
+  const hv = [['Hit','hits'],['Each total base','totalBases'],['Home run, bonus','homeRuns'],['Run scored','runs'],['RBI','rbi'],['Walk','baseOnBalls'],['Stolen base','stolenBases'],['At-bat','atBats'],['Strikeout, extra','strikeOuts']];
+  $('hv').innerHTML = '<tr><th>Stat</th><th>Points</th></tr>' + hv.map(([l, k]) => '<tr><td>' + l + '</td><td>' + (W.HIT_W[k] >= 0 ? '+' : '−') + Math.abs(W.HIT_W[k]) + '</td></tr>').join('');
+  const pv = [['Clean inning','cl'],['Strikeout','k'],['Out','outs'],['Hit allowed','h'],['Total base allowed','tb'],['Walk or hit batter','bb'],['Earned run','er'],['Home run allowed, extra','hr']];
+  $('pv').innerHTML = '<tr><th>Stat</th><th>Points</th></tr>' + pv.map(([l, k]) => '<tr><td>' + l + '</td><td>' + (PW[k] >= 0 ? '+' : '−') + Math.abs(PW[k]) + '</td></tr>').join('');
+}
+$('next').onclick = () => { if (step < 18) step++; render() };
+$('prev').onclick = () => { if (step > 0) step--; render() };
+$('reset').onclick = () => { step = 0; render() };
+$('days').onclick = e => { const b = e.target.closest('button'); if (b) { step = b.dataset.d * 3 + 1; render() } };
+$('teamseg').onclick = e => { const b = e.target.closest('button'); if (b) { team = +b.dataset.t; render() } };
+$('viewseg').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; render() } };
+values(); render();
+
+// ---------------------------------------------------------------- the pickup story
+const RIVAL = 10;                           // what the Andromedans would open with
+const FREE = [
+  {say: 'Rave is a free agent. You put in a claim. It costs nothing to ask.', btn: 'Claim for $0'},
+  {t: 'Mon 9:00 AM', who: 'You', txt: 'claim John Rave', amt: '$0', you: 1, say: 'The claim is posted for the whole league to see. Everyone has 24 hours to bid. If nobody does, he\'s yours for free.', btn: 'Run the clock'},
+  {t: 'Mon 9:00 PM', who: 'Andromedans', txt: 'bid', amt: '$10', say: 'Twelve hours in, the Andromedans want him too. Their $10 turns your claim into a real auction: three more days, every bid visible.', btn: 'Next day'},
+  {t: 'Tue 2:15 PM', who: 'Jepordizers!', txt: 'bid', amt: '$14', say: 'A third manager drops in. You don\'t have to do anything yet. The original claimer never has to bid.', btn: 'Next day'},
+  {t: 'Wed 8:40 PM', who: 'Andromedans', txt: 'bid', amt: '$17', say: 'The Andromedans come back over the top. One bid per manager per day, so it can\'t turn into a sniping war.', btn: 'Run out the clock'},
+  {t: 'Thu 9:00 PM', who: 'Auction', txt: 'closes. High bid: Andromedans', amt: '$17', say: 'Bidding is closed at $17. Because you made the original claim, you get the last word: 24 hours to match.', choice: 1},
+];
+let auc = {mode: 'free', i: 0, end: null, post: 12};
+function aucRender(){
+  const log = $('auclog'), ctl = $('aucctl'); let rows = [], say = '', html = '';
+  const li = r => '<li class="' + (r.you ? 'you' : '') + '"><span class="t">' + r.t + '</span><span><b>' + r.who + '</b> ' + r.txt + '</span><span class="amt">' + (r.amt || '') + '</span></li>';
+  if (auc.mode === 'free') {
+    rows = FREE.slice(1, auc.i + 1); const cur = FREE[auc.i]; say = cur.say;
+    if (auc.end === 'match') { rows.push({t: 'Fri 10:00 AM', who: 'You', txt: 'match. John Rave joins your roster', amt: '$17', you: 1}); say = 'You matched. He\'s yours for $17, and you have $83 left for the season. Nobody else ever knew how high you\'d go.' }
+    else if (auc.end === 'pass') { rows.push({t: 'Fri 9:00 PM', who: 'Andromedans', txt: 'win John Rave', amt: '$17'}); say = 'You let him go. The Andromedans pay $17, you keep all $100, and you made a rival spend money.' }
+    if (auc.end) html = '<button class="primary" id="a-need">But what if you needed him tomorrow?</button><button id="a-again">Start over</button>';
+    else if (cur.choice) html = '<button class="primary" id="a-match">Match $17</button><button id="a-pass">Let him go</button>';
+    else html = '<button class="primary" id="a-go">' + cur.btn + ' ▸</button>';
+  } else {
+    if (auc.i === 0) {
+      say = 'Your catcher just got hurt and you need a bat by tomorrow. Post a price with your claim. Nobody else can see it. If no one bids more by the same time tomorrow, he\'s yours at that price.';
+      html = '<label for="a-amt">Your hidden price $</label><input type="number" id="a-amt" min="1" max="100" value="' + auc.post + '"><button class="primary" id="a-post">Post it and run the clock ▸</button>';
+    } else {
+      rows = [{t: 'Mon 9:00 AM', who: 'You', txt: 'claim John Rave with a hidden price', amt: '$??', you: 1}];
+      if (auc.post >= RIVAL) {
+        rows.push({t: 'Mon 9:00 PM', who: 'Andromedans', txt: 'bid, and it isn\'t enough', amt: '$10'});
+        rows.push({t: 'Tue 9:00 AM', who: 'You', txt: 'get John Rave. No auction', amt: '$' + auc.post, you: 1});
+        say = 'Their $10 didn\'t beat your hidden $' + auc.post + ', so the claim cleared in 24 hours. You paid $' + auc.post + ' instead of waiting four days and maybe matching $17. That\'s the price of speed.';
+      } else {
+        rows.push({t: 'Mon 9:00 PM', who: 'Andromedans', txt: 'bid, and it beats your price', amt: '$10'});
+        rows.push({t: 'Mon 9:00 PM', who: 'Auction', txt: 'opens for three days. You can still match at the end', amt: ''});
+        say = 'Your hidden $' + auc.post + ' wasn\'t enough: the Andromedans bid $10. It becomes the normal three-day auction, and you still get the right to match. Your price is never shown. Try a higher one.';
+      }
+      html = '<button class="primary" id="a-retry">Try another price</button><button id="a-again">Back to the free claim</button>';
+    }
+  }
+  $('aucsub').textContent = auc.mode === 'free' ? 'Your budget: $100 for the season. Example with made-up bids.' : 'The buyout. Your budget: $100. Example with made-up bids.';
+  log.innerHTML = rows.map(li).join(''); $('aucsay').textContent = say; ctl.innerHTML = html;
+  const on = (id, fn) => { const e = $(id); if (e) e.onclick = () => { fn(); aucRender() } };
+  on('a-go', () => auc.i++); on('a-match', () => auc.end = 'match'); on('a-pass', () => auc.end = 'pass');
+  on('a-again', () => auc = {mode: 'free', i: 0, end: null, post: auc.post});
+  on('a-need', () => auc = {mode: 'buy', i: 0, end: null, post: auc.post});
+  on('a-post', () => { auc.post = Math.max(1, Math.min(100, Math.round(+$('a-amt').value || 1))); auc.i = 1 });
+  on('a-retry', () => auc.i = 0);
+}
+aucRender();
+</script>
+
+</body>
+</html>
