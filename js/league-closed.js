@@ -13,7 +13,6 @@
     const PAGES = {
         'pad.html': { window: 'PAD', name: 'PAD', notice: true, starts: ['showConfirmation'] },
         'kap.html': { window: 'KAP', name: 'KAP', notice: true, starts: ['showConfirmation', 'purchaseBuyinFromKAP'] },
-        'trade.html': { window: 'TRADE', name: 'The trade form', notice: true, starts: ['previewTrade', 'acceptInboxTrade', 'quickAcceptTrade'] },
         'draft-picks.html': { window: 'KAP', name: 'Paying for draft picks', notice: true, starts: ['showBuyinModal', 'showRefundModal'] },
         'dashboard.html': { name: 'Buying contracts', starts: ['showContractPurchaseModal'] },
         'player-profile.html': { name: 'Buying contracts', starts: ['showPlayerContractPurchase'] },

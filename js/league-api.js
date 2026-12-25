@@ -37,8 +37,12 @@ const LeagueAPI = {
         if (!res.ok) {
             let detail = payload.detail || payload.error || `Request failed (${res.status})`;
             if (Array.isArray(detail)) detail = detail.map((d) => d.msg).join('; ');
+            // the trade routes answer { message, issues: [{ code, message, team }] }
+            const issues = (detail && typeof detail === 'object') ? detail.issues : null;
+            if (detail && typeof detail === 'object') detail = detail.message || `Request failed (${res.status})`;
             const error = new Error(detail);
             error.status = res.status;
+            error.issues = issues || [];
             throw error;
         }
         return payload;

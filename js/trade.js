@@ -1,1728 +1,703 @@
 /**
- * FBP Hub - Trade Portal (2026)
+ * The trade desk (specs/05_trade_portal.md), on the league database through /api/league/trades.
  *
- * Notes:
- * - Web trade payload uses directed transfers (from_team -> to_team).
- * - Calling manager identity is derived in the Cloudflare Worker and injected
- *   to the bot API as X-Manager-Team (clients cannot spoof teams).
+ * One screen, phones first: pick a team, tap what you give and what you get, review, send.
+ * Every rule lives in the API; this page only shows what it says. `TradeCards` (the offer card
+ * and the impact panel) is shared with the admin Trades tab.
  */
-
-const TRADE_PREFILL_KEY = 'fbp_trade_prefill_v1';
-
-let TRADE_STATE = {
-  userTeam: null,
-  teamCount: 2,
-  teams: {
-    team1: null, // user's team
-    team2: null,
-    team3: null,
-  },
-  transfers: [], // {type:'player', upid, from_team, to_team} | {type:'draft_pick', draft:'keeper', round, pick, from_team, to_team} | {type:'wizbucks', amount, from_team, to_team}
-  currentToTeamKey: null,
-  currentFromTeam: null,
-  currentInboxTrade: null,
-};
-
-let MANAGERS_CONFIG = null; // loaded from config/managers.json
-let PLAYER_PICKER_ROSTER = [];
-let PLAYER_PICKER_SELECTED = new Set();
-
-let DRAFT_ORDER_2026 = null;
-let KEEPER_PICKS = [];
-let PICK_PICKER_PICKS = [];
-let PICK_PICKER_SELECTED = new Set();
-
-function teamKeyToAbbr(teamKey) {
-  return TRADE_STATE.teams[teamKey] || null;
-}
-
-function activeTeamKeys() {
-  return TRADE_STATE.teamCount === 3 ? ['team1', 'team2', 'team3'] : ['team1', 'team2'];
-}
-
-function waitForHubReady() {
-  if (window.FBPHub?.cache?.lastUpdate) {
-    return Promise.resolve();
-  }
-  return new Promise((resolve) => {
-    if (window.FBPHub?.on) {
-      FBPHub.on('ready', resolve);
-    } else {
-      resolve();
-    }
-  });
-}
-
-async function loadManagersConfig() {
-  if (MANAGERS_CONFIG) return MANAGERS_CONFIG;
-
-  try {
-    let resp = await fetch('./config/managers.json');
-    if (!resp.ok && window.FBPHub?.config?.githubRaw) {
-      resp = await fetch(`${FBPHub.config.githubRaw.replace('/data/', '/config/')}managers.json`);
-    }
-    if (!resp.ok) throw new Error('Failed to load config/managers.json');
-    MANAGERS_CONFIG = await resp.json();
-  } catch (e) {
-    console.warn('Trade Portal: managers config unavailable; falling back to auth.js mapping only', e);
-    MANAGERS_CONFIG = { teams: {} };
-  }
-  return MANAGERS_CONFIG;
-}
-
-async function loadDraftOrder2026() {
-  if (DRAFT_ORDER_2026) return DRAFT_ORDER_2026;
-
-  try {
-    let resp = await fetch('./data/draft_order_2026.json', { cache: 'no-store' });
-    if (!resp.ok && window.FBPHub?.config?.githubRaw) {
-      resp = await fetch(`${FBPHub.config.githubRaw}draft_order_2026.json`, { cache: 'no-store' });
-    }
-    if (!resp.ok) throw new Error('Failed to load data/draft_order_2026.json');
-
-    const json = await resp.json();
-    DRAFT_ORDER_2026 = Array.isArray(json) ? json : [];
-    KEEPER_PICKS = DRAFT_ORDER_2026.filter((p) => p && p.draft === 'keeper');
-  } catch (e) {
-    console.warn('Trade Portal: draft_order_2026.json unavailable; pick trading disabled until data is synced', e);
-    DRAFT_ORDER_2026 = [];
-    KEEPER_PICKS = [];
-  }
-
-  return DRAFT_ORDER_2026;
-}
-
-function getTeamName(teamAbbr) {
-  const meta = MANAGERS_CONFIG?.teams?.[teamAbbr];
-  return meta?.name || teamAbbr;
-}
-
-function getWizbucksBalance(teamAbbr) {
-  const wiz = window.FBPHub?.data?.wizbucks || {};
-  const name = getTeamName(teamAbbr);
-  if (Object.prototype.hasOwnProperty.call(wiz, name)) return wiz[name];
-  if (Object.prototype.hasOwnProperty.call(wiz, teamAbbr)) return wiz[teamAbbr];
-  return 0;
-}
-
-function getTeamOptions(exclude = []) {
-  const excludeSet = new Set(exclude.map((t) => String(t).toUpperCase()));
-
-  const teamsObj = MANAGERS_CONFIG?.teams || {};
-  const abbrs = Object.keys(teamsObj).map((t) => String(t).toUpperCase());
-
-  // fallback: if config is empty, derive from auth.js mapping
-  const fallbackMapping = (typeof MANAGER_MAPPING !== 'undefined') ? MANAGER_MAPPING : (window.MANAGER_MAPPING || {});
-  const effective = abbrs.length ? abbrs : Array.from(new Set(Object.values(fallbackMapping)));
-
-  return effective
-    .filter((abbr) => abbr && !excludeSet.has(abbr))
-    .sort()
-    .map((abbr) => ({ abbr, name: getTeamName(abbr) }));
-}
-
-function resetTradeStateButKeepTeams() {
-  TRADE_STATE.transfers = [];
-  TRADE_STATE.currentToTeamKey = null;
-  TRADE_STATE.currentFromTeam = null;
-}
-
-function clearTrade() {
-  TRADE_STATE.teams.team2 = null;
-  TRADE_STATE.teams.team3 = null;
-  TRADE_STATE.teamCount = 2;
-  resetTradeStateButKeepTeams();
-
-  const team2Select = document.getElementById('team2Select');
-  if (team2Select) team2Select.value = '';
-  const team3Select = document.getElementById('team3Select');
-  if (team3Select) team3Select.value = '';
-
-  setTeamCount(2);
-  displayTradeBuilder();
-  showToast('Trade cleared', 'success');
-}
-
-function setTeamCount(count) {
-  TRADE_STATE.teamCount = count;
-
-  // toggle UI
-  document.querySelectorAll('.team-count-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.count === String(count));
-  });
-
-  const team3Column = document.getElementById('team3Column');
-  if (team3Column) team3Column.style.display = count === 3 ? 'block' : 'none';
-
-  const grid = document.getElementById('tradeBuilderGrid');
-  if (grid) {
-    grid.classList.remove('two-team', 'three-team');
-    grid.classList.add(count === 2 ? 'two-team' : 'three-team');
-  }
-
-  // if switching back to 2-team, drop team3 + any transfers involving team3
-  if (count === 2) {
-    const team3 = TRADE_STATE.teams.team3;
-    TRADE_STATE.teams.team3 = null;
-    if (team3) {
-      TRADE_STATE.transfers = TRADE_STATE.transfers.filter((t) => t.from_team !== team3 && t.to_team !== team3);
-    }
-
-    const team3Select = document.getElementById('team3Select');
-    if (team3Select) team3Select.value = '';
-  }
-
-  displayTradeBuilder();
-}
-
-function populateTeamSelectors() {
-  const userAbbr = TRADE_STATE.userTeam?.abbreviation;
-
-  const options = getTeamOptions([userAbbr]).map((t) => {
-    return `<option value=\"${t.abbr}\">${t.abbr} - ${t.name}</option>`;
-  }).join('');
-
-  const team2Select = document.getElementById('team2Select');
-  if (team2Select) team2Select.innerHTML = '<option value=\"\">Pick a team</option>' + options;
-
-  const team3Select = document.getElementById('team3Select');
-  if (team3Select) team3Select.innerHTML = '<option value=\"\">Pick a team</option>' + options;
-}
-
-function setTeamSelectionDirect(teamKey, abbr) {
-  const normalized = (abbr || '').toUpperCase();
-  const selectEl = document.getElementById(`${teamKey}Select`);
-  if (selectEl) {
-    selectEl.value = normalized;
-  }
-
-  TRADE_STATE.teams[teamKey] = normalized || null;
-
-  const addPlayerBtn = document.getElementById(`${teamKey}AddPlayer`);
-  const addPickBtn = document.getElementById(`${teamKey}AddPick`);
-  const addWBBtn = document.getElementById(`${teamKey}AddWB`);
-  if (addPlayerBtn) addPlayerBtn.disabled = !TRADE_STATE.teams[teamKey];
-  if (addPickBtn) addPickBtn.disabled = !TRADE_STATE.teams[teamKey];
-  if (addWBBtn) addWBBtn.disabled = !TRADE_STATE.teams[teamKey];
-}
-
-function applyTradePrefillFromStorage() {
-  if (!TRADE_STATE.userTeam?.abbreviation) return;
-
-  let raw = null;
-  try {
-    raw = localStorage.getItem(TRADE_PREFILL_KEY);
-  } catch (e) {
-    return;
-  }
-
-  if (!raw) return;
-
-  let prefill = null;
-  try {
-    prefill = JSON.parse(raw);
-  } catch (e) {
-    localStorage.removeItem(TRADE_PREFILL_KEY);
-    return;
-  }
-
-  // Always clear so a broken prefill doesn't keep reapplying
-  localStorage.removeItem(TRADE_PREFILL_KEY);
-
-  const user = TRADE_STATE.userTeam.abbreviation.toUpperCase();
-  let teams = Array.isArray(prefill?.teams) ? prefill.teams.map((t) => String(t || '').toUpperCase()).filter(Boolean) : [];
-  const transfers = Array.isArray(prefill?.transfers) ? prefill.transfers : [];
-
-  // Normalize to [USER, other...] and max 3 teams
-  teams = [user, ...teams.filter((t) => t !== user)];
-  teams = Array.from(new Set(teams)).slice(0, 3);
-
-  if (teams.length < 2 || transfers.length < 1) {
-    return;
-  }
-
-  // Set count first (this will hide/show the 3rd column)
-  setTeamCount(teams.length === 3 ? 3 : 2);
-
-  // Directly set team2/team3 selections
-  setTeamSelectionDirect('team2', teams[1]);
-  if (teams.length === 3) {
-    setTeamSelectionDirect('team3', teams[2]);
-  }
-
-  // Apply transfers + filter to selected teams
-  const activeTeams = activeTeamKeys().map((k) => teamKeyToAbbr(k)).filter(Boolean);
-  TRADE_STATE.transfers = transfers
-    .map((t) => ({
-      ...t,
-      type: t.type,
-      upid: t.upid ? String(t.upid) : undefined,
-      amount: (t.amount !== undefined && t.amount !== null) ? parseInt(t.amount, 10) : undefined,
-      draft: t.draft,
-      round: (t.round !== undefined && t.round !== null) ? parseInt(t.round, 10) : undefined,
-      pick: (t.pick !== undefined && t.pick !== null) ? parseInt(t.pick, 10) : undefined,
-      from_team: t.from_team ? String(t.from_team).toUpperCase() : undefined,
-      to_team: t.to_team ? String(t.to_team).toUpperCase() : undefined,
-    }))
-    .filter((t) => t && t.type && t.from_team && t.to_team && activeTeams.includes(t.from_team) && activeTeams.includes(t.to_team));
-
-  displayTradeBuilder();
-  showToast('Added player to trade. Review and submit when ready.', 'success');
-}
-
-function handleTeamSelect(teamKey) {
-  const el = document.getElementById(`${teamKey}Select`);
-  if (!el) return;
-
-  const value = String(el.value || '').toUpperCase();
-  TRADE_STATE.teams[teamKey] = value || null;
-
-  // prevent duplicates
-  const chosen = activeTeamKeys().map((k) => teamKeyToAbbr(k)).filter(Boolean);
-  if (new Set(chosen).size !== chosen.length) {
-    TRADE_STATE.teams[teamKey] = null;
-    el.value = '';
-    showToast('Team already selected', 'error');
-    return;
-  }
-
-  // enable buttons
-  const addPlayerBtn = document.getElementById(`${teamKey}AddPlayer`);
-  const addPickBtn = document.getElementById(`${teamKey}AddPick`);
-  const addWBBtn = document.getElementById(`${teamKey}AddWB`);
-  if (addPlayerBtn) addPlayerBtn.disabled = !TRADE_STATE.teams[teamKey];
-  if (addPickBtn) addPickBtn.disabled = !TRADE_STATE.teams[teamKey];
-  if (addWBBtn) addWBBtn.disabled = !TRADE_STATE.teams[teamKey];
-
-  // remove transfers for unselected teams
-  const teams = activeTeamKeys().map((k) => teamKeyToAbbr(k)).filter(Boolean);
-  TRADE_STATE.transfers = TRADE_STATE.transfers.filter((t) => teams.includes(t.from_team) && teams.includes(t.to_team));
-
-  displayTradeBuilder();
-}
-
-function updateSubmitButton() {
-  const teams = activeTeamKeys().map((k) => teamKeyToAbbr(k));
-  const hasTeam2 = !!TRADE_STATE.teams.team2;
-  const hasTeam3 = TRADE_STATE.teamCount === 2 ? true : !!TRADE_STATE.teams.team3;
-  const hasTransfers = TRADE_STATE.transfers.length > 0;
-
-  const canSubmit = !!teams[0] && hasTeam2 && hasTeam3 && hasTransfers;
-  const btn = document.getElementById('submitTradeBtn');
-  if (btn) btn.disabled = !canSubmit;
-}
-
-function contractTagForPlayer(p) {
-  const type = String(p?.player_type || '').toLowerCase();
-  if (type === 'farm') {
-    const raw = String(p?.contract_type || 'Development Cont.').toLowerCase();
-    if (raw.includes('blue') && raw.includes('chip')) return 'BC';
-    if (raw.includes('purchased')) return 'PC';
-    return 'DC';
-  }
-  return p?.years_simple || 'N/A';
-}
-
-function formatPlayerLabel(p) {
-  return `${p.position || 'N/A'} ${p.name} [${p.team || 'FA'}] [${contractTagForPlayer(p)}]`;
-}
-
-function formatTransferLabel(t) {
-  if (t.type === 'player') {
-    const p = FBPHub.data.players.find((x) => String(x.upid) === String(t.upid));
-    return p ? formatPlayerLabel(p) : `UPID ${t.upid}`;
-  }
-  if (t.type === 'draft_pick') {
-    const r = parseInt(t.round, 10);
-    const k = parseInt(t.pick, 10);
-    return `Keeper Pick R${r} P${k} → ${t.to_team} (from ${t.from_team})`;
-  }
-  if (t.type === 'wizbucks') {
-    return `$${t.amount} WB → ${t.to_team} (from ${t.from_team})`;
-  }
-  return '';
-}
-
-function renderTransferItem(t, idx, showRemove = true) {
-  if (t.type === 'player') {
-    const p = FBPHub.data.players.find((x) => String(x.upid) === String(t.upid));
-    const label = p ? formatPlayerLabel(p) : `UPID ${t.upid}`;
-    return `
-      <div class="trade-asset-card">
-        ${p ? createPlayerAvatarHTML(p, 36) : ''}
-        <div class="trade-asset-info">
-          <div class="trade-asset-name">${label}</div>
-          <div class="trade-asset-meta"><span>from ${t.from_team}</span></div>
-        </div>
-        ${showRemove ? `<button class="btn-remove-asset" type="button" onclick="removeTransfer(${idx})" aria-label="Remove from trade">Remove</button>` : ''}
-      </div>
-    `;
-  }
-
-  if (t.type === 'draft_pick') {
-    const r = parseInt(t.round, 10);
-    const k = parseInt(t.pick, 10);
-    return `
-      <div class="trade-asset-card">
-        <div class="trade-asset-info">
-          <div class="trade-asset-name">Keeper Pick R${r} P${k}</div>
-          <div class="trade-asset-meta"><span>from ${t.from_team}</span></div>
-        </div>
-        ${showRemove ? `<button class="btn-remove-asset" type="button" onclick="removeTransfer(${idx})" aria-label="Remove from trade">Remove</button>` : ''}
-      </div>
-    `;
-  }
-
-  if (t.type === 'wizbucks') {
-    return `
-      <div class="trade-asset-card">
-        <div class="trade-asset-wb">$${t.amount} WB <span class="trade-asset-from">from ${t.from_team}</span></div>
-        ${showRemove ? `<button class="btn-remove-asset" type="button" onclick="removeTransfer(${idx})" aria-label="Remove from trade">Remove</button>` : ''}
-      </div>
-    `;
-  }
-
-  return '';
-}
-
-function removeTransfer(idx) {
-  TRADE_STATE.transfers.splice(idx, 1);
-  displayTradeBuilder();
-}
-
-function transfersForToTeam(teamAbbr) {
-  return TRADE_STATE.transfers.filter((t) => t.to_team === teamAbbr);
-}
-
-function displayTradeBuilder() {
-  for (const teamKey of ['team1', 'team2', 'team3']) {
-    const abbr = teamKeyToAbbr(teamKey);
-    const list = document.getElementById(`${teamKey}ReceiveList`);
-    if (!list) continue;
-
-    if (!abbr) {
-      list.innerHTML = '<div class="empty-trade-list">Pick a team first.</div>';
-      continue;
-    }
-
-    const items = TRADE_STATE.transfers
-      .map((t, idx) => ({ t, idx }))
-      .filter(({ t }) => t.to_team === abbr);
-
-    if (items.length === 0) {
-      list.innerHTML = '<div class="empty-trade-list">Nothing yet. Add players or WizBucks.</div>';
-      continue;
-    }
-
-    list.innerHTML = items.map(({ t, idx }) => renderTransferItem(t, idx, true)).join('');
-  }
-
-  updateSubmitButton();
-}
-
-function getFromTeamOptionsFor(toTeamAbbr) {
-  const teams = activeTeamKeys().map((k) => teamKeyToAbbr(k)).filter(Boolean);
-  return teams.filter((abbr) => abbr !== toTeamAbbr);
-}
-
-function showPlayerPicker(toTeamKey) {
-  const toTeamAbbr = teamKeyToAbbr(toTeamKey);
-  if (!toTeamAbbr) {
-    showToast('Select team first', 'error');
-    return;
-  }
-
-  TRADE_STATE.currentToTeamKey = toTeamKey;
-  PLAYER_PICKER_SELECTED = new Set();
-
-  const fromOptions = getFromTeamOptionsFor(toTeamAbbr);
-  if (!fromOptions.length) {
-    showToast('Select another team first', 'error');
-    return;
-  }
-
-  const fromSelect = document.getElementById('playerPickerFromTeam');
-  if (!fromSelect) return;
-
-  fromSelect.innerHTML = fromOptions.map((abbr) => `<option value="${abbr}">${abbr} - ${getTeamName(abbr)}</option>`).join('');
-
-  // default from-team
-  TRADE_STATE.currentFromTeam = fromOptions[0] || null;
-  fromSelect.value = TRADE_STATE.currentFromTeam || '';
-
-  loadPlayerPickerRoster();
-
-  document.getElementById('playerPickerModal').classList.add('active');
-  document.getElementById('playerPickerSearch').value = '';
-  document.getElementById('playerPickerTypeFilter').value = 'all';
-  document.getElementById('playerPickerPosFilter').value = 'all';
-  displayPlayerPickerResults();
-  document.getElementById('playerPickerSearch').oninput = filterPlayerPicker;
-}
-
-function onPlayerPickerFromTeamChange() {
-  const el = document.getElementById('playerPickerFromTeam');
-  TRADE_STATE.currentFromTeam = el ? String(el.value || '').toUpperCase() : null;
-  PLAYER_PICKER_SELECTED = new Set();
-  loadPlayerPickerRoster();
-  filterPlayerPicker();
-  updatePlayerPickerAddButton();
-}
-
-function loadPlayerPickerRoster() {
-  const fromTeam = TRADE_STATE.currentFromTeam;
-  if (!fromTeam) {
-    PLAYER_PICKER_ROSTER = [];
-    return;
-  }
-
-  PLAYER_PICKER_ROSTER = (FBPHub.data.players || []).filter((p) => {
-    const owner = String(p.FBP_Team || '').toUpperCase();
-    return owner === fromTeam;
-  });
-}
-
-function closePlayerPicker() {
-  document.getElementById('playerPickerModal').classList.remove('active');
-  PLAYER_PICKER_SELECTED = new Set();
-  updatePlayerPickerAddButton();
-}
-
-function filterPlayerPicker() {
-  const query = (document.getElementById('playerPickerSearch').value || '').toLowerCase();
-  const typeFilter = document.getElementById('playerPickerTypeFilter').value;
-  const posFilter = document.getElementById('playerPickerPosFilter').value;
-
-  let filtered = PLAYER_PICKER_ROSTER;
-
-  if (query) {
-    filtered = filtered.filter((p) =>
-      String(p.name || '').toLowerCase().includes(query) ||
-      String(p.team || '').toLowerCase().includes(query)
-    );
-  }
-
-  if (typeFilter !== 'all') {
-    filtered = filtered.filter((p) => p.player_type === typeFilter);
-  }
-
-  if (posFilter !== 'all') {
-    filtered = filtered.filter((p) => String(p.position || '').split(',').includes(posFilter));
-  }
-
-  displayPlayerPickerResults(filtered);
-}
-
-function displayPlayerPickerResults(players = PLAYER_PICKER_ROSTER) {
-  const container = document.getElementById('playerPickerResults');
-  if (!container) return;
-
-  if (!players.length) {
-    container.innerHTML = '<div class="empty-state"><p>No players found</p></div>';
-    updatePlayerPickerAddButton();
-    return;
-  }
-
-  container.innerHTML = players.map((p) => {
-    const upid = String(p.upid);
-    const alreadyInTrade = TRADE_STATE.transfers.some((t) => t.type === 'player' && String(t.upid) === upid);
-    const isChecked = PLAYER_PICKER_SELECTED.has(upid);
-    const contract = contractTagForPlayer(p);
-
-    return `
-      <div class="player-result-card" onclick="selectPlayer('${upid}')">
-        <div class="player-result-select">
-          <input
-            type="checkbox"
-            class="player-select-checkbox"
-            data-upid="${upid}"
-            ${alreadyInTrade ? 'disabled' : ''}
-            ${isChecked ? 'checked' : ''}
-            onclick="togglePlayerSelection(event, '${upid}')"
-          />
-        </div>
-        ${createPlayerAvatarHTML(p, 36)}
-        <div class="player-result-info">
-          <div class="player-result-name">${p.name}</div>
-          <div class="player-result-meta">
-            <span>${p.position || 'N/A'}</span>
-            <span>${p.team || 'FA'}</span>
-            <span>${contract}</span>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  updatePlayerPickerAddButton();
-}
-
-function togglePlayerSelection(evt, upid) {
-  try { evt.stopPropagation(); } catch (e) {}
-  const key = String(upid);
-
-  // Don't allow selecting players already in trade.
-  if (TRADE_STATE.transfers.some((t) => t.type === 'player' && String(t.upid) === key)) {
-    return;
-  }
-
-  if (PLAYER_PICKER_SELECTED.has(key)) {
-    PLAYER_PICKER_SELECTED.delete(key);
-  } else {
-    PLAYER_PICKER_SELECTED.add(key);
-  }
-
-  updatePlayerPickerAddButton();
-}
-
-function updatePlayerPickerAddButton() {
-  const btn = document.getElementById('playerPickerAddSelectedBtn');
-  if (!btn) return;
-
-  const count = PLAYER_PICKER_SELECTED.size;
-  btn.disabled = count === 0;
-  btn.textContent = `Add selected${count ? ` (${count})` : ''}`;
-}
-
-function confirmSelectedPlayers() {
-  const toTeamAbbr = teamKeyToAbbr(TRADE_STATE.currentToTeamKey);
-  const fromTeam = TRADE_STATE.currentFromTeam;
-
-  if (!toTeamAbbr || !fromTeam) {
-    showToast('Missing from/to team', 'error');
-    return;
-  }
-
-  const selected = Array.from(PLAYER_PICKER_SELECTED);
-  if (!selected.length) {
-    showToast('No players selected', 'warning');
-    return;
-  }
-
-  let added = 0;
-  for (const upid of selected) {
-    if (TRADE_STATE.transfers.some((t) => t.type === 'player' && String(t.upid) === String(upid))) {
-      continue;
-    }
-    TRADE_STATE.transfers.push({
-      type: 'player',
-      upid: String(upid),
-      from_team: fromTeam,
-      to_team: toTeamAbbr,
-    });
-    added += 1;
-  }
-
-  PLAYER_PICKER_SELECTED = new Set();
-  closePlayerPicker();
-  displayTradeBuilder();
-  showToast(added ? `Added ${added} player${added === 1 ? '' : 's'}` : 'No players added', added ? 'success' : 'warning');
-}
-
-function selectPlayer(upid) {
-  // Row click toggles selection for multi-add.
-  const key = String(upid);
-
-  // Don't allow selecting players already in trade.
-  if (TRADE_STATE.transfers.some((t) => t.type === 'player' && String(t.upid) === key)) {
-    showToast('Player already included in this trade', 'warning');
-    return;
-  }
-
-  if (PLAYER_PICKER_SELECTED.has(key)) {
-    PLAYER_PICKER_SELECTED.delete(key);
-  } else {
-    PLAYER_PICKER_SELECTED.add(key);
-  }
-
-  // Keep checkbox UI in sync without re-rendering the list.
-  const cb = document.querySelector(`input.player-select-checkbox[data-upid="${key}"]`);
-  if (cb && !cb.disabled) {
-    cb.checked = PLAYER_PICKER_SELECTED.has(key);
-  }
-
-  updatePlayerPickerAddButton();
-}
-
-function pickKey(round, pick) {
-  return `${parseInt(round, 10)}:${parseInt(pick, 10)}`;
-}
-
-function loadPickPickerPicks() {
-  const fromTeam = TRADE_STATE.currentFromTeam;
-  if (!fromTeam) {
-    PICK_PICKER_PICKS = [];
-    return;
-  }
-
-  const upper = String(fromTeam).toUpperCase();
-  PICK_PICKER_PICKS = (KEEPER_PICKS || [])
-    .filter((p) => p && String(p.current_owner || '').toUpperCase() === upper)
-    .filter((p) => {
-      const r = parseInt(p.round, 10);
-      return r >= 1 && r <= 15;
-    })
-    .filter((p) => !p.taxed_out)
-    .filter((p) => !p.result)
-    .sort((a, b) => (parseInt(a.round, 10) - parseInt(b.round, 10)) || (parseInt(a.pick, 10) - parseInt(b.pick, 10)));
-}
-
-function showPickPicker(toTeamKey) {
-  const toTeamAbbr = teamKeyToAbbr(toTeamKey);
-  if (!toTeamAbbr) {
-    showToast('Select team first', 'error');
-    return;
-  }
-
-  if (!Array.isArray(KEEPER_PICKS) || KEEPER_PICKS.length === 0) {
-    showToast('Draft pick data not available yet. Sync draft_order_2026.json and refresh.', 'error');
-    return;
-  }
-
-  TRADE_STATE.currentToTeamKey = toTeamKey;
-  PICK_PICKER_SELECTED = new Set();
-
-  const fromOptions = getFromTeamOptionsFor(toTeamAbbr);
-  if (!fromOptions.length) {
-    showToast('Select another team first', 'error');
-    return;
-  }
-
-  const fromSelect = document.getElementById('pickPickerFromTeam');
-  if (!fromSelect) return;
-
-  fromSelect.innerHTML = fromOptions.map((abbr) => `<option value="${abbr}">${abbr} - ${getTeamName(abbr)}</option>`).join('');
-
-  // default from-team
-  TRADE_STATE.currentFromTeam = fromOptions[0] || null;
-  fromSelect.value = TRADE_STATE.currentFromTeam || '';
-
-  loadPickPickerPicks();
-
-  document.getElementById('pickPickerModal').classList.add('active');
-  document.getElementById('pickPickerSearch').value = '';
-  document.getElementById('pickPickerRoundFilter').value = 'all';
-  document.getElementById('pickPickerBuyinFilter').value = 'all';
-  displayPickPickerResults();
-  document.getElementById('pickPickerSearch').oninput = filterPickPicker;
-}
-
-function onPickPickerFromTeamChange() {
-  const el = document.getElementById('pickPickerFromTeam');
-  TRADE_STATE.currentFromTeam = el ? String(el.value || '').toUpperCase() : null;
-  PICK_PICKER_SELECTED = new Set();
-  loadPickPickerPicks();
-  filterPickPicker();
-  updatePickPickerAddButton();
-}
-
-function closePickPicker() {
-  document.getElementById('pickPickerModal').classList.remove('active');
-  PICK_PICKER_SELECTED = new Set();
-  updatePickPickerAddButton();
-}
-
-function filterPickPicker() {
-  const query = (document.getElementById('pickPickerSearch').value || '').toLowerCase().trim();
-  const roundFilter = document.getElementById('pickPickerRoundFilter').value;
-  const buyinFilter = document.getElementById('pickPickerBuyinFilter').value;
-
-  let filtered = PICK_PICKER_PICKS;
-
-  if (query) {
-    filtered = filtered.filter((p) => {
-      const r = parseInt(p.round, 10);
-      const k = parseInt(p.pick, 10);
-      const key = `r${r} p${k}`;
-      return key.includes(query) || String(r).includes(query) || String(k).includes(query);
-    });
-  }
-
-  if (roundFilter !== 'all') {
-    filtered = filtered.filter((p) => parseInt(p.round, 10) === parseInt(roundFilter, 10));
-  }
-
-  if (buyinFilter !== 'all') {
-    filtered = filtered.filter((p) => {
-      const r = parseInt(p.round, 10);
-      const purchased = !!p.buyin_purchased;
-      const required = !!p.buyin_required;
-
-      if (buyinFilter === 'needs_buyin') return r <= 3 && required && !purchased;
-      if (buyinFilter === 'buyin_purchased') return r <= 3 && required && purchased;
-      if (buyinFilter === 'no_buyin') return r > 3 || !required;
-      return true;
-    });
-  }
-
-  displayPickPickerResults(filtered);
-}
-
-function displayPickPickerResults(picks = PICK_PICKER_PICKS) {
-  const container = document.getElementById('pickPickerResults');
-  if (!container) return;
-
-  if (!picks.length) {
-    container.innerHTML = '<div class="empty-state"><p>No picks found</p></div>';
-    updatePickPickerAddButton();
-    return;
-  }
-
-  container.innerHTML = picks.map((p) => {
-    const r = parseInt(p.round, 10);
-    const k = parseInt(p.pick, 10);
-    const key = pickKey(r, k);
-
-    const alreadyInTrade = TRADE_STATE.transfers.some((t) => t.type === 'draft_pick' && parseInt(t.round, 10) === r && parseInt(t.pick, 10) === k);
-    const isChecked = PICK_PICKER_SELECTED.has(key);
-
-    const required = !!p.buyin_required;
-    const purchased = !!p.buyin_purchased;
-    const cost = p.buyin_cost;
-
-    let buyinTag = `<span class="pick-tag no-buyin">No Buy-In</span>`;
-    if (r <= 3 && required && !purchased) buyinTag = `<span class="pick-tag buyin-needed">Needs Buy-In ($${cost})</span>`;
-    if (r <= 3 && required && purchased) buyinTag = `<span class="pick-tag buyin-purchased">Buy-In Purchased</span>`;
-
-    const traded = !!p.traded || String(p.original_owner || '').toUpperCase() !== String(p.current_owner || '').toUpperCase();
-    const tradedTag = traded ? `<span class="pick-tag traded">Traded</span>` : '';
-
-    return `
-      <div class="pick-result-card ${alreadyInTrade ? 'disabled' : ''}" onclick="selectPick(${r}, ${k})">
-        <div class="pick-result-select">
-          <input
-            type="checkbox"
-            class="pick-select-checkbox"
-            data-pickkey="${key}"
-            ${alreadyInTrade ? 'disabled' : ''}
-            ${isChecked ? 'checked' : ''}
-            onclick="togglePickSelection(event, ${r}, ${k})"
-          />
-        </div>
-        <div class="pick-result-info">
-          <div class="pick-result-name">Keeper Pick R${r} P${k}</div>
-          <div class="pick-result-meta">
-            ${buyinTag}
-            ${tradedTag}
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  updatePickPickerAddButton();
-}
-
-function togglePickSelection(evt, round, pick) {
-  try { evt.stopPropagation(); } catch (e) {}
-
-  const key = pickKey(round, pick);
-  if (TRADE_STATE.transfers.some((t) => t.type === 'draft_pick' && pickKey(t.round, t.pick) === key)) {
-    return;
-  }
-
-  if (PICK_PICKER_SELECTED.has(key)) {
-    PICK_PICKER_SELECTED.delete(key);
-  } else {
-    PICK_PICKER_SELECTED.add(key);
-  }
-
-  updatePickPickerAddButton();
-}
-
-function updatePickPickerAddButton() {
-  const btn = document.getElementById('pickPickerAddSelectedBtn');
-  if (!btn) return;
-
-  const count = PICK_PICKER_SELECTED.size;
-  btn.disabled = count === 0;
-  btn.textContent = `Add selected${count ? ` (${count})` : ''}`;
-}
-
-function confirmSelectedPicks() {
-  const toTeamAbbr = teamKeyToAbbr(TRADE_STATE.currentToTeamKey);
-  const fromTeam = TRADE_STATE.currentFromTeam;
-
-  if (!toTeamAbbr || !fromTeam) {
-    showToast('Missing from/to team', 'error');
-    return;
-  }
-
-  const selected = Array.from(PICK_PICKER_SELECTED);
-  if (!selected.length) {
-    showToast('No picks selected', 'warning');
-    return;
-  }
-
-  let added = 0;
-  for (const key of selected) {
-    const parts = String(key).split(':');
-    const r = parseInt(parts[0], 10);
-    const k = parseInt(parts[1], 10);
-
-    if (TRADE_STATE.transfers.some((t) => t.type === 'draft_pick' && parseInt(t.round, 10) === r && parseInt(t.pick, 10) === k)) {
-      continue;
-    }
-
-    TRADE_STATE.transfers.push({
-      type: 'draft_pick',
-      draft: 'keeper',
-      round: r,
-      pick: k,
-      from_team: fromTeam,
-      to_team: toTeamAbbr,
-    });
-
-    added += 1;
-  }
-
-  PICK_PICKER_SELECTED = new Set();
-  closePickPicker();
-  displayTradeBuilder();
-  showToast(added ? `Added ${added} pick${added === 1 ? '' : 's'}` : 'No picks added', added ? 'success' : 'warning');
-}
-
-function selectPick(round, pick) {
-  const key = pickKey(round, pick);
-
-  if (TRADE_STATE.transfers.some((t) => t.type === 'draft_pick' && pickKey(t.round, t.pick) === key)) {
-    showToast('Pick already included in this trade', 'warning');
-    return;
-  }
-
-  if (PICK_PICKER_SELECTED.has(key)) {
-    PICK_PICKER_SELECTED.delete(key);
-  } else {
-    PICK_PICKER_SELECTED.add(key);
-  }
-
-  const cb = document.querySelector(`input.pick-select-checkbox[data-pickkey="${key}"]`);
-  if (cb && !cb.disabled) {
-    cb.checked = PICK_PICKER_SELECTED.has(key);
-  }
-
-  updatePickPickerAddButton();
-}
-
-function showWBPicker(toTeamKey) {
-  const toTeamAbbr = teamKeyToAbbr(toTeamKey);
-  if (!toTeamAbbr) {
-    showToast('Select team first', 'error');
-    return;
-  }
-
-  TRADE_STATE.currentToTeamKey = toTeamKey;
-
-  const fromOptions = getFromTeamOptionsFor(toTeamAbbr);
-  if (!fromOptions.length) {
-    showToast('Select another team first', 'error');
-    return;
-  }
-
-  const fromSelect = document.getElementById('wbFromTeam');
-  if (!fromSelect) return;
-
-  fromSelect.innerHTML = fromOptions.map((abbr) => `<option value="${abbr}">${abbr} - ${getTeamName(abbr)}</option>`).join('');
-  TRADE_STATE.currentFromTeam = fromOptions[0] || null;
-  fromSelect.value = TRADE_STATE.currentFromTeam || '';
-
-  onWBFromTeamChange();
-
-  document.getElementById('wbAmount').value = '';
-  document.getElementById('wbPickerModal').classList.add('active');
-}
-
-function onWBFromTeamChange() {
-  const fromSelect = document.getElementById('wbFromTeam');
-  TRADE_STATE.currentFromTeam = fromSelect ? String(fromSelect.value || '').toUpperCase() : null;
-
-  const fromTeam = TRADE_STATE.currentFromTeam;
-  const available = fromTeam ? getWizbucksBalance(fromTeam) : 0;
-
-  const availableEl = document.getElementById('wbPickerAvailable');
-  if (availableEl) availableEl.textContent = `$${available}`;
-
-  const amountEl = document.getElementById('wbAmount');
-  if (amountEl) amountEl.max = available;
-}
-
-function closeWBPicker() {
-  document.getElementById('wbPickerModal').classList.remove('active');
-}
-
-function confirmWB() {
-  const amount = parseInt(document.getElementById('wbAmount').value, 10);
-  const toTeamAbbr = teamKeyToAbbr(TRADE_STATE.currentToTeamKey);
-  const fromTeam = TRADE_STATE.currentFromTeam;
-
-  if (!toTeamAbbr || !fromTeam) {
-    showToast('Missing from/to team', 'error');
-    return;
-  }
-
-  if (!amount || amount < 5) {
-    showToast('Minimum $5', 'error');
-    return;
-  }
-
-  if (amount % 5 !== 0) {
-    showToast('Must be $5 increments', 'error');
-    return;
-  }
-
-  const available = getWizbucksBalance(fromTeam);
-  if (amount > available) {
-    showToast('Exceeds available balance', 'error');
-    return;
-  }
-
-  TRADE_STATE.transfers.push({
-    type: 'wizbucks',
-    amount,
-    from_team: fromTeam,
-    to_team: toTeamAbbr,
-  });
-
-  closeWBPicker();
-  displayTradeBuilder();
-  showToast('WizBucks added', 'success');
-}
-
-function buildPreviewReceives() {
-  const receives = {};
-  const teams = activeTeamKeys().map((k) => teamKeyToAbbr(k)).filter(Boolean);
-
-  teams.forEach((t) => { receives[t] = []; });
-
-  TRADE_STATE.transfers.forEach((t) => {
-    if (!receives[t.to_team]) receives[t.to_team] = [];
-
-    if (t.type === 'player') {
-      const p = FBPHub.data.players.find((x) => String(x.upid) === String(t.upid));
-      receives[t.to_team].push(p ? formatPlayerLabel(p) : `UPID ${t.upid}`);
-    } else if (t.type === 'draft_pick') {
-      receives[t.to_team].push(`Keeper Pick R${parseInt(t.round, 10)} P${parseInt(t.pick, 10)} via ${t.from_team}`);
-    } else if (t.type === 'wizbucks') {
-      receives[t.to_team].push(`$${t.amount} WB via ${t.from_team}`);
-    }
-  });
-
-  return receives;
-}
-
-// ==============================
-// SCOREBOARD (presentation only)
-// ==============================
-
-/** A count in a small scoreboard plate (js/main.js slotHTML), with a spoken label. */
-function setCountPlate(id, value, spoken) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.innerHTML = typeof slotHTML === 'function' ? slotHTML(value, 'slot-sm') : value;
-  el.setAttribute('aria-label', spoken);
-}
-
-/**
- * The review step's board: one column per team with what it takes in,
- * players (and picks, when any are in the deal) and WizBucks.
- * Reads the same transfers the payload is built from; changes nothing.
- */
-function tradeBoardHTML(teams, transfers) {
-  if (typeof scoreboardHTML !== 'function' || !teams.length) return '';
-  const list = Array.isArray(transfers) ? transfers : [];
-  const hasPicks = list.some((t) => t && t.type === 'draft_pick');
-  const cols = teams.map((abbr) => {
-    const inbound = list.filter((t) => t && String(t.to_team || '').toUpperCase() === abbr);
-    const players = inbound.filter((t) => t.type === 'player').length;
-    const picks = inbound.filter((t) => t.type === 'draft_pick').length;
-    const wb = inbound.filter((t) => t.type === 'wizbucks').reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
-    const plates = [String(players)];
-    const keys = ['Players'];
-    if (hasPicks) { plates.push(String(picks)); keys.push('Picks'); }
-    plates.push('$' + wb); keys.push('WB');
-    return { label: abbr + ' gets', plates, keys };
-  });
-  return scoreboardHTML(cols, { label: 'What each team gets', cls: 'trade-review-board' });
-}
-
-function previewTrade() {
-  const teams = activeTeamKeys().map((k) => teamKeyToAbbr(k)).filter(Boolean);
-  const receives = buildPreviewReceives();
-
-  const previewHTML = teams.map((abbr) => {
-    const lines = receives[abbr] || [];
-    return `
-      <div class="trade-preview-column">
-        <h4>${abbr} - ${getTeamName(abbr)}</h4>
-        <div class="trade-preview-section get">
-          <h5>Receives</h5>
-          <ul>
-            ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
-          </ul>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('tradePreviewGrid').innerHTML = tradeBoardHTML(teams, TRADE_STATE.transfers) + previewHTML;
-
-  const recipients = teams
-    .filter((t) => t !== TRADE_STATE.userTeam.abbreviation)
-    .map((t) => getTeamName(t))
-    .join(' and ');
-  document.getElementById('previewRecipients').textContent = recipients;
-
-  document.getElementById('tradePreviewModal').classList.add('active');
-}
-
-function closePreview() {
-  document.getElementById('tradePreviewModal').classList.remove('active');
-}
-
-async function submitTrade() {
-  const btn = document.getElementById('confirmSubmitBtn');
-  btn.disabled = true;
-  btn.textContent = 'Offering…';
-
-  let didSend = false;
-
-  try {
-    const teams = activeTeamKeys().map((k) => teamKeyToAbbr(k)).filter(Boolean);
-
-    const payload = {
-      teams,
-      transfers: TRADE_STATE.transfers.map((t) => {
-        if (t.type === 'player') {
-          return { type: 'player', upid: t.upid, from_team: t.from_team, to_team: t.to_team };
-        }
-        if (t.type === 'draft_pick') {
-          return {
-            type: 'draft_pick',
-            draft: 'keeper',
-            round: parseInt(t.round, 10),
-            pick: parseInt(t.pick, 10),
-            from_team: t.from_team,
-            to_team: t.to_team,
-          };
-        }
-        return { type: 'wizbucks', amount: t.amount, from_team: t.from_team, to_team: t.to_team };
-      }),
+(function () {
+    const esc = (v) => LeagueAPI.esc(v);
+    const $ = (id) => document.getElementById(id);
+    const OPEN = ['pending', 'accepted'];
+    const TABS = [['build', 'Offer a trade'], ['inbox', 'Inbox'], ['sent', 'Sent'], ['history', 'History']];
+    const ASSET_TABS = [['mlb', 'MLB'], ['prospects', 'Prospects'], ['picks', 'Picks'], ['wb', 'WizBucks']];
+
+    const S = {
+        data: null, me: null, tab: 'build', manual: false,
+        left: null, others: [], items: [], drops: [], note: '',
+        view: null, assetTabs: {}, searches: {}, asking: null,
+        preview: null, previewError: null, review: false, counterOf: null,
+        boxes: {}, focus: null, message: null, acceptDrops: {}, accepting: null, token: null,
     };
 
-    const session = authManager.getSession();
-    const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/trade/submit`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${session.token}`,
-      },
-      body: JSON.stringify(payload),
-    });
+    // ------------------------------------------------------------------ small helpers
 
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      throw new Error(data.detail || data.error || 'Trade submission failed');
+    const team = (abbr) => (S.data ? S.data.teams.find((t) => t.team === abbr) : null);
+    const tradeTeams = () => (S.left ? [S.left, ...S.others] : []);
+    const chip = (abbr) => `<span class="team-badge" style="${teamChipStyle(abbr)}">${esc(abbr)}</span>`;
+    const isMe = (abbr) => abbr === S.me && !S.manual;
+    const who = (abbr) => (isMe(abbr) ? 'You' : abbr);
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const attr = (value) => esc(JSON.stringify(value));
+
+    function age(birth) {
+        if (!birth) return null;
+        const years = (Date.now() - new Date(birth).getTime()) / (365.25 * 24 * 3600 * 1000);
+        return Number.isFinite(years) ? Math.floor(years) : null;
     }
 
-    didSend = true;
-
-    // Close immediately on success (some browsers can fail to repaint if we wait
-    // for downstream UI updates).
-    closePreview();
-
-    showToast('Trade offered. The approval thread is open in Discord.', 'success');
-
-    resetTradeStateButKeepTeams();
-    displayTradeBuilder();
-
-    await loadTradeQueue();
-  } catch (e) {
-    console.error('Trade submit failed', e);
-    showToast(`Submission failed: ${e.message}`, 'error');
-  } finally {
-    // Safety: ensure preview is not left open after a successful send.
-    if (didSend) {
-      try { closePreview(); } catch (e) {}
+    function itemKey(i) {
+        if (i.kind === 'player') return `p:${i.upid}`;
+        if (i.kind === 'pick') return `k:${i.draft_id}:${i.overall}`;
+        return `w:${i.from_team}:${i.to_team}`;
     }
 
-    btn.disabled = false;
-    btn.textContent = 'Offer trade';
-  }
-}
-
-// ==============================
-// INBOX / QUEUE / HISTORY
-// ==============================
-
-async function loadTradeQueue() {
-  try {
-    const session = authManager.getSession();
-    const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/trade/queue`, {
-      headers: { 'Authorization': `Bearer ${session.token}` },
-    });
-
-    if (!resp.ok) throw new Error('Failed to load trade queue');
-    const data = await resp.json();
-
-    const trades = data.trades || [];
-    displayTradeQueue(trades);
-
-    document.getElementById('sentTradesCount').textContent = String(trades.length);
-    setCountPlate('queueCountBadge', `${trades.length}/12`, `${trades.length} of 12 offers out`);
-  } catch (e) {
-    console.error('Error loading queue', e);
-    document.getElementById('tradeQueueList').innerHTML = `
-      <div class="trade-load-error">
-        <p>We couldn't load your offers. The trade service did not answer.</p>
-        <button class="trade-retry-btn" type="button" onclick="loadTradeQueue()">Try again</button>
-      </div>
-    `;
-  }
-}
-
-function displayTradeQueue(trades) {
-  const container = document.getElementById('tradeQueueList');
-
-  if (!trades.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <p>No offers out. Build one above.</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = trades.map((trade) => {
-    const expires = new Date(trade.expires_at);
-    const daysLeft = Math.ceil((expires - new Date()) / (1000 * 60 * 60 * 24));
-    const threadUrl = trade.discord?.thread_url || trade.discord_thread_url;
-
-    return `
-      <div class="trade-card">
-        <div class="trade-card-header">
-          <div class="trade-card-title">
-            ${trade.trade_id} • ${trade.teams.join(' ↔ ')}
-          </div>
-          <div class="trade-card-meta">
-            <span>${formatShortDate(trade.created_at)}</span>
-            <span class="trade-card-status ${trade.status}">${trade.status}</span>
-          </div>
-        </div>
-        <div class="trade-card-body">
-          ${renderReceivesBlocks(trade.receives || {})}
-        </div>
-        <div class="trade-card-footer">
-          <span class="trade-expiry${daysLeft <= 3 ? ' is-soon' : ''}">
-            Expires in ${daysLeft} days
-          </span>
-          <div class="trade-card-actions">
-            ${threadUrl ? `
-              <a href="${threadUrl}" target="_blank" class="btn-secondary btn-sm">
-                View in Discord
-              </a>
-            ` : ''}
-            <button class="btn-danger btn-sm" onclick="withdrawTrade('${trade.trade_id}')">
-              Withdraw
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function renderReceivesBlocks(receives) {
-  const teams = Object.keys(receives);
-  return teams.map((abbr) => {
-    const lines = receives[abbr] || [];
-    return `
-      <div class="trade-card-team">
-        <h4>${abbr} receives:</h4>
-        <ul>
-          ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
-        </ul>
-      </div>
-    `;
-  }).join('');
-}
-
-async function withdrawTrade(tradeId) {
-  if (!confirm('Are you sure you want to withdraw this trade?')) return;
-
-  try {
-    const session = authManager.getSession();
-    const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/trade/withdraw`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${session.token}`,
-      },
-      body: JSON.stringify({ trade_id: tradeId }),
-    });
-
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(data.detail || 'Failed to withdraw trade');
-
-    showToast('Trade withdrawn', 'success');
-    await loadTradeQueue();
-  } catch (e) {
-    console.error('Withdraw error', e);
-    showToast(e.message || 'Failed to withdraw trade', 'error');
-  }
-}
-
-async function loadTradeInbox() {
-  try {
-    const session = authManager.getSession();
-    const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/trade/inbox`, {
-      headers: { 'Authorization': `Bearer ${session.token}` },
-    });
-    if (!resp.ok) throw new Error('Failed to load inbox');
-
-    const data = await resp.json();
-    const trades = data.trades || [];
-
-    displayTradeInbox(trades);
-
-    const count = trades.length;
-    setCountPlate('inboxCountBadge', String(count), `${count} offer${count !== 1 ? 's' : ''} waiting`);
-
-    if (count > 0) {
-      document.getElementById('inboxCount').textContent = count;
-      document.getElementById('tradeInboxAlert').style.display = 'flex';
-    } else {
-      document.getElementById('tradeInboxAlert').style.display = 'none';
+    function playerLine(p) {
+        const bits = [p.positions, p.mlb_team];
+        if (p.kind === 'prospect') {
+            bits.push(p.prospect_type);
+            if (p.top100_rank) bits.push(`#${p.top100_rank}`);
+            if (p.level) bits.push(p.level);
+            const a = age(p.birth_date);
+            if (a) bits.push(`age ${a}`);
+            if (p.eta) bits.push(`ETA ${p.eta}`);
+        } else {
+            bits.push((p.tier || '').replace('-', ' '));
+            if (p.keeper_cost != null) bits.push(`$${p.keeper_cost} to keep`);
+        }
+        if (p.slot && p.slot !== 'active' && p.slot !== 'farm') bits.push(p.slot.toUpperCase());
+        return bits.filter(Boolean).join(' · ');
     }
-  } catch (e) {
-    console.error('Inbox error', e);
-    document.getElementById('tradeInboxList').innerHTML = `
-      <div class="trade-load-error">
-        <p>We couldn't load your inbox. The trade service did not answer.</p>
-        <button class="trade-retry-btn" type="button" onclick="loadTradeInbox()">Try again</button>
-      </div>
-    `;
-  }
-}
-
-function displayTradeInbox(trades) {
-  const container = document.getElementById('tradeInboxList');
-
-  if (!trades.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <p>No offers waiting for you.</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = trades.map((trade) => {
-    const fromTeam = trade.initiator_team || trade.from_team || '---';
-    const expires = new Date(trade.expires_at);
-    const daysLeft = Math.ceil((expires - new Date()) / (1000 * 60 * 60 * 24));
-
-    const myTeam = TRADE_STATE.userTeam.abbreviation;
-    const myReceives = (trade.receives && trade.receives[myTeam]) ? trade.receives[myTeam] : [];
-
-    const transfers = trade.transfers || [];
-    const youSend = transfers.filter((t) => String(t?.from_team || '').toUpperCase() === myTeam);
-    const sendLines = youSend.map((t) => formatTransferLabel(t)).filter(Boolean);
-
-    return `
-      <div class="trade-card">
-        <div class="trade-card-header">
-          <div class="trade-card-title">From: ${fromTeam} - ${getTeamName(fromTeam)}</div>
-          <div class="trade-card-meta">
-            <span>${formatShortDate(trade.created_at)}</span>
-            <span class="trade-expiry${daysLeft <= 3 ? ' is-soon' : ''}">
-              ${daysLeft}d left
-            </span>
-          </div>
-        </div>
-        <div class="trade-card-body">
-          <div class="trade-card-team">
-            <h4>You receive</h4>
-            <ul>
-              ${myReceives.length ? myReceives.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
-            </ul>
-          </div>
-          <div class="trade-card-team">
-            <h4>You send</h4>
-            <ul>
-              ${sendLines.length ? sendLines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
-            </ul>
-          </div>
-        </div>
-        <div class="trade-card-actions">
-          <button class="btn-secondary btn-sm" onclick="viewInboxTrade('${trade.trade_id}')">Review</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-async function viewInboxTrade(tradeId) {
-  try {
-    const session = authManager.getSession();
-    const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/trade/inbox/${tradeId}`, {
-      headers: { 'Authorization': `Bearer ${session.token}` },
-    });
-
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(data.detail || 'Failed to load trade details');
-
-    TRADE_STATE.currentInboxTrade = data;
-
-    document.getElementById('inboxTradeFrom').textContent = `From: ${(data.initiator_team || '---')} - ${getTeamName(data.initiator_team || '---')}`;
-    document.getElementById('inboxTradeTime').textContent = formatShortDate(data.created_at);
-
-    const expires = new Date(data.expires_at);
-    document.getElementById('inboxTradeExpires').textContent = `Expires: ${expires.toLocaleDateString()}`;
-
-    // Build preview
-    const teams = data.teams || [];
-    const receives = data.receives || {};
-
-    const previewHTML = teams.map((abbr) => {
-      const lines = receives[abbr] || [];
-      return `
-        <div class="trade-preview-column">
-          <h4>${abbr} - ${getTeamName(abbr)}</h4>
-          <div class="trade-preview-section get">
-            <h5>Receives</h5>
-            <ul>
-              ${lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
-            </ul>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    document.getElementById('inboxTradePreview').innerHTML = tradeBoardHTML(teams.map((t) => String(t).toUpperCase()), data.transfers) + previewHTML;
-    document.getElementById('inboxTradeModal').classList.add('active');
-  } catch (e) {
-    console.error('View inbox trade failed', e);
-    showToast(e.message || 'Failed to load trade details', 'error');
-  }
-}
-
-function closeInboxTradeModal() {
-  document.getElementById('inboxTradeModal').classList.remove('active');
-  TRADE_STATE.currentInboxTrade = null;
-}
-
-function quickAcceptTrade(tradeId) {
-  viewInboxTrade(tradeId).then(() => acceptInboxTrade());
-}
-
-function acceptInboxTrade() {
-  if (!TRADE_STATE.currentInboxTrade) return;
-
-  const trade = TRADE_STATE.currentInboxTrade;
-  const myTeam = TRADE_STATE.userTeam.abbreviation;
-
-  const transfers = trade.transfers || [];
-  const youReceive = transfers.filter((t) => String(t.to_team || '').toUpperCase() === myTeam);
-  const youSend = transfers.filter((t) => String(t.from_team || '').toUpperCase() === myTeam);
-
-  const receiveLines = youReceive.map((t) => formatTransferLabel(t)).filter(Boolean);
-  const sendLines = youSend.map((t) => formatTransferLabel(t)).filter(Boolean);
-
-  document.getElementById('acceptConfirmSummary').innerHTML = `
-    <div class="trade-preview-section get">
-      <h5>You receive</h5>
-      <ul>
-        ${receiveLines.length ? receiveLines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
-      </ul>
-    </div>
-    <div class="trade-preview-section give">
-      <h5>You send</h5>
-      <ul>
-        ${sendLines.length ? sendLines.map((l) => `<li>${l}</li>`).join('') : '<li class="is-empty">Nothing</li>'}
-      </ul>
-    </div>
-  `;
-
-  document.getElementById('inboxTradeModal').classList.remove('active');
-  document.getElementById('acceptConfirmModal').classList.add('active');
-}
-
-function closeAcceptConfirm() {
-  document.getElementById('acceptConfirmModal').classList.remove('active');
-}
-
-async function confirmAcceptTrade() {
-  const btn = document.getElementById('confirmAcceptBtn');
-  btn.disabled = true;
-  btn.textContent = 'Accepting…';
-
-  try {
-    const session = authManager.getSession();
-    const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/trade/accept`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${session.token}`,
-      },
-      body: JSON.stringify({ trade_id: TRADE_STATE.currentInboxTrade.trade_id }),
-    });
-
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(data.detail || 'Failed to accept trade');
-
-    closeAcceptConfirm();
-    showToast('Acceptance recorded. Check Discord thread for status.', 'success');
-
-    await loadTradeInbox();
-    await loadTradeQueue();
-  } catch (e) {
-    console.error('Accept failed', e);
-    showToast(e.message || 'Failed to accept trade', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Accept trade';
-  }
-}
-
-function quickRejectTrade(tradeId) {
-  viewInboxTrade(tradeId).then(() => rejectInboxTrade());
-}
-
-function rejectInboxTrade() {
-  document.getElementById('inboxTradeModal').classList.remove('active');
-  document.getElementById('rejectReason').value = '';
-  document.getElementById('rejectReasonModal').classList.add('active');
-}
-
-function closeRejectModal() {
-  document.getElementById('rejectReasonModal').classList.remove('active');
-}
-
-async function confirmRejectTrade() {
-  const reason = String(document.getElementById('rejectReason').value || '').trim();
-  if (!reason) {
-    showToast('Please provide a reason', 'error');
-    return;
-  }
-
-  const btn = document.getElementById('confirmRejectBtn');
-  btn.disabled = true;
-  btn.textContent = 'Rejecting…';
-
-  try {
-    const session = authManager.getSession();
-    const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/trade/reject`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${session.token}`,
-      },
-      body: JSON.stringify({ trade_id: TRADE_STATE.currentInboxTrade.trade_id, reason }),
-    });
-
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(data.detail || 'Failed to reject trade');
-
-    closeRejectModal();
-    showToast('Trade rejected', 'success');
-
-    await loadTradeInbox();
-    await loadTradeQueue();
-  } catch (e) {
-    console.error('Reject failed', e);
-    showToast(e.message || 'Failed to reject trade', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Reject trade';
-  }
-}
-
-async function loadTradeHistory() {
-  const container = document.getElementById('tradeHistoryList');
-
-  try {
-    const session = authManager.getSession();
-    const resp = await fetch(`${AUTH_CONFIG.workerUrl}/api/trade/history`, {
-      headers: { 'Authorization': `Bearer ${session.token}` },
-    });
-
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(data.detail || 'Failed to load history');
-
-    const trades = data.trades || [];
-    displayTradeHistory(trades);
-  } catch (e) {
-    console.error('History load failed', e);
-    container.innerHTML = `
-      <div class="trade-load-error">
-        <p>We couldn't load trade history. The trade service did not answer.</p>
-        <button class="trade-retry-btn" type="button" onclick="loadTradeHistory()">Try again</button>
-      </div>
-    `;
-  }
-}
-
-function displayTradeHistory(trades) {
-  const container = document.getElementById('tradeHistoryList');
-
-  if (!trades.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <p>No trade history</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = trades.map((trade) => {
-    return `
-      <div class="trade-card">
-        <div class="trade-card-header">
-          <div class="trade-card-title">${trade.trade_id} • ${trade.teams.join(' ↔ ')}</div>
-          <div class="trade-card-meta">
-            <span>${formatShortDate(trade.processed_at || trade.created_at)}</span>
-            <span class="trade-card-status ${trade.status}">${trade.status}</span>
-          </div>
-        </div>
-        <div class="trade-card-body">
-          ${renderReceivesBlocks(trade.receives || {})}
-        </div>
-        ${trade.rejection_reason ? `
-          <div class="trade-card-footer">
-            <span class="trade-rejected">Rejected: ${trade.rejection_reason}</span>
-          </div>
-        ` : ''}
-      </div>
-    `;
-  }).join('');
-}
-
-function scrollToInbox() {
-  document.getElementById('tradeInboxSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function formatShortDate(dateStr) {
-  if (!dateStr) return 'Unknown';
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-function showToast(message, type = 'success') {
-  const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
-  toast.innerHTML = `
-    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
-    <span>${message}</span>
-  `;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.classList.add('show'), 10);
-  setTimeout(() => {
-    toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 300);
-  }, 4000);
-}
-
-function closePlayerPanel() {
-  const panel = document.getElementById('playerDetailPanel');
-  if (panel) panel.classList.remove('active');
-}
-
-async function loadTradeData() {
-  // processing windows (constitution)
-  const now = new Date();
-  const day = now.getDay();
-
-  let nextProcessing = 'Tuesday';
-  if (day === 0 || day === 1) nextProcessing = 'Tuesday';
-  else if (day >= 2 && day <= 3) nextProcessing = 'Thursday';
-  else nextProcessing = 'Sunday';
-
-  document.getElementById('nextProcessing').textContent = nextProcessing;
-
-  // wb
-  const abbr = TRADE_STATE.userTeam.abbreviation;
-  const wb = getWizbucksBalance(abbr);
-  document.getElementById('yourWB').textContent = `$${wb}`;
-
-  // trade window (display-only; server enforces)
-  document.getElementById('tradeWindow').textContent = 'open';
-}
-
-async function initTradePage() {
-  console.log('🔄 Initializing trade portal...');
-
-  if (!authManager.isAuthenticated()) {
-    document.getElementById('authRequired').style.display = 'flex';
-    return;
-  }
-
-  await loadManagersConfig();
-  await waitForHubReady();
-  await loadDraftOrder2026();
-
-  TRADE_STATE.userTeam = authManager.getTeam();
-  TRADE_STATE.teams.team1 = TRADE_STATE.userTeam.abbreviation;
-
-  document.getElementById('tradeContent').style.display = 'block';
-  document.getElementById('team1Badge').textContent = TRADE_STATE.userTeam.abbreviation;
-
-  populateTeamSelectors();
-  applyTradePrefillFromStorage();
-
-  await Promise.all([
-    loadTradeData(),
-    loadTradeInbox(),
-    loadTradeQueue(),
-    loadTradeHistory(),
-  ]);
-
-  displayTradeBuilder();
-
-  setInterval(async () => {
-    await loadTradeInbox();
-    await loadTradeQueue();
-  }, 30000);
-}
-
-// Expose functions used by inline onclick handlers
-window.initTradePage = initTradePage;
-window.setTeamCount = setTeamCount;
-window.handleTeamSelect = handleTeamSelect;
-window.showPlayerPicker = showPlayerPicker;
-window.closePlayerPicker = closePlayerPicker;
-window.filterPlayerPicker = filterPlayerPicker;
-window.selectPlayer = selectPlayer;
-window.togglePlayerSelection = togglePlayerSelection;
-window.confirmSelectedPlayers = confirmSelectedPlayers;
-window.onPlayerPickerFromTeamChange = onPlayerPickerFromTeamChange;
-window.showPickPicker = showPickPicker;
-window.closePickPicker = closePickPicker;
-window.filterPickPicker = filterPickPicker;
-window.selectPick = selectPick;
-window.togglePickSelection = togglePickSelection;
-window.confirmSelectedPicks = confirmSelectedPicks;
-window.onPickPickerFromTeamChange = onPickPickerFromTeamChange;
-window.showWBPicker = showWBPicker;
-window.closeWBPicker = closeWBPicker;
-window.confirmWB = confirmWB;
-window.onWBFromTeamChange = onWBFromTeamChange;
-window.removeTransfer = removeTransfer;
-window.clearTrade = clearTrade;
-window.previewTrade = previewTrade;
-window.closePreview = closePreview;
-window.submitTrade = submitTrade;
-window.scrollToInbox = scrollToInbox;
-window.loadTradeHistory = loadTradeHistory;
-window.withdrawTrade = withdrawTrade;
-window.viewInboxTrade = viewInboxTrade;
-window.closeInboxTradeModal = closeInboxTradeModal;
-window.quickAcceptTrade = quickAcceptTrade;
-window.acceptInboxTrade = acceptInboxTrade;
-window.confirmAcceptTrade = confirmAcceptTrade;
-window.closeAcceptConfirm = closeAcceptConfirm;
-window.quickRejectTrade = quickRejectTrade;
-window.rejectInboxTrade = rejectInboxTrade;
-window.confirmRejectTrade = confirmRejectTrade;
-window.closeRejectModal = closeRejectModal;
-window.closePlayerPanel = closePlayerPanel;
 
+    function pickLine(k, owner) {
+        const bits = [`Round ${k.round}, pick ${k.pick_in_round}`];
+        if (k.original_team !== owner) bits.push(`via ${k.original_team}`);
+        if (k.round <= 3) bits.push(k.bought_in ? 'bought in' : 'not bought in');
+        return bits.join(' · ');
+    }
+
+    function itemLabel(i) {
+        if (i.kind === 'wb') return `$${i.amount} WizBucks`;
+        const t = team(i.from_team);
+        if (i.kind === 'player') {
+            const p = t && t.players.find((x) => x.upid === i.upid);
+            return p ? p.name : (i.player_name || `Player ${i.upid}`);
+        }
+        const k = t && t.picks.find((x) => x.draft_id === i.draft_id && x.overall === i.overall);
+        return k ? `Keeper pick ${k.label}` : `Keeper pick #${i.overall}`;
+    }
+
+    // ------------------------------------------------------------------ shared: impact panel and offer card
+
+    function impactHTML(preview) {
+        if (!preview || !preview.teams || preview.source === 'import') return '';
+        const rows = preview.teams.map((t) => {
+            if (!t.wb) return '';
+            const lim = t.roster.limits || {};
+            const over = (n, max) => (max != null && n > max ? ' class="over"' : '');
+            const r = t.roster.after;
+            const tied = t.wb.tied_up ? ` · $${t.wb.tied_up} in other offers` : '';
+            const picks = (t.picks || []).map((k) => {
+                const short = Object.entries(k.bought_in || {}).filter(([, ok]) => !ok).map(([abbr]) => abbr);
+                const note = short.length ? ` (${short.join(', ')} not bought into round ${k.round})` : '';
+                return `${k.direction === 'give' ? 'Gives' : 'Gets'} ${k.label}${note}`;
+            });
+            const drops = (t.drops || []).map((d) => d.name);
+            const notes = [
+                ...picks.map((p) => `<li>${esc(p)}</li>`),
+                drops.length ? `<li>Drops ${esc(drops.join(', '))}</li>` : '',
+            ].join('');        // what is over a limit is red in the row and spelled out in the list under the table
+            const stat = (label, n, max) => `<span class="impact-stat">${label} <span${over(n, max)}>${n}/${max ?? '–'}</span></span>`;
+            return `
+                <li>
+                    <span class="impact-team">${chip(t.team)}</span>
+                    <span class="impact-line num">
+                        <span class="impact-stat">WizBucks $${t.wb.now} → $${t.wb.after}${esc(tied)}</span>
+                        ${stat('Active', r.active, lim.active_max)}
+                        <span class="impact-stat">SP <span${over(r.sp, lim.sp_max_with_swing ?? lim.sp_max)}>${r.sp}/${lim.sp_max ?? '–'}</span></span>
+                        ${stat('Pitchers', r.pitchers, lim.pitcher_max)}
+                        ${stat('Batters', r.batters, lim.batter_max)}
+                        <span class="impact-stat">PC/DC/BC ${t.prospects.PC}/${t.prospects.DC}/${t.prospects.BC}</span>
+                    </span>
+                    ${notes ? `<ul class="impact-notes">${notes}</ul>` : ''}
+                </li>`;
+        }).join('');
+        return `
+            <div class="impact">
+                <h4>After the trade</h4>
+                <ul class="impact-list">${rows}</ul>
+            </div>`;
+    }
+
+    function issuesHTML(preview) {
+        if (!preview) return '';
+        const li = (i, cls) => `<li class="${cls}">${esc(i.message)}</li>`;
+        const all = [...(preview.blocks || []).map((i) => li(i, 'over')), ...(preview.warnings || []).map((i) => li(i, 'warn'))];
+        return all.length ? `<ul class="trade-issues">${all.join('')}</ul>` : '';
+    }
+
+    function trackerHTML(trade) {
+        const steps = ['Sent', 'Accepted', 'Admin', 'Done'];
+        const at = { pending: 0, accepted: 2, approved: 3 }[trade.status];
+        if (at === undefined) {
+            const why = trade.close_note ? `: ${esc(trade.close_note)}` : '';
+            return `<p class="trade-tracker closed">${esc(trade.status.charAt(0).toUpperCase() + trade.status.slice(1))}${why}</p>`;
+        }
+        const waiting = trade.status === 'pending'
+            ? Object.entries(trade.parties).filter(([, ts]) => !ts).map(([abbr]) => abbr) : [];
+        const track = steps.map((s, n) => `<span class="${n <= at ? 'done' : ''}${n === at ? ' now' : ''}">${s}</span>`).join('<span class="sep">→</span>');
+        return `<p class="trade-tracker">${track}${waiting.length ? `<span class="trade-waiting">Waiting on ${esc(waiting.join(', '))}</span>` : ''}</p>`;
+    }
+
+    /** One stored trade. `viewer` is a team in it (the lists read "You give / You get") or null (admin view). */
+    function cardHTML(card, viewer, actions) {
+        const t = card.trade;
+        const lines = {};           // each team's "receives" lines, with the team that sent each one
+        const seen = {};
+        t.items.forEach((i) => {
+            seen[i.to_team] = (seen[i.to_team] || 0) + 1;
+            const text = (card.receives[i.to_team] || [])[seen[i.to_team] - 1] || itemLabel(i);
+            (lines[i.to_team] = lines[i.to_team] || []).push({ text, from: i.from_team });
+        });
+        const list = (rows) => (rows && rows.length
+            ? `<ul>${rows.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p class="league-empty">Nothing</p>');
+        let sides;
+        const inIt = viewer && t.teams.includes(viewer);
+        if (inIt) {
+            const give = t.teams.filter((x) => x !== viewer).flatMap((x) => (lines[x] || []).filter((r) => r.from === viewer)
+                .map((r) => (t.teams.length > 2 ? `${r.text} (to ${x})` : r.text)));
+            const get = (lines[viewer] || []).map((r) => r.text);
+            sides = `<div class="trade-side"><h4>You give</h4>${list(give)}</div><div class="trade-side"><h4>You get</h4>${list(get)}</div>`;
+        } else {
+            sides = t.teams.map((x) => `<div class="trade-side"><h4>${chip(x)} gets</h4>${list((lines[x] || []).map((r) => r.text))}</div>`).join('');
+        }
+        const drops = t.teams.map((x) => {
+            const names = (t.drops || []).filter((d) => d.team === x).map((d) => d.player_name);
+            return names.length ? `<li>${esc(x === viewer ? 'You drop' : `${x} drops`)} ${esc(names.join(', '))}</li>` : '';
+        }).join('');
+        const thread = (card.thread || []).map((c) => `
+            <li class="${c.kind === 'system' ? 'system' : ''}">
+                <span class="trade-by">${c.team_abbr ? esc(c.team_abbr) : 'League office'}</span>
+                <span class="trade-said">${esc(c.body)}</span>
+                <time>${esc(LeagueAPI.formatET(c.created_at))}</time>
+            </li>`).join('');
+        const others = t.teams.filter((x) => x !== viewer).map(chip).join(' ');
+        const meta = [`Sent by ${t.created_by} ${LeagueAPI.formatET(t.created_at, false)}`];
+        if (t.status === 'pending' && t.expires_at) meta.push(`expires ${LeagueAPI.formatET(t.expires_at, false)}`);
+        if (t.countered_from) meta.push(`counter to ${t.countered_from}`);
+        if (t.approved_by) meta.push(`approved by ${t.approved_by}`);
+        return `
+            <article class="trade-card" id="trade-${esc(t.trade_id)}">
+                <header>
+                    <h3>${inIt ? `With ${others}` : t.teams.map(chip).join(' ')} <span class="trade-id">${esc(t.trade_id)}</span></h3>
+                    <p class="trade-meta">${esc(meta.join(' · '))}</p>
+                </header>
+                ${trackerHTML(t)}
+                <div class="trade-sides">${sides}</div>
+                ${drops ? `<ul class="trade-drops">${drops}</ul>` : ''}
+                ${card.preview ? impactHTML(card.preview) + issuesHTML(card.preview) : ''}
+                ${thread ? `<ul class="trade-thread">${thread}</ul>` : ''}
+                ${actions || ''}
+            </article>`;
+    }
+
+    window.TradeCards = { cardHTML, impactHTML, issuesHTML, chip };
+
+    // ------------------------------------------------------------------ the builder
+
+    function resetBuilder() {
+        S.items = []; S.drops = []; S.note = ''; S.preview = null; S.previewError = null;
+        S.review = false; S.counterOf = null; S.asking = null; S.searches = {}; S.others = [];
+        S.view = S.left;
+    }
+
+    function toggle(i) {
+        const at = S.items.findIndex((x) => itemKey(x) === itemKey(i));
+        if (at >= 0) S.items.splice(at, 1);
+        else S.items.push(i);
+        // A simple swap in as few taps as it takes: once you have picked what you want and are giving
+        // nothing yet, the list turns to your own side.
+        const giving = S.items.some((x) => x.from_team === S.left);
+        if (at < 0 && !S.manual && S.others.length === 1 && i.to_team === S.left && !giving) S.view = S.left;
+        S.drops = S.drops.filter((d) => !S.items.some((x) => x.kind === 'player' && x.upid === d.upid));
+        S.asking = null;
+        refreshPreview();
+    }
+
+    /** Tap an asset: with two teams it goes to the other one, with three the row asks which. */
+    function tap(base) {
+        const existing = S.items.find((x) => itemKey(x) === itemKey(base));
+        if (existing) return toggle(existing);
+        const targets = tradeTeams().filter((x) => x !== base.from_team);
+        if (targets.length === 1) return toggle({ ...base, to_team: targets[0] });
+        S.asking = S.asking === itemKey(base) ? null : itemKey(base);
+        return render();
+    }
+
+    function setWB(from, to, amount) {
+        S.items = S.items.filter((x) => !(x.kind === 'wb' && x.from_team === from && x.to_team === to));
+        if (amount > 0) S.items.push({ kind: 'wb', amount, from_team: from, to_team: to });
+        refreshPreview();
+    }
+
+    function offerBody() {
+        const body = { teams: tradeTeams(), items: S.items, note: S.note || null, season: S.data.season };
+        if (S.manual) body.team_drops = S.drops;
+        else body.drops = S.drops.filter((d) => d.team === S.left).map((d) => d.upid);
+        return body;
+    }
+
+    let previewTimer = null;
+    function refreshPreview() {
+        render();
+        clearTimeout(previewTimer);
+        if (!S.items.length || !S.others.length) { S.preview = null; S.previewError = null; return; }
+        previewTimer = setTimeout(async () => {
+            const sent = JSON.stringify(offerBody());
+            let out = null;
+            let error = null;
+            try { out = await LeagueAPI.post('/trades/preview', offerBody()); } catch (err) { error = err.message; }
+            if (sent !== JSON.stringify(offerBody())) return;      // the offer changed while this was in the air
+            S.preview = out; S.previewError = error;
+            render();
+        }, 250);
+    }
+
+    function assetRows(abbr) {
+        const t = team(abbr);
+        const q = (S.searches[abbr] || '').trim().toLowerCase();
+        const tab = S.assetTabs[abbr] || 'mlb';
+        const match = (text) => !q || text.toLowerCase().includes(q);
+        const targets = tradeTeams().filter((x) => x !== abbr);
+        const row = (base, title, sub) => {
+            const key = itemKey(base);
+            const on = S.items.find((x) => itemKey(x) === key);
+            const ask = S.asking === key ? `<div class="asset-ask">Who gets it? ${targets
+                .map((x) => `<button type="button" class="league-btn" data-send="${attr({ ...base, to_team: x })}">${esc(x)}</button>`).join('')}</div>` : '';
+            return `<li><button type="button" class="asset${on ? ' picked' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-tap="${attr(base)}">
+                        <span class="asset-name">${esc(title)}</span>
+                        <span class="asset-sub">${esc(sub)}</span>
+                        ${on ? `<span class="asset-to">${targets.length > 1 ? `to ${esc(on.to_team)}` : 'In the trade'}</span>` : ''}
+                    </button>${ask}</li>`;
+        };
+        if (tab === 'wb') {
+            const free = t.wb - t.wb_tied_up;
+            const step = S.data.wb_step;
+            return `<p class="asset-note">${esc(who(abbr))} ${isMe(abbr) ? 'have' : 'has'} <span class="num">$${t.wb}</span>${t.wb_tied_up ? `, with $${t.wb_tied_up} promised in other offers` : ''}.</p>
+                ${targets.map((to) => {
+                    const cur = (S.items.find((x) => x.kind === 'wb' && x.from_team === abbr && x.to_team === to) || {}).amount || 0;
+                    return `<div class="wb-stepper">
+                        <span class="wb-to">To ${chip(to)}</span>
+                        <button type="button" class="league-btn" data-wb="${attr([abbr, to, Math.max(0, cur - step)])}" aria-label="$${step} less" ${cur ? '' : 'disabled'}>−</button>
+                        <span class="slot" aria-live="polite">$${cur}</span>
+                        <button type="button" class="league-btn" data-wb="${attr([abbr, to, cur + step])}" aria-label="$${step} more" ${cur + step > free ? 'disabled' : ''}>+</button>
+                    </div>`;
+                }).join('')}`;
+        }
+        let rows;
+        if (tab === 'picks') {
+            if (!S.data.windows.picks) return '<p class="league-empty">Draft picks can only be traded while the KAP window is open.</p>';
+            rows = t.picks.filter((k) => match(k.label))
+                .map((k) => row({ kind: 'pick', from_team: abbr, draft_id: k.draft_id, overall: k.overall }, k.label, pickLine(k, abbr)));
+        } else {
+            const kind = tab === 'mlb' ? 'keeper' : 'prospect';
+            rows = t.players.filter((p) => p.kind === kind && match(`${p.name} ${p.positions || ''} ${p.mlb_team || ''}`))
+                .map((p) => row({ kind: 'player', from_team: abbr, upid: p.upid }, p.name, playerLine(p)));
+        }
+        return rows.length ? `<ul class="asset-list">${rows.join('')}</ul>` : `<p class="league-empty">${q ? 'No match.' : 'Nothing here.'}</p>`;
+    }
+
+    function summaryHTML() {
+        const give = S.items.filter((i) => i.from_team === S.left).length;
+        const get = S.items.filter((i) => i.to_team === S.left).length;
+        const block = S.previewError || (S.preview && S.preview.blocks[0] && S.preview.blocks[0].message);
+        const counts = S.manual ? plural(S.items.length, 'item') : `You give ${give} · You get ${get}`;
+        return `<div class="trade-summary${block ? ' blocked' : ''}" role="status">
+                <span class="trade-summary-text">${esc(counts)}${block ? `<span class="trade-summary-why">${esc(block)}</span>` : ''}</span>
+                <button type="button" class="league-btn" id="tradeReview" ${S.items.length ? '' : 'disabled'}>Review</button>
+            </div>`;
+    }
+
+    function builderHTML() {
+        const d = S.data;
+        const others = d.teams.filter((t) => t.team !== S.left);
+        const chipBtn = (t, on, key) => `<button type="button" class="team-chip${on ? ' on' : ''}" aria-pressed="${on}" data-${key}="${esc(t.team)}" style="${on ? teamChipStyle(t.team) : ''}" title="${esc(t.name)}">${esc(t.team)}</button>`;
+        const head = `
+            ${S.counterOf ? `<p class="league-msg">Countering ${esc(S.counterOf)}. <button type="button" class="link-btn" id="tradeCancelCounter">Start a new offer instead</button></p>` : ''}
+            ${S.manual ? '<p class="league-msg">Entering a trade by hand. It is applied the moment you enter it, and it needs a note saying why.</p>' : ''}
+            ${d.windows.trade ? '' : '<p class="league-msg error">The trade window is closed. You can look around, but an offer can\'t be sent until it opens.</p>'}
+            ${S.manual ? `<p class="trade-step">First team</p><div class="team-chips">${d.teams.map((t) => chipBtn(t, t.team === S.left, 'left')).join('')}</div>` : ''}
+            <p class="trade-step">${S.manual ? 'Trading with' : 'Trade with'}</p>
+            <div class="team-chips">${others.map((t) => chipBtn(t, S.others.includes(t.team), 'other')).join('')}</div>
+            ${S.others.length === 1 ? '<p class="trade-hint">Tap a second team to make it a three-team trade.</p>' : ''}`;
+        if (!S.others.length) return `${head}<p class="league-empty">Pick the team you want to trade with.</p>`;
+
+        const cols = tradeTeams();
+        const label = (x) => {
+            if (cols.length === 2 && !S.manual) return x === S.left ? 'You give' : 'You get';
+            return `${who(x)} ${isMe(x) ? 'give' : 'gives'}`;
+        };
+        const count = (x) => {
+            const n = S.items.filter((i) => i.from_team === x).length;
+            return n ? ` ${slotHTML(n, 'slot-sm')}` : '';
+        };
+        // Phones show one team's list at a time behind this switch; wide screens show them side by side.
+        const colTabs = cols.map((x) => `<button type="button" role="tab" aria-selected="${S.view === x}" class="${S.view === x ? 'on' : ''}" data-view="${esc(x)}">${esc(label(x))}${count(x)}</button>`).join('');
+        const column = (x) => {
+            const tab = S.assetTabs[x] || 'mlb';
+            const assetTabs = ASSET_TABS.map(([id, name]) => `<button type="button" role="tab" aria-selected="${tab === id}" class="${tab === id ? 'on' : ''}" data-asset="${id}" data-team="${esc(x)}">${name}</button>`).join('');
+            return `<div class="trade-column${S.view === x ? ' on' : ''}">
+                <h3 class="trade-col-title">${esc(label(x))}${count(x)} <span class="trade-col-team">${chip(x)}</span></h3>
+                <div class="asset-tabs" role="tablist">${assetTabs}</div>
+                ${tab === 'wb' ? '' : `<input type="search" class="league-input asset-search" data-search="${esc(x)}" placeholder="Search ${esc(x)}" value="${esc(S.searches[x] || '')}" aria-label="Search ${esc(x)}">`}
+                <div data-rows="${esc(x)}">${assetRows(x)}</div>
+            </div>`;
+        };
+        return `${head}
+            <div class="trade-viewtabs" role="tablist">${colTabs}</div>
+            <div class="trade-columns cols-${cols.length}">${cols.map(column).join('')}</div>
+            ${summaryHTML()}`;
+    }
+
+    function dropPickerHTML(abbr, chosen) {
+        const t = team(abbr);
+        if (!t) return '';
+        const traded = new Set(S.items.filter((i) => i.kind === 'player').map((i) => i.upid));
+        const options = t.players.filter((p) => !traded.has(p.upid) && !chosen.includes(p.upid))
+            .map((p) => `<option value="${esc(p.upid)}">${esc(p.name)} (${esc(playerLine(p))})</option>`).join('');
+        const list = chosen.map((u) => {
+            const p = t.players.find((x) => x.upid === u);
+            return `<li>${esc(who(abbr))} ${isMe(abbr) ? 'drop' : 'drops'} ${esc(p ? p.name : u)} <button type="button" class="link-btn" data-undrop="${attr([abbr, u])}">Keep him</button></li>`;
+        }).join('');
+        return `<div class="drop-picker">
+                <label>${isMe(abbr) ? 'Drop a player with this trade to make room' : `A player ${esc(abbr)} drops with this trade`}
+                    <select class="league-input" data-drop="${esc(abbr)}"><option value="">Choose a player</option>${options}</select>
+                </label>
+                ${list ? `<ul class="trade-drops">${list}</ul>` : ''}
+            </div>`;
+    }
+
+    function reviewHTML() {
+        const cols = tradeTeams();
+        const sides = cols.map((x) => {
+            const gets = S.items.filter((i) => i.to_team === x).map((i) => `${itemLabel(i)}${cols.length > 2 ? ` (from ${i.from_team})` : ''}`);
+            return `<div class="trade-side"><h4>${isMe(x) ? 'You get' : `${chip(x)} gets`}</h4>${gets.length
+                ? `<ul>${gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : '<p class="league-empty">Nothing</p>'}</div>`;
+        }).join('');
+        const blocked = !!(S.previewError || !S.preview || S.preview.blocks.length);
+        let verb = S.counterOf ? 'Send counter' : 'Send offer';
+        if (S.manual) verb = 'Enter trade';
+        let panel = '<p class="league-empty">Checking the rules…</p>';
+        if (S.preview) panel = impactHTML(S.preview) + issuesHTML(S.preview);
+        else if (S.previewError) panel = `<p class="league-msg error">${esc(S.previewError)}</p>`;
+        return `
+            <div class="trade-review">
+                <h3>Review</h3>
+                <div class="trade-sides">${sides}</div>
+                ${panel}
+                ${(S.manual ? cols : [S.left]).map((x) => dropPickerHTML(x, S.drops.filter((d) => d.team === x).map((d) => d.upid))).join('')}
+                <label class="trade-note">${S.manual ? 'Why it is being entered by hand (required)' : 'Note to the other team (optional)'}
+                    <textarea class="league-input" id="tradeNote" maxlength="500" rows="2">${esc(S.note)}</textarea>
+                </label>
+                <div class="trade-actions">
+                    <button type="button" class="league-btn" id="tradeSend" ${blocked ? 'disabled' : ''}>${verb}</button>
+                    <button type="button" class="link-btn" id="tradeBack">Back to the offer</button>
+                </div>
+            </div>`;
+    }
+
+    // ------------------------------------------------------------------ inbox, sent, history
+
+    function actionsHTML(card, box) {
+        const t = card.trade;
+        const id = esc(t.trade_id);
+        const comment = `<form class="trade-comment" data-comment="${id}">
+                <input class="league-input" name="body" maxlength="500" placeholder="Add a comment" aria-label="Comment on ${id}">
+                <button class="league-btn" type="submit">Post</button>
+            </form>`;
+        if (!OPEN.includes(t.status)) return comment;
+        let buttons = '';
+        if (box === 'inbox' && t.status === 'pending' && !t.parties[S.me]) {
+            if (S.accepting === t.trade_id) {
+                buttons = `<p class="league-msg ok" role="status">Accepting in a few seconds. <button type="button" class="link-btn" data-undo="${id}">Undo</button></p>`;
+            } else {
+                const chosen = S.acceptDrops[t.trade_id] || [];
+                const traded = new Set(t.items.filter((i) => i.kind === 'player').map((i) => i.upid));
+                const mine = team(S.me);
+                const options = mine.players.filter((p) => !traded.has(p.upid) && !chosen.includes(p.upid))
+                    .map((p) => `<option value="${esc(p.upid)}">${esc(p.name)} (${esc(playerLine(p))})</option>`).join('');
+                const list = chosen.map((u) => {
+                    const p = mine.players.find((x) => x.upid === u);
+                    return `<li>You drop ${esc(p ? p.name : u)} <button type="button" class="link-btn" data-acc-undrop="${attr([t.trade_id, u])}">Keep him</button></li>`;
+                }).join('');
+                buttons = `
+                    <div class="drop-picker">
+                        <label>Drop a player with this trade to make room
+                            <select class="league-input" data-acc-drop="${id}"><option value="">Choose a player</option>${options}</select>
+                        </label>
+                        ${list ? `<ul class="trade-drops">${list}</ul>` : ''}
+                    </div>
+                    <div class="trade-actions">
+                        <button type="button" class="league-btn" data-accept="${id}">Accept</button>
+                        <button type="button" class="league-btn" data-counter="${id}">Counter</button>
+                        <button type="button" class="league-btn danger" data-reject-open="${id}">Reject</button>
+                    </div>
+                    <form class="trade-reject" data-reject="${id}" hidden>
+                        <input class="league-input" name="reason" maxlength="300" placeholder="Why? (required)" aria-label="Reason for rejecting" required>
+                        <button class="league-btn danger" type="submit">Reject offer</button>
+                    </form>`;
+            }
+        } else if (box === 'sent' && t.status === 'pending') {
+            buttons = `<div class="trade-actions"><button type="button" class="league-btn danger" data-withdraw="${id}">Withdraw</button></div>`;
+        }
+        return buttons + comment;
+    }
+
+    function boxHTML(box) {
+        const cards = S.boxes[box];
+        if (!cards) return '<p class="league-empty">Loading…</p>';
+        let focus = '';
+        if (S.focus && box === 'inbox') {
+            const f = S.focus.trade;
+            focus = cardHTML(S.focus, f.teams.includes(S.me) ? S.me : null, actionsHTML(S.focus, f.created_by === S.me ? 'sent' : 'inbox'));
+        }
+        const shown = cards.filter((c) => !focus || c.trade.trade_id !== S.focus.trade.trade_id);
+        const empty = { inbox: 'No offers are waiting on you.', sent: 'You have no offers out.', history: 'No trades yet.' }[box];
+        if (!focus && !shown.length) return `<p class="league-empty">${empty}</p>`;
+        return focus + shown.map((c) => cardHTML(c, S.me, actionsHTML(c, box))).join('');
+    }
+
+    // ------------------------------------------------------------------ render
+
+    function boardHTML() {
+        const mine = team(S.me);
+        const needs = (S.boxes.inbox || []).filter((c) => c.trade.status === 'pending' && !c.trade.parties[S.me]).length;
+        return scoreboardHTML([
+            { label: 'WizBucks', plates: [`$${mine ? mine.wb : 0}`], href: 'wizbucks.html' },
+            { label: 'Offers out', plates: [String((S.boxes.sent || []).length)], keys: [`of ${S.data.max_active_offers}`] },
+            { label: 'Needs you', plates: [String(needs)] },
+        ], { cls: 'trade-board', label: 'Your trade scoreboard' });
+    }
+
+    function render() {
+        const host = $('tradeDesk');
+        if (!host || !S.data) return;
+        const typing = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.search : null;
+        const tabs = S.manual ? '' : `<div class="trade-tabs" role="tablist">${TABS.map(([id, label]) => `<button type="button" role="tab" aria-selected="${S.tab === id}" class="${S.tab === id ? 'on' : ''}" data-tab="${id}">${label}</button>`).join('')}</div>`;
+        let body = boxHTML(S.tab);
+        if (S.tab === 'build') body = S.review ? reviewHTML() : builderHTML();
+        host.innerHTML = `
+            ${S.manual ? '' : boardHTML()}
+            ${tabs}
+            ${S.message ? `<p class="league-msg ${S.message.error ? 'error' : 'ok'}" role="status">${esc(S.message.text)}</p>` : ''}
+            <section class="trade-body">${body}</section>`;
+        const input = typing ? [...host.querySelectorAll('[data-search]')].find((el) => el.dataset.search === typing) : null;
+        if (input) {
+            input.focus();
+            input.setSelectionRange(input.value.length, input.value.length);
+        }
+    }
+
+    // ------------------------------------------------------------------ loading and actions
+
+    async function loadBoxes() {
+        const [inbox, sent, history] = await Promise.all(['inbox', 'sent', 'history'].map((b) => LeagueAPI.get(`/trades?box=${b}`)));
+        S.boxes = { inbox: inbox.trades, sent: sent.trades, history: history.trades };
+    }
+
+    async function reload() {
+        S.data = await LeagueAPI.get('/trades/builder');
+        if (!S.manual) await loadBoxes();
+        if (S.focus) {
+            try { S.focus = await LeagueAPI.get(`/trades/${encodeURIComponent(S.focus.trade.trade_id)}`); } catch (err) { S.focus = null; }
+        }
+    }
+
+    /** Do one thing, then show the desk as the server now has it, with what happened on top. */
+    async function act(fn, done) {
+        let message = { text: done, error: false };
+        try { await fn(); } catch (err) { message = { text: err.message, error: true }; }
+        try { await reload(); } catch (err) { /* keep what is on screen */ }
+        S.message = message;
+        render();
+    }
+
+    function startCounter(id) {
+        const card = [...(S.boxes.inbox || []), S.focus].filter(Boolean).find((c) => c.trade.trade_id === id);
+        if (!card) return;
+        resetBuilder();
+        S.others = card.trade.teams.filter((x) => x !== S.me);
+        S.items = card.trade.items.map((i) => {
+            const base = { kind: i.kind, from_team: i.from_team, to_team: i.to_team };
+            if (i.kind === 'player') return { ...base, upid: i.upid };
+            if (i.kind === 'pick') return { ...base, draft_id: i.draft_id, overall: i.overall };
+            return { ...base, amount: i.amount };
+        });
+        S.counterOf = id; S.tab = 'build'; S.message = null;
+        refreshPreview();
+        window.scrollTo({ top: 0 });
+    }
+
+    function send() {
+        const body = offerBody();
+        if (S.manual) {
+            if (!(S.note || '').trim()) {
+                S.message = { text: 'A trade entered by hand needs a note saying why.', error: true };
+                return render();
+            }
+            body.client_token = S.token;
+            return act(async () => {
+                await LeagueAPI.post('/trades/admin/manual', body);
+                S.token = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+                resetBuilder();
+            }, 'Trade entered and applied.');
+        }
+        const path = S.counterOf ? `/trades/${encodeURIComponent(S.counterOf)}/counter` : '/trades';
+        return act(async () => {
+            await LeagueAPI.post(path, body);
+            const wasCounter = !!S.counterOf;
+            resetBuilder();
+            S.tab = 'sent';
+            S.focus = wasCounter ? null : S.focus;
+        }, S.counterOf ? 'Counter sent.' : 'Offer sent.');
+    }
+
+    const acceptTimers = {};
+    function accept(id) {
+        S.accepting = id;
+        S.message = null;
+        render();
+        acceptTimers[id] = setTimeout(() => {
+            S.accepting = null;
+            act(() => LeagueAPI.post(`/trades/${encodeURIComponent(id)}/accept`, { drops: S.acceptDrops[id] || [] }), 'Trade accepted.');
+        }, 5000);
+    }
+
+    function onClick(event) {
+        const el = event.target.closest('button');
+        if (!el) return undefined;
+        const d = el.dataset;
+        if (d.tab) { S.tab = d.tab; S.message = null; S.review = false; return render(); }
+        if (d.left) { S.left = d.left; resetBuilder(); return render(); }
+        if (d.other) {
+            if (S.others.includes(d.other)) S.others = S.others.filter((x) => x !== d.other);
+            else if (S.others.length < 2) S.others.push(d.other);
+            else S.others = [S.others[0], d.other];
+            const inTrade = tradeTeams();
+            S.items = S.items.filter((i) => inTrade.includes(i.from_team) && inTrade.includes(i.to_team));
+            S.drops = S.drops.filter((x) => inTrade.includes(x.team));
+            if (!inTrade.includes(S.view)) S.view = S.left;
+            if (S.others.length === 1 && !S.items.length) S.view = S.others[0];      // start with what you want
+            return refreshPreview();
+        }
+        if (d.view) { S.view = d.view; S.asking = null; return render(); }
+        if (d.asset) { S.assetTabs[d.team] = d.asset; S.asking = null; return render(); }
+        if (d.tap) return tap(JSON.parse(d.tap));
+        if (d.send) return toggle(JSON.parse(d.send));
+        if (d.wb) { const [from, to, amount] = JSON.parse(d.wb); return setWB(from, to, amount); }
+        if (el.id === 'tradeReview') { S.review = true; S.message = null; render(); return window.scrollTo({ top: 0 }); }
+        if (el.id === 'tradeBack') { S.review = false; return render(); }
+        if (el.id === 'tradeSend') return send();
+        if (el.id === 'tradeCancelCounter') { resetBuilder(); return render(); }
+        if (d.undrop) {
+            const [abbr, u] = JSON.parse(d.undrop);
+            S.drops = S.drops.filter((x) => !(x.team === abbr && x.upid === u));
+            return refreshPreview();
+        }
+        if (d.accept) return accept(d.accept);
+        if (d.undo) { clearTimeout(acceptTimers[d.undo]); S.accepting = null; return render(); }
+        if (d.counter) return startCounter(d.counter);
+        if (d.rejectOpen) {
+            const form = [...document.querySelectorAll('form.trade-reject')].find((f) => f.dataset.reject === d.rejectOpen);
+            form.hidden = !form.hidden;
+            if (!form.hidden) form.elements.reason.focus();
+            return undefined;
+        }
+        if (d.withdraw) return act(() => LeagueAPI.post(`/trades/${encodeURIComponent(d.withdraw)}/withdraw`), 'Offer withdrawn.');
+        if (d.accUndrop) {
+            const [id, u] = JSON.parse(d.accUndrop);
+            S.acceptDrops[id] = (S.acceptDrops[id] || []).filter((x) => x !== u);
+            return render();
+        }
+        return undefined;
+    }
+
+    function onChange(event) {
+        const el = event.target;
+        if (el.dataset.drop && el.value) {
+            S.drops.push({ team: el.dataset.drop, upid: el.value });
+            refreshPreview();
+        } else if (el.dataset.accDrop && el.value) {
+            const id = el.dataset.accDrop;
+            S.acceptDrops[id] = [...(S.acceptDrops[id] || []), el.value];
+            render();
+        }
+    }
+
+    function onInput(event) {
+        const el = event.target;
+        if (el.dataset.search) {
+            S.searches[el.dataset.search] = el.value;
+            el.parentElement.querySelector('[data-rows]').innerHTML = assetRows(el.dataset.search);
+        } else if (event.target.id === 'tradeNote') {
+            S.note = event.target.value;
+        }
+    }
+
+    function onSubmit(event) {
+        const form = event.target;
+        if (form.dataset.comment) {
+            event.preventDefault();
+            const body = form.elements.body.value.trim();
+            if (body) act(() => LeagueAPI.post(`/trades/${encodeURIComponent(form.dataset.comment)}/comment`, { body }), 'Comment posted.');
+        } else if (form.dataset.reject) {
+            event.preventDefault();
+            act(() => LeagueAPI.post(`/trades/${encodeURIComponent(form.dataset.reject)}/reject`, { reason: form.elements.reason.value }), 'Offer rejected.');
+        }
+    }
+
+    /** "Trade for" on a player card or roster leaves a note here with the player already chosen. */
+    function applyPrefill() {
+        let raw = null;
+        try { raw = JSON.parse(localStorage.getItem('fbp_trade_prefill_v1') || 'null'); } catch (err) { raw = null; }
+        localStorage.removeItem('fbp_trade_prefill_v1');
+        if (!raw || !Array.isArray(raw.teams) || !raw.teams.includes(S.me)) return;
+        S.others = raw.teams.filter((x) => x !== S.me && team(x)).slice(0, 2);
+        const inTrade = tradeTeams();
+        S.items = (raw.transfers || []).filter((x) => x.type === 'player' && inTrade.includes(x.from_team) && inTrade.includes(x.to_team))
+            .map((x) => ({ kind: 'player', upid: String(x.upid), from_team: x.from_team, to_team: x.to_team }));
+    }
+
+    async function initTradePage() {
+        const host = $('tradeDesk');
+        if (!host) return;
+        if (typeof authManager === 'undefined' || !authManager.isAuthenticated() || !authManager.getTeam()) {
+            host.innerHTML = '<p class="league-empty">Log in to open the trade desk. <a href="login.html">Log in</a></p>';
+            return;
+        }
+        const params = new URLSearchParams(location.search);
+        S.manual = params.get('manual') === '1' && authManager.isAdmin();
+        S.token = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        host.innerHTML = '<p class="league-empty">Opening the trade desk…</p>';
+        try {
+            S.data = await LeagueAPI.get('/trades/builder');
+            S.me = S.data.me; S.left = S.me; S.view = S.me;
+            if (!S.manual) await loadBoxes();
+        } catch (err) {
+            host.innerHTML = err.status === 503
+                ? '<p class="league-empty">The trade desk has not been switched on yet. See the <a href="season-dates.html">league calendar</a>.</p>'
+                : `<p class="league-msg error">${esc(err.message)}</p>`;
+            return;
+        }
+        const offer = params.get('offer');
+        if (offer && !S.manual) {
+            try {
+                S.focus = await LeagueAPI.get(`/trades/${encodeURIComponent(offer)}`);
+                S.tab = 'inbox';
+            } catch (err) {
+                S.message = { text: err.message, error: true };
+            }
+        } else if (!S.manual) {
+            applyPrefill();
+            const waiting = (S.boxes.inbox || []).some((c) => c.trade.status === 'pending' && !c.trade.parties[S.me]);
+            if (!S.items.length && waiting) S.tab = 'inbox';
+        }
+        host.addEventListener('click', onClick);
+        host.addEventListener('change', onChange);
+        host.addEventListener('input', onInput);
+        host.addEventListener('submit', onSubmit);
+        if (S.items.length) refreshPreview(); else render();
+    }
+
+    window.initTradePage = initTradePage;
+})();
