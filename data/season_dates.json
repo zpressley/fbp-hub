@@ -1,29 +1,17 @@
-{
-  "season_year": 2026,
-  "publish": true,
-  "pad_open_date": "2026-02-04",
-  "pad_date": "2026-02-09",
-  "prospect_draft": "2026-02-15",
-  "kap_open_date": "2026-02-18",
-  "preseason-trade deadline": "2026-03-02",  
-  "kap_end_date": "2026-03-04",
-  "keeper_draft": "2026-03-08",
-  "division_draft": "2026-03-10",
-  "week_1_start": "2026-03-25",
-  "trade_deadline": "2026-07-30",
-  "regular_season_end": "2026-08-31",
-  "playoffs_end": "2026-09-14",
-  
-  "auction": {
-    "start": "2026-03-16",
-    "all_star_break_start": "2026-07-13",
-    "restart": "2026-07-20",
-    "playoffs_start": "2026-09-07"
-  },
-  
-  "notes": {
-    "update_annually": "Update these dates each offseason",
-    "timezone": "All dates assume Eastern Time",
-    "automation": "GitHub Actions uses these dates for conditional updates"
-  }
-}
+
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+  <head>
+    <title>503 Backend.max_conn reached</title>
+  </head>
+  <body>
+    <h1>Error 503 Backend.max_conn reached</h1>
+    <p>Backend.max_conn reached</p>
+    <h3>Error 54113</h3>
+    <p>Details: cache-hhr-khhr2060028-HHR 1798164087 3303168035</p>
+    <hr>
+    <p>Varnish cache server</p>
+  </body>
+</html>
