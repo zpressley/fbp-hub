@@ -513,16 +513,8 @@ async function proxyToBotAsVerifiedTeam(pathAndQuery, env, originalRequest) {
 }
 
 async function getManagerTeamForToken(token) {
-  // Dev mode support: tokens created by DevAuth on localhost
-  // Format: dev_token_<TEAM>_<timestamp>
-  if (token && token.startsWith('dev_token_')) {
-    const parts = token.split('_');
-    const maybeTeam = (parts[2] || '').toUpperCase();
-    if (/^[A-Z]{2,4}$/.test(maybeTeam)) {
-      return maybeTeam;
-    }
-  }
-
+  // The dev_token_<TEAM> bypass was removed (Spec 05, Security): every team
+  // identity comes from a verified Discord login.
   return await getVerifiedTeamForToken(token);
 }
 
