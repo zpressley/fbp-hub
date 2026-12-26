@@ -1,0 +1,124 @@
+/* The draft room (draft-room.html, js/draft-room.js). Builds on css/trade.css for buttons, fields,
+   tabs and ruled lists. Pennant tokens only; the scoreboard colours are the board's own. */
+
+.draft-room { max-width: 1180px; padding-bottom: 60px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dr-which { display: block; margin: 0 0 10px; font-weight: 700; }
+.dr-which select { display: block; margin-top: 4px; max-width: 26rem; }
+
+/* always on screen: who is up, the clock, who is next */
+.dr-top { position: sticky; top: 0; z-index: 30; background: var(--page); padding-bottom: 6px; }
+.dr-board { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; margin: 0; }
+.dr-board .sb-col { min-width: 0; }
+.dr-line { display: block; color: var(--chalk); font-family: var(--font-label); letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-team { font-family: var(--font-title); font-size: 1.7rem; letter-spacing: 0; line-height: 1; }
+.dr-pick { margin-left: 8px; font-size: .95rem; }
+.dr-idle { font-family: var(--font-title); font-size: 1.2rem; letter-spacing: 0; }
+.dr-board .is-me { color: var(--lamp); }
+.dr-board .slot { font-size: 1.5rem; min-width: 3.2em; text-align: center; }
+.dr-board.is-hurry .slot { color: var(--lamp); box-shadow: inset 0 -2px 0 var(--lamp); }
+.dr-next { grid-column: 1; }
+.dr-next .dr-line { font-size: .9rem; color: var(--chalk-dim); }
+.dr-pill {
+    grid-column: 1;
+    justify-self: start;
+    min-height: 40px;
+    padding: 6px 12px;
+    background: var(--plate);
+    border: 1px solid var(--chalk-dim);
+    border-radius: 2px;
+    color: var(--chalk);
+    font-family: var(--font-body);
+    font-weight: 700;
+    cursor: pointer;
+}
+.dr-pill:focus-visible, .dr-sound:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+.dr-sound {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    justify-self: end;
+    align-self: end;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 1px solid var(--chalk-dim);
+    border-radius: 2px;
+    color: var(--chalk);
+    cursor: pointer;
+}
+.dr-paused { margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--warn-text); color: var(--warn-text); font-weight: 700; }
+.dr-ticker { display: flex; gap: 0; margin: 6px 0 0; padding: 0; list-style: none; overflow: hidden; white-space: nowrap; border-bottom: 1px solid var(--rule); font-size: .85rem; }
+.dr-ticker li { padding: 5px 12px 5px 0; margin-right: 12px; border-right: 1px solid var(--rule); color: var(--ink); }
+.dr-tk { font-family: var(--font-label); letter-spacing: .05em; color: var(--muted); }
+
+.dr-tabs { margin-top: 12px; }
+.dr-h { margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 3px solid var(--ink); font-family: var(--font-title); font-weight: 400; font-size: 1.15rem; color: var(--ink); }
+.dr-count { font-family: var(--font-body); font-size: .85rem; color: var(--muted); margin-left: 6px; }
+.dr-why { margin: 8px 0; color: var(--ink); }
+
+/* finding players */
+.dr-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; }
+.dr-filters .team-chip { min-width: 48px; }
+.dr-filters label, .dr-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.dr-filters input[type="checkbox"], .dr-toggle input { width: 20px; height: 20px; }
+.dr-rank { display: inline-block; min-width: 2.2em; color: var(--muted); font-weight: 400; }
+.dr-list li.is-out .dr-row { color: var(--muted); }
+.dr-tier { padding: 3px 6px; background: var(--hover); color: var(--muted); font-size: .8rem; border-bottom: 1px solid var(--rule); }
+.dr-card { padding: 4px 6px 12px; }
+.dr-card-line, .dr-note { margin: 0 0 6px; font-size: .92rem; }
+.dr-note { color: var(--warn-text); }
+.dr-slotting { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.dr-tray { margin: 12px 0 0; padding: 0 0 6px; border-bottom: 3px solid var(--ink); }
+.dr-tray ol { margin: 0; padding-left: 0; list-style: none; }
+.dr-tray li { padding: 5px 0; border-bottom: 1px solid var(--rule); }
+
+/* the draft itself */
+.dr-views { max-width: 20rem; }
+.dr-classic, .dr-col ol, .dr-blist { list-style: none; margin: 0; padding: 0; }
+.dr-slot { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 7px 6px; border-bottom: 1px solid var(--rule); }
+.dr-slot-head { font-size: .82rem; color: var(--muted); font-family: var(--font-label); letter-spacing: .04em; }
+.dr-via { font-family: var(--font-body); letter-spacing: 0; }
+.dr-run { margin-left: 4px; padding: 1px 5px; border: 1px solid var(--ink); color: var(--ink); font-size: .72rem; }
+.dr-made { font-weight: 700; }
+.dr-proj { display: block; color: var(--muted); }
+.dr-proj.is-guess { font-style: italic; }
+.dr-proj.is-backup { font-size: .85rem; }
+.dr-slot.is-mine .dr-proj:not(.is-backup):not(.is-guess) { color: var(--ink); font-weight: 700; }
+.dr-skip { color: var(--muted); font-style: italic; }
+.dr-slot.is-mine { background: var(--hover); }
+.dr-slot.is-now { box-shadow: inset 3px 0 0 var(--fill-accent); }
+.dr-barrel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 78vw); gap: 0 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+.dr-col { scroll-snap-align: start; min-width: 0; }
+.dr-status { font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.dr-status.likely { color: var(--ok-text); }
+.dr-status.risky { color: var(--warn-text); }
+.dr-status.gone { color: var(--bad-text); }
+
+/* my big board */
+.dr-blist li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.dr-bname { font-weight: 700; }
+.dr-blist .dr-status { grid-column: 1; white-space: normal; }
+.dr-move { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 6px; }
+.dr-move .league-btn { min-width: 44px; padding: 0; }
+
+/* the pool check and the admin panel */
+.dr-out li, .dr-people li { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 8px 6px; border-bottom: 1px solid var(--rule); }
+.dr-people { list-style: none; margin: 8px 0; padding: 0; }
+.dr-out-why { color: var(--warn-text); font-size: .9rem; }
+.dr-requests, .dr-log { list-style: none; margin: 0; padding: 0; }
+.dr-requests li, .dr-log li { padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.dr-decide, .dr-fix { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; align-items: end; margin-top: 8px; }
+.dr-decide label, .dr-fix label { font-weight: 700; }
+.dr-decide .league-input, .dr-fix .league-input { display: block; margin-top: 4px; font-weight: 400; }
+.dr-log time { color: var(--muted); font-size: .82rem; }
+#drRankText { width: 100%; font-family: var(--font-body); }
+
+@media (min-width: 900px) {
+    .dr-board { grid-template-columns: minmax(220px, 1.4fr) auto 1fr auto auto; }
+    .dr-next, .dr-pill, .dr-sound { grid-column: auto; grid-row: auto; }
+    .dr-team { font-size: 2.1rem; }
+    .dr-barrel { grid-auto-columns: 250px; }
+    .dr-classic { columns: 2; column-gap: 28px; }
+    .dr-classic .dr-slot { break-inside: avoid; }
+    .dr-players, .dr-board-tab, .dr-pool, .dr-admin { max-width: 860px; }
+}
