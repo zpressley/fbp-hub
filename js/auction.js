@@ -39,6 +39,12 @@
   let _obEligible = [];  // sorted eligible prospects for OB search
   let _loadError = false;        // auction state could not be fetched
   let _searchCloseBound = false; // outside-click handler for the OB search is bound once
+  // The database auction (the bot's FBP_AUCTION_DB switch). When the API answers with a board
+  // instead of the 2026 JSON state, the page shows what the board says and the service decides
+  // every rule; nothing below changes while the switch is off.
+  let _db        = false;
+  let _board     = null;   // the board as the API sent it
+  let _fetchedAt = 0;      // browser clock when the board arrived, to keep server time moving
 
   // ── Fetch helpers ────────────────────────────────────────────────────────────
   async function fetchJSON(path) {
@@ -51,11 +57,50 @@
   async function loadAuctionState() {
     if (API) {
       try {
-        const r = await fetch(`${API}/api/auction/current`, { cache: 'no-store' });
+        // With a login the database board adds this team's own WizBucks; the 2026 API ignores it.
+        const token = sessionToken();
+        const r = await fetch(`${API}/api/auction/current`, {
+          cache: 'no-store',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
         if (r.ok) return await r.json();
       } catch { /* fall through to static JSON */ }
     }
     return fetchJSON(`${DATA}auction_current.json`);
+  }
+
+  function sessionToken() {
+    try {
+      if (typeof authManager !== 'undefined' && authManager.isAuthenticated?.())
+        return authManager.getSession?.()?.token || null;
+    } catch { /* guest */ }
+    return null;
+  }
+
+  /** The board as the 2026 bid list the rest of the page reads. */
+  function bidsFromBoard(board) {
+    return board.prospects.flatMap(p => p.bids.map(b => ({
+      team: b.team, prospect_id: p.upid, amount: b.amount, bid_type: b.bid_type, timestamp: b.placed_at,
+    })));
+  }
+
+  function boardProspect(pid) {
+    return _board?.prospects.find(p => String(p.upid) === String(pid)) || null;
+  }
+
+  /** Now. The database auction runs on the server's clock, not the browser's. */
+  function now() {
+    if (_db && _board?.server_now) return new Date(new Date(_board.server_now).getTime() + (Date.now() - _fetchedAt));
+    return new Date();
+  }
+
+  function etDate(d) {
+    return new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  }
+
+  /** Friday 9pm to Saturday: challenges are closed and the match window has not opened. */
+  function betweenWindows() {
+    return _db && _phase === 'off_week' && _board?.week_status === 'open';
   }
 
   /** Resolves once main.js has loaded standings, the WizBucks wallet and managers. */
@@ -78,7 +123,11 @@
     ]);
 
     _loadError = !auc;
-    _state    = auc     || { phase: 'off_week', bids: [] };
+    _db       = !!auc && Array.isArray(auc.prospects);
+    _board    = _db ? auc : null;
+    _fetchedAt = Date.now();
+    _state    = _db ? { phase: auc.phase, week_start: auc.week_start, bids: bidsFromBoard(auc) }
+              : auc     || { phase: 'off_week', bids: [] };
     _phase    = _state.phase || 'off_week';
     _wizbucks = wb      || {};
 
@@ -91,6 +140,8 @@
     } else {
       _priority = [];
     }
+    // The week's own order, snapshotted when it opened
+    if (_db) _priority = _board.priority_order || [];
 
     // Build UPID lookup from ALL players (for resolving bid prospect_ids)
     const allPlayers = Array.isArray(players) ? players : [];
@@ -105,6 +156,15 @@
     );
 
     _myTeam = getMyTeam();
+
+    if (_db) {
+      // Names and positions come with the board; the team is the one the login was verified as
+      for (const p of _board.prospects) {
+        const known = _byUpid[String(p.upid)] || {};
+        _byUpid[String(p.upid)] = { ...known, upid: p.upid, name: p.name, position: p.positions || known.position };
+      }
+      if (_board.me) _myTeam = _board.me.team;
+    }
   }
 
   /** Resolve a UPID to a display name. Falls back to the raw pid string. */
@@ -151,6 +211,8 @@
    */
   function getWalletBalance(abbr) {
     if (!abbr) return null;
+    // Database auction: the board carries the signed-in team's balance and nobody else's
+    if (_db) return _board.me && _board.me.team === abbr ? _board.me.balance : null;
     const wallet = (_wizbucks && Object.keys(_wizbucks).length) ? _wizbucks : (window.FBPHub?.data?.wizbucks || {});
     const meta = (window.FBPHub?.data?.managers?.teams || {})[abbr];
     const name = meta?.name || (typeof TEAM_NAMES !== 'undefined' ? TEAM_NAMES[abbr] : null);
@@ -199,6 +261,13 @@
    */
   function computeWinner(prospectId, bids) {
     const pid  = String(prospectId);
+    if (_db) {
+      // The service names the high bidder (an equal bid belongs to the lower seed)
+      const p = boardProspect(pid);
+      if (!p || !p.high_team) return null;
+      const top = p.bids.find(b => b.team === p.high_team && b.amount === p.high_amount);
+      return { team: p.high_team, amount: p.high_amount, type: top?.bid_type || 'OB' };
+    }
     const mine = bids.filter(b => String(b.prospect_id) === pid);
     if (!mine.length) return null;
 
@@ -241,16 +310,16 @@
 
   function alreadyCBToday(team, prospectId, bids) {
     const pid   = String(prospectId);
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    const today = now().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
     return bids.some(b =>
       b.team === team && String(b.prospect_id) === pid &&
-      b.bid_type === 'CB' && (b.timestamp || '').slice(0, 10) === today
+      b.bid_type === 'CB' && (_db ? etDate(b.timestamp) : (b.timestamp || '').slice(0, 10)) === today
     );
   }
 
   /** Friday spoiler-bid check: on Friday ET, team must have a prior CB on this prospect. */
   function isFridaySpoiler(team, prospectId, bids) {
-    const dow = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long' }).format(new Date());
+    const dow = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long' }).format(now());
     if (dow !== 'Friday') return false;
     const pid = String(prospectId);
     return !bids.some(b => b.team === team && String(b.prospect_id) === pid && b.bid_type === 'CB');
@@ -287,11 +356,25 @@
     return `${m}m left`;
   }
 
+  /** The window that is running: { label, ms, verb }, or null when nothing is. */
+  function phaseClock() {
+    if (_loadError) return null;
+    if (_db) {
+      const end = betweenWindows()
+        ? { label: 'Match or forfeit opens Sat 12:00am ET', verb: 'Opens in' }
+        : PHASE_ENDS[_phase];
+      if (!end || !_board.phase_ends_at) return null;
+      return { label: end.label, verb: end.verb || 'Closes in', ms: new Date(_board.phase_ends_at) - now() };
+    }
+    const end = PHASE_ENDS[_phase];
+    return end ? { label: end.label, verb: 'Closes in', ms: msUntilET(end.dow, end.hour) } : null;
+  }
+
   function renderCountdown() {
     const el = document.getElementById('phaseCountdown');
     if (!el) return;
-    const end = _loadError ? null : PHASE_ENDS[_phase];
-    const ms  = end ? msUntilET(end.dow, end.hour) : null;
+    const end = phaseClock();
+    const ms  = end ? end.ms : null;
     // A window never has more than five days to run; anything longer means the
     // published phase and the clock disagree, so show the closing time alone.
     renderBoard();
@@ -312,18 +395,18 @@
     const el = document.getElementById('aucBoard');
     if (!el || typeof window.scoreboardHTML !== 'function') return;
     const cols = [];
-    const end = _loadError ? null : PHASE_ENDS[_phase];
-    const ms  = end ? msUntilET(end.dow, end.hour) : null;
+    const end = phaseClock();
+    const ms  = end ? end.ms : null;
     if (ms !== null && ms <= 5 * 86400000) {
       const mins = Math.max(0, Math.floor(ms / 60000));
       const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
       cols.push(d > 0
-        ? { label: 'Closes in', plates: [String(d), String(h)], keys: ['Days', 'Hrs'] }
-        : { label: 'Closes in', plates: [String(h), String(m).padStart(2, '0')], keys: ['Hrs', 'Min'] });
+        ? { label: end.verb, plates: [String(d), String(h)], keys: ['Days', 'Hrs'] }
+        : { label: end.verb, plates: [String(h), String(m).padStart(2, '0')], keys: ['Hrs', 'Min'] });
     }
     if (_myTeam) {
       const balance   = getWalletBalance(_myTeam);
-      const committed = computeCommitted(_myTeam, _state?.bids || []);
+      const committed = _db && _board.me ? _board.me.committed : computeCommitted(_myTeam, _state?.bids || []);
       cols.push({ label: 'Balance', plates: [balance === null ? '—' : `$${balance}`], href: 'wizbucks.html' });
       cols.push({ label: 'Committed', plates: [`$${committed}`] });
       cols.push({ label: 'Available', plates: [balance === null ? '—' : `$${Math.max(0, balance - committed)}`] });
@@ -347,6 +430,18 @@
       off_week:   { cls:'phase-off',   title:'No auction this week',        sub:'The portal opens Monday at 3pm ET during the regular season' },
       error:      { cls:'phase-off',   title:'Auction status unavailable',  sub:'The auction data could not be loaded. Refresh to try again.' },
     };
+    if (_db) {
+      // What the database auction does differently from the 2026 copy above
+      if (_board.week_status === 'resolved') {
+        cfgs.processing = { cls:'phase-proc', title:'Results are in', sub:'Winners paid the amounts below and the prospects are on their farm teams' };
+      } else {
+        cfgs.processing = { cls:'phase-proc', title:'Results are being worked out', sub:'Bidding closed Sunday at 10:00am ET. Winners post here within a few minutes.' };
+      }
+      if (betweenWindows()) {
+        cfgs.off_week = { cls:'phase-off', title:'Challenges are closed', sub:'Opening bidders can match or forfeit from Saturday 12:00am ET' };
+      }
+      renderRulesDb();
+    }
     const key = _loadError ? 'error' : (cfgs[_phase] ? _phase : 'off_week');
     const cfg = cfgs[key];
     banner.className  = 'auc-phase-banner ' + cfg.cls;
@@ -359,6 +454,25 @@
       if (on) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
     });
     renderCountdown();
+  }
+
+  /** The rules as the auction service enforces them (database auction only). */
+  function renderRulesDb() {
+    const grid = document.querySelector('.auc-rules-grid');
+    if (!grid || grid.dataset.db) return;
+    grid.dataset.db = '1';
+    const minOb = _board.min_ob ?? 10, raise = _board.min_raise ?? 5;
+    grid.innerHTML = `
+      <div class="auc-rule"><strong>Opening bid (OB)</strong>: $${esc(minOb)} minimum. One per team each week and one per prospect,
+        Mon 3pm to end of day Tue ET. An opening bid nobody challenges wins at the amount bid.</div>
+      <div class="auc-rule"><strong>Challenge bid (CB)</strong>: at least $${esc(raise)} over the high bid, or the same amount if you sit
+        lower in the standings than the high bidder. One per prospect a day, unless you still hold the high bid.
+        On Friday you can only challenge a prospect you already challenged this week. Wed 12:00am to Fri 9:00pm ET.</div>
+      <div class="auc-rule"><strong>Saturday match</strong>: the opening bidder may match the top challenge and win at that amount,
+        or forfeit, until Sunday 10:00am ET. A decision is final, and no decision is a forfeit.</div>
+      <div class="auc-rule"><strong>No ties</strong>: an equal bid belongs to the team lower in the standings (left column).
+        Bids cannot be withdrawn, and WizBucks held by your high bids cannot be bid again. A team that cannot pay
+        for every win gives up wins until it can, and each one passes to the next bidder.</div>`;
   }
 
   // ── WB bar ─────────────────────────────────────────────────────────────────
@@ -426,7 +540,23 @@
         else if (alreadyCBToday(_myTeam, pid, bids)) blocked = 'You have already challenged this prospect today';
       }
 
-      return { pid, ob, obTeam, winner, teamBids, myBid, canBid, highCB, status, blocked,
+      // Database auction: the opening bidder's Match or Forfeit, once made, is final and public
+      const decision = _db ? (boardProspect(pid)?.decision || null) : null;
+      let decided = '';
+      if (decision && highCB) {
+        const who = !!_myTeam && obTeam === _myTeam ? 'You' : obTeam;
+        decided = decision === 'match'
+          ? `${who} matched at $${highCB.amount}. This is final.`
+          : `${who} forfeited. ${highCB.team} leads at $${highCB.amount}.`;
+      }
+
+      // A match beats the challenge it matched, so "you lead" would mislead the challenger
+      if (decision === 'match' && highCB && _myTeam) {
+        if (obTeam === _myTeam) status = { kind: 'lead', text: `You matched at $${highCB.amount}` };
+        else if (highCB.team === _myTeam) status = { kind: 'outbid', text: `${obTeam} matched your $${highCB.amount}` };
+      }
+
+      return { pid, ob, obTeam, winner, teamBids, myBid, canBid, highCB, status, blocked, decided,
                isMine: !!_myTeam && obTeam === _myTeam, pos: resolvePos(pid) };
     });
   }
@@ -454,6 +584,7 @@
       let actions = '';
       if (_phase === 'cb_window' && lot.canBid) actions = bidButtonHTML(lot, 'auc-lot-btn');
       else if (lot.blocked) actions = `<span class="auc-lot-note">${esc(lot.blocked)}</span>`;
+      else if (lot.decided) actions = `<span class="auc-lot-note">${esc(lot.decided)}</span>`;
       else if (_phase === 'ob_final' && lot.isMine) {
         actions = lot.highCB ? matchButtonsHTML(lot) : `<span class="auc-lot-note">No challengers. Your opening bid stands.</span>`;
       }
@@ -474,9 +605,10 @@
   /** Desktop: the full grid, one column per team in priority order. */
   function gridTableHTML(lots) {
     const cols     = _priority;
-    const showSat  = _phase === 'ob_final' && lots.some(l => l.isMine);
+    const showSat  = _phase === 'ob_final' && lots.some(l => l.isMine || l.decided);
 
-    let hdr = `<th class="th-claim">Prospect</th><th class="th-team">OB by</th><th class="th-balance">WB Bal</th><th class="th-spend">Committed</th><th class="th-time">OB Time</th>`;
+    // Database auction: a team's balance is its own business, so the column is left out
+    let hdr = `<th class="th-claim">Prospect</th><th class="th-team">OB by</th>${_db ? '' : '<th class="th-balance">WB Bal</th>'}<th class="th-spend">Committed</th><th class="th-time">OB Time</th>`;
     cols.forEach((abbr, i) => {
       hdr += `<th class="th-bid${abbr === _myTeam ? ' my-col' : ''}"><div class="th-team-badge">${teamTag(abbr)}<span class="th-priority">P${i + 1}</span></div></th>`;
     });
@@ -488,7 +620,7 @@
       body += `<tr class="${lot.isMine ? 'my-row' : ''}">
         <td class="td-claim">${lot.pos ? `<span class="prospect-pos">${esc(lot.pos)}</span>` : ''}${prospectLink(lot.pid)}</td>
         <td class="td-team">${teamTag(lot.obTeam)}</td>
-        <td class="td-balance">${fmtBalance(lot.obTeam)}</td>
+        ${_db ? '' : `<td class="td-balance">${fmtBalance(lot.obTeam)}</td>`}
         <td class="td-spend">$${computeCommitted(lot.obTeam, bids)}</td>
         <td class="td-time">${lot.ob?.timestamp ? esc(fmtTime(lot.ob.timestamp)) : '–'}</td>`;
 
@@ -508,13 +640,14 @@
 
       if (showSat) {
         body += lot.isMine
-          ? (lot.highCB ? `<td class="auc-match-cell">${matchButtonsHTML(lot)}</td>` : `<td class="auc-match-cell"><span class="auc-lot-note">No challengers</span></td>`)
-          : `<td></td>`;
+          ? (lot.decided ? `<td class="auc-match-cell"><span class="auc-lot-note">${esc(lot.decided)}</span></td>`
+            : lot.highCB ? `<td class="auc-match-cell">${matchButtonsHTML(lot)}</td>` : `<td class="auc-match-cell"><span class="auc-lot-note">No challengers</span></td>`)
+          : (lot.decided ? `<td class="auc-match-cell"><span class="auc-lot-note">${esc(lot.decided)}</span></td>` : `<td></td>`);
       }
       body += `</tr>`;
     }
 
-    let foot = `<td colspan="5" class="td-total-label">Leading totals</td>`;
+    let foot = `<td colspan="${_db ? 4 : 5}" class="td-total-label">Leading totals</td>`;
     for (const team of cols) {
       const total = lots.reduce((s, lot) => lot.winner?.team === team ? s + lot.winner.amount : s, 0);
       foot += `<td class="td-total${total > 0 ? ' has-total' : ''}${team === _myTeam ? ' my-col' : ''}">$${total}</td>`;
@@ -539,7 +672,7 @@
         <p class="auc-ob-form-sub">${prospectLink(myOB.prospect_id)} at $${esc(myOB.amount)}. Each team places one opening bid a week.</p></div>`;
     }
     const activeUpids = new Set(lots.map(l => l.pid));
-    _obEligible = _players
+    _obEligible = _db ? [] : _players
       .filter(p => p.upid && !activeUpids.has(String(p.upid)))
       .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     return `<div class="auc-ob-form">
@@ -571,7 +704,7 @@
 
     const bids = _state?.bids || [];
 
-    if (_phase === 'off_week') {
+    if (_phase === 'off_week' && !betweenWindows()) {
       wrapper.innerHTML = ''; // the banner above already says there is no auction this week
       return;
     }
@@ -579,7 +712,8 @@
     const lots = buildLots(bids);
 
     if (_phase === 'processing') {
-      renderProcessingView(wrapper, lots);
+      if (_db && _board.summary) renderResultsDb(wrapper, _board.summary);
+      else renderProcessingView(wrapper, lots);
       return;
     }
 
@@ -587,7 +721,7 @@
       ? 'No opening bids yet this week.'
       : 'No prospects were opened for bidding this week.';
 
-    wrapper.innerHTML = obFormHTML(bids, lots) + (lots.length
+    wrapper.innerHTML = noticeHTML() + obFormHTML(bids, lots) + (lots.length
       ? lotListHTML(lots) + gridTableHTML(lots)
       : `<div class="auc-empty"><p class="auc-empty-title">${empty}</p></div>`);
 
@@ -604,6 +738,33 @@
     wrapper.querySelectorAll('[data-action]').forEach(btn => {
       btn.addEventListener('click', () => handleMatchForfeit(btn.dataset.pid, btn.dataset.action));
     });
+  }
+
+  /** Database auction: the week as it resolved. Final; the service has charged and assigned. */
+  function renderResultsDb(wrapper, summary) {
+    const how = { OB_ONLY: 'Opening bid, no challengers', OB_MATCH: 'Opening bidder matched', CB_WIN: 'Challenge bid' };
+    const amount = v => typeof window.slotHTML === 'function' ? window.slotHTML('$' + v, 'slot-sm') : '$' + esc(v);
+    const rows = (summary.results || []).map(r => `<tr class="${r.team === _myTeam ? 'my-row' : ''}">
+        <td class="td-claim">${prospectLink(r.upid)}<span class="auc-result-how">${esc(how[r.outcome] || '')}</span></td>
+        <td class="td-team">${teamTag(r.team)}</td>
+        <td class="td-balance">${amount(r.amount)}</td>
+      </tr>`).join('') + (summary.unsold || []).map(u => `<tr>
+        <td class="td-claim">${esc(u.name)}<span class="auc-result-how">Not sold: ${esc(u.reason)}</span></td>
+        <td class="td-team">–</td><td class="td-balance">–</td>
+      </tr>`).join('');
+    wrapper.innerHTML = `
+      <p class="auc-results-note">Final results for the week of ${esc(summary.week_start)}. Opening bids return Monday at 3pm ET.</p>
+      <table class="auc-results-table">
+        <thead><tr><th class="th-claim">Prospect</th><th class="th-team">Winner</th><th class="th-balance">Paid</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="3" class="auc-results-empty">No bids this week</td></tr>'}</tbody>
+      </table>`;
+  }
+
+  // A message from the auction service about the last action (database auction only)
+  let _notice = null;
+  function noticeHTML() {
+    if (!_notice) return '';
+    return `<p class="auc-notice${_notice.bad ? ' is-bad' : ''}" role="${_notice.bad ? 'alert' : 'status'}">${esc(_notice.text)}</p>`;
   }
 
   function renderProcessingView(wrapper, lots) {
@@ -651,10 +812,27 @@
       });
     }
 
-    function _showResults(q) {
+    async function _showResults(q) {
       if (!q) { results.style.display = 'none'; return; }
       const lower = q.toLowerCase();
-      const hits = _obEligible.filter(p =>
+      let hits;
+      if (_db) {
+        // Who can take an opening bid is the service's call: ask it
+        if (q.length < 2) { results.style.display = 'none'; return; }
+        try {
+          const r = await fetch(`${API}/api/auction/prospects?q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          hits = ((await r.json()).prospects || []).map(p => ({ upid: p.upid, name: p.name, position: p.positions }));
+        } catch {
+          results.innerHTML = '<div class="auc-sr-empty">Search is not answering. Try again in a moment.</div>';
+          results.style.display = 'block';
+          return;
+        }
+        if (input.value.trim() !== q) return; // a newer search is already on its way
+        const open = new Set((_board?.prospects || []).map(p => String(p.upid)));
+        hits = hits.filter(p => !open.has(String(p.upid)));
+        for (const p of hits) if (!_byUpid[String(p.upid)]) _byUpid[String(p.upid)] = p;
+      } else hits = _obEligible.filter(p =>
         (p.name || '').toLowerCase().includes(lower)
       ).slice(0, 25);
 
@@ -702,6 +880,7 @@
   // ── Bid modal ──────────────────────────────────────────────────────────────
   function openBidModal(prospectId, prospectName, defaultType) {
     if (!_myTeam) { window.location.href = 'login.html'; return; }
+    _notice = null;
     _modal = { prospectId: String(prospectId), prospectName };
 
     const bids  = _state?.bids || [];
@@ -753,10 +932,12 @@
     const infoEl  = document.getElementById('bidModalInfo');
 
     let minAmt = 10, info = '';
+    const minOb    = _db ? (_board.min_ob ?? 10) : 10;
+    const minRaise = _db ? (_board.min_raise ?? 5) : 5;
 
     if (bidType === 'OB') {
-      minAmt = 10;
-      info = 'Originating bid \u00B7 $10 minimum \u00B7 Committed bids cannot be removed.';
+      minAmt = minOb;
+      info = `Originating bid \u00B7 $${minOb} minimum \u00B7 Committed bids cannot be removed.`;
     } else {
       const high = winner?.amount ?? (ob ? Number(ob.amount) : 10);
       // Priority match: a lower-seeded team (earlier in _priority = worse record)
@@ -765,33 +946,37 @@
       const myPIdx   = _myTeam ? _priority.indexOf(_myTeam) : -1;
       const hiPIdx   = highTeam ? _priority.indexOf(highTeam) : -1;
       const canPriorityMatch = myPIdx >= 0 && hiPIdx >= 0 && myPIdx < hiPIdx;
-      minAmt = canPriorityMatch ? high : high + 5;
+      minAmt = canPriorityMatch ? high : high + minRaise;
       if (canPriorityMatch) {
         info = `Current high: $${high} \u00B7 Priority match available \u2014 you may bid $${high} (worse standings = higher CB priority)`;
       } else {
-        info = `Current high: $${high} \u00B7 Minimum raise: $5 \u2192 bid at least $${minAmt}`;
+        info = `Current high: $${high} \u00B7 Minimum raise: $${minRaise} \u2192 bid at least $${minAmt}`;
       }
       if (myBid) info += ` \u00B7 Your current bid: $${myBid.amount}`;
       info += ' \u00B7 Committed bids cannot be removed.';
     }
 
     let available = _myTeam ? Math.max(0, getBalance(_myTeam) - computeCommitted(_myTeam, bids)) : 0;
+    if (_db && _board.me) available = Math.max(0, _board.me.available);
     // For CB raises: if team's existing bid is the current winner, that committed
     // amount is replaced (not added to) by the new bid — add it back to available.
     if (bidType === 'CB' && myBid && winner && winner.team === _myTeam) {
       available = Math.max(0, available + winner.amount);
     }
-    const maxAmt = Math.max(minAmt, Math.floor(available / 5) * 5);
+    const maxAmt = _db ? Math.max(minAmt, available) : Math.max(minAmt, Math.floor(available / 5) * 5);
 
     // Not enough WizBucks for the minimum: say so before the manager tries to submit.
-    const short     = available < minAmt;
+    // (Database auction with no balance on the board: let the service answer.)
+    const short     = available < minAmt && !(_db && !_board.me);
     const submitBtn = document.getElementById('bidSubmitBtn');
     const errEl     = document.getElementById('bidModalError');
     if (submitBtn) submitBtn.disabled = short;
     if (short) showErr(errEl, `The minimum bid is $${minAmt} and you have $${available} available.`);
     else if (errEl) errEl.style.display = 'none';
 
-    if (hintEl)  hintEl.textContent  = short
+    if (hintEl)  hintEl.textContent  = _db
+      ? (_board.me ? `min $${minAmt} \u00B7 you have $${available} available` : `min $${minAmt}`)
+      : short
       ? `$5 increments \u00B7 min $${minAmt}`
       : `$5 increments \u00B7 min $${minAmt} \u00B7 max $${maxAmt}`;
     if (infoEl)  infoEl.textContent  = info;
@@ -813,7 +998,10 @@
     const amount  = Math.round(Number(amtEl?.value || 0));
     if (errEl) errEl.style.display = 'none';
 
-    if (!amount || amount <= 0 || amount % 5 !== 0)
+    if (_db) {
+      // Every rule is the service's; the page only refuses what is not a bid at all
+      if (!amount || amount <= 0) return showErr(errEl, 'Enter a bid amount in whole WizBucks.');
+    } else if (!amount || amount <= 0 || amount % 5 !== 0)
       return showErr(errEl, 'Amount must be a positive multiple of $5.');
 
     const bids      = _state?.bids || [];
@@ -826,7 +1014,7 @@
         available += existingWin.amount;
       }
     }
-    if (amount > available)
+    if (!_db && amount > available)
       return showErr(errEl, `Insufficient WizBucks. You have $${Math.max(0, available)} available.`);
 
     const session = typeof authManager !== 'undefined' ? authManager.getSession?.() : null;
@@ -847,7 +1035,10 @@
         throw new Error(body.detail || body.error || `HTTP ${res.status}`);
       }
       document.getElementById('bidModal').style.display = 'none';
-      if (typeof window.showToast === 'function')
+      if (_db) {
+        const done = await res.json().catch(() => ({}));
+        _notice = { text: done.message || `Bid placed: $${amount} on ${_modal.prospectName}.` };
+      } else if (typeof window.showToast === 'function')
         window.showToast(`Bid placed: $${amount} ${bidType} on ${_modal.prospectName}`);
       await refresh();
     } catch (err) {
@@ -867,6 +1058,7 @@
     const name = resolveName(prospectId);
     const label = action === 'match' ? 'Match the high bid' : 'Forfeit';
     if (!confirm(`${label} for ${name}?\nThis cannot be undone.`)) return;
+    _notice = null;
 
     const session = typeof authManager !== 'undefined' ? authManager.getSession?.() : null;
     const token   = session?.token;
@@ -882,11 +1074,19 @@
         const body = await res.json().catch(() => ({}));
         throw new Error(body.detail || body.error || `HTTP ${res.status}`);
       }
-      if (typeof window.showToast === 'function')
+      if (_db) {
+        const done = await res.json().catch(() => ({}));
+        _notice = { text: done.message || (action === 'match' ? `You matched on ${name}.` : `You forfeited on ${name}.`) };
+      } else if (typeof window.showToast === 'function')
         window.showToast(action === 'match' ? `Matched bid for ${name}` : `Forfeited ${name}`);
       await refresh();
     } catch (err) {
-      alert('Error: ' + (err.message || err));
+      if (_db) {
+        _notice = { bad: true, text: err instanceof TypeError
+          ? 'Could not reach the auction server. Your decision was not recorded. Try again.'
+          : `Your decision was not recorded. ${err.message || err}` };
+        renderGrid();
+      } else alert('Error: ' + (err.message || err));
     }
   }
 
