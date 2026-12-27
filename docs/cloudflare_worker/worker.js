@@ -184,6 +184,11 @@ export default {
         return await proxyToBot(`${path}${url.search}`, env);
       }
 
+      // Rosters and WizBucks balances as the database has them. Public, like the roster pages themselves.
+      if (path === '/api/league/public/rosters' && request.method === 'GET') {
+        return await proxyToBot('/api/league/public/rosters', env);
+      }
+
       // Everything else is done as a team, so it needs a real Discord login. The bot decides
       // whether that team is an admin; dev tokens are not accepted here.
       if (path.startsWith('/api/league/')) {

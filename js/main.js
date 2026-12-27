@@ -1159,6 +1159,65 @@ function setupHeaderScrollBehavior() {
 }
 
 /**
+ * Who is on which team, and each team's WizBucks, now live in the league database. The player file
+ * (combined_players.json) stopped getting ownership changes at the December 2026 cutover, so this lays the
+ * database's answer over it: owner, contract and tier for everyone under contract, nobody else on a team,
+ * and the twelve balances. If the route does not answer (league database off, or an older Worker) the
+ * files are used as they are.
+ */
+const LEAGUE_CONTRACT_NAMES = { PC: 'Purchased Contract', DC: 'Development Cont.', BC: 'Blue Chip Contract' };
+
+function leagueContractFields(row) {
+    if (row.kind === 'prospect') {
+        return { contract_type: LEAGUE_CONTRACT_NAMES[row.prospect_type] || row.prospect_type, years_simple: 'P', status: '[7] P' };
+    }
+    const tier = String(row.tier || '');
+    const order = row.tier_order == null ? '' : `[${row.tier_order}] `;
+    return { contract_type: 'Keeper Contract', years_simple: tier.replace('-', ' '), status: `${order}${tier.replace(/[- ]/g, '')}` };
+}
+
+async function applyLeagueRosters() {
+    let live;
+    try {
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+        const res = await fetch(`${FBPHub.config.apiBase}/api/league/public/rosters`, ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return;
+        live = await res.json();
+    } catch (err) {
+        return;
+    }
+    if (!live || !Array.isArray(live.players) || !Array.isArray(live.balances)) return;
+
+    const owned = new Map(live.players.map((row) => [String(row.upid), row]));
+    const seen = new Set();
+    FBPHub.data.players.forEach((p) => {
+        const row = owned.get(String(p.upid));
+        if (row) {
+            seen.add(String(p.upid));
+            Object.assign(p, { FBP_Team: row.team, manager: row.team_name }, leagueContractFields(row));
+        } else if (p.FBP_Team || p.manager) {
+            p.FBP_Team = '';                 // on a team in the old file, on none now
+            p.manager = null;
+            p.contract_type = null;
+        }
+    });
+    live.players.forEach((row) => {          // under contract, but not in the player file (added since)
+        if (seen.has(String(row.upid))) return;
+        FBPHub.data.players.push({
+            upid: String(row.upid), name: row.name, team: row.mlb_team || '', position: row.positions || '',
+            mlb_id: row.mlb_id, player_type: row.player_type || (row.kind === 'prospect' ? 'Farm' : 'MLB'),
+            FBP_Team: row.team, manager: row.team_name, ...leagueContractFields(row),
+        });
+    });
+    const balances = {};
+    live.balances.forEach((b) => { balances[b.team_name] = b.wb; });
+    FBPHub.data.wizbucks = balances;
+    FBPHub.data.leagueRostersAsOf = live.as_of;
+}
+
+/**
  * Load all data files
  */
 async function loadAllData() {
@@ -1175,6 +1234,7 @@ async function loadAllData() {
         FBPHub.data.players = playersData || [];
         FBPHub.data.standings = standingsData;
         FBPHub.data.wizbucks = wizbucksData;
+        await applyLeagueRosters();
         
         // Load managers config (needed for abbr → name mapping in WB lookups)
         try {
