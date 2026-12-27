@@ -1,0 +1,97 @@
+/* The team page's daily lineup (team.html, js/team.js). Builds on css/trade.css for buttons, fields,
+   messages and the bar pinned to the bottom. Pennant tokens only; ruled lists, square corners, no shadows. */
+
+.team-page { max-width: 1100px; }
+.lu-which { display: block; margin: 0 0 12px; font-weight: 700; }
+.lu-which select { display: block; width: 100%; max-width: 26rem; margin-top: 4px; font-weight: 400; }
+.lu-board { margin: 0 0 14px; }
+.lu-readonly, .lu-note { margin: 0 0 12px; color: var(--muted); }
+.lu-note.warn { color: var(--warn-text); }
+
+/* the day picker: today and the days a lineup can be set ahead */
+.lu-days { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; margin: 0 0 12px; border-bottom: 3px solid var(--ink); }
+.lu-day-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 48px;
+    padding: 4px 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: .8rem;
+    cursor: pointer;
+}
+.lu-day-tab .lu-day-num { font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lu-day-tab.on { background: var(--ink); color: var(--page); }
+.lu-day-tab.on .lu-day-num { color: var(--page); }
+.lu-day-tab:not(.on):hover { background: var(--hover); }
+.lu-day-tab:focus-visible, .lu-row:focus-visible { outline: 2px solid var(--text-accent); outline-offset: -2px; }
+
+.lu-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 6px; }
+.lu-tools .trade-hint { margin: 0; flex: 1 1 12rem; }
+
+/* sections: batters, pitchers, bench, injured list, NA */
+.lu-section h3 {
+    margin: 20px 0 0;
+    padding-bottom: 6px;
+    border-bottom: 3px solid var(--ink);
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: 1.25rem;
+    color: var(--ink);
+}
+.lu-count { margin-left: 8px; font-family: var(--font-body); font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lu-list { list-style: none; margin: 0; padding: 0; }
+.lu-list > li { border-bottom: 1px solid var(--rule); }
+.lu-row {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 8px;
+    width: 100%;
+    min-height: 54px;
+    padding: 7px 4px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+}
+button.lu-row { cursor: pointer; }
+button.lu-row:hover:not(:disabled) { background: var(--hover); }
+button.lu-row:disabled { cursor: default; }
+.lu-slot { font-family: var(--font-label); font-size: .85rem; letter-spacing: .06em; color: var(--kicker); }
+.lu-who { min-width: 0; }
+.lu-name { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.lu-sub { display: block; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.lu-pos { font-family: var(--font-label); font-size: .78rem; letter-spacing: .05em; color: var(--ink); }
+.lu-alert { display: block; color: var(--warn-text); font-size: .86rem; }
+.lu-state { font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.lu-row.empty .lu-name { font-weight: 400; color: var(--muted); }
+.lu-row.empty.starting .lu-name { color: var(--warn-text); }
+.lu-row.locked .lu-state { color: var(--muted); }
+.lu-row.picked { background: var(--ink); color: var(--page); }
+.lu-row.picked .lu-slot, .lu-row.picked .lu-sub, .lu-row.picked .lu-pos, .lu-row.picked .lu-alert { color: inherit; }
+button.lu-row.picked:hover:not(:disabled) { background: var(--ink); }
+.lu-row.target { outline: 2px solid var(--fill-accent); outline-offset: -2px; background: var(--surface); }
+.lu-row.target .lu-state { color: var(--text-accent); }
+.team-page.picking .lu-row:not(.target):not(.picked) { opacity: .5; }
+.lu-row .league-btn { min-height: 40px; padding: 6px 12px; font-size: .92rem; }
+
+/* the bar pinned to the bottom: the player being moved, or the unsaved lineup */
+.lu-bar { flex-wrap: wrap; gap: 6px 10px; }
+.lu-bar .trade-summary-text { flex: 1 1 12rem; }
+.lu-bar .link-btn { color: var(--page); min-height: 40px; }
+.lu-bar .lu-pos { color: inherit; }
+
+@media (min-width: 900px) {
+    .lu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; align-items: start; }
+    .lu-days { max-width: 640px; }
+}
