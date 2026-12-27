@@ -114,16 +114,22 @@ export default {
       }
 
       // --- Auction APIs ---
-      if (path === '/api/auction/bid' && request.method === 'POST') {
-        return await proxyToBot('/api/auction/bid', env, request);
+      // A bid or a Match/Forfeit is made as a team, so it needs a real Discord login; the bot
+      // takes the team from X-FBP-Team, never from the request body (Spec 02, "API").
+      if ((path === '/api/auction/bid' || path === '/api/auction/match') && request.method === 'POST') {
+        return await proxyToBotAsVerifiedTeam(path, env, request);
       }
 
+      // The board is public (every bid is shown). With a login the bot adds that team's own
+      // WizBucks balance, committed and available; without one, or with a login Discord no
+      // longer vouches for, the same board comes back with no money on it.
       if (path === '/api/auction/current' && request.method === 'GET') {
-        return await proxyToBot('/api/auction/current', env);
+        return await proxyToBotWithOptionalTeam('/api/auction/current', env, request);
       }
 
-      if (path === '/api/auction/match' && request.method === 'POST') {
-        return await proxyToBot('/api/auction/match', env, request);
+      // Prospect search for an opening bid (database auction only; the bot answers 404 otherwise).
+      if (path === '/api/auction/prospects' && request.method === 'GET') {
+        return await proxyToBot(`/api/auction/prospects${url.search}`, env);
       }
 
       // --- Manager Notes ---
@@ -229,24 +235,18 @@ export default {
         return await proxyToBot(path, env, request);
       }
 
-      if (path === '/api/admin/auction/bids' && request.method === 'GET') {
-        return await proxyToBot('/api/admin/auction/bids', env);
-      }
-
-      if (path === '/api/admin/auction/bids/add' && request.method === 'POST') {
-        return await proxyToBot('/api/admin/auction/bids/add', env, request);
-      }
-
-      if (path === '/api/admin/auction/bids/remove' && request.method === 'POST') {
-        return await proxyToBot('/api/admin/auction/bids/remove', env, request);
-      }
-
-      if (path === '/api/admin/auction/bids/update-amount' && request.method === 'POST') {
-        return await proxyToBot('/api/admin/auction/bids/update-amount', env, request);
-      }
-
-      if (path === '/api/admin/auction/resolve-now' && request.method === 'POST') {
-        return await proxyToBot('/api/admin/auction/resolve-now', env, request);
+      // Auction admin tools. The admin login was checked above; the bot also needs to know which
+      // admin is acting (X-FBP-Team) and checks the role itself.
+      if (
+        (path === '/api/admin/auction/bids' && request.method === 'GET') ||
+        ([
+          '/api/admin/auction/bids/add',
+          '/api/admin/auction/bids/remove',
+          '/api/admin/auction/bids/update-amount',
+          '/api/admin/auction/resolve-now',
+        ].includes(path) && request.method === 'POST')
+      ) {
+        return await proxyToBotAsVerifiedTeam(path, env, request);
       }
 
       // --- Bulk Admin Operations ---
@@ -516,6 +516,34 @@ async function proxyToBotAsVerifiedTeam(pathAndQuery, env, originalRequest) {
     },
     body,
   });
+
+  return new Response(await resp.text(), {
+    status: resp.status,
+    headers: {
+      'Content-Type': resp.headers.get('Content-Type') || 'application/json',
+      ...corsHeaders,
+    },
+  });
+}
+
+// A public read that says more to a logged-in manager: X-FBP-Team is sent only when the request
+// carries a Discord login for an FBP manager. No login, or a stale one, is still served.
+async function proxyToBotWithOptionalTeam(pathAndQuery, env, originalRequest) {
+  const botBase = env.BOT_API_URL;
+  const apiKey = env.BOT_API_KEY;
+
+  if (!botBase || !apiKey) {
+    return jsonResponse({ error: 'BOT_API_URL or BOT_API_KEY not configured' }, 500);
+  }
+
+  const headers = { 'X-API-Key': apiKey };
+  const authHeader = originalRequest.headers.get('Authorization') || '';
+  if (authHeader.startsWith('Bearer ')) {
+    const teamAbbr = await getVerifiedTeamForToken(authHeader.substring(7));
+    if (teamAbbr) headers['X-FBP-Team'] = teamAbbr;
+  }
+
+  const resp = await fetch(new URL(pathAndQuery, botBase).toString(), { headers });
 
   return new Response(await resp.text(), {
     status: resp.status,
