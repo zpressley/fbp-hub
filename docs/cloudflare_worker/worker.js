@@ -35,6 +35,15 @@ export default {
     const path = url.pathname;
 
     try {
+      // The admin tools and every write to the UPID database are for league admins with a real Discord
+      // login; the 2026 draft's write routes need a login. Before this check anyone who knew a path could call them.
+      const adminOnly = path.startsWith('/api/admin/') || (path.startsWith('/api/upid') && request.method !== 'GET');
+      const loginOnly = path.startsWith('/api/draft/') && request.method !== 'GET';
+      if (adminOnly || loginOnly) {
+        const refused = await refuseUnlessTeam(request, adminOnly);
+        if (refused) return refused;
+      }
+
       // --- Draft APIs ---
       if (path === '/api/draft/active' && request.method === 'GET') {
         const pathAndQuery = `/api/draft/active${url.search}`;
@@ -510,6 +519,28 @@ async function proxyToBotAsVerifiedTeam(pathAndQuery, env, originalRequest) {
       ...corsHeaders,
     },
   });
+}
+
+// The league's admin teams (role 'admin' in the bot's config/managers.json and in the teams table).
+const ADMIN_TEAMS = new Set(['WIZ', 'SAD', 'WAR', 'TBB']);
+
+// null when the request carries a Discord login for an FBP manager (an admin, when adminOnly); otherwise
+// the response to send back. The admin pages send the token as a Bearer token; the older UPID tab sends
+// it in X-API-Key.
+async function refuseUnlessTeam(request, adminOnly) {
+  const auth = request.headers.get('Authorization') || '';
+  const token = auth.startsWith('Bearer ') ? auth.substring(7) : (request.headers.get('X-API-Key') || '');
+  if (!token) {
+    return jsonResponse({ error: 'Log in to do that' }, 401);
+  }
+  const team = await getVerifiedTeamForToken(token);
+  if (!team) {
+    return jsonResponse({ error: 'Not an FBP manager' }, 403);
+  }
+  if (adminOnly && !ADMIN_TEAMS.has(team)) {
+    return jsonResponse({ error: 'Admins only' }, 403);
+  }
+  return null;
 }
 
 async function getManagerTeamForToken(token) {

@@ -784,7 +784,7 @@ async function savePlan() {
     try {
         const res = await fetch(`${apiBase}/api/team-planner/save`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-API-Key': FBPHub.config.apiKey || '' },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error('save failed: ' + res.status);
@@ -802,7 +802,7 @@ async function loadSavedPlan() {
     let saved = null;
     if (apiBase && TP_STATE.team) {
         try {
-            const res = await fetch(`${apiBase}/api/team-planner/${TP_STATE.team}`, { headers: { 'X-API-Key': FBPHub.config.apiKey || '' } });
+            const res = await fetch(`${apiBase}/api/team-planner/${TP_STATE.team}`, {});
             if (res.ok) {
                 const data = await res.json();
                 saved = data?.[TP_STATE.mode] || null;
