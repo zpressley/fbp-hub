@@ -11,6 +11,17 @@
     const attr = (value) => esc(JSON.stringify(value));
     const POLL_MS = 2000;
     const POSITION_CHIPS = [['C', ['C']], ['IF', ['1B', '2B', '3B', 'SS']], ['OF', ['OF', 'LF', 'CF', 'RF']], ['SP', ['SP']], ['RP', ['RP']]];
+    const SKIPPED = { keeper: 'Kept', taxed: 'Taxed', buyin_unpaid: 'No buy-in' };
+    const SOUNDS = [['clock', 'I go on the clock'], ['warn', 'I have 60 seconds left'], ['tick', 'My last 10 seconds tick'],
+        ['pick', 'Another team picks'], ['mine', 'My pick locks in'], ['horn', 'A 2 Time or 3 Time comes up for me'],
+        ['sniped', 'My top target for my next pick is taken']];
+    const OPTS_KEY = 'fbp_draft_sound_opts';
+
+    function savedOpts() {
+        let o = {};
+        try { o = JSON.parse(localStorage.getItem(OPTS_KEY)) || {}; } catch (err) { /* start from the defaults */ }
+        return { volume: typeof o.volume === 'number' ? o.volume : 1, off: Array.isArray(o.off) ? o.off : [], announcer: o.announcer === true, notify: o.notify === true };
+    }
 
     const S = {
         id: null, list: [], state: null, pool: [], byUpid: {}, lastPickKey: null, offsetMs: 0,
@@ -20,6 +31,7 @@
         excluded: null, exq: '', lookup: null, lookupName: '',
         admin: { tab: 'run', preflight: null, events: null, ranking: null, rankText: '' },
         sound: localStorage.getItem('fbp_draft_sound') === 'on', audio: null, lastOnClock: null, warned: null,
+        opts: savedOpts(), settings: false, master: null, ticked: null, called: new Set(), notifyNote: null,
     };
 
     // ------------------------------------------------------------------ helpers
@@ -102,35 +114,137 @@
 
     // ------------------------------------------------------------------ sound (generated in the browser)
 
-    function tone(freq, start, length, gain = 0.08) {
+    function tone(freq, start, length, gain = 0.08, type = 'triangle', slideTo = null) {
         const ctx = S.audio;
         const osc = ctx.createOscillator();
         const amp = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.value = freq;
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+        if (slideTo) osc.frequency.linearRampToValueAtTime(slideTo, ctx.currentTime + start + length);
         amp.gain.setValueAtTime(gain, ctx.currentTime + start);
         amp.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + length);
-        osc.connect(amp).connect(ctx.destination);
+        osc.connect(amp).connect(S.master);
         osc.start(ctx.currentTime + start);
         osc.stop(ctx.currentTime + start + length);
     }
 
-    function play(what) {
+    /** `at` = seconds from now. `test` plays it whatever its checkbox says (the "Test sounds" button). */
+    function play(what, at = 0, test = false) {
         if (!S.sound || !S.audio) return;
-        if (what === 'clock') [392, 494, 587, 784].forEach((f, n) => tone(f, n * 0.16, 0.3));       // the organ riff: you're up
-        else if (what === 'warn') { tone(880, 0, 0.25); tone(660, 0.28, 0.35); }
-        else if (what === 'pick') tone(330, 0, 0.12, 0.05);
-        else if (what === 'mine') [523, 659, 784].forEach((f, n) => tone(f, n * 0.1, 0.25));
+        if (!test && S.opts.off.includes(what === 'horn3' ? 'horn' : what)) return;
+        if (what === 'clock') [392, 494, 587, 784].forEach((f, n) => tone(f, at + n * 0.16, 0.3));       // the organ riff: you're up
+        else if (what === 'warn') { tone(880, at, 0.25); tone(660, at + 0.28, 0.35); }
+        else if (what === 'pick') tone(330, at, 0.12, 0.05);
+        else if (what === 'mine') [523, 659, 784].forEach((f, n) => tone(f, at + n * 0.1, 0.25));
+        else if (what === 'tick') tone(1100, at, 0.05, 0.03);                                             // soft: the last 10 seconds
+        else if (what === 'horn') [233, 349].forEach((f) => tone(f, at, 0.7, 0.05, 'sawtooth'));          // a 2 Time
+        else if (what === 'horn3') [0, 0.35, 0.7].forEach((t, n) => [233, 349, 466].forEach((f) => tone(f, at + t, n === 2 ? 1.1 : 0.28, 0.06, 'sawtooth')));
+        else if (what === 'sniped') [[311, 294, 0.4], [294, 277, 0.4], [277, 262, 0.4], [262, 196, 1.1]].forEach(([f, to, len], n) => tone(f, at + n * 0.42, len, 0.06, 'sawtooth', to));   // sad trombone
     }
 
-    function toggleSound() {
-        S.sound = !S.sound;
+    /** Browsers only allow sound after a tap, so this runs from a click. */
+    function unlock() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx || S.audio) return;
+        S.audio = new Ctx();
+        S.master = S.audio.createGain();
+        S.master.gain.value = S.opts.volume;
+        S.master.connect(S.audio.destination);
+    }
+
+    function saveOpts() {
+        localStorage.setItem(OPTS_KEY, JSON.stringify(S.opts));
+        if (S.master) S.master.gain.value = S.opts.volume;
+    }
+
+    function setSound(on) {
+        S.sound = on;
         localStorage.setItem('fbp_draft_sound', S.sound ? 'on' : 'off');
-        if (S.sound && !S.audio) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) S.audio = new Ctx();
+        if (S.sound) { unlock(); play('mine'); }
+    }
+
+    /** "With pick 3.03, the Weekend Warriors select Eduardo Quintero." One sentence for a 2 Time locked in together. */
+    function callText(slots) {
+        const team = slots[0].pick.team;
+        const name = ((typeof TEAM_NAMES !== 'undefined' && TEAM_NAMES[team]) || team).replace(/^the\s+/i, '');
+        return `With pick${slots.length > 1 ? 's' : ''} ${slots.map((s) => s.label).join(' and ')}, the ${name} select ${slots.map((s) => s.pick.name).join(' and ')}.`;
+    }
+
+    function say(text) {
+        if (!S.sound || !S.opts.announcer || !window.speechSynthesis) return;
+        const line = new SpeechSynthesisUtterance(text);
+        line.volume = S.opts.volume;
+        window.speechSynthesis.speak(line);
+    }
+
+    /** Read the picks made since the last look. `quiet` only notes them (the first load, or a change of draft). */
+    function announce(quiet) {
+        const made = S.state.slots.filter((s) => s.pick);
+        const fresh = made.filter((s) => !S.called.has(`${s.overall}:${s.pick.upid}`)).slice(-4);
+        S.called = new Set(made.map((s) => `${s.overall}:${s.pick.upid}`));
+        if (quiet) return;
+        const runs = [];
+        fresh.forEach((s) => {
+            const last = runs[runs.length - 1];
+            if (last && last[0].pick.team === s.pick.team && last[last.length - 1].overall === s.overall - 1) last.push(s);
+            else runs.push([s]);
+        });
+        runs.forEach((run) => say(callText(run)));
+    }
+
+    /** My first target still available for my next pick: that pick's list, then Any pick. */
+    function topTarget() {
+        const next = mySlots()[0];
+        if (!next) return null;
+        const p = [...board(slotKey(next.overall)), ...board('any')].map(player).find((x) => x && x.eligible && !x.drafted_overall);
+        return p ? p.upid : null;
+    }
+
+    function testSounds() {
+        unlock();
+        ['clock', 'warn', 'tick', 'tick', 'tick', 'pick', 'mine', 'horn', 'horn3', 'sniped'].forEach((what, n) => play(what, [0, 1, 1.9, 2.2, 2.5, 3, 3.5, 4.3, 5.4, 7.6][n], true));
+        setTimeout(() => say('With pick 3.03, the Weekend Warriors select Eduardo Quintero.'), 9800);
+    }
+
+    // ------------------------------------------------------------------ browser notification (a backup to the Discord DM)
+
+    async function setNotify(on) {
+        S.notifyNote = null;
+        if (on && typeof Notification === 'undefined') {
+            on = false;
+            S.notifyNote = 'This browser cannot show notifications. The Discord DM still tells you when you are on the clock.';
+        } else if (on && Notification.permission !== 'granted') {
+            const answer = Notification.permission === 'denied' ? 'denied' : await Notification.requestPermission();
+            if (answer !== 'granted') {
+                on = false;
+                S.notifyNote = "Notifications are blocked for this site. Allow them in the browser's site settings, then turn this on again.";
+            }
         }
-        if (S.sound) play('mine');
+        S.opts.notify = on;
+        saveOpts();
+    }
+
+    function notifyOnClock(oc) {
+        if (!S.opts.notify || !document.hidden || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        const note = new Notification(`You're on the clock, ${oc.label}`, { body: oc.run_tag ? `${oc.run_tag}: you pick ${oc.run_size} in a row.` : 'Open the draft room to pick.', tag: `fbp-draft-${S.id}-${oc.overall}` });
+        note.onclick = () => { window.focus(); note.close(); };
+    }
+
+    function settingsHTML() {
+        const box = (id, on, label, extra = '') => `<label class="dr-toggle"><input type="checkbox" ${extra} ${on ? 'checked' : ''} data-opt="${id}"> ${esc(label)}</label>`;
+        return `<section class="dr-settings" id="drSettings" aria-label="Sound and alerts">
+                <h3 class="dr-h">Sound and alerts</h3>
+                <p class="dr-why">Saved on this device. A phone on silent stays silent, so nothing on this page depends on sound.</p>
+                ${box('sound', S.sound, 'Sound on')}
+                <label class="dr-volume">Volume <input type="range" id="drVolume" min="0" max="100" step="5" value="${Math.round(S.opts.volume * 100)}" ${S.sound ? '' : 'disabled'}></label>
+                <fieldset class="dr-sounds" ${S.sound ? '' : 'disabled'}><legend>Play a sound when</legend>
+                    ${SOUNDS.map(([id, label]) => box(`sound:${id}`, !S.opts.off.includes(id), label)).join('')}
+                </fieldset>
+                ${box('announcer', S.opts.announcer, 'Announcer reads each pick aloud', S.sound && window.speechSynthesis ? '' : 'disabled')}
+                <div class="trade-actions"><button type="button" class="league-btn" id="drTest" ${S.sound ? '' : 'disabled'}>Test sounds</button></div>
+                ${box('notify', S.opts.notify, 'Browser notification when I go on the clock and this tab is in the background')}
+                ${S.notifyNote ? `<p class="league-msg error" role="status">${esc(S.notifyNote)}</p>` : ''}
+            </section>`;
     }
 
     // ------------------------------------------------------------------ scoreboard and ticker
@@ -166,7 +280,7 @@
                 <span class="sb-col"><span class="sb-label">Clock</span><span class="sb-plates"><span class="sb-plate"><span class="slot" id="drClock">${clock}</span></span></span></span>
                 <span class="sb-col dr-next"><span class="sb-label">Next</span><span class="dr-line">${next || '–'}</span></span>
                 ${pill ? `<button type="button" class="dr-pill" id="drJump">${esc(pill)}</button>` : ''}
-                <button type="button" class="dr-sound" id="drSound" aria-pressed="${S.sound}" title="Sound ${S.sound ? 'on' : 'off'}"><i class="fas fa-volume-${S.sound ? 'high' : 'xmark'}" aria-hidden="true"></i><span class="sr-only">Sound ${S.sound ? 'on' : 'off'}</span></button>
+                <button type="button" class="dr-sound" id="drSound" aria-expanded="${S.settings}" aria-controls="drSettings" title="Sound and alerts (sound is ${S.sound ? 'on' : 'off'})"><i class="fas fa-volume-${S.sound ? 'high' : 'xmark'}" aria-hidden="true"></i><span class="sr-only">Sound and alerts. Sound is ${S.sound ? 'on' : 'off'}.</span></button>
             </div>
             ${paused}
             ${(st.ticker || []).length ? `<ol class="dr-ticker" aria-label="Latest picks">${st.ticker.map((t) => `<li><span class="dr-tk">${esc(t.team)} ${esc(t.label)}</span> ${esc(t.name)}</li>`).join('')}</ol>` : ''}`;
@@ -267,12 +381,12 @@
 
     function slotCell(slot, proj) {
         const mine = slot.team === me();
-        const tag = slot.run_tag && slot.run_index === 1 ? ` <span class="dr-run">${esc(slot.run_tag)}</span>` : '';
+        const tag = slot.run_tag && slot.run_index === 1 ? ` <span class="dr-run${slot.run_size > 2 ? ' is-three' : ''}">${esc(slot.run_tag)}</span>` : '';
         const head = `<span class="dr-slot-head">${esc(slot.label)} ${chip(slot.team)}${slot.original_team !== slot.team ? ` <span class="dr-via">via ${esc(slot.original_team)}</span>` : ''}${tag}</span>`;
         const current = onClock() && onClock().overall === slot.overall;
         let body;
         if (slot.pick) body = `<span class="dr-made">${esc(slot.pick.name)}</span>`;
-        else if (slot.skip_reason) body = `<span class="dr-skip">${esc({ keeper: 'Kept', taxed: 'Taxed', buyin_unpaid: 'No buy-in' }[slot.skip_reason] || slot.skip_reason)}</span>`;
+        else if (slot.skip_reason) body = `<span class="dr-skip">${esc(SKIPPED[slot.skip_reason] || slot.skip_reason)}</span>`;
         else {
             const p = proj[slot.overall];
             const targets = mine ? [...board(slotKey(slot.overall)), ...board('any')].map(player).filter((x) => x && !x.drafted_overall).slice(0, 3) : [];
@@ -283,16 +397,47 @@
         return `<li class="dr-slot${slot.pick ? ' is-made' : ''}${mine ? ' is-mine' : ''}${current ? ' is-now' : ''}" id="slot-${slot.overall}">${head}${body}</li>`;
     }
 
+    /** Rainbow: every slot, rounds down the side and pick position across. A made pick carries its position
+     *  group's colour (the site's position badge); a slot nobody picks in is dashed and says why. */
+    function rainbowHTML(rounds) {
+        const cols = Math.max(...Object.values(rounds).map((slots) => slots.length));
+        const cell = (s) => {
+            const now = onClock() && onClock().overall === s.overall;
+            const tag = s.run_tag && s.run_index === 1 ? `<span class="dr-run${s.run_size > 2 ? ' is-three' : ''}">${esc(s.run_tag)}</span>` : '';
+            let body = '';
+            let cls = '';
+            if (s.pick) {
+                const p = player(s.pick.upid);
+                const pos = p && p.positions ? String(p.positions).split(',')[0].trim() : '';
+                body = `${pos ? createPositionBadge(esc(pos)) : ''}<span class="dr-rb-name">${esc(s.pick.name)}</span>`;
+                cls = ' is-made';
+            } else if (s.skip_reason) {
+                body = `<span class="dr-skip">${esc(SKIPPED[s.skip_reason] || s.skip_reason)}</span>`;
+                cls = ' is-skip';
+            }
+            return `<td class="dr-rb-cell${cls}${s.team === me() ? ' is-mine' : ''}${now ? ' is-now' : ''}" id="slot-${s.overall}"><span class="dr-rb-team">${esc(s.team)} ${esc(s.label)}</span>${tag}${body}</td>`;
+        };
+        const key = [['catcher', 'C', 'Catcher'], ['infield', 'IF', 'Infield'], ['outfield', 'OF', 'Outfield'], ['pitcher', 'P', 'Pitcher']];
+        return `<p class="dr-rb-key">${key.map(([cls, code, label]) => `<span><span class="position-badge ${cls}">${code}</span> ${label}</span>`).join('')}<span><span class="dr-rb-dash" aria-hidden="true"></span> No pick</span></p>
+            <div class="dr-rainbow" style="--rb-cols: ${cols}" tabindex="0" role="region" aria-label="Every pick, by round and pick position">
+                <table>
+                    <thead><tr><th scope="col">Rd</th>${Array.from({ length: cols }, (_, n) => `<th scope="col">${n + 1}</th>`).join('')}</tr></thead>
+                    <tbody>${Object.entries(rounds).map(([r, slots]) => `<tr><th scope="row">${r}</th>${slots.map(cell).join('')}${'<td class="dr-rb-none"></td>'.repeat(cols - slots.length)}</tr>`).join('')}</tbody>
+                </table>
+            </div>`;
+    }
+
     function draftHTML() {
         const proj = project();
         const rounds = {};
         S.state.slots.forEach((s) => { (rounds[s.round] = rounds[s.round] || []).push(s); });
-        const switcher = `<div class="asset-tabs dr-views" role="tablist">${[['barrel', 'Barrel'], ['classic', 'Classic']].map(([id, label]) => `<button type="button" role="tab" aria-selected="${S.view === id}" class="${S.view === id ? 'on' : ''}" data-view="${id}">${label}</button>`).join('')}</div>`;
+        const switcher = `<div class="asset-tabs dr-views" role="tablist">${[['barrel', 'Barrel'], ['classic', 'Classic'], ['rainbow', 'Rainbow']].map(([id, label]) => `<button type="button" role="tab" aria-selected="${S.view === id}" class="${S.view === id ? 'on' : ''}" data-view="${id}">${label}</button>`).join('')}</div>`;
         if (S.view === 'classic') {
             return `${switcher}${Object.entries(rounds).map(([r, slots]) => `
                 <h3 class="dr-h">Round ${r} <span class="dr-count">${slots.filter((s) => !s.skip_reason).length} picks</span></h3>
                 <ol class="dr-classic">${slots.map((s) => slotCell(s, proj)).join('')}</ol>`).join('')}`;
         }
+        if (S.view === 'rainbow') return `${switcher}${rainbowHTML(rounds)}`;
         // Barrel: one column per round, holding only the teams that pick that round
         return `${switcher}<div class="dr-barrel">${Object.entries(rounds).map(([r, slots]) => `
             <section class="dr-col"><h3 class="dr-h">Round ${r}</h3><ol>${slots.filter((s) => !s.skip_reason).map((s) => slotCell(s, proj)).join('')}</ol></section>`).join('')}</div>`;
@@ -422,6 +567,7 @@
         host.innerHTML = `
             ${pick}
             <div class="dr-top">${boardHTML()}</div>
+            ${S.settings ? settingsHTML() : ''}
             <div class="trade-tabs dr-tabs" role="tablist">${tabs().map(([id, label]) => `<button type="button" role="tab" aria-selected="${S.tab === id}" class="${S.tab === id ? 'on' : ''}" data-tab="${id}">${label}</button>`).join('')}</div>
             ${S.message ? `<p class="league-msg ${S.message.error ? 'error' : 'ok'}" role="status">${esc(S.message.text)}</p>` : ''}
             <section class="dr-body dr-${S.tab}">${body}</section>`;
@@ -442,6 +588,7 @@
         const hurry = S.state.draft.status === 'live' && left <= 60;
         el.closest('.dr-board').classList.toggle('is-hurry', hurry);
         if (hurry && myTurn() && S.warned !== onClock().overall) { S.warned = onClock().overall; play('warn'); }
+        if (myTurn() && left > 0 && left <= 10 && S.ticked !== `${onClock().overall}:${Math.ceil(left)}`) { S.ticked = `${onClock().overall}:${Math.ceil(left)}`; play('tick'); }
     }
 
     // ------------------------------------------------------------------ loading
@@ -465,17 +612,25 @@
             return;
         }
         const before = S.state;
+        const target = before ? topTarget() : null;         // my top live target as it stood before this poll
         S.state = st;
         const key = `${(st.ticker[0] || {}).overall || 0}:${st.slots.filter((s) => s.pick).length}:${(st.pending_requests || []).length}`;
         if (force || key !== S.lastPickKey) {
-            const first = S.lastPickKey === null;
+            const first = S.lastPickKey === null || key === S.lastPickKey;      // nothing new was picked: no sound
             S.lastPickKey = key;
             await loadPool();
             S.tray = S.tray.filter((u) => player(u) && player(u).eligible);
-            if (!first && st.ticker[0]) play(st.ticker[0].team === st.me ? 'mine' : 'pick');
+            const taker = target ? st.slots.find((s) => s.pick && s.pick.upid === target) : null;
+            if (!first && taker && taker.pick.team !== st.me) play('sniped');
+            else if (!first && st.ticker[0]) play(st.ticker[0].team === st.me ? 'mine' : 'pick');
+            announce(first);
         }
         const oc = st.on_clock;
-        if (oc && oc.team === st.me && st.draft.status === 'live' && S.lastOnClock !== oc.overall) play('clock');
+        if (oc && oc.team === st.me && st.draft.status === 'live' && S.lastOnClock !== oc.overall) {
+            play('clock');
+            if (oc.run_size > 1) play(oc.run_size > 2 ? 'horn3' : 'horn', 0.9);
+            notifyOnClock(oc);
+        }
         S.lastOnClock = oc ? oc.overall : null;
         if (!myTurn()) S.tray = [];
         if (!before || JSON.stringify({ ...before, server_now: 0, clock: { ...before.clock, seconds_left: 0 } }) !== JSON.stringify({ ...st, server_now: 0, clock: { ...st.clock, seconds_left: 0 } }) || force) render();
@@ -525,7 +680,9 @@
         const el = event.target.closest('button');
         if (!el) return undefined;
         const d = el.dataset;
-        if (el.id === 'drSound') { toggleSound(); return render(); }
+        if (S.sound) unlock();
+        if (el.id === 'drSound') { S.settings = !S.settings; S.notifyNote = null; return render(); }
+        if (el.id === 'drTest') return testSounds();
         if (el.id === 'drJump') {
             S.tab = myTurn() ? 'players' : 'draft';
             render();
@@ -582,6 +739,7 @@
 
     function onInput(event) {
         const el = event.target;
+        if (el.id === 'drVolume') { S.opts.volume = Number(el.value) / 100; saveOpts(); return; }
         if (el.id === 'drSearch') { S.q = el.value; S.open = null; search(S.q); render(); }
         else if (el.id === 'drExq') { S.exq = el.value; loadExcluded(); }
         else if (el.id === 'drRankText') S.admin.rankText = el.value;
@@ -589,6 +747,17 @@
 
     function onChange(event) {
         const el = event.target;
+        if (el.id === 'drVolume') { el.blur(); return; }
+        if (el.dataset.opt) {
+            const opt = el.dataset.opt;
+            el.blur();
+            if (opt === 'sound') setSound(el.checked);
+            else if (opt === 'announcer') { S.opts.announcer = el.checked; saveOpts(); }
+            else if (opt === 'notify') { setNotify(el.checked).then(render); return; }
+            else { const id = opt.split(':')[1]; S.opts.off = S.opts.off.filter((x) => x !== id).concat(el.checked ? [] : [id]); saveOpts(); }
+            render();
+            return;
+        }
         if (el.id === 'drHide') { S.hideDrafted = el.checked; el.blur(); render(); }
         else if (el.id === 'drMine') { S.onBoard = el.checked; el.blur(); render(); }
         else if (el.id === 'drForklift') act(() => LeagueAPI.post(api('/forklift'), { enabled: el.checked }), `Forklift is ${el.checked ? 'on' : 'off'}.`);

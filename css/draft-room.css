@@ -73,7 +73,7 @@
 .dr-tray li { padding: 5px 0; border-bottom: 1px solid var(--rule); }
 
 /* the draft itself */
-.dr-views { max-width: 20rem; }
+.dr-views { max-width: 26rem; }
 .dr-classic, .dr-col ol, .dr-blist { list-style: none; margin: 0; padding: 0; }
 .dr-slot { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 7px 6px; border-bottom: 1px solid var(--rule); }
 .dr-slot-head { font-size: .82rem; color: var(--muted); font-family: var(--font-label); letter-spacing: .04em; }
@@ -93,6 +93,39 @@
 .dr-status.likely { color: var(--ok-text); }
 .dr-status.risky { color: var(--warn-text); }
 .dr-status.gone { color: var(--bad-text); }
+
+.dr-run.is-three { background: var(--fill-accent); border-color: var(--fill-accent); color: var(--on-fill-accent); }
+
+/* Rainbow: the whole draft as a grid. It scrolls sideways inside its own frame, never the page. */
+.dr-rb-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 6px; font-size: .85rem; color: var(--ink); }
+.dr-rb-key > span { display: inline-flex; align-items: center; gap: 5px; }
+.dr-rb-key .position-badge { padding: 2px 6px; }
+.dr-rb-dash { display: inline-block; width: 22px; height: 16px; border: 1px dashed var(--muted); }
+.dr-rainbow { max-width: 100%; overflow-x: auto; border: 1px solid var(--rule); }
+.dr-rainbow:focus-visible { outline: 2px solid var(--fill-accent); outline-offset: 2px; }
+.dr-rainbow table { border-collapse: collapse; width: 100%; table-layout: fixed; min-width: calc(2.4rem + var(--rb-cols, 12) * 92px); }
+.dr-rainbow th { padding: 4px 2px; font-size: .72rem; text-align: center; }
+.dr-rainbow th:first-child { position: sticky; left: 0; z-index: 1; width: 2.4rem; }
+.dr-rainbow tbody th { background: var(--page); color: var(--muted); font-family: var(--font-label); font-weight: 400; border: 1px solid var(--rule); }
+.dr-rb-cell { height: 62px; padding: 3px 4px; vertical-align: top; border: 1px solid var(--rule); font-size: .78rem; line-height: 1.2; overflow: hidden; }
+.dr-rb-team { display: block; color: var(--muted); font-family: var(--font-label); font-size: .68rem; letter-spacing: .04em; white-space: nowrap; }
+.dr-rb-cell .position-badge { display: block; margin: 1px 0 2px; padding: 0 4px; border-radius: 0; font-size: .68rem; line-height: 1.5; }
+.dr-rb-name { display: block; color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+.dr-rb-cell .dr-run { display: inline-block; margin: 1px 0 0; }
+.dr-rb-cell.is-skip { border: 1px dashed var(--muted); }
+.dr-rb-cell.is-mine { background: var(--hover); }
+.dr-rb-cell.is-now { box-shadow: inset 0 0 0 2px var(--fill-accent); }
+.dr-rb-none { border: 0; }
+
+/* sound and alerts, opened from the speaker button */
+.dr-settings { max-width: 34rem; margin: 0 0 6px; padding: 0 0 10px; border-bottom: 3px solid var(--ink); }
+.dr-settings .dr-toggle { display: flex; }
+.dr-settings .dr-toggle input { flex: none; }
+.dr-settings .dr-toggle input:disabled + *, .dr-sounds:disabled { color: var(--muted); }
+.dr-volume { display: flex; align-items: center; gap: 10px; min-height: 40px; font-weight: 700; }
+.dr-volume input { flex: 1; max-width: 16rem; min-height: 40px; accent-color: var(--fill-accent); }
+.dr-sounds { margin: 6px 0; padding: 0 0 0 16px; border: 0; }
+.dr-sounds legend { padding: 0; margin-left: -16px; font-weight: 700; }
 
 /* my big board */
 .dr-blist li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }

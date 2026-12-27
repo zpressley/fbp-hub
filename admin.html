@@ -197,6 +197,10 @@
                     <i class="fas fa-right-left" aria-hidden="true"></i>
                     <span>Trades</span>
                 </button>
+                <button class="admin-tab" data-tab="rater" type="button" title="Player rater for the draft rankings">
+                    <i class="fas fa-list-ol" aria-hidden="true"></i>
+                    <span>Rater</span>
+                </button>
             </div>
 
             <!-- Tab: Player Search -->
@@ -870,6 +874,19 @@
                 </div>
             </div>
 
+            <!-- Tab: Player rater (js/admin-rater.js) -->
+            <div class="admin-tab-content" id="rater-tab">
+                <div class="league-admin-section trade-desk">
+                    <h3>Player rater</h3>
+                    <p class="league-admin-note">
+                        The "would you rather" questions. Every manager picks between pairs of players, and the
+                        answers together become a draft's ranking. They are used for nothing else.
+                    </p>
+                    <div id="adminRaterStatus"></div>
+                    <div id="adminRater"></div>
+                </div>
+            </div>
+
             <!-- Tab: League Calendar (js/admin-league.js) -->
             <div class="admin-tab-content" id="calendar-tab">
                 <div class="league-admin-section">
@@ -1306,6 +1323,7 @@
     <script src="js/admin-league.js?v=20261227025553"></script>
     <script src="js/trade.js?v=20261227025553"></script>
     <script src="js/admin-trades.js?v=20261227025553"></script>
+    <script src="js/admin-rater.js?v=20261227025553"></script>
     <script src="js/admin-registry.js?v=20261227025553"></script>
     <script>
         // On a phone the admin tabs scroll sideways; keep the chosen one in view.
