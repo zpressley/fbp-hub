@@ -7,7 +7,7 @@ on:
   
   # Trigger 2: Scheduled backup sync (every 15 minutes)
   schedule:
-    - cron: '*/15 * * * *'  # Every 15 minutes
+    - cron: '17 */6 * * *'  # Every 6 hours, as a backstop. A push to the bot repo's data/ already triggers this by dispatch.
   
   # Trigger 3: Manual trigger for testing
   workflow_dispatch:
